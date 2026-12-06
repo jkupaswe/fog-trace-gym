@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
-"""Stage 2A Zero-Training A4 Working-Memory Latch benchmark runner.
+"""Stage 2A Zero-Training A4 Working-Memory Latch & Same-Model Control Runner.
 
-Runs the canonical 40-episode Clear/Foggy benchmark on `FogRepoEnv` under
-`ObservationArm.A2_RAW_MICRO_TRACE` (so the online surprise sensor sees the raw
-cumulative micro-trace) while delivering ONLY the compressed A4 prompt
-(`latched_trace` or `structured_latch`) to the policy model.
+Supports four same-model evaluation modes (`--a4-mode`) sharing the exact same
+policy model, system prompt, decoding config, and compact multi-turn history:
+- `baseline_a0`: `FogRepoEnv(arm=A0_TURN_SNAPSHOT)`, no sensor, standard `format_observation_prompt`.
+- `baseline_a2`: `FogRepoEnv(arm=A2_RAW_MICRO_TRACE)`, no sensor, standard `format_observation_prompt`.
+- `latched_trace`: `FogRepoEnv(arm=A2_RAW_MICRO_TRACE)`, causal surprise sensor + rising-edge
+  `[LATCHED_TRACE_EVENTS]` filter (raw trace stripped).
+- `structured_latch`: `latched_trace` + observable `[WORKING_MEMORY_LEDGER]`.
 
 STRICT ANTI-LEAKAGE & ZERO-ORACLE INVARIANT:
 - Neither the positional prior, surprise gate, rising-edge latch, nor policy generator
@@ -34,13 +37,13 @@ from fog_gym.contracts import (
     EpisodeConfig,
     EpisodeRegime,
     EpisodeSummary,
-    FOG_ARCHETYPES,
     FogArchetype,
     ObservationArm,
 )
 from fog_gym.env import FogRepoEnv
 from fog_gym.metrics.reward_and_gate import DEFAULT_REWARD_WEIGHTS, RewardWeights
 from fog_gym.metrics.scorer import aggregate_episode_summaries
+from fog_gym.runner.backends import AgentBackend
 from fog_gym.runner.harness import (
     _aggregate_backend_stats,
     _read_contracts_sha256,
@@ -51,6 +54,7 @@ from fog_gym.runner.harness import (
 
 from a4_memory.backend import (
     A4LatchAgentBackend,
+    BaselinePolicyAgentBackend,
     HFPolicyGenerator,
     MockA4PolicyGenerator,
     PolicyGenerator,
@@ -66,6 +70,9 @@ from a4_memory.sensor import (
     UnsupervisedLOOPriorProvider,
     extract_task_block,
 )
+
+BASELINE_CONTROL_MODES: tuple[str, ...] = ("baseline_a0", "baseline_a2")
+ALL_STAGE2A_MODES: tuple[str, ...] = (*BASELINE_CONTROL_MODES, *VALID_A4_MODES)
 
 # Phase 1 canonical 40-episode token reference ranges (for compression reporting)
 PHASE1_A2_TOKENS_LOW: int = 644_672
@@ -116,7 +123,7 @@ def parse_seed_range(raw: str) -> tuple[int, int]:
     return lo, hi
 
 
-def calibrate_unsupervised_prior_on_disjoint_seeds(
+def _calibrate_unsupervised_prior_with_stats(
     *,
     scorer: OnlineTraceScorer,
     seed_start: int,
@@ -125,12 +132,8 @@ def calibrate_unsupervised_prior_on_disjoint_seeds(
     snr_levels: Sequence[float] = (0.50, 0.80, 0.95),
     clear_ratio: float = 0.5,
     max_steps: int = 12,
-) -> PositionalPrior:
-    """Run unlabeled `stage_release -> inspect_status` rollouts on disjoint seeds and fit prior.
-
-    Never reads `regime`, `archetype`, `is_causal`, or `is_distractor` when fitting.
-    Asserts strict disjointness between `[seed_start..seed_end]` and `eval_seeds`.
-    """
+) -> tuple[PositionalPrior, int]:
+    """Run unlabeled `stage_release -> inspect_status` rollouts on disjoint seeds and fit prior."""
     num_cal = seed_end - seed_start + 1
     cal_seeds = list(range(seed_start, seed_end + 1))
     overlap = sorted(set(cal_seeds).intersection(int(s) for s in eval_seeds))
@@ -149,6 +152,7 @@ def calibrate_unsupervised_prior_on_disjoint_seeds(
     )
 
     streams: list[tuple[int, list[tuple[float, bool]]]] = []
+    cal_prefill_tokens = 0
     with FogRepoEnv() as env:
         for cfg in cal_configs:
             obs = env.reset(config=cfg)
@@ -166,6 +170,7 @@ def calibrate_unsupervised_prior_on_disjoint_seeds(
                 start_line_index=0,
                 step_index=obs.step_index,
             )
+            cal_prefill_tokens += int(batch.episode_tokens)
             streams.append(
                 (cfg.seed, [(sl.mean_nll, sl.truncated) for sl in batch.scored_lines])
             )
@@ -177,6 +182,33 @@ def calibrate_unsupervised_prior_on_disjoint_seeds(
         eval_seeds_for_disjoint_check=eval_seeds,
     )
     prior.assert_disjoint_from(eval_seeds)
+    return prior, cal_prefill_tokens
+
+
+def calibrate_unsupervised_prior_on_disjoint_seeds(
+    *,
+    scorer: OnlineTraceScorer,
+    seed_start: int,
+    seed_end: int,
+    eval_seeds: Sequence[int],
+    snr_levels: Sequence[float] = (0.50, 0.80, 0.95),
+    clear_ratio: float = 0.5,
+    max_steps: int = 12,
+) -> PositionalPrior:
+    """Run unlabeled `stage_release -> inspect_status` rollouts on disjoint seeds and fit prior.
+
+    Never reads `regime`, `archetype`, `is_causal`, or `is_distractor` when fitting.
+    Asserts strict disjointness between `[seed_start..seed_end]` and `eval_seeds`.
+    """
+    prior, _cal_tokens = _calibrate_unsupervised_prior_with_stats(
+        scorer=scorer,
+        seed_start=seed_start,
+        seed_end=seed_end,
+        eval_seeds=eval_seeds,
+        snr_levels=snr_levels,
+        clear_ratio=clear_ratio,
+        max_steps=max_steps,
+    )
     return prior
 
 
@@ -222,10 +254,10 @@ def compute_sft_decision_gate(
 def _aggregate_stage2a_telemetry(
     trajectories: Sequence[dict[str, Any]],
     *,
-    total_policy_tokens: int,
     num_episodes: int,
+    sensor_enabled: bool,
 ) -> dict[str, Any]:
-    """Roll up trace retention, truncation counters, and Phase 1 token compression ratios."""
+    """Roll up dual token accounting, trace retention, truncation, and compression ratios."""
     total_lines_seen = 0
     total_latched_events = 0
     clear_lines_seen = 0
@@ -240,6 +272,15 @@ def _aggregate_stage2a_telemetry(
     num_clear = 0
     num_foggy = 0
 
+    policy_prompt_tokens = 0
+    policy_completion_tokens = 0
+    policy_total_tokens = 0
+    sensor_prefill_tokens = 0
+    clear_policy_tokens = 0
+    foggy_policy_tokens = 0
+    clear_sensor_tokens = 0
+    foggy_sensor_tokens = 0
+
     for traj in trajectories:
         summary = traj.get("episode_summary") or {}
         cfg = summary.get("config") or {}
@@ -252,21 +293,45 @@ def _aggregate_stage2a_telemetry(
 
         ep_lines_seen = 0
         ep_latched = 0
+        ep_policy_tok = 0
+        ep_sensor_tok = 0
+
         for step in traj.get("steps", ()):
             if not isinstance(step, dict):
                 continue
             meta = step.get("backend_meta")
             if not isinstance(meta, dict):
                 continue
+
+            usage = meta.get("usage")
+            if isinstance(usage, dict):
+                p_tok = max(0, int(usage.get("prompt_tokens") or 0))
+                c_tok = max(0, int(usage.get("completion_tokens") or 0))
+                t_tok = max(0, int(usage.get("total_tokens") or (p_tok + c_tok)))
+                policy_prompt_tokens += p_tok
+                policy_completion_tokens += c_tok
+                policy_total_tokens += t_tok
+                ep_policy_tok += t_tok
+
             sensor_meta = meta.get("sensor")
             if isinstance(sensor_meta, dict):
                 if sensor_meta.get("step_truncated"):
                     truncated_steps += 1
                 truncated_lines += int(sensor_meta.get("truncated_lines", 0) or 0)
-                max_sensor_episode_tokens = max(
-                    max_sensor_episode_tokens,
-                    int(sensor_meta.get("episode_tokens", 0) or 0),
+                step_prefill = max(
+                    0,
+                    int(
+                        sensor_meta.get(
+                            "prefill_tokens",
+                            sensor_meta.get("episode_tokens", 0),
+                        )
+                        or 0
+                    ),
                 )
+                sensor_prefill_tokens += step_prefill
+                ep_sensor_tok += step_prefill
+                max_sensor_episode_tokens = max(max_sensor_episode_tokens, step_prefill)
+
             latch_meta = meta.get("latch")
             if isinstance(latch_meta, dict):
                 ep_lines_seen = max(ep_lines_seen, int(latch_meta.get("total_lines_seen", 0) or 0))
@@ -277,13 +342,19 @@ def _aggregate_stage2a_telemetry(
         if is_clear:
             clear_lines_seen += ep_lines_seen
             clear_latched_events += ep_latched
+            clear_policy_tokens += ep_policy_tok
+            clear_sensor_tokens += ep_sensor_tok
             if ep_latched > 0:
                 episodes_with_any_latch_clear += 1
         else:
             foggy_lines_seen += ep_lines_seen
             foggy_latched_events += ep_latched
+            foggy_policy_tokens += ep_policy_tok
+            foggy_sensor_tokens += ep_sensor_tok
             if ep_latched > 0:
                 episodes_with_any_latch_foggy += 1
+
+    combined_forward_tokens = policy_total_tokens + sensor_prefill_tokens
 
     scale = (num_episodes / PHASE1_REFERENCE_EPISODES) if num_episodes > 0 else 1.0
     ref_a2_low = PHASE1_A2_TOKENS_LOW * scale
@@ -291,13 +362,47 @@ def _aggregate_stage2a_telemetry(
     ref_a0_low = PHASE1_A0_TOKENS_LOW * scale
     ref_a0_high = PHASE1_A0_TOKENS_HIGH * scale
 
-    vs_a2_low_ratio = (total_policy_tokens / ref_a2_low) if ref_a2_low > 0 else 0.0
-    vs_a2_high_ratio = (total_policy_tokens / ref_a2_high) if ref_a2_high > 0 else 0.0
-    vs_a0_low_ratio = (total_policy_tokens / ref_a0_low) if ref_a0_low > 0 else 0.0
-    vs_a0_high_ratio = (total_policy_tokens / ref_a0_high) if ref_a0_high > 0 else 0.0
+    vs_a2_low_ratio = (policy_total_tokens / ref_a2_low) if ref_a2_low > 0 else 0.0
+    vs_a2_high_ratio = (policy_total_tokens / ref_a2_high) if ref_a2_high > 0 else 0.0
+    vs_a0_low_ratio = (policy_total_tokens / ref_a0_low) if ref_a0_low > 0 else 0.0
+    vs_a0_high_ratio = (policy_total_tokens / ref_a0_high) if ref_a0_high > 0 else 0.0
+
+    combined_vs_a2_low_ratio = (combined_forward_tokens / ref_a2_low) if ref_a2_low > 0 else 0.0
+    combined_vs_a2_high_ratio = (combined_forward_tokens / ref_a2_high) if ref_a2_high > 0 else 0.0
+
+    token_accounting: dict[str, Any] = {
+        "policy_prompt_tokens": int(policy_prompt_tokens),
+        "policy_completion_tokens": int(policy_completion_tokens),
+        "policy_total_tokens": int(policy_total_tokens),
+        "sensor_prefill_tokens": int(sensor_prefill_tokens),
+        "combined_forward_tokens": int(combined_forward_tokens),
+        "mean_policy_total_tokens": (
+            policy_total_tokens / num_episodes if num_episodes > 0 else 0.0
+        ),
+        "mean_sensor_prefill_tokens": (
+            sensor_prefill_tokens / num_episodes if num_episodes > 0 else 0.0
+        ),
+        "mean_combined_forward_tokens": (
+            combined_forward_tokens / num_episodes if num_episodes > 0 else 0.0
+        ),
+        "by_regime": {
+            "clear": {
+                "policy_total_tokens": int(clear_policy_tokens),
+                "sensor_prefill_tokens": int(clear_sensor_tokens),
+                "combined_forward_tokens": int(clear_policy_tokens + clear_sensor_tokens),
+            },
+            "foggy": {
+                "policy_total_tokens": int(foggy_policy_tokens),
+                "sensor_prefill_tokens": int(foggy_sensor_tokens),
+                "combined_forward_tokens": int(foggy_policy_tokens + foggy_sensor_tokens),
+            },
+        },
+    }
 
     return {
+        "token_accounting": token_accounting,
         "trace_filtering": {
+            "sensor_enabled": bool(sensor_enabled),
             "total_lines_seen": total_lines_seen,
             "total_latched_events": total_latched_events,
             "trace_line_retention_rate": (
@@ -320,9 +425,14 @@ def _aggregate_stage2a_telemetry(
             "max_sensor_episode_tokens": max_sensor_episode_tokens,
         },
         "token_compression": {
-            "total_tokens": int(total_policy_tokens),
+            "total_tokens": int(policy_total_tokens),
+            "policy_prompt_tokens": int(policy_prompt_tokens),
+            "policy_completion_tokens": int(policy_completion_tokens),
+            "policy_total_tokens": int(policy_total_tokens),
+            "sensor_prefill_tokens": int(sensor_prefill_tokens),
+            "combined_forward_tokens": int(combined_forward_tokens),
             "mean_tokens_per_episode": (
-                total_policy_tokens / num_episodes if num_episodes > 0 else 0.0
+                policy_total_tokens / num_episodes if num_episodes > 0 else 0.0
             ),
             "phase1_reference_episodes": PHASE1_REFERENCE_EPISODES,
             "reference_a2_tokens_40ep": [PHASE1_A2_TOKENS_LOW, PHASE1_A2_TOKENS_HIGH],
@@ -333,6 +443,10 @@ def _aggregate_stage2a_telemetry(
             "vs_a2_high_reduction_pct": (1.0 - vs_a2_high_ratio) * 100.0,
             "vs_a0_low_ratio": vs_a0_low_ratio,
             "vs_a0_high_ratio": vs_a0_high_ratio,
+            "combined_vs_a2_low_ratio": combined_vs_a2_low_ratio,
+            "combined_vs_a2_high_ratio": combined_vs_a2_high_ratio,
+            "combined_vs_a2_low_reduction_pct": (1.0 - combined_vs_a2_low_ratio) * 100.0,
+            "combined_vs_a2_high_reduction_pct": (1.0 - combined_vs_a2_high_ratio) * 100.0,
         },
     }
 
@@ -352,7 +466,7 @@ def run_stage2a_benchmark(
     ema_alpha: float = 0.20,
     max_seq_len: int = 8192,
     temperature: float = 0.0,
-    max_new_tokens: int = 256,
+    max_new_tokens: int = 384,
     max_history_turns: int = 12,
     prior_from_jsonl: Path | str | None = None,
     prior_json: Path | str | None = None,
@@ -364,37 +478,59 @@ def run_stage2a_benchmark(
     shared_hf_model: Any | None = None,
     shared_hf_tokenizer: Any | None = None,
 ) -> dict[str, Any]:
-    """Execute the Stage 2A zero-training A4 Working-Memory Latch benchmark."""
-    resolved_mode = validate_a4_mode(a4_mode)
+    """Execute Stage 2A zero-training A4 latch or same-model `baseline_a0`/`baseline_a2` control."""
+    if a4_mode not in ALL_STAGE2A_MODES:
+        raise ValueError(
+            f"Unsupported a4_mode {a4_mode!r}; expected one of {ALL_STAGE2A_MODES}"
+        )
     if policy_backend not in ("hf", "mock"):
         raise ValueError(f"Unsupported policy_backend {policy_backend!r}; expected 'hf' or 'mock'")
     if pack_archive and output_dir is None:
         raise ValueError("pack_archive=True requires output_dir")
 
+    is_baseline = a4_mode in BASELINE_CONTROL_MODES
     provided_prior_sources = sum(
         1
         for src in (prior_from_jsonl, prior_json, calibrate_disjoint_seeds)
         if src is not None
     )
-    if provided_prior_sources > 1:
-        raise ValueError(
-            "Specify at most one of prior_from_jsonl, prior_json, or calibrate_disjoint_seeds"
-        )
-    if provided_prior_sources == 0:
-        calibrate_disjoint_seeds = (2980, 2999)
+    if is_baseline:
+        if provided_prior_sources > 0:
+            raise ValueError(
+                f"Prior calibration options are not used for control mode {a4_mode!r}"
+            )
+    else:
+        validate_a4_mode(a4_mode)
+        if provided_prior_sources > 1:
+            raise ValueError(
+                "Specify at most one of prior_from_jsonl, prior_json, or calibrate_disjoint_seeds"
+            )
+        if provided_prior_sources == 0:
+            calibrate_disjoint_seeds = (2980, 2999)
+
+    env_arm = (
+        ObservationArm.A0_TURN_SNAPSHOT
+        if a4_mode == "baseline_a0"
+        else ObservationArm.A2_RAW_MICRO_TRACE
+    )
+    arm_label = (
+        "A0_baseline_a0"
+        if a4_mode == "baseline_a0"
+        else ("A2_baseline_a2" if a4_mode == "baseline_a2" else f"A4_{a4_mode}")
+    )
 
     configs: list[EpisodeConfig] = build_balanced_schedule(
         num_episodes=episodes,
         clear_ratio=clear_ratio,
         snr_levels=snr_levels,
-        arm=ObservationArm.A2_RAW_MICRO_TRACE,
+        arm=env_arm,
         seed_start=seed_start,
         max_steps=max_steps,
     )
     eval_seeds = [cfg.seed for cfg in configs]
 
-    # Build paired scorer + policy generator (sharing a single HF model load when backend == "hf")
-    scorer: OnlineTraceScorer
+    # Build generator (and shared-model scorer when running an A4 latch mode)
+    scorer: OnlineTraceScorer | None = None
     generator: PolicyGenerator
     if policy_backend == "hf":  # pragma: no cover
         if shared_hf_model is None or shared_hf_tokenizer is None:
@@ -405,12 +541,13 @@ def run_stage2a_benchmark(
             hf_model = shared_hf_model
             hf_tok = shared_hf_tokenizer
 
-        scorer = HFOnlineTraceScorer(
-            model_id=model_id,
-            model=hf_model,
-            tokenizer=hf_tok,
-            max_seq_len=max_seq_len,
-        )
+        if not is_baseline:
+            scorer = HFOnlineTraceScorer(
+                model_id=model_id,
+                model=hf_model,
+                tokenizer=hf_tok,
+                max_seq_len=max_seq_len,
+            )
         generator = HFPolicyGenerator(
             model_id=model_id,
             model=hf_model,
@@ -421,74 +558,111 @@ def run_stage2a_benchmark(
         )
         resolved_model = model_id
     else:
-        scorer = MockOnlineTraceScorer(max_seq_len=max_seq_len)
-        generator = MockA4PolicyGenerator(model_name=f"mock-a4-{resolved_mode}")
+        if not is_baseline:
+            scorer = MockOnlineTraceScorer(max_seq_len=max_seq_len)
+        generator = MockA4PolicyGenerator(model_name=f"mock-{a4_mode}")
         resolved_model = generator.model_name
 
-    # Resolve strictly out-of-sample unsupervised positional prior
     loo_provider: UnsupervisedLOOPriorProvider | None = None
     fixed_prior: PositionalPrior | None = None
     prior_meta: dict[str, Any]
-    t_cal_start = time.perf_counter()
+    backend: AgentBackend
+    gate_config: dict[str, Any]
 
-    if prior_from_jsonl is not None:
-        loo_provider = UnsupervisedLOOPriorProvider(prior_from_jsonl)
-        # Seed initial gate with first eval seed's LOO prior
-        initial_prior = loo_provider.prior_for_eval_seed(eval_seeds[0]) if eval_seeds else PositionalPrior.from_scored_jsonl(prior_from_jsonl)
+    if is_baseline:
         prior_meta = {
-            "mode": "unsupervised_loo_jsonl",
-            "source_path": str(prior_from_jsonl),
-            "available_seeds_count": len(loo_provider.available_seeds),
+            "mode": "none_control_baseline",
+            "calibration_elapsed_seconds": 0.0,
+            "calibration_sensor_prefill_tokens": 0,
         }
-    elif prior_json is not None:
-        fixed_prior = PositionalPrior.load_json(prior_json)
-        fixed_prior.assert_disjoint_from(eval_seeds)
-        initial_prior = fixed_prior
-        prior_meta = {
-            "mode": "prior_json",
-            "source_path": str(prior_json),
-            "calibration_seeds_count": len(fixed_prior.calibration_seeds),
-            "calibration_seeds_min": min(fixed_prior.calibration_seeds) if fixed_prior.calibration_seeds else None,
-            "calibration_seeds_max": max(fixed_prior.calibration_seeds) if fixed_prior.calibration_seeds else None,
-            "protocol": fixed_prior.protocol,
+        gate_config = {
+            "enabled": False,
+            "eps": None,
+            "ema_alpha": None,
+            "threshold": None,
+            "max_seq_len": int(max_seq_len),
         }
-    else:
-        assert calibrate_disjoint_seeds is not None
-        cal_lo, cal_hi = calibrate_disjoint_seeds
-        fixed_prior = calibrate_unsupervised_prior_on_disjoint_seeds(
-            scorer=scorer,
-            seed_start=cal_lo,
-            seed_end=cal_hi,
-            eval_seeds=eval_seeds,
-            snr_levels=snr_levels,
-            clear_ratio=clear_ratio,
-            max_steps=max_steps,
+        backend = BaselinePolicyAgentBackend(
+            generator=generator,
+            arm=env_arm,
+            mode=a4_mode,
+            max_history_turns=max_history_turns,
+            name=f"{a4_mode}:{resolved_model}",
         )
-        initial_prior = fixed_prior
-        prior_meta = {
-            "mode": "disjoint_unsupervised_calibration",
-            "seed_range": f"{cal_lo}:{cal_hi}",
-            "calibration_seeds_count": len(fixed_prior.calibration_seeds),
-            "protocol": fixed_prior.protocol,
-        }
-    prior_meta["calibration_elapsed_seconds"] = max(0.0, time.perf_counter() - t_cal_start)
+    else:
+        assert scorer is not None
+        t_cal_start = time.perf_counter()
+        cal_prefill_tokens = 0
 
-    gate = PriorSeededLHopitalGate(
-        prior=initial_prior,
-        eps=eps,
-        ema_alpha=ema_alpha,
-        threshold=threshold,
-    )
-    latch = WorkingMemoryLatch()
-    backend = A4LatchAgentBackend(
-        scorer=scorer,
-        gate=gate,
-        generator=generator,
-        mode=resolved_mode,
-        latch=latch,
-        max_history_turns=max_history_turns,
-        name=f"a4_{resolved_mode}:{resolved_model}",
-    )
+        if prior_from_jsonl is not None:
+            loo_provider = UnsupervisedLOOPriorProvider(prior_from_jsonl)
+            initial_prior = (
+                loo_provider.prior_for_eval_seed(eval_seeds[0])
+                if eval_seeds
+                else PositionalPrior.from_scored_jsonl(prior_from_jsonl)
+            )
+            prior_meta = {
+                "mode": "unsupervised_loo_jsonl",
+                "source_path": str(prior_from_jsonl),
+                "available_seeds_count": len(loo_provider.available_seeds),
+            }
+        elif prior_json is not None:
+            fixed_prior = PositionalPrior.load_json(prior_json)
+            fixed_prior.assert_disjoint_from(eval_seeds)
+            initial_prior = fixed_prior
+            prior_meta = {
+                "mode": "prior_json",
+                "source_path": str(prior_json),
+                "calibration_seeds_count": len(fixed_prior.calibration_seeds),
+                "calibration_seeds_min": min(fixed_prior.calibration_seeds) if fixed_prior.calibration_seeds else None,
+                "calibration_seeds_max": max(fixed_prior.calibration_seeds) if fixed_prior.calibration_seeds else None,
+                "protocol": fixed_prior.protocol,
+            }
+        else:
+            assert calibrate_disjoint_seeds is not None
+            cal_lo, cal_hi = calibrate_disjoint_seeds
+            fixed_prior, cal_prefill_tokens = _calibrate_unsupervised_prior_with_stats(
+                scorer=scorer,
+                seed_start=cal_lo,
+                seed_end=cal_hi,
+                eval_seeds=eval_seeds,
+                snr_levels=snr_levels,
+                clear_ratio=clear_ratio,
+                max_steps=max_steps,
+            )
+            initial_prior = fixed_prior
+            prior_meta = {
+                "mode": "disjoint_unsupervised_calibration",
+                "seed_range": f"{cal_lo}:{cal_hi}",
+                "calibration_seeds_count": len(fixed_prior.calibration_seeds),
+                "protocol": fixed_prior.protocol,
+            }
+        prior_meta["calibration_elapsed_seconds"] = max(0.0, time.perf_counter() - t_cal_start)
+        prior_meta["calibration_sensor_prefill_tokens"] = int(cal_prefill_tokens)
+
+        gate = PriorSeededLHopitalGate(
+            prior=initial_prior,
+            eps=eps,
+            ema_alpha=ema_alpha,
+            threshold=threshold,
+        )
+        latch = WorkingMemoryLatch()
+        gate_config = {
+            "enabled": True,
+            "eps": float(eps),
+            "ema_alpha": float(ema_alpha),
+            "threshold": float(threshold),
+            "max_seq_len": int(max_seq_len),
+        }
+        backend = A4LatchAgentBackend(
+            scorer=scorer,
+            gate=gate,
+            generator=generator,
+            mode=a4_mode,
+            latch=latch,
+            max_history_turns=max_history_turns,
+            name=f"a4_{a4_mode}:{resolved_model}",
+        )
 
     trajectories: list[dict[str, Any]] = []
     summaries: list[EpisodeSummary] = []
@@ -496,13 +670,14 @@ def run_stage2a_benchmark(
     t_eval_start = time.perf_counter()
     with FogRepoEnv(reward_weights=reward_weights) as env:
         for cfg in configs:
-            if loo_provider is not None:
-                ep_prior = loo_provider.prior_for_eval_seed(cfg.seed)
-                ep_prior.assert_disjoint_from((cfg.seed,))
-                backend.set_positional_prior(ep_prior)
-            elif fixed_prior is not None:
-                fixed_prior.assert_disjoint_from((cfg.seed,))
-                backend.set_positional_prior(fixed_prior)
+            if isinstance(backend, A4LatchAgentBackend):
+                if loo_provider is not None:
+                    ep_prior = loo_provider.prior_for_eval_seed(cfg.seed)
+                    ep_prior.assert_disjoint_from((cfg.seed,))
+                    backend.set_positional_prior(ep_prior)
+                elif fixed_prior is not None:
+                    fixed_prior.assert_disjoint_from((cfg.seed,))
+                    backend.set_positional_prior(fixed_prior)
 
             traj = run_episode(env, backend, cfg)
             trajectories.append(traj)
@@ -513,11 +688,10 @@ def run_stage2a_benchmark(
 
     aggregated = aggregate_episode_summaries(summaries)
     backend_stats = _aggregate_backend_stats(trajectories)
-    total_policy_tokens = int(aggregated["token_budgets"]["overall"]["total_tokens"])
     stage2a_telemetry = _aggregate_stage2a_telemetry(
         trajectories,
-        total_policy_tokens=total_policy_tokens,
         num_episodes=len(configs),
+        sensor_enabled=not is_baseline,
     )
     sft_gate = compute_sft_decision_gate(
         aggregated["per_archetype_pass_rates"],
@@ -527,9 +701,9 @@ def run_stage2a_benchmark(
     report: dict[str, Any] = {
         **aggregated,
         "backend_name": backend.name,
-        "arm": f"A4_{resolved_mode}",
-        "env_arm": ObservationArm.A2_RAW_MICRO_TRACE.value,
-        "a4_mode": resolved_mode,
+        "arm": arm_label,
+        "env_arm": env_arm.value,
+        "a4_mode": a4_mode,
         "policy_backend": policy_backend,
         "model": resolved_model,
         "elapsed_seconds": elapsed_seconds,
@@ -539,13 +713,9 @@ def run_stage2a_benchmark(
             "episodes_per_second": episodes_per_second,
         },
         "reward_weights": reward_weights.to_dict(),
-        "gate_config": {
-            "eps": float(eps),
-            "ema_alpha": float(ema_alpha),
-            "threshold": float(threshold),
-            "max_seq_len": int(max_seq_len),
-        },
+        "gate_config": gate_config,
         "prior_source": prior_meta,
+        "token_accounting": stage2a_telemetry["token_accounting"],
         "stage2a_metrics": {
             **stage2a_telemetry,
             "sft_decision_gate": sft_gate,
@@ -583,17 +753,18 @@ def run_stage2a_benchmark(
 
         manifest: dict[str, Any] = {
             "backend_name": backend.name,
-            "arm": f"A4_{resolved_mode}",
-            "env_arm": ObservationArm.A2_RAW_MICRO_TRACE.value,
-            "a4_mode": resolved_mode,
+            "arm": arm_label,
+            "env_arm": env_arm.value,
+            "a4_mode": a4_mode,
             "policy_backend": policy_backend,
             "model": resolved_model,
             "num_episodes": len(configs),
             "seed_start": int(seed_start),
             "clear_ratio": float(clear_ratio),
             "snr_levels": [float(s) for s in snr_levels],
-            "gate_config": report["gate_config"],
+            "gate_config": gate_config,
             "prior_source": prior_meta,
+            "token_accounting": stage2a_telemetry["token_accounting"],
             "contracts_sha256": contracts_sha256,
             "elapsed_seconds": elapsed_seconds,
             "episodes_per_second": episodes_per_second,
@@ -615,11 +786,12 @@ def run_stage2a_benchmark(
 
 
 def format_stage2a_summary(report: dict[str, Any]) -> str:
-    """Format a compact Markdown summary table for Stage 2A evaluation readouts."""
+    """Format a compact Markdown summary table with transparent dual token accounting."""
     pr = report["pass_rates"]
     mr = report["mean_rewards"]
     ep_cm = report["episode_confusion"]
     s2a = report["stage2a_metrics"]
+    ta = s2a["token_accounting"]
     tf = s2a["trace_filtering"]
     tc = s2a["token_compression"]
     gate = s2a["sft_decision_gate"]
@@ -632,8 +804,20 @@ def format_stage2a_summary(report: dict[str, Any]) -> str:
     )
     cm_str = f"TP={ep_cm['tp']} TN={ep_cm['tn']} FP={ep_cm['fp']} FN={ep_cm['fn']}"
 
+    sensor_enabled = bool(tf.get("sensor_enabled", True))
+    retention_line = (
+        f"**{tf['trace_line_retention_rate'] * 100:.2f}%** (`{tf['total_latched_events']}/{tf['total_lines_seen']}` lines; Clear={tf['clear_retention_rate'] * 100:.2f}%, Fog={tf['foggy_retention_rate'] * 100:.2f}%)"
+        if sensor_enabled
+        else "N/A (sensor disabled — control baseline)"
+    )
+    trunc_line = (
+        f"`truncated_steps={tf['truncated_steps']}`, `truncated_lines={tf['truncated_lines']}`, `max_sensor_tok={tf['max_sensor_episode_tokens']}/{report['gate_config']['max_seq_len']}`"
+        if sensor_enabled
+        else "N/A (sensor disabled)"
+    )
+
     lines: list[str] = [
-        f"### Stage 2A A4 Working-Memory Latch Report (`mode={report['a4_mode']}`, "
+        f"### Stage 2A Benchmark Report (`mode={report['a4_mode']}`, `env_arm={report['env_arm']}`, "
         f"`backend={report['policy_backend']}`, `model={report['model']}`, `n={report['num_episodes']}`)",
         "",
         "| Metric | Value |",
@@ -642,11 +826,13 @@ def format_stage2a_summary(report: dict[str, Any]) -> str:
         f"| Mean Reward (All / Clear / Foggy) | {mr['overall']:.3f} / {mr['clear']:.3f} / {mr['foggy']:.3f} |",
         f"| Episode Confusion Matrix | `{cm_str}` (Clear FPR={ep_cm['fpr'] * 100:.1f}%, Fog Recall={ep_cm['recall'] * 100:.1f}%) |",
         f"| Fog Pass by Archetype (`cfg/lock/wrk/diag`) | `{arch_str}` (min={gate['observed_min_archetype_pass_rate'] * 100:.1f}%) |",
-        f"| Policy Total Tokens | **{tc['total_tokens']:,}** ({tc['mean_tokens_per_episode']:,.1f}/ep) |",
-        f"| Compression vs. Phase 1 A2 (`644,672–994,635`) | `{tc['vs_a2_low_ratio']:.2f}x` to `{tc['vs_a2_high_ratio']:.2f}x` (`-{tc['vs_a2_low_reduction_pct']:.1f}%` to `-{tc['vs_a2_high_reduction_pct']:.1f}%`) |",
-        f"| Ratio vs. Phase 1 A0 (`135,381–193,901`) | `{tc['vs_a0_low_ratio']:.2f}x` to `{tc['vs_a0_high_ratio']:.2f}x` |",
-        f"| Trace Line Retention Rate | **{tf['trace_line_retention_rate'] * 100:.2f}%** (`{tf['total_latched_events']}/{tf['total_lines_seen']}` lines; Clear={tf['clear_retention_rate'] * 100:.2f}%, Fog={tf['foggy_retention_rate'] * 100:.2f}%) |",
-        f"| Sensor Truncation | `truncated_steps={tf['truncated_steps']}`, `truncated_lines={tf['truncated_lines']}`, `max_sensor_tok={tf['max_sensor_episode_tokens']}/{report['gate_config']['max_seq_len']}` |",
+        f"| Policy Tokens vs. Sensor Prefill Tokens | Policy: **{ta['policy_total_tokens']:,}** (`prompt={ta['policy_prompt_tokens']:,}` + `comp={ta['policy_completion_tokens']:,}`, {ta['mean_policy_total_tokens']:,.1f}/ep) \\| Sensor Prefill (0 decode): **{ta['sensor_prefill_tokens']:,}** ({ta['mean_sensor_prefill_tokens']:,.1f}/ep) |",
+        f"| Combined Forward Tokens (`policy + sensor`) | **{ta['combined_forward_tokens']:,}** ({ta['mean_combined_forward_tokens']:,.1f}/ep) |",
+        f"| Policy Compression vs. Phase 1 A2 (`644,672–994,635`) | `{tc['vs_a2_low_ratio']:.2f}x` to `{tc['vs_a2_high_ratio']:.2f}x` (`-{tc['vs_a2_low_reduction_pct']:.1f}%` to `-{tc['vs_a2_high_reduction_pct']:.1f}%`) |",
+        f"| Combined Ratio vs. Phase 1 A2 (`644,672–994,635`) | `{tc['combined_vs_a2_low_ratio']:.2f}x` to `{tc['combined_vs_a2_high_ratio']:.2f}x` (`-{tc['combined_vs_a2_low_reduction_pct']:.1f}%` to `-{tc['combined_vs_a2_high_reduction_pct']:.1f}%`) |",
+        f"| Policy Ratio vs. Phase 1 A0 (`135,381–193,901`) | `{tc['vs_a0_low_ratio']:.2f}x` to `{tc['vs_a0_high_ratio']:.2f}x` |",
+        f"| Trace Line Retention Rate | {retention_line} |",
+        f"| Sensor Truncation | {trunc_line} |",
         f"| **SFT-vs-Pure-RL Decision Gate** (`min >= {gate['min_archetype_pass_rate_threshold'] * 100:.0f}%`) | **`{gate['decision']}`** |",
     ]
     if gate["failing_archetypes"]:
@@ -656,13 +842,16 @@ def format_stage2a_summary(report: dict[str, Any]) -> str:
 
 def build_arg_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="Run Stage 2A Zero-Training A4 Working-Memory Latch benchmark on fog-trace-gym."
+        description="Run Stage 2A Zero-Training A4 Working-Memory Latch & Same-Model Controls on fog-trace-gym."
     )
     parser.add_argument(
         "--a4-mode",
-        choices=VALID_A4_MODES,
+        choices=ALL_STAGE2A_MODES,
         default="structured_latch",
-        help="Working-memory prompt mode: pure sensory filter or filter + observable ledger.",
+        help=(
+            "Evaluation mode: same-model controls ('baseline_a0', 'baseline_a2') or "
+            "A4 latch modes ('latched_trace', 'structured_latch')."
+        ),
     )
     parser.add_argument(
         "--policy-backend",
@@ -690,7 +879,7 @@ def build_arg_parser() -> argparse.ArgumentParser:
     parser.add_argument("--ema-alpha", type=float, default=0.20, help="Winsorized causal EMA smoothing alpha.")
     parser.add_argument("--max-seq-len", type=int, default=8192, help="Sensor max sequence length before truncation.")
     parser.add_argument("--temperature", type=float, default=0.0, help="Policy generation temperature (hf backend).")
-    parser.add_argument("--max-new-tokens", type=int, default=256, help="Max new tokens per action (hf backend).")
+    parser.add_argument("--max-new-tokens", type=int, default=384, help="Max new tokens per action (hf backend).")
     parser.add_argument("--max-history-turns", type=int, default=12, help="Compact multi-turn history window.")
 
     prior_group = parser.add_mutually_exclusive_group()

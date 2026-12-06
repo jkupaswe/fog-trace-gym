@@ -21,9 +21,12 @@ from fog_gym.contracts import (
     TaskPrompt,
 )
 from fog_gym.env import FogRepoEnv
+from fog_gym.runner.harness import build_balanced_schedule
 
 from a4_memory import (
     A4LatchAgentBackend,
+    BaselinePolicyAgentBackend,
+    HFPolicyGenerator,
     MockA4PolicyGenerator,
     MockOnlineTraceScorer,
     POSITIONAL_BUCKETS,
@@ -33,10 +36,16 @@ from a4_memory import (
     UnsupervisedLOOPriorProvider,
     WorkingMemoryLatch,
     bucket_for_line_index,
+    build_trace_prompt_and_spans,
+    extract_task_block,
     format_a4_observation_prompt,
+    parse_policy_action_text,
+    strip_think_blocks,
 )
+from scripts.colab_trace_surprise import generate_episode_trace_rollout
 from scripts.run_a4_stage2a import (
     compute_sft_decision_gate,
+    format_stage2a_summary,
     main as stage2a_main,
     run_stage2a_benchmark,
 )
@@ -617,6 +626,179 @@ def test_backend_never_leaks_raw_trace_to_policy_prompt() -> None:
         assert "[WORKING_MEMORY_LEDGER]" in backend.last_user_prompt
 
 
+def test_exp1_sensor_prompt_parity_and_no_double_scoring() -> None:
+    schedule = build_balanced_schedule(
+        num_episodes=8,
+        clear_ratio=0.5,
+        snr_levels=(0.50, 0.80, 0.95),
+        arm=ObservationArm.A2_RAW_MICRO_TRACE,
+        seed_start=3000,
+        max_steps=12,
+    )
+    for cfg in schedule:
+        exp1_rollout = generate_episode_trace_rollout(cfg)
+        with FogRepoEnv() as env:
+            obs0 = env.reset(config=cfg)
+            tb = extract_task_block(obs0)
+            obs = obs0
+            for cmd in (ActionCommand.STAGE_RELEASE, ActionCommand.INSPECT_STATUS):
+                if obs.done:
+                    break
+                obs, *_ = env.step(AgentAction(command=cmd, horizon=ActionHorizon.MACRO_COMMIT))
+            a4_text, a4_spans = build_trace_prompt_and_spans(tb, obs.raw_micro_trace)
+        exp1_spans = [(ln.char_start, ln.char_end) for ln in exp1_rollout.lines]
+        assert a4_text == exp1_rollout.full_text
+        assert a4_spans == exp1_spans
+
+    # Verify multi-step cumulative cursor never double-scores prior steps' lines
+    scored_indices: list[int] = []
+
+    class TrackingScorer(MockOnlineTraceScorer):
+        def score_new_lines(self, *, task_block, cumulative_lines, start_line_index, step_index):
+            batch = super().score_new_lines(
+                task_block=task_block,
+                cumulative_lines=cumulative_lines,
+                start_line_index=start_line_index,
+                step_index=step_index,
+            )
+            scored_indices.extend(sl.line_index for sl in batch.scored_lines)
+            return batch
+
+    backend = A4LatchAgentBackend(
+        scorer=TrackingScorer(),
+        gate=PriorSeededLHopitalGate(_make_sample_prior(), threshold=1.65),
+        generator=MockA4PolicyGenerator(),
+        mode="structured_latch",
+    )
+    with FogRepoEnv() as env:
+        obs = env.reset(config=schedule[5])
+        while not obs.done:
+            act = backend.select_action(obs)
+            obs, _r, done, _info = env.step(act, policy_name=backend.name)
+            if done:
+                break
+    assert len(scored_indices) > 0
+    assert scored_indices == list(range(len(scored_indices)))
+
+
+def test_qwen3_think_parsing_and_deterministic_generate_kwargs() -> None:
+    # Closed think block containing distracting fenced JSON MUST NOT override final action JSON
+    tricky = (
+        '<think>Maybe I could do:\n```json\n{"command": "finish", "horizon": "macro_commit", "args": {}}\n```\n'
+        "No, better sync worker first.</think>\n"
+        '```json\n{"command": "probe_worker", "horizon": "micro_probe", "args": {"sync": true}, "rationale": "sync"}\n```'
+    )
+    act, perr, reason = parse_policy_action_text(tricky, available_commands=tuple(ActionCommand))
+    assert perr is False
+    assert reason is None
+    assert act.command == ActionCommand.PROBE_WORKER
+    assert act.args == {"sync": True}
+    assert "<think>" not in strip_think_blocks(tricky)
+
+    # Verify greedy generate kwargs explicitly clear sampling flags for Qwen3 determinism
+    class _DummyTok:
+        pad_token_id = 0
+        eos_token_id = 1
+
+    dummy_gen = object.__new__(HFPolicyGenerator)
+    dummy_gen._temperature = 0.0
+    dummy_gen._max_new_tokens = 384
+    dummy_gen._top_p = 1.0
+    dummy_gen._tokenizer = _DummyTok()
+    kwargs = dummy_gen._build_generate_kwargs(input_ids="IDS", attention_mask="MASK")
+    assert kwargs["do_sample"] is False
+    assert kwargs["max_new_tokens"] == 384
+    assert kwargs["temperature"] is None
+    assert kwargs["top_p"] is None
+    assert kwargs["top_k"] is None
+
+
+def test_dual_token_accounting_and_baseline_control_modes(tmp_path: Path) -> None:
+    # Passing calibration flags to baseline controls must raise ValueError
+    with pytest.raises(ValueError, match="not used for control mode"):
+        run_stage2a_benchmark(
+            a4_mode="baseline_a0",
+            policy_backend="mock",
+            episodes=4,
+            seed_start=3000,
+            calibrate_disjoint_seeds=(2980, 2983),
+        )
+
+    rep_a0 = run_stage2a_benchmark(
+        a4_mode="baseline_a0",
+        policy_backend="mock",
+        episodes=8,
+        clear_ratio=0.5,
+        snr_levels=(0.50, 0.80, 0.95),
+        seed_start=3000,
+        output_dir=tmp_path / "run_a0",
+    )
+    rep_a2 = run_stage2a_benchmark(
+        a4_mode="baseline_a2",
+        policy_backend="mock",
+        episodes=8,
+        clear_ratio=0.5,
+        snr_levels=(0.50, 0.80, 0.95),
+        seed_start=3000,
+        output_dir=tmp_path / "run_a2",
+    )
+    rep_latch = run_stage2a_benchmark(
+        a4_mode="latched_trace",
+        policy_backend="mock",
+        episodes=8,
+        clear_ratio=0.5,
+        snr_levels=(0.50, 0.80, 0.95),
+        seed_start=3000,
+        calibrate_disjoint_seeds=(2980, 2987),
+        output_dir=tmp_path / "run_latched",
+    )
+
+    assert rep_a0["env_arm"] == ObservationArm.A0_TURN_SNAPSHOT.value
+    assert rep_a2["env_arm"] == ObservationArm.A2_RAW_MICRO_TRACE.value
+    assert not (tmp_path / "run_a0" / "positional_prior.json").exists()
+    assert not (tmp_path / "run_a2" / "positional_prior.json").exists()
+
+    ta_a0 = rep_a0["token_accounting"]
+    ta_a2 = rep_a2["token_accounting"]
+    ta_latch = rep_latch["token_accounting"]
+
+    for ta in (ta_a0, ta_a2, ta_latch):
+        assert ta["policy_prompt_tokens"] + ta["policy_completion_tokens"] == ta["policy_total_tokens"]
+        assert ta["combined_forward_tokens"] == ta["policy_total_tokens"] + ta["sensor_prefill_tokens"]
+
+    # Zero sensor prefill on controls; non-zero prefill on latched_trace
+    assert ta_a0["sensor_prefill_tokens"] == 0
+    assert ta_a2["sensor_prefill_tokens"] == 0
+    assert ta_latch["sensor_prefill_tokens"] > 0
+
+    # Raw A2 control must consume far more policy tokens than A0 or latched_trace
+    # (even though latched_trace takes extra probe/remediate steps to actually solve Foggy!)
+    assert ta_a2["policy_total_tokens"] > 2.0 * ta_a0["policy_total_tokens"]
+    assert ta_a2["policy_total_tokens"] > 1.5 * ta_latch["policy_total_tokens"]
+    a2_tok_per_step = ta_a2["policy_total_tokens"] / rep_a2["step_budgets"]["overall"]["total_steps"]
+    latch_tok_per_step = (
+        ta_latch["policy_total_tokens"] / rep_latch["step_budgets"]["overall"]["total_steps"]
+    )
+    assert a2_tok_per_step > 2.0 * latch_tok_per_step
+
+    # Markdown report prints Policy Tokens & Sensor Prefill Tokens side-by-side
+    md = format_stage2a_summary(rep_latch)
+    assert "Policy Tokens vs. Sensor Prefill Tokens" in md
+    assert "Combined Forward Tokens" in md
+
+    # Direct check of BaselinePolicyAgentBackend prompt formatting
+    gen = MockA4PolicyGenerator()
+    b_a0 = BaselinePolicyAgentBackend(generator=gen, arm=ObservationArm.A0_TURN_SNAPSHOT, mode="baseline_a0")
+    b_a2 = BaselinePolicyAgentBackend(generator=gen, arm=ObservationArm.A2_RAW_MICRO_TRACE, mode="baseline_a2")
+    with FogRepoEnv() as env:
+        obs_a0 = env.reset(seed=3000, regime=EpisodeRegime.CLEAR, arm=ObservationArm.A0_TURN_SNAPSHOT)
+        b_a0.select_action(obs_a0)
+        assert "[RAW_MICRO_TRACE]" not in b_a0.last_user_prompt
+        obs_a2 = env.reset(seed=3000, regime=EpisodeRegime.CLEAR, arm=ObservationArm.A2_RAW_MICRO_TRACE)
+        b_a2.select_action(obs_a2)
+        assert "[RAW_MICRO_TRACE]" in b_a2.last_user_prompt
+
+
 def test_colab_stage2a_notebook_safety_invariants() -> None:
     nb_path = Path(__file__).resolve().parents[1] / "notebooks" / "colab_exp2a_a4_latch.ipynb"
     assert nb_path.is_file()
@@ -634,7 +816,9 @@ def test_colab_stage2a_notebook_safety_invariants() -> None:
     assert "GITHUB_TOKEN" in all_source
     assert 'remote", "set-url", "origin", clean_url' in all_source
     assert "sha256sum" in all_source
-    assert "latched_trace" in all_source
-    assert "structured_latch" in all_source
+    for arm_name in ("baseline_a0", "baseline_a2", "latched_trace", "structured_latch"):
+        assert arm_name in all_source
+    assert "sensor_prefill_tokens" in all_source
+    assert "combined_forward_tokens" in all_source
     assert "Qwen/Qwen3-4B" in all_source
     assert "runtime.unassign()" in all_source

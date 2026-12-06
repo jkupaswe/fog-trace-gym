@@ -28,6 +28,7 @@ from fog_gym.contracts import (
     ActionCommand,
     ActionHorizon,
     AgentAction,
+    ObservationArm,
     ObservationView,
 )
 from fog_gym.runner.backends import (
@@ -35,6 +36,7 @@ from fog_gym.runner.backends import (
     DEFAULT_SYSTEM_PROMPT,
     _parse_action_response_with_status,
     format_history_turn_summary,
+    format_observation_prompt,
 )
 
 from a4_memory.latch import (
@@ -60,6 +62,39 @@ _SUB_TOKEN_RE = re.compile(r"\bsub=([A-Za-z0-9_-]+)")
 _PROBE_HISTORY_LINE_RE = re.compile(
     r"^- step=(\d+) tool=(\S+) exit=(-?\d+) summary=(.*)$"
 )
+_CLOSED_THINK_RE = re.compile(r"<think>.*?</think>", flags=re.DOTALL | re.IGNORECASE)
+
+
+def strip_think_blocks(raw_text: str) -> str:
+    """Remove closed `<think>...</think>` blocks from model output for parsing & history."""
+    return _CLOSED_THINK_RE.sub("", raw_text).strip()
+
+
+def parse_policy_action_text(
+    raw_text: str,
+    *,
+    available_commands: tuple[ActionCommand, ...],
+) -> tuple[AgentAction, bool, str | None]:
+    """Parse policy output into `AgentAction`, stripping `<think>...</think>` first.
+
+    Stripping closed `<think>` blocks prior to JSON extraction ensures any fenced or
+    inline JSON mentioned inside reasoning prose is ignored in favor of the final
+    action JSON emitted after `</think>`.
+    """
+    cleaned = strip_think_blocks(raw_text)
+    if cleaned:
+        action, parse_error, parse_reason = _parse_action_response_with_status(
+            cleaned,
+            available_commands=available_commands,
+        )
+        if not parse_error:
+            return action, False, None
+        return action, True, parse_reason
+
+    return _parse_action_response_with_status(
+        raw_text,
+        available_commands=available_commands,
+    )
 
 
 def load_shared_hf_model(
@@ -139,7 +174,7 @@ class HFPolicyGenerator(PolicyGenerator):
         model: Any | None = None,
         tokenizer: Any | None = None,
         temperature: float = 0.0,
-        max_new_tokens: int = 256,
+        max_new_tokens: int = 384,
         top_p: float = 1.0,
         enable_thinking: bool = False,
     ) -> None:
@@ -190,6 +225,44 @@ class HFPolicyGenerator(PolicyGenerator):
     def tokenizer(self) -> Any:
         return self._tokenizer
 
+    @property
+    def temperature(self) -> float:
+        return self._temperature
+
+    @property
+    def max_new_tokens(self) -> int:
+        return self._max_new_tokens
+
+    def _build_generate_kwargs(
+        self,
+        *,
+        input_ids: Any,
+        attention_mask: Any | None,
+    ) -> dict[str, Any]:
+        """Build deterministic or sampled `model.generate` kwargs cleanly overriding Qwen3 defaults."""
+        do_sample = self._temperature > 0.0
+        gen_kwargs: dict[str, Any] = {
+            "input_ids": input_ids,
+            "max_new_tokens": self._max_new_tokens,
+            "do_sample": do_sample,
+            "use_cache": True,
+            "pad_token_id": self._tokenizer.pad_token_id,
+        }
+        if attention_mask is not None:
+            gen_kwargs["attention_mask"] = attention_mask
+        if self._tokenizer.eos_token_id is not None:
+            gen_kwargs["eos_token_id"] = self._tokenizer.eos_token_id
+        if do_sample:
+            gen_kwargs["temperature"] = self._temperature
+            gen_kwargs["top_p"] = self._top_p
+        else:
+            # Explicitly clear sampling fields so model generation_config defaults
+            # (e.g., Qwen3's temperature=0.6, top_p=0.95, top_k=20) do not warn or interfere.
+            gen_kwargs["temperature"] = None
+            gen_kwargs["top_p"] = None
+            gen_kwargs["top_k"] = None
+        return gen_kwargs
+
     def _render_chat_prompt(self, messages: Sequence[Mapping[str, str]]) -> str:
         msg_list = [{"role": str(m["role"]), "content": str(m["content"])} for m in messages]
         apply_fn = getattr(self._tokenizer, "apply_chat_template", None)
@@ -227,20 +300,10 @@ class HFPolicyGenerator(PolicyGenerator):
             attention_mask = attention_mask.to(device)
 
         prompt_tokens = int(input_ids.shape[1])
-        gen_kwargs: dict[str, Any] = {
-            "input_ids": input_ids,
-            "max_new_tokens": self._max_new_tokens,
-            "do_sample": self._temperature > 0.0,
-            "use_cache": True,
-            "pad_token_id": self._tokenizer.pad_token_id,
-        }
-        if attention_mask is not None:
-            gen_kwargs["attention_mask"] = attention_mask
-        if self._tokenizer.eos_token_id is not None:
-            gen_kwargs["eos_token_id"] = self._tokenizer.eos_token_id
-        if self._temperature > 0.0:
-            gen_kwargs["temperature"] = self._temperature
-            gen_kwargs["top_p"] = self._top_p
+        gen_kwargs = self._build_generate_kwargs(
+            input_ids=input_ids,
+            attention_mask=attention_mask,
+        )
 
         with torch.inference_mode():
             output_ids = self._model.generate(**gen_kwargs)
@@ -251,7 +314,7 @@ class HFPolicyGenerator(PolicyGenerator):
         del output_ids, new_token_ids, input_ids, attention_mask, inputs
 
         finish_reason = "length" if completion_tokens >= self._max_new_tokens else "stop"
-        action, parse_error, parse_reason = _parse_action_response_with_status(
+        action, parse_error, parse_reason = parse_policy_action_text(
             raw_text,
             available_commands=available_commands,
         )
@@ -802,13 +865,14 @@ class A4LatchAgentBackend(AgentBackend):
             logprobs_summary=gen.action.logprobs_summary,
         )
 
-        # 5. Append compact turn history (omitting trace dumps to prevent quadratic blowup)
+        # 5. Append compact turn history (omitting trace dumps & think prose to prevent bloat)
         if self._max_history_turns > 0:
+            compact_assistant = strip_think_blocks(gen.raw_text) or action.to_json()
             self._history.append(
                 {"role": "user", "content": format_history_turn_summary(observation)}
             )
             self._history.append(
-                {"role": "assistant", "content": gen.raw_text.strip() or action.to_json()}
+                {"role": "assistant", "content": compact_assistant}
             )
             max_msgs = 2 * self._max_history_turns
             if len(self._history) > max_msgs:
@@ -832,6 +896,7 @@ class A4LatchAgentBackend(AgentBackend):
                 "newly_latched": len(newly_latched),
                 "max_step_lh": round(float(max_step_lh), 6),
                 "episode_tokens": int(batch.episode_tokens),
+                "prefill_tokens": int(batch.episode_tokens),
                 "seq_truncated": bool(batch.seq_truncated),
                 "truncated_lines": int(batch.truncated_lines),
                 "step_truncated": step_truncated,
@@ -849,11 +914,163 @@ class A4LatchAgentBackend(AgentBackend):
         return action
 
 
+class BaselinePolicyAgentBackend(AgentBackend):
+    """Thin same-model control backend (`baseline_a0` / `baseline_a2`) with zero sensor.
+
+    Uses the exact same `PolicyGenerator`, `DEFAULT_SYSTEM_PROMPT`, and compact
+    `format_history_turn_summary` multi-turn history as `A4LatchAgentBackend`, while
+    passing standard `format_observation_prompt(observation)` verbatim with no surprise
+    sensor and no working-memory latch.
+    """
+
+    def __init__(
+        self,
+        *,
+        generator: PolicyGenerator,
+        arm: ObservationArm,
+        mode: str,
+        system_prompt: str = DEFAULT_SYSTEM_PROMPT,
+        max_history_turns: int = 12,
+        name: str | None = None,
+    ) -> None:
+        if arm not in (ObservationArm.A0_TURN_SNAPSHOT, ObservationArm.A2_RAW_MICRO_TRACE):
+            raise ValueError(
+                f"BaselinePolicyAgentBackend supports A0 or A2 only, got {arm.value!r}"
+            )
+        if mode not in ("baseline_a0", "baseline_a2"):
+            raise ValueError(
+                f"BaselinePolicyAgentBackend mode must be 'baseline_a0' or 'baseline_a2', got {mode!r}"
+            )
+        if max_history_turns < 0:
+            raise ValueError(f"max_history_turns must be >= 0, got {max_history_turns}")
+
+        self._generator = generator
+        self._arm = arm
+        self._mode = mode
+        self._system_prompt = system_prompt
+        self._max_history_turns = int(max_history_turns)
+        self._name = (
+            name.strip()
+            if isinstance(name, str) and name.strip()
+            else f"{self._mode}:{self._generator.model_name}"
+        )
+        self._history: list[dict[str, str]] = []
+        self._started: bool = False
+        self._last_step_metadata: dict[str, Any] | None = None
+        self._last_user_prompt: str = ""
+
+    @property
+    def name(self) -> str:
+        return self._name
+
+    @property
+    def mode(self) -> str:
+        return self._mode
+
+    @property
+    def arm(self) -> ObservationArm:
+        return self._arm
+
+    @property
+    def generator(self) -> PolicyGenerator:
+        return self._generator
+
+    @property
+    def history(self) -> tuple[dict[str, str], ...]:
+        return tuple(dict(m) for m in self._history)
+
+    @property
+    def last_user_prompt(self) -> str:
+        return self._last_user_prompt
+
+    def reset(self) -> None:
+        self._generator.reset()
+        self._history = []
+        self._started = False
+        self._last_step_metadata = None
+        self._last_user_prompt = ""
+
+    def get_last_step_metadata(self) -> dict[str, Any] | None:
+        if self._last_step_metadata is None:
+            return None
+        return dict(self._last_step_metadata)
+
+    def select_action(self, observation: ObservationView) -> AgentAction:
+        if observation.step_index == 0 and observation.last_command is None and self._started:
+            self.reset()
+        self._started = True
+
+        user_prompt = format_observation_prompt(observation)
+        self._last_user_prompt = user_prompt
+
+        messages: list[dict[str, str]] = [
+            {"role": "system", "content": self._system_prompt},
+            *self._history,
+            {"role": "user", "content": user_prompt},
+        ]
+
+        gen = self._generator.generate(
+            messages=messages,
+            available_commands=observation.available_commands,
+        )
+        action = AgentAction(
+            command=gen.action.command,
+            horizon=gen.action.horizon,
+            args=gen.action.args,
+            rationale=gen.action.rationale,
+            estimated_tokens=max(0, int(gen.total_tokens)),
+            surprise_score=None,
+            logprobs_summary=gen.action.logprobs_summary,
+        )
+
+        if self._max_history_turns > 0:
+            compact_assistant = strip_think_blocks(gen.raw_text) or action.to_json()
+            self._history.append(
+                {"role": "user", "content": format_history_turn_summary(observation)}
+            )
+            self._history.append(
+                {"role": "assistant", "content": compact_assistant}
+            )
+            max_msgs = 2 * self._max_history_turns
+            if len(self._history) > max_msgs:
+                self._history = self._history[-max_msgs:]
+
+        self._last_step_metadata = {
+            "provider": gen.provider,
+            "a4_mode": self._mode,
+            "finish_reason": gen.finish_reason,
+            "parse_error": gen.parse_error,
+            "parse_error_reason": gen.parse_error_reason,
+            "logprobs_available": action.logprobs_summary is not None,
+            "usage": {
+                "prompt_tokens": int(gen.prompt_tokens),
+                "completion_tokens": int(gen.completion_tokens),
+                "total_tokens": int(gen.total_tokens),
+            },
+            "sensor": {
+                "new_lines": 0,
+                "newly_latched": 0,
+                "max_step_lh": 0.0,
+                "episode_tokens": 0,
+                "prefill_tokens": 0,
+                "seq_truncated": False,
+                "truncated_lines": 0,
+                "step_truncated": False,
+                "threshold": None,
+            },
+            "latch": None,
+        }
+        return action
+
+
 __all__ = [
     "A4LatchAgentBackend",
+    "BaselinePolicyAgentBackend",
     "HFPolicyGenerator",
     "MockA4PolicyGenerator",
     "PolicyGenerationResult",
     "PolicyGenerator",
     "load_shared_hf_model",
+    "parse_policy_action_text",
+    "strip_think_blocks",
 ]

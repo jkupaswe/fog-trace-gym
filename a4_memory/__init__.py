@@ -10,11 +10,14 @@ from __future__ import annotations
 
 from a4_memory.backend import (
     A4LatchAgentBackend,
+    BaselinePolicyAgentBackend,
     HFPolicyGenerator,
     MockA4PolicyGenerator,
     PolicyGenerationResult,
     PolicyGenerator,
     load_shared_hf_model,
+    parse_policy_action_text,
+    strip_think_blocks,
 )
 from a4_memory.latch import (
     A4Mode,
@@ -47,6 +50,7 @@ from a4_memory.sensor import (
 __all__ = [
     "A4LatchAgentBackend",
     "A4Mode",
+    "BaselinePolicyAgentBackend",
     "HFOnlineTraceScorer",
     "HFPolicyGenerator",
     "LatchedEvent",
@@ -72,6 +76,8 @@ __all__ = [
     "load_shared_hf_model",
     "load_unlabeled_nll_streams_from_jsonl",
     "normalize_trace_fingerprint",
+    "parse_policy_action_text",
+    "strip_think_blocks",
     "summarize_probe_response",
     "validate_a4_mode",
 ]
