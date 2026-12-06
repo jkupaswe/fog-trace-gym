@@ -18,3 +18,5 @@ runs/smoke_*
 runs/verify_*
 runs/probe_*
 runs/colab_*
+runs/stage2a_*
+runs/a4_*
