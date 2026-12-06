@@ -24,6 +24,11 @@ Usage (Local CPU mock smoke test, zero GPU / HF dependencies):
     python3 scripts/colab_trace_surprise.py \
         --backend mock --episodes 40 --clear-ratio 0.5 --snr 0.50,0.80,0.95 --seed-start 3000 \
         --output-dir runs/colab_exp1_mock
+
+Usage (Offline CPU replay from cached GPU `scored_lines.jsonl`):
+    python3 scripts/colab_trace_surprise.py \
+        --backend jsonl --scored-jsonl runs/colab_exp1_qwen3_4b/scored_lines.jsonl \
+        --compare-output-entropy-jsonl runs/base40_qwen4_a2/trajectories.jsonl
 """
 
 from __future__ import annotations
@@ -58,6 +63,7 @@ from fog_gym.contracts import (
     TraceEvent,
 )
 from fog_gym.env import FogRepoEnv
+from fog_gym.runner.backends import format_observation_prompt
 from fog_gym.runner.harness import build_balanced_schedule
 from fog_gym.telemetry.views import format_daemon_log_line
 
@@ -108,6 +114,24 @@ class ScoredLine:
     max_nll: float
     num_tokens: int
     truncated: bool = False
+    token_nlls: tuple[float, ...] = ()
+
+
+@dataclass(frozen=True)
+class ScoredEpisode:
+    """Complete scored episode payload shared across `hf`, `mock`, and `jsonl` backends."""
+
+    seed: int
+    regime: str
+    archetype: str
+    snr_noise_ratio: float
+    backend: str
+    model: str
+    max_seq_len: int
+    seq_truncated: bool
+    episode_chars: int
+    episode_tokens: int
+    lines: tuple[ScoredLine, ...]
 
 
 def _is_distractor_event(event: TraceEvent) -> bool:
@@ -129,9 +153,10 @@ def _is_distractor_event(event: TraceEvent) -> bool:
 def generate_episode_trace_rollout(config: EpisodeConfig) -> EpisodeTraceRollout:
     """Deterministically roll out `stage_release -> inspect_status` on `FogRepoEnv(arm=A2)`.
 
-    This fires both reset-time fog (`config_precedence_inversion`,
-    `misleading_truncated_error`) and mid-episode fog (`lock_expiration_silent_fail`,
-    `concurrent_worker_mutation`) identically across local CPU and Colab GPU.
+    Prepends the Step-0 `[TASK]` specification ahead of `[RAW_MICRO_TRACE]` so prompt-side
+    token NLLs are conditioned on the requested release target (`service`, `target_version`,
+    `target_profile`, `target_checksum`, `instructions`), while keeping every
+    `TraceLineSample`'s `(char_start, char_end)` strictly aligned to `[RAW_MICRO_TRACE]` lines.
     """
     a2_cfg = EpisodeConfig(
         seed=config.seed,
@@ -145,7 +170,9 @@ def generate_episode_trace_rollout(config: EpisodeConfig) -> EpisodeTraceRollout
         lock_ttl_ticks=config.lock_ttl_ticks,
     )
     with FogRepoEnv() as env:
-        obs = env.reset(config=a2_cfg)
+        obs0 = env.reset(config=a2_cfg)
+        task_block = format_observation_prompt(obs0).split("\n\n", 1)[0].rstrip()
+        obs = obs0
         for cmd in (ActionCommand.STAGE_RELEASE, ActionCommand.INSPECT_STATUS):
             if obs.done:
                 break
@@ -159,8 +186,9 @@ def generate_episode_trace_rollout(config: EpisodeConfig) -> EpisodeTraceRollout
         for d in step_dict.get("emitted_events", ()):
             events.append(TraceEvent.from_dict(d))
 
-    parts: list[str] = [_TRACE_HEADER]
-    cursor = len(_TRACE_HEADER)
+    prefix = f"{task_block}\n\n{_TRACE_HEADER}"
+    parts: list[str] = [prefix]
+    cursor = len(prefix)
     samples: list[TraceLineSample] = []
     for idx, evt in enumerate(events):
         line_text = format_daemon_log_line(evt)
@@ -202,7 +230,7 @@ def align_token_nlls_to_line_spans(
     line_spans: Sequence[tuple[int, int]],
     *,
     seq_truncated: bool = False,
-) -> list[tuple[float, float, int, bool]]:
+) -> list[tuple[float, float, int, bool, tuple[float, ...]]]:
     """Align autoregressive per-token NLLs back to exact line character spans.
 
     Args:
@@ -221,7 +249,8 @@ def align_token_nlls_to_line_spans(
             silently scoring a half-clipped prefix.
 
     Returns:
-        List of `(mean_nll, max_nll, num_tokens, truncated)` tuples matching `line_spans`.
+        List of `(mean_nll, max_nll, num_tokens, truncated, token_nlls)` tuples
+        matching `line_spans`.
     """
     n_offsets = len(offset_mapping)
     if len(token_nlls) == max(0, n_offsets - 1) and n_offsets > 0:
@@ -246,13 +275,13 @@ def align_token_nlls_to_line_spans(
     aligned_pairs.sort(key=lambda item: (item[0], item[1]))
     max_covered_char = max((e for _, e in offset_mapping if e > 0), default=0)
 
-    results: list[tuple[float, float, int, bool]] = []
+    results: list[tuple[float, float, int, bool, tuple[float, ...]]] = []
     n_tok = len(aligned_pairs)
     tok_ptr = 0
     for l_start, l_end in line_spans:
         # If sequence was truncated mid-line (or before this line), do not score a partial clip
         if seq_truncated and l_end > max_covered_char:
-            results.append((0.0, 0.0, 0, True))
+            results.append((0.0, 0.0, 0, True, ()))
             continue
 
         # Advance pointer past tokens strictly preceding this line
@@ -265,9 +294,9 @@ def align_token_nlls_to_line_spans(
                 vals.append(aligned_pairs[scan][2])
             scan += 1
         if vals:
-            results.append((sum(vals) / len(vals), max(vals), len(vals), False))
+            results.append((sum(vals) / len(vals), max(vals), len(vals), False, tuple(vals)))
         else:
-            results.append((0.0, 0.0, 0, True))
+            results.append((0.0, 0.0, 0, True, ()))
     return results
 
 
@@ -277,7 +306,7 @@ class MockTraceNLLScorer:
     def __init__(self, *, max_seq_len: int = 8192) -> None:
         self._max_seq_len = int(max_seq_len)
 
-    def score_episode(self, rollout: EpisodeTraceRollout) -> list[ScoredLine]:
+    def score_episode_with_meta(self, rollout: EpisodeTraceRollout) -> ScoredEpisode:
         full_text = rollout.full_text
         # Build realistic non-empty token spans across the exact full_text string
         full_offsets: list[tuple[int, int]] = [
@@ -286,10 +315,30 @@ class MockTraceNLLScorer:
         seq_truncated = len(full_offsets) > self._max_seq_len
         offset_mapping = full_offsets[: self._max_seq_len]
         if len(offset_mapping) < 2:
-            return [
-                ScoredLine(sample=ln, mean_nll=0.0, max_nll=0.0, num_tokens=0, truncated=True)
+            empty_lines = tuple(
+                ScoredLine(
+                    sample=ln,
+                    mean_nll=0.0,
+                    max_nll=0.0,
+                    num_tokens=0,
+                    truncated=True,
+                    token_nlls=(),
+                )
                 for ln in rollout.lines
-            ]
+            )
+            return ScoredEpisode(
+                seed=rollout.config.seed,
+                regime=rollout.config.regime.value,
+                archetype=rollout.config.archetype.value,
+                snr_noise_ratio=rollout.config.snr_noise_ratio,
+                backend="mock",
+                model="mock-cpu",
+                max_seq_len=self._max_seq_len,
+                seq_truncated=True,
+                episode_chars=len(full_text),
+                episode_tokens=len(offset_mapping),
+                lines=empty_lines,
+            )
 
         # Precompute line index lookup per token for deterministic synthetic token NLLs
         line_spans = [(ln.char_start, ln.char_end) for ln in rollout.lines]
@@ -342,16 +391,33 @@ class MockTraceNLLScorer:
             line_spans,
             seq_truncated=seq_truncated,
         )
-        return [
+        scored_lines = tuple(
             ScoredLine(
                 sample=ln,
                 mean_nll=mean_nll,
                 max_nll=max_nll,
                 num_tokens=n_tok,
                 truncated=trunc,
+                token_nlls=line_toks,
             )
-            for ln, (mean_nll, max_nll, n_tok, trunc) in zip(rollout.lines, aligned)
-        ]
+            for ln, (mean_nll, max_nll, n_tok, trunc, line_toks) in zip(rollout.lines, aligned)
+        )
+        return ScoredEpisode(
+            seed=rollout.config.seed,
+            regime=rollout.config.regime.value,
+            archetype=rollout.config.archetype.value,
+            snr_noise_ratio=rollout.config.snr_noise_ratio,
+            backend="mock",
+            model="mock-cpu",
+            max_seq_len=self._max_seq_len,
+            seq_truncated=seq_truncated,
+            episode_chars=len(full_text),
+            episode_tokens=len(offset_mapping),
+            lines=scored_lines,
+        )
+
+    def score_episode(self, rollout: EpisodeTraceRollout) -> list[ScoredLine]:
+        return list(self.score_episode_with_meta(rollout).lines)
 
 
 class HFTraceNLLScorer:
@@ -380,7 +446,7 @@ class HFTraceNLLScorer:
         )
         self._model.eval()
 
-    def score_episode(self, rollout: EpisodeTraceRollout) -> list[ScoredLine]:  # pragma: no cover
+    def score_episode_with_meta(self, rollout: EpisodeTraceRollout) -> ScoredEpisode:  # pragma: no cover
         torch = self._torch
         enc = self._tokenizer(
             rollout.full_text,
@@ -440,16 +506,33 @@ class HFTraceNLLScorer:
             line_spans,
             seq_truncated=seq_truncated,
         )
-        return [
+        scored_lines = tuple(
             ScoredLine(
                 sample=ln,
                 mean_nll=mean_nll,
                 max_nll=max_nll,
                 num_tokens=n_tok,
                 truncated=trunc,
+                token_nlls=line_toks,
             )
-            for ln, (mean_nll, max_nll, n_tok, trunc) in zip(rollout.lines, aligned)
-        ]
+            for ln, (mean_nll, max_nll, n_tok, trunc, line_toks) in zip(rollout.lines, aligned)
+        )
+        return ScoredEpisode(
+            seed=rollout.config.seed,
+            regime=rollout.config.regime.value,
+            archetype=rollout.config.archetype.value,
+            snr_noise_ratio=rollout.config.snr_noise_ratio,
+            backend="hf",
+            model=self._model_id,
+            max_seq_len=self._max_seq_len,
+            seq_truncated=seq_truncated,
+            episode_chars=len(rollout.full_text),
+            episode_tokens=len(offset_mapping),
+            lines=scored_lines,
+        )
+
+    def score_episode(self, rollout: EpisodeTraceRollout) -> list[ScoredLine]:  # pragma: no cover
+        return list(self.score_episode_with_meta(rollout).lines)
 
 
 def _median(sorted_vals: Sequence[float]) -> float:
@@ -713,25 +796,137 @@ def evaluate_output_entropy_baseline(
     }
 
 
+def serialize_scored_episode(ep: ScoredEpisode) -> dict[str, Any]:
+    """Serialize one `ScoredEpisode` into a JSON-compatible record for `scored_lines.jsonl`."""
+    return {
+        "seed": int(ep.seed),
+        "regime": str(ep.regime),
+        "archetype": str(ep.archetype),
+        "snr_noise_ratio": float(ep.snr_noise_ratio),
+        "backend": str(ep.backend),
+        "model": str(ep.model),
+        "max_seq_len": int(ep.max_seq_len),
+        "seq_truncated": bool(ep.seq_truncated),
+        "episode_chars": int(ep.episode_chars),
+        "episode_tokens": int(ep.episode_tokens),
+        "lines": [
+            {
+                "step_index": int(sl.sample.step_index),
+                "subsystem": str(sl.sample.subsystem),
+                "kind": str(sl.sample.kind),
+                "is_causal": bool(sl.sample.is_causal),
+                "is_distractor": bool(sl.sample.is_distractor),
+                "text": str(sl.sample.text),
+                "mean_nll": float(sl.mean_nll),
+                "max_nll": float(sl.max_nll),
+                "num_tokens": int(sl.num_tokens),
+                "truncated": bool(sl.truncated),
+                "token_nlls": [round(float(v), 4) for v in sl.token_nlls],
+            }
+            for sl in ep.lines
+        ],
+    }
+
+
+def load_scored_episodes_jsonl(jsonl_path: Path) -> list[ScoredEpisode]:
+    """Load cached `ScoredEpisode` records from `<output-dir>/scored_lines.jsonl`."""
+    episodes: list[ScoredEpisode] = []
+    with jsonl_path.open("r", encoding="utf-8") as fp:
+        for raw_line in fp:
+            stripped = raw_line.strip()
+            if not stripped:
+                continue
+            rec = json.loads(stripped)
+            seed = int(rec["seed"])
+            regime = str(rec["regime"])
+            archetype = str(rec["archetype"])
+            snr = float(rec["snr_noise_ratio"])
+            lines: list[ScoredLine] = []
+            for seq_idx, ln in enumerate(rec.get("lines", ()), start=1):
+                sample = TraceLineSample(
+                    episode_seed=seed,
+                    regime=regime,
+                    archetype=archetype,
+                    snr=snr,
+                    step_index=int(ln["step_index"]),
+                    seq=seq_idx,
+                    subsystem=str(ln["subsystem"]),
+                    kind=str(ln["kind"]),
+                    is_causal=bool(ln["is_causal"]),
+                    is_distractor=bool(ln["is_distractor"]),
+                    text=str(ln["text"]),
+                    char_start=0,
+                    char_end=len(str(ln["text"])),
+                )
+                lines.append(
+                    ScoredLine(
+                        sample=sample,
+                        mean_nll=float(ln["mean_nll"]),
+                        max_nll=float(ln["max_nll"]),
+                        num_tokens=int(ln["num_tokens"]),
+                        truncated=bool(ln["truncated"]),
+                        token_nlls=tuple(float(v) for v in ln.get("token_nlls", ())),
+                    )
+                )
+            episodes.append(
+                ScoredEpisode(
+                    seed=seed,
+                    regime=regime,
+                    archetype=archetype,
+                    snr_noise_ratio=snr,
+                    backend=str(rec.get("backend", "unknown")),
+                    model=str(rec.get("model", "unknown")),
+                    max_seq_len=int(rec.get("max_seq_len", 0)),
+                    seq_truncated=bool(rec.get("seq_truncated", False)),
+                    episode_chars=int(rec.get("episode_chars", 0)),
+                    episode_tokens=int(rec.get("episode_tokens", 0)),
+                    lines=tuple(lines),
+                )
+            )
+    if not episodes:
+        raise ValueError(f"No episodes found in {jsonl_path}")
+    return episodes
+
+
 def run_trace_surprise_experiment(
     *,
-    configs: Sequence[EpisodeConfig],
+    configs: Sequence[EpisodeConfig] = (),
     backend: str = "mock",
     model_id: str = "Qwen/Qwen3-4B",
     max_seq_len: int = 8192,
+    scored_jsonl: Path | None = None,
     compare_output_entropy_jsonl: Path | None = None,
     output_dir: Path | None = None,
 ) -> dict[str, Any]:
     """Run prompt-side trace surprise evaluation across all 4 gate scorers."""
     t0 = time.perf_counter()
-    if backend == "mock":
+    scored_episodes: list[ScoredEpisode] = []
+
+    if backend == "jsonl":
+        if scored_jsonl is None:
+            raise ValueError("`scored_jsonl` must be provided when backend='jsonl'")
+        scored_episodes = load_scored_episodes_jsonl(scored_jsonl)
+        model_label = scored_episodes[0].model
+        effective_max_seq_len = scored_episodes[0].max_seq_len
+        source_backend = scored_episodes[0].backend
+    elif backend == "mock":
         scorer: Any = MockTraceNLLScorer(max_seq_len=max_seq_len)
         model_label = "mock-cpu"
+        effective_max_seq_len = int(max_seq_len)
+        source_backend = "mock"
+        for cfg in configs:
+            rollout = generate_episode_trace_rollout(cfg)
+            scored_episodes.append(scorer.score_episode_with_meta(rollout))
     elif backend == "hf":
         scorer = HFTraceNLLScorer(model_id=model_id, max_seq_len=max_seq_len)
         model_label = model_id
+        effective_max_seq_len = int(max_seq_len)
+        source_backend = "hf"
+        for cfg in configs:
+            rollout = generate_episode_trace_rollout(cfg)
+            scored_episodes.append(scorer.score_episode_with_meta(rollout))
     else:
-        raise ValueError(f"Unsupported backend {backend!r}; expected 'hf' or 'mock'")
+        raise ValueError(f"Unsupported backend {backend!r}; expected 'hf', 'mock', or 'jsonl'")
 
     gate_names = (
         "static_mean_nll",
@@ -752,41 +947,40 @@ def run_trace_surprise_experiment(
     max_episode_chars = 0
     max_episode_tokens = 0
 
-    for cfg in configs:
-        rollout = generate_episode_trace_rollout(cfg)
-        scored_lines = scorer.score_episode(rollout)
+    for ep in scored_episodes:
+        scored_lines = ep.lines
         gate_line_scores = compute_gate_scores_for_episode(scored_lines)
 
         ep_trunc = sum(1 for sl in scored_lines if sl.truncated)
         ep_trunc_causal = sum(1 for sl in scored_lines if sl.truncated and sl.sample.is_causal)
-        if ep_trunc > 0:
+        if ep.seq_truncated or ep_trunc > 0:
             truncated_episodes += 1
         truncated_lines += ep_trunc
         truncated_causal_lines += ep_trunc_causal
         total_lines += len(scored_lines)
-        max_episode_chars = max(max_episode_chars, len(rollout.full_text))
-        max_episode_tokens = max(max_episode_tokens, sum(sl.num_tokens for sl in scored_lines))
+        max_episode_chars = max(max_episode_chars, ep.episode_chars)
+        max_episode_tokens = max(max_episode_tokens, ep.episode_tokens)
 
         for sl in scored_lines:
             event_labels.append(sl.sample.is_causal)
             event_distractor_flags.append(sl.sample.is_distractor)
-            event_snrs.append(cfg.snr_noise_ratio)
+            event_snrs.append(ep.snr_noise_ratio)
 
         for g in gate_names:
             g_scores = gate_line_scores[g]
             event_scores[g].extend(g_scores)
             ep_records_by_gate[g].append(
                 {
-                    "seed": cfg.seed,
-                    "is_foggy": cfg.regime == EpisodeRegime.FOGGY,
-                    "archetype": cfg.archetype.value,
-                    "snr": cfg.snr_noise_ratio,
+                    "seed": ep.seed,
+                    "is_foggy": ep.regime == EpisodeRegime.FOGGY.value,
+                    "archetype": ep.archetype,
+                    "snr": ep.snr_noise_ratio,
                     "score": max(g_scores) if g_scores else 0.0,
                 }
             )
 
     # Compute overall, causal-vs-distractor, per-archetype, and per-SNR metrics per gate
-    unique_snrs = sorted({cfg.snr_noise_ratio for cfg in configs})
+    unique_snrs = sorted({ep.snr_noise_ratio for ep in scored_episodes})
     gates_report: dict[str, Any] = {}
     for g in gate_names:
         ev_roc = compute_roc_auc(event_labels, event_scores[g])
@@ -832,11 +1026,12 @@ def run_trace_surprise_experiment(
 
     report: dict[str, Any] = {
         "backend": backend,
+        "source_backend": source_backend,
         "model": model_label,
-        "max_seq_len": int(max_seq_len),
-        "num_episodes": len(configs),
-        "num_clear": sum(1 for c in configs if c.regime == EpisodeRegime.CLEAR),
-        "num_foggy": sum(1 for c in configs if c.regime == EpisodeRegime.FOGGY),
+        "max_seq_len": effective_max_seq_len,
+        "num_episodes": len(scored_episodes),
+        "num_clear": sum(1 for ep in scored_episodes if ep.regime == EpisodeRegime.CLEAR.value),
+        "num_foggy": sum(1 for ep in scored_episodes if ep.regime == EpisodeRegime.FOGGY.value),
         "total_trace_lines": total_lines,
         "total_causal_lines": sum(1 for y in event_labels if y),
         "total_distractor_lines": sum(1 for d in event_distractor_flags if d),
@@ -848,9 +1043,11 @@ def run_trace_surprise_experiment(
         "elapsed_seconds": max(0.0, time.perf_counter() - t0),
         "gates": gates_report,
     }
+    if backend == "jsonl" and scored_jsonl is not None:
+        report["source_scored_jsonl"] = str(scored_jsonl)
 
     if compare_output_entropy_jsonl is not None:
-        seed_set = {c.seed for c in configs}
+        seed_set = {ep.seed for ep in scored_episodes}
         report["output_entropy_comparison"] = evaluate_output_entropy_baseline(
             compare_output_entropy_jsonl,
             allowed_seeds=seed_set,
@@ -858,6 +1055,12 @@ def run_trace_surprise_experiment(
 
     if output_dir is not None:
         output_dir.mkdir(parents=True, exist_ok=True)
+        if backend in ("hf", "mock"):
+            scored_file = output_dir / "scored_lines.jsonl"
+            with scored_file.open("w", encoding="utf-8") as fp:
+                for ep in scored_episodes:
+                    fp.write(json.dumps(serialize_scored_episode(ep), sort_keys=True) + "\n")
+            report["scored_lines_path"] = str(scored_file)
         out_file = output_dir / "surprise_report.json"
         out_file.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
         report["report_path"] = str(out_file)
@@ -929,8 +1132,9 @@ def build_arg_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description="Colab Experiment 1: Prompt-side incoming trace surprise evaluation.",
     )
-    parser.add_argument("--backend", choices=("hf", "mock"), default="hf")
+    parser.add_argument("--backend", choices=("hf", "mock", "jsonl"), default="hf")
     parser.add_argument("--model", type=str, default="Qwen/Qwen3-4B")
+    parser.add_argument("--scored-jsonl", type=Path, default=None)
     parser.add_argument("--episodes", type=int, default=40)
     parser.add_argument("--clear-ratio", type=float, default=0.5)
     parser.add_argument("--snr", type=_parse_snr_levels, default=(0.50, 0.80, 0.95))
@@ -943,20 +1147,27 @@ def build_arg_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    args = build_arg_parser().parse_args(argv)
-    configs = build_balanced_schedule(
-        num_episodes=args.episodes,
-        clear_ratio=args.clear_ratio,
-        snr_levels=args.snr,
-        arm=ObservationArm.A2_RAW_MICRO_TRACE,
-        seed_start=args.seed_start,
-        max_steps=args.max_steps,
-    )
+    parser = build_arg_parser()
+    args = parser.parse_args(argv)
+    if args.backend == "jsonl":
+        if args.scored_jsonl is None:
+            parser.error("--scored-jsonl is required when --backend jsonl")
+        configs: tuple[EpisodeConfig, ...] = ()
+    else:
+        configs = build_balanced_schedule(
+            num_episodes=args.episodes,
+            clear_ratio=args.clear_ratio,
+            snr_levels=args.snr,
+            arm=ObservationArm.A2_RAW_MICRO_TRACE,
+            seed_start=args.seed_start,
+            max_steps=args.max_steps,
+        )
     report = run_trace_surprise_experiment(
         configs=configs,
         backend=args.backend,
         model_id=args.model,
         max_seq_len=args.max_seq_len,
+        scored_jsonl=args.scored_jsonl,
         compare_output_entropy_jsonl=args.compare_output_entropy_jsonl,
         output_dir=args.output_dir,
     )
