@@ -8,10 +8,10 @@ side-by-side:
 
 1. `static_mean_nll`      — raw per-line mean token NLL
 2. `static_max_nll`       — raw per-line peak token NLL
-3. `naive_1step_delta`    — unnormalized step-to-step jump in peak line NLL
-4. `lhopital_diff_ratio`  — preconditioned EMA-smoothed differential ratio
-                            `(line_nll - rolling_ema_sub) / (rolling_mad_sub + eps)`
-                            gated by unsupervised subsystem rarity/persistence
+3. `naive_1step_delta`    — unnormalized 1-line jump in peak line NLL
+4. `lhopital_diff_ratio`  — strictly causal regularized EMA differential ratio
+                            `max(0, mean_nll - causal_ema) / sqrt(causal_mad^2 + eps^2)`
+                            computed exclusively from prior line-level NLLs
 
 Usage (Colab GPU):
     python3 scripts/colab_trace_surprise.py \
@@ -29,7 +29,6 @@ Usage (Local CPU mock smoke test, zero GPU / HF dependencies):
 from __future__ import annotations
 
 import argparse
-from collections import defaultdict
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 import gc
@@ -201,6 +200,8 @@ def align_token_nlls_to_line_spans(
     token_nlls: Sequence[float],
     offset_mapping: Sequence[tuple[int, int]],
     line_spans: Sequence[tuple[int, int]],
+    *,
+    seq_truncated: bool = False,
 ) -> list[tuple[float, float, int, bool]]:
     """Align autoregressive per-token NLLs back to exact line character spans.
 
@@ -211,8 +212,13 @@ def align_token_nlls_to_line_spans(
             corresponds directly to `offset_mapping[j]` (with `j == 0` ignored if NaN).
         offset_mapping: Length `L` sequence of `(char_start, char_end)` spans for
             every token produced by the tokenizer (`return_offsets_mapping=True`).
+            Special tokens (BOS/EOS/PAD) with `(0, 0)` or `t_end <= t_start` are ignored.
         line_spans: Sequence of `(line_start, line_end)` character offsets in the
             exact string tokenized.
+        seq_truncated: When `True`, indicates the tokenizer truncated the input
+            before the end of the text; any line whose `line_end` extends past the
+            last covered character offset is marked `truncated=True` rather than
+            silently scoring a half-clipped prefix.
 
     Returns:
         List of `(mean_nll, max_nll, num_tokens, truncated)` tuples matching `line_spans`.
@@ -236,10 +242,19 @@ def align_token_nlls_to_line_spans(
             f"len(offset_mapping)={len(offset_mapping)}"
         )
 
+    # Ensure monotonic char-start ordering even if a tokenizer emits special/reordered offsets
+    aligned_pairs.sort(key=lambda item: (item[0], item[1]))
+    max_covered_char = max((e for _, e in offset_mapping if e > 0), default=0)
+
     results: list[tuple[float, float, int, bool]] = []
     n_tok = len(aligned_pairs)
     tok_ptr = 0
     for l_start, l_end in line_spans:
+        # If sequence was truncated mid-line (or before this line), do not score a partial clip
+        if seq_truncated and l_end > max_covered_char:
+            results.append((0.0, 0.0, 0, True))
+            continue
+
         # Advance pointer past tokens strictly preceding this line
         while tok_ptr < n_tok and aligned_pairs[tok_ptr][1] <= l_start:
             tok_ptr += 1
@@ -259,12 +274,17 @@ def align_token_nlls_to_line_spans(
 class MockTraceNLLScorer:
     """Fast deterministic CPU token-NLL simulator exercising the exact alignment pipeline."""
 
+    def __init__(self, *, max_seq_len: int = 8192) -> None:
+        self._max_seq_len = int(max_seq_len)
+
     def score_episode(self, rollout: EpisodeTraceRollout) -> list[ScoredLine]:
         full_text = rollout.full_text
         # Build realistic non-empty token spans across the exact full_text string
-        offset_mapping: list[tuple[int, int]] = [
+        full_offsets: list[tuple[int, int]] = [
             (m.start(), m.end()) for m in _TOKEN_SPAN_RE.finditer(full_text)
         ]
+        seq_truncated = len(full_offsets) > self._max_seq_len
+        offset_mapping = full_offsets[: self._max_seq_len]
         if len(offset_mapping) < 2:
             return [
                 ScoredLine(sample=ln, mean_nll=0.0, max_nll=0.0, num_tokens=0, truncated=True)
@@ -316,7 +336,12 @@ class MockTraceNLLScorer:
                     base += rng.uniform(0.5, 1.1)
                 token_nlls.append(round(base, 4))
 
-        aligned = align_token_nlls_to_line_spans(token_nlls, offset_mapping, line_spans)
+        aligned = align_token_nlls_to_line_spans(
+            token_nlls,
+            offset_mapping,
+            line_spans,
+            seq_truncated=seq_truncated,
+        )
         return [
             ScoredLine(
                 sample=ln,
@@ -332,7 +357,7 @@ class MockTraceNLLScorer:
 class HFTraceNLLScorer:
     """HuggingFace single-forward-pass prompt-side token NLL scorer (Colab GPU ready)."""
 
-    def __init__(self, model_id: str, *, max_seq_len: int = 8192) -> None:
+    def __init__(self, model_id: str, *, max_seq_len: int = 8192, nll_chunk_size: int = 512) -> None:
         try:
             import torch
             from transformers import AutoModelForCausalLM, AutoTokenizer
@@ -345,6 +370,7 @@ class HFTraceNLLScorer:
         self._torch = torch
         self._model_id = model_id
         self._max_seq_len = int(max_seq_len)
+        self._nll_chunk_size = max(1, int(nll_chunk_size))
         self._tokenizer = AutoTokenizer.from_pretrained(model_id, use_fast=True)
         dtype = torch.bfloat16 if torch.cuda.is_available() else torch.float32
         self._model = AutoModelForCausalLM.from_pretrained(
@@ -366,6 +392,8 @@ class HFTraceNLLScorer:
         )
         offsets_raw = enc.pop("offset_mapping")[0].tolist()
         offset_mapping = [(int(s), int(e)) for s, e in offsets_raw]
+        max_covered_char = max((e for _, e in offset_mapping if e > 0), default=0)
+        seq_truncated = max_covered_char < len(rollout.full_text.rstrip())
 
         device = next(self._model.parameters()).device
         input_ids = enc["input_ids"].to(device)
@@ -376,18 +404,28 @@ class HFTraceNLLScorer:
         if input_ids.shape[1] < 2:
             token_nlls: list[float] = []
         else:
-            with torch.no_grad():
+            with torch.inference_mode():
                 outputs = self._model(
                     input_ids=input_ids,
                     attention_mask=attention_mask,
                     use_cache=False,
                 )
-                logits = outputs.logits[0, :-1, :].float()
+                logits_shifted = outputs.logits[0, :-1, :]
                 targets = input_ids[0, 1:]
-                log_probs = torch.nn.functional.log_softmax(logits, dim=-1)
-                target_lps = log_probs.gather(-1, targets.unsqueeze(-1)).squeeze(-1)
-                token_nlls = (-target_lps).detach().cpu().tolist()
-            del outputs, logits, log_probs, target_lps, targets
+                # Chunked float32 cross-entropy avoids materializing a full-seq float32
+                # [L, vocab_size] log_softmax tensor (~10 GB at 8192x152k on Qwen3).
+                n_pred = int(targets.shape[0])
+                token_nlls = []
+                for start in range(0, n_pred, self._nll_chunk_size):
+                    end = min(start + self._nll_chunk_size, n_pred)
+                    chunk_nll = torch.nn.functional.cross_entropy(
+                        logits_shifted[start:end].float(),
+                        targets[start:end],
+                        reduction="none",
+                    )
+                    token_nlls.extend(chunk_nll.detach().cpu().tolist())
+                    del chunk_nll
+            del outputs, logits_shifted, targets
 
         # Release GPU memory aggressively between episodes
         del input_ids, attention_mask, enc
@@ -396,7 +434,12 @@ class HFTraceNLLScorer:
             torch.cuda.empty_cache()
 
         line_spans = [(ln.char_start, ln.char_end) for ln in rollout.lines]
-        aligned = align_token_nlls_to_line_spans(token_nlls, offset_mapping, line_spans)
+        aligned = align_token_nlls_to_line_spans(
+            token_nlls,
+            offset_mapping,
+            line_spans,
+            seq_truncated=seq_truncated,
+        )
         return [
             ScoredLine(
                 sample=ln,
@@ -409,24 +452,40 @@ class HFTraceNLLScorer:
         ]
 
 
+def _median(sorted_vals: Sequence[float]) -> float:
+    """Exact median of a non-empty ascending sorted sequence."""
+    n = len(sorted_vals)
+    mid = n // 2
+    if n % 2 == 1:
+        return float(sorted_vals[mid])
+    return 0.5 * (float(sorted_vals[mid - 1]) + float(sorted_vals[mid]))
+
+
 def compute_gate_scores_for_episode(
     scored_lines: Sequence[ScoredLine],
     *,
     ema_alpha: float = 0.20,
-    eps: float = 0.25,
+    eps: float = 0.50,
+    warmup_lines: int = 3,
 ) -> dict[str, list[float]]:
     """Compute per-line anomaly scores for all 4 prompt-side gate scorers.
 
-    All 4 scorers are strictly unsupervised and strictly step-causal (at step `t`,
-    scoring uses only lines from steps `<= t`, with zero future-step lookahead and
-    zero hardcoded subsystem-name leakage):
+    Leak-free & strictly online causal contract:
+    - No gate scorer accesses `ScoredLine.sample` (zero use of `subsystem`,
+      `step_index`, `archetype`, `regime`, `is_causal`, `is_distractor`, or text).
+    - Scoring line `i` depends exclusively on `(mean_nll, max_nll, truncated)`
+      for lines `0..i` (strictly causal; zero future-line or intra-batch lookahead).
+
+    Gates:
     1. `static_mean_nll`: raw per-line mean token NLL.
     2. `static_max_nll`: raw per-line peak token NLL.
-    3. `naive_1step_delta`: unnormalized step-to-step jump in max line NLL.
-    4. `lhopital_diff_ratio`: preconditioned EMA-smoothed differential ratio
-       `(line_nll - rolling_ema) / ((rolling_mad + eps) * sqrt(N_sub(<= t)))`
-       with Winsorized background updates so transient spikes do not poison
-       the rolling reference baseline.
+    3. `naive_1step_delta`: unnormalized 1-line jump `max(0, max_nll[i] - max_nll[i-1])`
+       (`0.0` at cold start `i == 0`).
+    4. `lhopital_diff_ratio`: strictly causal regularized differential ratio
+       `max(0, mean_nll[i] - ref_mu) / sqrt(ref_mad^2 + eps^2)`, where
+       `(ref_mu, ref_mad)` is the causal running median/MAD over strictly prior
+       lines during warmup (`1 <= k < warmup_lines`) and a slow Winsorized EMA
+       afterward (`0.0` at cold start `k == 0`).
     """
     n_lines = len(scored_lines)
     static_mean: list[float] = [0.0] * n_lines
@@ -434,114 +493,51 @@ def compute_gate_scores_for_episode(
     naive_delta: list[float] = [0.0] * n_lines
     lhopital_ratio: list[float] = [0.0] * n_lines
 
-    if n_lines == 0:
-        return {
-            "static_mean_nll": static_mean,
-            "static_max_nll": static_max,
-            "naive_1step_delta": naive_delta,
-            "lhopital_diff_ratio": lhopital_ratio,
-        }
+    prev_max: float | None = None
+    prior_x: list[float] = []
+    ema_mu: float = 0.0
+    ema_mad: float = 0.0
 
-    # Group line indices strictly by step_index in ascending causal order
-    indices_by_step: dict[int, list[int]] = defaultdict(list)
     for idx, sl in enumerate(scored_lines):
-        indices_by_step[sl.sample.step_index].append(idx)
-    ordered_steps = sorted(indices_by_step)
+        if sl.truncated:
+            continue
 
-    # Strictly causal trackers (updated after each step batch)
-    prev_step_peak: float | None = None
-    global_ema: float | None = None
-    global_mad: float = 0.25
-    sub_ema: dict[str, float] = {}
-    sub_mad: dict[str, float] = {}
-    prior_sub_counts: dict[str, int] = defaultdict(int)
-    cum_sub_counts: dict[str, int] = defaultdict(int)
-    sub_last_step: dict[str, int] = {}
+        x = float(sl.mean_nll)
+        mx = float(sl.max_nll)
+        static_mean[idx] = x
+        static_max[idx] = mx
 
-    for step_idx in ordered_steps:
-        step_indices = indices_by_step[step_idx]
-        step_batch = [scored_lines[i] for i in step_indices]
+        # 3. Pure online causal 1-line jump in peak NLL
+        if prev_max is not None:
+            naive_delta[idx] = max(0.0, mx - prev_max)
+        prev_max = mx
 
-        # Update causal cumulative subsystem counts through current step `t` (no >t lookahead)
-        for sl in step_batch:
-            if not sl.truncated:
-                cum_sub_counts[sl.sample.subsystem] += 1
-
-        # Seed step-0 baseline exclusively from step-0 batch (strictly zero future-step lookahead)
-        if prev_step_peak is None:
-            step0_maxes = sorted(sl.max_nll for sl in step_batch if not sl.truncated)
-            ref_prev_peak = step0_maxes[len(step0_maxes) // 2] if step0_maxes else 0.0
-        else:
-            ref_prev_peak = prev_step_peak
-
-        if global_ema is None:
-            step0_means = sorted(sl.mean_nll for sl in step_batch if not sl.truncated)
-            if step0_means:
-                q25 = step0_means[len(step0_means) // 4]
-                med = step0_means[len(step0_means) // 2]
-                devs = sorted(abs(v - med) for v in step0_means)
-                global_ema = q25
-                global_mad = max(0.15, min(0.75, devs[len(devs) // 2]))
+        # 4. Pure online causal regularized differential ratio on mean NLL
+        k = len(prior_x)
+        if k > 0:
+            if k < warmup_lines:
+                sx = sorted(prior_x)
+                ref_mu = _median(sx)
+                ref_mad = _median(sorted(abs(v - ref_mu) for v in sx))
             else:
-                global_ema = 1.0
-                global_mad = 0.25
+                ref_mu = ema_mu
+                ref_mad = ema_mad
+            denom = math.sqrt(ref_mad * ref_mad + eps * eps)
+            lhopital_ratio[idx] = max(0.0, x - ref_mu) / denom
 
-        # Score every line observed in the current step batch
-        for idx in step_indices:
-            sl = scored_lines[idx]
-            static_mean[idx] = sl.mean_nll
-            static_max[idx] = sl.max_nll
-            naive_delta[idx] = max(0.0, sl.max_nll - ref_prev_peak)
-
-            if sl.truncated:
-                lhopital_ratio[idx] = 0.0
-                continue
-
-            sub = sl.sample.subsystem
-            x = sl.mean_nll
-            if prior_sub_counts[sub] >= 2:
-                ref_ema = sub_ema[sub]
-                ref_mad = sub_mad[sub]
-            else:
-                ref_ema = global_ema
-                ref_mad = global_mad
-
-            # Preconditioned differential ratio: damp recurring background pools by sqrt(N_sub(<=t))
-            n_sub = max(1, cum_sub_counts[sub])
-            denom = (ref_mad + eps) * math.sqrt(float(n_sub))
-            diff_ratio = max(0.0, x - ref_ema) / denom
-            # Mild persistence boost when a sparse subsystem re-fires on a later step
-            persistence_boost = (
-                1.15 if (1 <= prior_sub_counts[sub] <= 2 and sub_last_step.get(sub) != step_idx) else 1.0
-            )
-            lhopital_ratio[idx] = diff_ratio * persistence_boost
-
-        # Causal state update AFTER scoring current step batch
-        step_non_trunc_max = [sl.max_nll for sl in step_batch if not sl.truncated]
-        if step_non_trunc_max:
-            prev_step_peak = max(step_non_trunc_max)
-
-        for sl in step_batch:
-            if sl.truncated:
-                continue
-            sub = sl.sample.subsystem
-            x = sl.mean_nll
-            # Winsorized global update prevents extreme spikes from corrupting background EMA/MAD
-            cap = global_ema + 1.5 * (global_mad + eps)
-            x_bg = min(x, cap)
-            g_err = abs(x_bg - global_ema)
-            global_ema = ema_alpha * x_bg + (1.0 - ema_alpha) * global_ema
-            global_mad = max(0.10, ema_alpha * g_err + (1.0 - ema_alpha) * global_mad)
-
-            if sub not in sub_ema:
-                sub_ema[sub] = x
-                sub_mad[sub] = 0.25
-            else:
-                s_err = abs(x - sub_ema[sub])
-                sub_ema[sub] = ema_alpha * x + (1.0 - ema_alpha) * sub_ema[sub]
-                sub_mad[sub] = max(0.10, ema_alpha * s_err + (1.0 - ema_alpha) * sub_mad[sub])
-            prior_sub_counts[sub] += 1
-            sub_last_step[sub] = step_idx
+        # Strictly causal state update AFTER scoring line `idx`
+        prior_x.append(x)
+        if len(prior_x) == warmup_lines:
+            sx = sorted(prior_x)
+            ema_mu = _median(sx)
+            ema_mad = _median(sorted(abs(v - ema_mu) for v in sx))
+        elif len(prior_x) > warmup_lines:
+            scale = math.sqrt(ema_mad * ema_mad + eps * eps)
+            # Winsorize outlier spikes when updating background baseline/dispersion
+            x_bg = min(x, ema_mu + 2.0 * scale)
+            err = abs(x_bg - ema_mu)
+            ema_mu = ema_alpha * x_bg + (1.0 - ema_alpha) * ema_mu
+            ema_mad = ema_alpha * err + (1.0 - ema_alpha) * ema_mad
 
     return {
         "static_mean_nll": static_mean,
@@ -729,7 +725,7 @@ def run_trace_surprise_experiment(
     """Run prompt-side trace surprise evaluation across all 4 gate scorers."""
     t0 = time.perf_counter()
     if backend == "mock":
-        scorer: Any = MockTraceNLLScorer()
+        scorer: Any = MockTraceNLLScorer(max_seq_len=max_seq_len)
         model_label = "mock-cpu"
     elif backend == "hf":
         scorer = HFTraceNLLScorer(model_id=model_id, max_seq_len=max_seq_len)
@@ -749,16 +745,27 @@ def run_trace_surprise_experiment(
     event_snrs: list[float] = []
     event_scores: dict[str, list[float]] = {g: [] for g in gate_names}
     ep_records_by_gate: dict[str, list[dict[str, Any]]] = {g: [] for g in gate_names}
+    truncated_episodes = 0
     truncated_lines = 0
+    truncated_causal_lines = 0
     total_lines = 0
+    max_episode_chars = 0
+    max_episode_tokens = 0
 
     for cfg in configs:
         rollout = generate_episode_trace_rollout(cfg)
         scored_lines = scorer.score_episode(rollout)
         gate_line_scores = compute_gate_scores_for_episode(scored_lines)
 
+        ep_trunc = sum(1 for sl in scored_lines if sl.truncated)
+        ep_trunc_causal = sum(1 for sl in scored_lines if sl.truncated and sl.sample.is_causal)
+        if ep_trunc > 0:
+            truncated_episodes += 1
+        truncated_lines += ep_trunc
+        truncated_causal_lines += ep_trunc_causal
         total_lines += len(scored_lines)
-        truncated_lines += sum(1 for sl in scored_lines if sl.truncated)
+        max_episode_chars = max(max_episode_chars, len(rollout.full_text))
+        max_episode_tokens = max(max_episode_tokens, sum(sl.num_tokens for sl in scored_lines))
 
         for sl in scored_lines:
             event_labels.append(sl.sample.is_causal)
@@ -826,13 +833,18 @@ def run_trace_surprise_experiment(
     report: dict[str, Any] = {
         "backend": backend,
         "model": model_label,
+        "max_seq_len": int(max_seq_len),
         "num_episodes": len(configs),
         "num_clear": sum(1 for c in configs if c.regime == EpisodeRegime.CLEAR),
         "num_foggy": sum(1 for c in configs if c.regime == EpisodeRegime.FOGGY),
         "total_trace_lines": total_lines,
         "total_causal_lines": sum(1 for y in event_labels if y),
         "total_distractor_lines": sum(1 for d in event_distractor_flags if d),
+        "max_episode_chars": max_episode_chars,
+        "max_episode_tokens": max_episode_tokens,
+        "truncated_episodes": truncated_episodes,
         "truncated_lines": truncated_lines,
+        "truncated_causal_lines": truncated_causal_lines,
         "elapsed_seconds": max(0.0, time.perf_counter() - t0),
         "gates": gates_report,
     }
@@ -858,11 +870,19 @@ def format_markdown_report(report: Mapping[str, Any]) -> str:
     lines: list[str] = [
         f"### Prompt-Side Trace Surprise Report (`backend={report['backend']}`, `model={report['model']}`, "
         f"`episodes={report['num_episodes']}`, `lines={report['total_trace_lines']}`, "
-        f"`causal={report['total_causal_lines']}`, `distractors={report['total_distractor_lines']}`)",
+        f"`causal={report['total_causal_lines']}`, `distractors={report['total_distractor_lines']}`, "
+        f"`truncated_ep={report.get('truncated_episodes', 0)}`, `truncated_lines={report.get('truncated_lines', 0)}`)",
         "",
         "| Gate Scorer | Ev ROC-AUC | Ev PR-AUC | CvsD ROC-AUC | Ep ROC-AUC | Clear FPR@95%Rec | Arch Rec (`cfg/lock/wrk/diag`) | SNR ROC-AUC (`0.50/0.80/0.95`) |",
         "| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |",
     ]
+    if report.get("truncated_episodes", 0) > 0:
+        lines.insert(
+            1,
+            f"> WARNING: `{report['truncated_episodes']}` episode(s) truncated at "
+            f"`max_seq_len={report.get('max_seq_len')}` (`truncated_lines={report.get('truncated_lines', 0)}`, "
+            f"`truncated_causal_lines={report.get('truncated_causal_lines', 0)}`).",
+        )
     for g_name, gm in report["gates"].items():
         arch = gm["per_archetype_recall"]
         arch_s = (
