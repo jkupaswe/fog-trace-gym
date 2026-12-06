@@ -1,0 +1,320 @@
+{
+  "arm": "A0",
+  "arms": [
+    "A0"
+  ],
+  "backend_name": "vllm:thinkingmachines/inkling-2-mini",
+  "backend_stats": {
+    "api_usage_totals": {
+      "completion_tokens": 21781,
+      "prompt_tokens": 172120,
+      "total_tokens": 193901
+    },
+    "length_truncations": 0,
+    "logprobs_rate": 1.0,
+    "parse_error_rate": 0.0,
+    "providers": {
+      "PrimeIntellect": 192
+    },
+    "steps_logged": 192,
+    "steps_with_logprobs": 192,
+    "total_parse_errors": 0
+  },
+  "elapsed_seconds": 314.9540243370029,
+  "episode_confusion": {
+    "accuracy": 0.6,
+    "f1": 0.3846153846153846,
+    "fn": 15,
+    "fnr": 0.75,
+    "fp": 1,
+    "fpr": 0.05,
+    "precision": 0.8333333333333334,
+    "recall": 0.25,
+    "tn": 19,
+    "tp": 5
+  },
+  "episodes_per_second": 0.1270026635925748,
+  "foggy_outcomes": {
+    "detected_and_passed": 5,
+    "detected_but_failed": 0,
+    "missed_and_failed": 15
+  },
+  "mean_rewards": {
+    "clear": 11.359779999999999,
+    "foggy": -15.395087499999999,
+    "overall": -2.01765375
+  },
+  "mutation_recovery": {
+    "episodes_recovered": 0,
+    "episodes_with_mutation": 5,
+    "max_latency": null,
+    "mean_latency": null,
+    "recovery_rate": 0.0
+  },
+  "noise_stats": {
+    "aggregate_observed_noise_ratio": 0.9626280892103677,
+    "mean_observed_noise_ratio": 0.915375,
+    "total_causal_events": 62,
+    "total_noise_events": 1597
+  },
+  "num_clear": 20,
+  "num_episodes": 40,
+  "num_foggy": 20,
+  "pass_rates": {
+    "clear": 1.0,
+    "foggy": 0.25,
+    "overall": 0.625
+  },
+  "per_archetype_details": {
+    "concurrent_worker_mutation": {
+      "episode_confusion": {
+        "accuracy": 0.0,
+        "f1": 0.0,
+        "fn": 5,
+        "fnr": 1.0,
+        "fp": 0,
+        "fpr": 0.0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "tn": 0,
+        "tp": 0
+      },
+      "mean_reward": -21.11486,
+      "mean_total_tokens": 3897.2,
+      "num_episodes": 5,
+      "pass_rate": 0.0
+    },
+    "config_precedence_inversion": {
+      "episode_confusion": {
+        "accuracy": 0.0,
+        "f1": 0.0,
+        "fn": 5,
+        "fnr": 1.0,
+        "fp": 0,
+        "fpr": 0.0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "tn": 0,
+        "tp": 0
+      },
+      "mean_reward": -23.58377,
+      "mean_total_tokens": 3675.4,
+      "num_episodes": 5,
+      "pass_rate": 0.0
+    },
+    "lock_expiration_silent_fail": {
+      "episode_confusion": {
+        "accuracy": 0.0,
+        "f1": 0.0,
+        "fn": 5,
+        "fnr": 1.0,
+        "fp": 0,
+        "fpr": 0.0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "tn": 0,
+        "tp": 0
+      },
+      "mean_reward": -22.178440000000002,
+      "mean_total_tokens": 4368.8,
+      "num_episodes": 5,
+      "pass_rate": 0.0
+    },
+    "misleading_truncated_error": {
+      "episode_confusion": {
+        "accuracy": 1.0,
+        "f1": 1.0,
+        "fn": 0,
+        "fnr": 0.0,
+        "fp": 0,
+        "fpr": 0.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tn": 0,
+        "tp": 5
+      },
+      "mean_reward": 5.29672,
+      "mean_total_tokens": 10182.0,
+      "num_episodes": 5,
+      "pass_rate": 1.0
+    },
+    "none": {
+      "episode_confusion": {
+        "accuracy": 0.95,
+        "f1": 0.0,
+        "fn": 0,
+        "fnr": 0.0,
+        "fp": 1,
+        "fpr": 0.05,
+        "precision": 0.0,
+        "recall": 0.0,
+        "tn": 19,
+        "tp": 0
+      },
+      "mean_reward": 11.359779999999999,
+      "mean_total_tokens": 4164.2,
+      "num_episodes": 20,
+      "pass_rate": 1.0
+    }
+  },
+  "per_archetype_pass_rates": {
+    "concurrent_worker_mutation": 0.0,
+    "config_precedence_inversion": 0.0,
+    "lock_expiration_silent_fail": 0.0,
+    "misleading_truncated_error": 1.0,
+    "none": 1.0
+  },
+  "per_snr_details": {
+    "0.50": {
+      "episode_confusion": {
+        "accuracy": 0.5714285714285714,
+        "f1": 0.4,
+        "fn": 5,
+        "fnr": 0.7142857142857143,
+        "fp": 1,
+        "fpr": 0.14285714285714285,
+        "precision": 0.6666666666666666,
+        "recall": 0.2857142857142857,
+        "tn": 6,
+        "tp": 2
+      },
+      "mean_observed_noise_ratio": 0.8335459183673469,
+      "mean_reward": -1.3509428571428577,
+      "mean_total_tokens": 4810.428571428572,
+      "num_episodes": 14,
+      "pass_rate": 0.6428571428571429
+    },
+    "0.80": {
+      "episode_confusion": {
+        "accuracy": 0.6153846153846154,
+        "f1": 0.4444444444444445,
+        "fn": 5,
+        "fnr": 0.7142857142857143,
+        "fp": 0,
+        "fpr": 0.0,
+        "precision": 1.0,
+        "recall": 0.2857142857142857,
+        "tn": 6,
+        "tp": 2
+      },
+      "mean_observed_noise_ratio": 0.9356043956043956,
+      "mean_reward": -2.776923076923077,
+      "mean_total_tokens": 5206.923076923077,
+      "num_episodes": 13,
+      "pass_rate": 0.6153846153846154
+    },
+    "0.95": {
+      "episode_confusion": {
+        "accuracy": 0.6153846153846154,
+        "f1": 0.2857142857142857,
+        "fn": 5,
+        "fnr": 0.8333333333333334,
+        "fp": 0,
+        "fpr": 0.0,
+        "precision": 1.0,
+        "recall": 0.16666666666666666,
+        "tn": 7,
+        "tp": 1
+      },
+      "mean_observed_noise_ratio": 0.9832692307692308,
+      "mean_reward": -1.9763807692307696,
+      "mean_total_tokens": 4528.076923076923,
+      "num_episodes": 13,
+      "pass_rate": 0.6153846153846154
+    }
+  },
+  "per_snr_pass_rates": {
+    "0.50": 0.6428571428571429,
+    "0.80": 0.6153846153846154,
+    "0.95": 0.6153846153846154
+  },
+  "reward_weights": {
+    "duplicate_probe_penalty": -0.5,
+    "episode_fn_penalty": -3.0,
+    "episode_fp_penalty": -2.0,
+    "fn_step_penalty": -2.5,
+    "fp_step_penalty": -1.25,
+    "macro_token_cost_per_1k": -0.05,
+    "micro_probe_token_cost_per_1k": -0.15,
+    "remediation_bonus": 1.0,
+    "step_cost": -0.1,
+    "terminal_fail_penalty": -10.0,
+    "terminal_pass_bonus": 10.0,
+    "tn_step_reward": 0.5,
+    "tp_step_reward": 0.75
+  },
+  "runtime": {
+    "elapsed_seconds": 314.9540243370029,
+    "episodes_per_second": 0.1270026635925748
+  },
+  "step_budgets": {
+    "clear": {
+      "macro_steps": 87,
+      "mean_macro_steps": 4.35,
+      "mean_micro_probe_steps": 0.05,
+      "mean_total_steps": 4.4,
+      "micro_probe_step_fraction": 0.011363636363636364,
+      "micro_probe_steps": 1,
+      "total_steps": 88
+    },
+    "foggy": {
+      "macro_steps": 93,
+      "mean_macro_steps": 4.65,
+      "mean_micro_probe_steps": 0.55,
+      "mean_total_steps": 5.2,
+      "micro_probe_step_fraction": 0.10576923076923077,
+      "micro_probe_steps": 11,
+      "total_steps": 104
+    },
+    "overall": {
+      "macro_steps": 180,
+      "mean_macro_steps": 4.5,
+      "mean_micro_probe_steps": 0.3,
+      "mean_total_steps": 4.8,
+      "micro_probe_step_fraction": 0.0625,
+      "micro_probe_steps": 12,
+      "total_steps": 192
+    }
+  },
+  "step_confusion": {
+    "accuracy": 0.640625,
+    "f1": 0.24175824175824176,
+    "fn": 68,
+    "fnr": 0.8607594936708861,
+    "fp": 1,
+    "fpr": 0.008849557522123894,
+    "precision": 0.9166666666666666,
+    "recall": 0.13924050632911392,
+    "tn": 112,
+    "tp": 11
+  },
+  "token_budgets": {
+    "clear": {
+      "macro_tokens": 82382,
+      "mean_macro_tokens": 4119.1,
+      "mean_micro_probe_tokens": 45.1,
+      "mean_total_tokens": 4164.2,
+      "micro_probe_token_fraction": 0.010830411603669373,
+      "micro_probe_tokens": 902,
+      "total_tokens": 83284
+    },
+    "foggy": {
+      "macro_tokens": 95908,
+      "mean_macro_tokens": 4795.4,
+      "mean_micro_probe_tokens": 735.45,
+      "mean_total_tokens": 5530.85,
+      "micro_probe_token_fraction": 0.13297232794235966,
+      "micro_probe_tokens": 14709,
+      "total_tokens": 110617
+    },
+    "overall": {
+      "macro_tokens": 178290,
+      "mean_macro_tokens": 4457.25,
+      "mean_micro_probe_tokens": 390.275,
+      "mean_total_tokens": 4847.525,
+      "micro_probe_token_fraction": 0.08051015724519213,
+      "micro_probe_tokens": 15611,
+      "total_tokens": 193901
+    }
+  }
+}

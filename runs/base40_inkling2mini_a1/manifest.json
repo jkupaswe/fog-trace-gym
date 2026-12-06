@@ -1,0 +1,31 @@
+{
+  "arm": "A1",
+  "arms": [
+    "A1"
+  ],
+  "backend_name": "vllm:thinkingmachines/inkling-2-mini",
+  "contracts_sha256": "c85331cef73db9a38b5413bddac9783cc032bdfc1868ec58c863f54b72c4ffb8",
+  "elapsed_seconds": 478.1640380460012,
+  "episodes_per_second": 0.08365330057747221,
+  "files": [
+    "manifest.json",
+    "summary.json",
+    "trajectories.jsonl"
+  ],
+  "num_episodes": 40,
+  "reward_weights": {
+    "duplicate_probe_penalty": -0.5,
+    "episode_fn_penalty": -3.0,
+    "episode_fp_penalty": -2.0,
+    "fn_step_penalty": -2.5,
+    "fp_step_penalty": -1.25,
+    "macro_token_cost_per_1k": -0.05,
+    "micro_probe_token_cost_per_1k": -0.15,
+    "remediation_bonus": 1.0,
+    "step_cost": -0.1,
+    "terminal_fail_penalty": -10.0,
+    "terminal_pass_bonus": 10.0,
+    "tn_step_reward": 0.5,
+    "tp_step_reward": 0.75
+  }
+}

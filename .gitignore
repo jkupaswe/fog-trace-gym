@@ -1,0 +1,20 @@
+# Python caches & build artifacts
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+dist/
+build/
+
+# Local secrets
+.env
+.env.*
+*.key
+
+# Large raw trajectories, binary archives, and temporary scratch runs
+runs/*/trajectories.jsonl
+runs/*.tar.gz
+runs/smoke_*
+runs/verify_*
+runs/probe_*
+runs/colab_*
