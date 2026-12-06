@@ -13,6 +13,7 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from collections.abc import Collection, Mapping, Sequence
+import contextlib
 from dataclasses import dataclass
 import gc
 import hashlib
@@ -383,6 +384,9 @@ class ScoredTraceLine:
     truncated: bool = False
     lh_score: float = 0.0
     latched: bool = False
+    token_nlls: tuple[float, ...] = ()
+    spectral_features: Mapping[str, float] | None = None
+    gate_score: float | None = None
 
 
 @dataclass(frozen=True)
@@ -394,6 +398,13 @@ class StepScoreBatch:
     episode_tokens: int
     seq_truncated: bool
     truncated_lines: int
+    prefill_tokens: int | None = None
+    kv_cache_hit: bool = False
+
+    @property
+    def effective_prefill_tokens(self) -> int:
+        """Actual forward-pass prefill tokens (incremental on KV hit, full on recompute)."""
+        return int(self.prefill_tokens) if self.prefill_tokens is not None else int(self.episode_tokens)
 
 
 class PriorSeededLHopitalGate:
@@ -510,6 +521,9 @@ class PriorSeededLHopitalGate:
                     truncated=sl.truncated,
                     lh_score=lh,
                     latched=latched,
+                    token_nlls=sl.token_nlls,
+                    spectral_features=sl.spectral_features,
+                    gate_score=lh,
                 )
             )
         return enriched
@@ -528,6 +542,9 @@ class OnlineTraceScorer(ABC):
     def max_seq_len(self) -> int:
         """Maximum sequence token budget before truncation."""
 
+    def reset_episode(self) -> None:
+        """Release any episode-local sensory KV cache prior to starting a new episode."""
+
     @abstractmethod
     def score_new_lines(
         self,
@@ -541,10 +558,18 @@ class OnlineTraceScorer(ABC):
 
 
 class HFOnlineTraceScorer(OnlineTraceScorer):
-    """HuggingFace online single-forward-pass trace scorer with shared-model support.
+    """HuggingFace online trace scorer with BPE-safe incremental KV caching and PEFT protection.
 
-    Supports reusing an already-loaded `(model, tokenizer)` pair with the policy generator
-    so a single `Qwen/Qwen3-4B` load serves both sensory scoring and action generation.
+    Features:
+    - Shares an already-loaded `(model, tokenizer)` pair with the policy generator so a
+      single `Qwen/Qwen3-4B` load serves both sensory scoring and action generation.
+    - When `use_incremental_kv=True`, caches `(cached_input_ids, past_key_values, last_logit)`
+      across steps of an episode so step `t` only runs forward pass on `new_ids` (`O(N)`
+      instead of `O(T * N)`), automatically falling back to full recompute on any rare BPE
+      boundary merge or when `len(full_ids) >= max_seq_len`.
+    - When the shared model is a PEFT model (`hasattr(model, "disable_adapter")`), executes
+      sensory forward passes inside `with model.disable_adapter():` so LoRA policy updates
+      never shift the frozen base model's sensory NLL distribution.
     """
 
     def __init__(
@@ -555,40 +580,51 @@ class HFOnlineTraceScorer(OnlineTraceScorer):
         tokenizer: Any | None = None,
         max_seq_len: int = 8192,
         nll_chunk_size: int = 512,
+        use_incremental_kv: bool = True,
+        _torch_module: Any | None = None,
     ) -> None:
-        try:
-            import torch
-            from transformers import AutoModelForCausalLM, AutoTokenizer
-        except ImportError as exc:  # pragma: no cover
-            raise RuntimeError(
-                "HFOnlineTraceScorer requires `torch` and `transformers`. "
-                "Use `MockOnlineTraceScorer` on local CPU."
-            ) from exc
+        if _torch_module is not None and model is not None and tokenizer is not None:
+            torch = _torch_module
+        else:
+            try:
+                import torch
+                from transformers import AutoModelForCausalLM, AutoTokenizer
+            except ImportError as exc:  # pragma: no cover
+                raise RuntimeError(
+                    "HFOnlineTraceScorer requires `torch` and `transformers`. "
+                    "Use `MockOnlineTraceScorer` on local CPU."
+                ) from exc
+
+            if tokenizer is None:
+                tokenizer = AutoTokenizer.from_pretrained(str(model_id), use_fast=True)
+            if model is None:
+                dtype = torch.bfloat16 if torch.cuda.is_available() else torch.float32
+                model = AutoModelForCausalLM.from_pretrained(
+                    str(model_id),
+                    torch_dtype=dtype,
+                    device_map="auto" if torch.cuda.is_available() else None,
+                )
 
         self._torch = torch
         self._model_id = str(model_id)
         self._max_seq_len = int(max_seq_len)
         self._nll_chunk_size = max(1, int(nll_chunk_size))
-
-        if tokenizer is not None:
-            self._tokenizer = tokenizer
-        else:
-            self._tokenizer = AutoTokenizer.from_pretrained(self._model_id, use_fast=True)
-
-        if model is not None:
-            self._model = model
-        else:
-            dtype = torch.bfloat16 if torch.cuda.is_available() else torch.float32
-            self._model = AutoModelForCausalLM.from_pretrained(
-                self._model_id,
-                torch_dtype=dtype,
-                device_map="auto" if torch.cuda.is_available() else None,
-            )
+        self._use_incremental_kv = bool(use_incremental_kv)
+        self._tokenizer = tokenizer
+        self._model = model
         self._model.eval()
+
+        # Episode-local incremental KV cache state
+        self._cached_input_ids: list[int] = []
+        self._cached_past_key_values: Any | None = None
+        self._cached_last_logit: Any | None = None
+        self._cached_token_nlls: list[float] = []
 
         self.truncated_steps: int = 0
         self.truncated_lines: int = 0
         self.max_tokens_seen: int = 0
+        self.kv_cache_hits: int = 0
+        self.kv_cache_fallbacks: int = 0
 
     @property
     def model_name(self) -> str:
@@ -599,12 +635,53 @@ class HFOnlineTraceScorer(OnlineTraceScorer):
         return self._max_seq_len
 
     @property
+    def use_incremental_kv(self) -> bool:
+        return self._use_incremental_kv
+
+    @property
     def model(self) -> Any:
         return self._model
 
     @property
     def tokenizer(self) -> Any:
         return self._tokenizer
+
+    def _adapter_disabled_ctx(self) -> Any:
+        disable_fn = getattr(self._model, "disable_adapter", None)
+        if callable(disable_fn):
+            return disable_fn()
+        return contextlib.nullcontext()
+
+    def _clear_kv_cache(self, *, empty_cuda_cache: bool = False) -> None:
+        self._cached_input_ids = []
+        self._cached_past_key_values = None
+        self._cached_last_logit = None
+        self._cached_token_nlls = []
+        if empty_cuda_cache:
+            gc.collect()
+            if self._torch.cuda.is_available():
+                self._torch.cuda.empty_cache()
+
+    def reset_episode(self) -> None:
+        """Clear episode-local KV cache and free GPU memory between episodes."""
+        self._clear_kv_cache(empty_cuda_cache=True)
+
+    def _chunked_cross_entropy(self, logits_2d: Any, targets_1d: Any) -> list[float]:
+        torch = self._torch
+        n_pred = int(targets_1d.shape[0])
+        if n_pred <= 0:
+            return []
+        out: list[float] = []
+        for start in range(0, n_pred, self._nll_chunk_size):
+            end = min(start + self._nll_chunk_size, n_pred)
+            chunk_nll = torch.nn.functional.cross_entropy(
+                logits_2d[start:end].float(),
+                targets_1d[start:end],
+                reduction="none",
+            )
+            out.extend(chunk_nll.detach().cpu().tolist())
+            del chunk_nll
+        return out
 
     def score_new_lines(
         self,
@@ -613,14 +690,16 @@ class HFOnlineTraceScorer(OnlineTraceScorer):
         cumulative_lines: Sequence[str],
         start_line_index: int,
         step_index: int,
-    ) -> StepScoreBatch:  # pragma: no cover
+    ) -> StepScoreBatch:
         if start_line_index >= len(cumulative_lines):
             return StepScoreBatch(
                 step_index=step_index,
                 scored_lines=(),
-                episode_tokens=0,
+                episode_tokens=len(self._cached_input_ids),
                 seq_truncated=False,
                 truncated_lines=0,
+                prefill_tokens=0,
+                kv_cache_hit=False,
             )
 
         torch = self._torch
@@ -637,43 +716,110 @@ class HFOnlineTraceScorer(OnlineTraceScorer):
         offset_mapping = [(int(s), int(e)) for s, e in offsets_raw]
         max_covered_char = max((e for _, e in offset_mapping if e > 0), default=0)
         seq_truncated = max_covered_char < len(full_text.rstrip())
-        ep_tokens = len(offset_mapping)
+
+        full_ids_tensor = enc["input_ids"]
+        full_ids = [int(t) for t in full_ids_tensor[0].tolist()]
+        ep_tokens = len(full_ids)
         self.max_tokens_seen = max(self.max_tokens_seen, ep_tokens)
 
         device = next(self._model.parameters()).device
-        input_ids = enc["input_ids"].to(device)
-        attention_mask = enc.get("attention_mask")
-        if attention_mask is not None:
-            attention_mask = attention_mask.to(device)
+        cached_len = len(self._cached_input_ids)
+        can_use_kv = (
+            self._use_incremental_kv
+            and cached_len > 0
+            and self._cached_past_key_values is not None
+            and self._cached_last_logit is not None
+            and (not seq_truncated)
+            and (ep_tokens < self._max_seq_len)
+            and (ep_tokens >= cached_len)
+            and (full_ids[:cached_len] == self._cached_input_ids)
+        )
 
-        if input_ids.shape[1] < 2:
-            token_nlls: list[float] = []
-        else:
-            with torch.inference_mode():
-                outputs = self._model(
-                    input_ids=input_ids,
-                    attention_mask=attention_mask,
-                    use_cache=False,
-                )
-                logits_shifted = outputs.logits[0, :-1, :]
-                targets = input_ids[0, 1:]
-                n_pred = int(targets.shape[0])
-                token_nlls = []
-                for start in range(0, n_pred, self._nll_chunk_size):
-                    end = min(start + self._nll_chunk_size, n_pred)
-                    chunk_nll = torch.nn.functional.cross_entropy(
-                        logits_shifted[start:end].float(),
-                        targets[start:end],
-                        reduction="none",
+        kv_hit = False
+        prefill_tokens = ep_tokens
+        token_nlls: list[float]
+
+        if can_use_kv:
+            kv_hit = True
+            new_ids = full_ids[cached_len:]
+            prefill_tokens = len(new_ids)
+            self.kv_cache_hits += 1
+
+            if prefill_tokens == 0:
+                token_nlls = list(self._cached_token_nlls)
+            else:
+                new_input_ids = torch.tensor([new_ids], dtype=torch.long, device=device)
+                full_attn_mask = torch.ones((1, ep_tokens), dtype=torch.long, device=device)
+                with torch.inference_mode(), self._adapter_disabled_ctx():
+                    outputs = self._model(
+                        input_ids=new_input_ids,
+                        attention_mask=full_attn_mask,
+                        past_key_values=self._cached_past_key_values,
+                        use_cache=True,
                     )
-                    token_nlls.extend(chunk_nll.detach().cpu().tolist())
-                    del chunk_nll
-            del outputs, logits_shifted, targets
+                    if prefill_tokens > 1:
+                        logits_for_new = torch.cat(
+                            [self._cached_last_logit, outputs.logits[0, :-1, :]],
+                            dim=0,
+                        )
+                    else:
+                        logits_for_new = self._cached_last_logit
+                    new_nlls = self._chunked_cross_entropy(logits_for_new, new_input_ids[0])
+                    new_last_logit = outputs.logits[0, -1:, :].detach()
+                    new_pkv = outputs.past_key_values
+                del outputs, logits_for_new, new_input_ids, full_attn_mask
 
-        del input_ids, attention_mask, enc
-        gc.collect()
-        if torch.cuda.is_available():
-            torch.cuda.empty_cache()
+                self._cached_input_ids = full_ids
+                self._cached_past_key_values = new_pkv
+                self._cached_last_logit = new_last_logit
+                self._cached_token_nlls = self._cached_token_nlls + new_nlls
+                token_nlls = list(self._cached_token_nlls)
+        else:
+            if self._use_incremental_kv and cached_len > 0:
+                self.kv_cache_fallbacks += 1
+                self._clear_kv_cache(empty_cuda_cache=False)
+
+            input_ids = full_ids_tensor.to(device)
+            attention_mask = enc.get("attention_mask")
+            if attention_mask is not None:
+                attention_mask = attention_mask.to(device)
+
+            should_store_kv = (
+                self._use_incremental_kv
+                and (not seq_truncated)
+                and (ep_tokens < self._max_seq_len)
+                and (ep_tokens >= 1)
+            )
+            if ep_tokens < 2:
+                token_nlls = []
+                if not should_store_kv:
+                    self._clear_kv_cache(empty_cuda_cache=False)
+            else:
+                with torch.inference_mode(), self._adapter_disabled_ctx():
+                    outputs = self._model(
+                        input_ids=input_ids,
+                        attention_mask=attention_mask,
+                        use_cache=should_store_kv,
+                    )
+                    logits_shifted = outputs.logits[0, :-1, :]
+                    targets = input_ids[0, 1:]
+                    token_nlls = self._chunked_cross_entropy(logits_shifted, targets)
+                    if should_store_kv:
+                        self._cached_input_ids = full_ids
+                        self._cached_past_key_values = outputs.past_key_values
+                        self._cached_last_logit = outputs.logits[0, -1:, :].detach()
+                        self._cached_token_nlls = list(token_nlls)
+                    else:
+                        self._clear_kv_cache(empty_cuda_cache=False)
+                del outputs, logits_shifted, targets
+
+            del input_ids, attention_mask
+            if not should_store_kv:
+                gc.collect()
+                if torch.cuda.is_available():
+                    torch.cuda.empty_cache()
+
+        del enc
 
         target_spans = all_spans[start_line_index:]
         aligned = align_token_nlls_to_line_spans(
@@ -685,7 +831,7 @@ class HFOnlineTraceScorer(OnlineTraceScorer):
 
         scored: list[ScoredTraceLine] = []
         trunc_count = 0
-        for rel_i, (mean_nll, max_nll, n_tok, trunc, _toks) in enumerate(aligned):
+        for rel_i, (mean_nll, max_nll, n_tok, trunc, tok_vals) in enumerate(aligned):
             abs_idx = start_line_index + rel_i
             if trunc:
                 trunc_count += 1
@@ -698,6 +844,7 @@ class HFOnlineTraceScorer(OnlineTraceScorer):
                     max_nll=float(max_nll),
                     num_tokens=int(n_tok),
                     truncated=bool(trunc),
+                    token_nlls=tuple(round(float(v), 4) for v in tok_vals),
                 )
             )
 
@@ -711,6 +858,8 @@ class HFOnlineTraceScorer(OnlineTraceScorer):
             episode_tokens=ep_tokens,
             seq_truncated=seq_truncated,
             truncated_lines=trunc_count,
+            prefill_tokens=prefill_tokens,
+            kv_cache_hit=kv_hit,
         )
 
 
@@ -728,23 +877,71 @@ def _observable_payload_signature(line: str) -> tuple[frozenset[str], str]:
     return keys, normalized
 
 
+def _synthesize_line_waveform(
+    n_tok: int,
+    *,
+    mean_target: float,
+    max_target: float,
+    is_shock_shape: bool,
+    rng: random.Random,
+) -> list[float]:
+    """Synthesize a deterministic token-NLL waveform preserving exact `mean_target`.
+
+    Models two strictly text-derived regimes without accessing any hidden labels:
+    - `is_shock_shape=True` (novel non-UUID structured line): low boilerplate prefix
+      tokens punctuated by a concentrated semantic shock cluster (high `std_nll`, lower
+      `spec_entropy`).
+    - `is_shock_shape=False` (UUID/routine telemetry): flatter broadband random-hex
+      token distribution (lower `std_nll`, higher `spec_entropy`).
+    """
+    if n_tok <= 0:
+        return []
+    if n_tok == 1:
+        return [round(max(0.01, mean_target), 4)]
+
+    raw: list[float] = []
+    if is_shock_shape:
+        shock_count = max(1, min(n_tok - 1, max(1, round(n_tok * 0.14))))
+        shock_start = max(1, n_tok - shock_count - 1)
+        for pos in range(n_tok):
+            if shock_start <= pos < shock_start + shock_count:
+                raw.append(rng.uniform(0.75 * max_target, max_target))
+            else:
+                raw.append(rng.uniform(0.05, 0.45))
+    else:
+        for _ in range(n_tok):
+            raw.append(max(0.05, mean_target + rng.uniform(-1.1, 1.1)))
+
+    # Rescale non-negative waveform so its mean matches `mean_target` closely
+    cur_mean = sum(raw) / n_tok
+    if cur_mean > 1e-6:
+        scale = mean_target / cur_mean
+        vals = [max(0.01, x * scale) for x in raw]
+    else:
+        vals = [max(0.01, mean_target) for _ in range(n_tok)]
+    return [round(v, 4) for v in vals]
+
+
 class MockOnlineTraceScorer(OnlineTraceScorer):
     """Deterministic, zero-leakage CPU trace NLL simulator for tests and mock benchmarks.
 
     Operates strictly on observable `task_block` and `cumulative_lines` text:
     - Simulates realistic causal-LM prefix decay across positional buckets `0..16+`.
-    - Computes strictly text-based structural novelty (whether a line's key-schema lacks
-      UUID/host boilerplate typical of recurring infra telemetry and has not appeared earlier)
-      and simulates in-context induction collapse (`mean_nll ~ 0.25-0.45`) whenever an
-      identical non-UUID payload repeats on a subsequent line.
+    - Computes strictly text-based structural novelty and induction-head repeat collapse.
+    - Supports BPE-safe incremental KV prefill accounting (`use_incremental_kv=True`) and
+      emits realistic per-token NLL waveforms for `SpectralLineGate` CPU verification.
     - Never accesses hidden labels, regimes, archetypes, or hardcoded fog keyword lists.
     """
 
-    def __init__(self, *, max_seq_len: int = 8192) -> None:
+    def __init__(self, *, max_seq_len: int = 8192, use_incremental_kv: bool = True) -> None:
         self._max_seq_len = int(max_seq_len)
+        self._use_incremental_kv = bool(use_incremental_kv)
+        self._cached_tokens: list[str] = []
         self.truncated_steps: int = 0
         self.truncated_lines: int = 0
         self.max_tokens_seen: int = 0
+        self.kv_cache_hits: int = 0
+        self.kv_cache_fallbacks: int = 0
 
     @property
     def model_name(self) -> str:
@@ -753,6 +950,13 @@ class MockOnlineTraceScorer(OnlineTraceScorer):
     @property
     def max_seq_len(self) -> int:
         return self._max_seq_len
+
+    @property
+    def use_incremental_kv(self) -> bool:
+        return self._use_incremental_kv
+
+    def reset_episode(self) -> None:
+        self._cached_tokens = []
 
     def score_new_lines(
         self,
@@ -766,22 +970,50 @@ class MockOnlineTraceScorer(OnlineTraceScorer):
             return StepScoreBatch(
                 step_index=step_index,
                 scored_lines=(),
-                episode_tokens=0,
+                episode_tokens=len(self._cached_tokens),
                 seq_truncated=False,
                 truncated_lines=0,
+                prefill_tokens=0,
+                kv_cache_hit=False,
             )
 
         full_text, all_spans = build_trace_prompt_and_spans(task_block, cumulative_lines)
-        full_offsets = [(m.start(), m.end()) for m in _TOKEN_SPAN_RE.finditer(full_text)]
-        seq_truncated = len(full_offsets) > self._max_seq_len
-        offset_mapping = full_offsets[: self._max_seq_len]
+        full_matches = list(_TOKEN_SPAN_RE.finditer(full_text))
+        seq_truncated = len(full_matches) > self._max_seq_len
+        kept_matches = full_matches[: self._max_seq_len]
+        offset_mapping = [(m.start(), m.end()) for m in kept_matches]
+        tok_strings = [m.group(0) for m in kept_matches]
         ep_tokens = len(offset_mapping)
         self.max_tokens_seen = max(self.max_tokens_seen, ep_tokens)
+
+        cached_len = len(self._cached_tokens)
+        can_use_kv = (
+            self._use_incremental_kv
+            and cached_len > 0
+            and (not seq_truncated)
+            and (ep_tokens < self._max_seq_len)
+            and (ep_tokens >= cached_len)
+            and (tok_strings[:cached_len] == self._cached_tokens)
+        )
+        if can_use_kv:
+            kv_hit = True
+            prefill_tokens = ep_tokens - cached_len
+            self.kv_cache_hits += 1
+            self._cached_tokens = tok_strings
+        else:
+            kv_hit = False
+            if self._use_incremental_kv and cached_len > 0:
+                self.kv_cache_fallbacks += 1
+            prefill_tokens = ep_tokens
+            if self._use_incremental_kv and (not seq_truncated) and (ep_tokens < self._max_seq_len):
+                self._cached_tokens = tok_strings
+            else:
+                self._cached_tokens = []
 
         # Compute deterministic per-line target mean NLL strictly from observable text history
         seen_payloads: set[str] = set()
         seen_key_schemas: set[frozenset[str]] = set()
-        line_targets: list[tuple[float, float]] = []
+        line_targets: list[tuple[float, float, bool, random.Random]] = []
 
         for idx, line in enumerate(cumulative_lines):
             keys, norm_payload = _observable_payload_signature(line)
@@ -793,44 +1025,59 @@ class MockOnlineTraceScorer(OnlineTraceScorer):
             )
 
             # Purely observable text properties:
-            # 1) Verbatim payload repeat without random UUIDs -> induction-head collapse
             if uuid_count == 0 and norm_payload in seen_payloads:
                 mean_target = rng.uniform(0.18, 0.45)
                 max_target = rng.uniform(4.5, 9.5)
-            # 2) Compact non-UUID structured state event seen for the first time in episode
+                is_shock_shape = False
             elif uuid_count == 0 and keys not in seen_key_schemas:
                 mean_target = base_mu + rng.uniform(1.35, 1.95)
                 max_target = rng.uniform(13.0, 18.0)
+                is_shock_shape = True
             else:
-                # Recurring UUID-bearing telemetry stream (multi-UUID lines carry slightly
-                # higher irreducible hex entropy, mirroring Qwen3-4B tracing lines)
                 uuid_bump = 0.28 if uuid_count >= 3 else 0.0
                 mean_target = max(0.35, base_mu + uuid_bump + rng.uniform(-0.18, 0.18))
                 max_target = rng.uniform(8.5, 15.5)
+                is_shock_shape = False
 
-            line_targets.append((mean_target, max_target))
+            line_targets.append((mean_target, max_target, is_shock_shape, rng))
             seen_payloads.add(norm_payload)
             seen_key_schemas.add(keys)
 
-        # Synthesize shifted per-token NLLs matching line targets for exact span alignment
-        line_ptr = 0
+        # Count tokens per line so waveform synthesis matches exact span token counts
         n_lines = len(cumulative_lines)
-        token_nlls: list[float] = []
-        tok_seen_in_line: dict[int, int] = {}
+        tok_line_assignment: list[int | None] = []
+        line_tok_counts: dict[int, int] = {}
+        line_ptr = 0
         for tok_idx in range(1, len(offset_mapping)):
             t_start, t_end = offset_mapping[tok_idx]
             while line_ptr < n_lines and all_spans[line_ptr][1] <= t_start:
                 line_ptr += 1
             if line_ptr < n_lines and all_spans[line_ptr][0] < t_end:
-                mean_t, max_t = line_targets[line_ptr]
-                pos_in_line = tok_seen_in_line.get(line_ptr, 0)
-                tok_seen_in_line[line_ptr] = pos_in_line + 1
-                # Keep token average tightly centered on `mean_t` while placing one peak
-                # token near `max_t` on longer lines if desired; simple exact mean match
-                # keeps `mean_nll` deterministic across token counts.
-                token_nlls.append(round(mean_t, 4))
+                tok_line_assignment.append(line_ptr)
+                line_tok_counts[line_ptr] = line_tok_counts.get(line_ptr, 0) + 1
             else:
+                tok_line_assignment.append(None)
+
+        line_waveforms: dict[int, list[float]] = {}
+        for l_idx, cnt in line_tok_counts.items():
+            mean_t, max_t, is_shock, rng = line_targets[l_idx]
+            line_waveforms[l_idx] = _synthesize_line_waveform(
+                cnt,
+                mean_target=mean_t,
+                max_target=max_t,
+                is_shock_shape=is_shock,
+                rng=rng,
+            )
+
+        tok_cursor: dict[int, int] = {}
+        token_nlls: list[float] = []
+        for assigned in tok_line_assignment:
+            if assigned is None:
                 token_nlls.append(0.85)
+            else:
+                pos = tok_cursor.get(assigned, 0)
+                tok_cursor[assigned] = pos + 1
+                token_nlls.append(line_waveforms[assigned][pos])
 
         aligned = align_token_nlls_to_line_spans(
             token_nlls,
@@ -841,13 +1088,13 @@ class MockOnlineTraceScorer(OnlineTraceScorer):
 
         scored: list[ScoredTraceLine] = []
         trunc_count = 0
-        for rel_i, (mean_nll, _max_nll, n_tok, trunc, _toks) in enumerate(aligned):
+        for rel_i, (mean_nll, max_nll_wave, n_tok, trunc, tok_vals) in enumerate(aligned):
             abs_idx = start_line_index + rel_i
             if trunc:
                 trunc_count += 1
                 max_nll_out = 0.0
             else:
-                max_nll_out = round(line_targets[abs_idx][1], 4)
+                max_nll_out = max(float(max_nll_wave), round(line_targets[abs_idx][1], 4))
             scored.append(
                 ScoredTraceLine(
                     line_index=abs_idx,
@@ -857,6 +1104,7 @@ class MockOnlineTraceScorer(OnlineTraceScorer):
                     max_nll=float(max_nll_out),
                     num_tokens=int(n_tok),
                     truncated=bool(trunc),
+                    token_nlls=tuple(round(float(v), 4) for v in tok_vals),
                 )
             )
 
@@ -870,6 +1118,8 @@ class MockOnlineTraceScorer(OnlineTraceScorer):
             episode_tokens=ep_tokens,
             seq_truncated=seq_truncated,
             truncated_lines=trunc_count,
+            prefill_tokens=prefill_tokens,
+            kv_cache_hit=kv_hit,
         )
 
 

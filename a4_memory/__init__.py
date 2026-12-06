@@ -46,11 +46,20 @@ from a4_memory.sensor import (
     extract_task_block,
     load_unlabeled_nll_streams_from_jsonl,
 )
+from a4_memory.spectral import (
+    DEFAULT_SPECTRAL_FEATURES,
+    FORBIDDEN_LENGTH_SHORTCUT_FEATURES,
+    SpectralLineGate,
+    compute_cross_step_ac_spectrum,
+    extract_intra_line_spectral_features,
+)
 
 __all__ = [
     "A4LatchAgentBackend",
     "A4Mode",
     "BaselinePolicyAgentBackend",
+    "DEFAULT_SPECTRAL_FEATURES",
+    "FORBIDDEN_LENGTH_SHORTCUT_FEATURES",
     "HFOnlineTraceScorer",
     "HFPolicyGenerator",
     "LatchedEvent",
@@ -64,6 +73,7 @@ __all__ = [
     "PriorSeededLHopitalGate",
     "ProbeHistoryEntry",
     "ScoredTraceLine",
+    "SpectralLineGate",
     "StepScoreBatch",
     "UnsupervisedLOOPriorProvider",
     "VALID_A4_MODES",
@@ -71,6 +81,8 @@ __all__ = [
     "align_token_nlls_to_line_spans",
     "bucket_for_line_index",
     "build_trace_prompt_and_spans",
+    "compute_cross_step_ac_spectrum",
+    "extract_intra_line_spectral_features",
     "extract_task_block",
     "format_a4_observation_prompt",
     "load_shared_hf_model",

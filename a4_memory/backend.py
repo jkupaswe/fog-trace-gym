@@ -21,6 +21,7 @@ from abc import ABC, abstractmethod
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 import json
+from pathlib import Path
 import re
 from typing import Any
 
@@ -51,6 +52,7 @@ from a4_memory.sensor import (
     PriorSeededLHopitalGate,
     extract_task_block,
 )
+from a4_memory.spectral import SpectralLineGate
 
 _HISTORY_HEADER_RE = re.compile(
     r"^\[HISTORY_STEP step=(\d+)/\d+ last_command=(\S+) last_exit_code=(-?\d+)\]"
@@ -101,8 +103,14 @@ def load_shared_hf_model(
     model_id: str,
     *,
     device_map: str | None = "auto",
+    adapter_path: Path | str | None = None,
 ) -> tuple[Any, Any]:  # pragma: no cover
-    """Load `(model, tokenizer)` once for shared sensory scoring + policy generation."""
+    """Load `(model, tokenizer)` once for shared sensory scoring + policy generation.
+
+    When `adapter_path` is provided, attaches the PEFT LoRA adapter via `PeftModel.from_pretrained`.
+    `HFOnlineTraceScorer` automatically executes sensory forward passes inside
+    `with model.disable_adapter():` so LoRA policy updates never shift frozen base NLLs.
+    """
     try:
         import torch
         from transformers import AutoModelForCausalLM, AutoTokenizer
@@ -124,6 +132,17 @@ def load_shared_hf_model(
         torch_dtype=dtype,
         device_map=resolved_device_map,
     )
+    if adapter_path is not None:
+        resolved_adapter = Path(adapter_path)
+        if not resolved_adapter.exists():
+            raise FileNotFoundError(f"PEFT adapter_path does not exist: {resolved_adapter}")
+        try:
+            from peft import PeftModel
+        except ImportError as exc:
+            raise RuntimeError(
+                "Loading a PEFT LoRA adapter requires `peft` (`pip install peft`)."
+            ) from exc
+        model = PeftModel.from_pretrained(model, str(resolved_adapter))
     model.eval()
     return model, tokenizer
 
@@ -708,16 +727,16 @@ class A4LatchAgentBackend(AgentBackend):
 
     Runs on `ObservationArm.A2_RAW_MICRO_TRACE` so the sensory front-end sees the full
     cumulative trace stream, scores only newly arrived lines causally via
-    `PriorSeededLHopitalGate`, latches crossing lines into `WorkingMemoryLatch`, and
-    presents ONLY the compressed A4 prompt (`latched_trace` or `structured_latch`) to the
-    downstream `PolicyGenerator`.
+    `PriorSeededLHopitalGate` or `SpectralLineGate`, latches crossing lines into
+    `WorkingMemoryLatch`, and presents ONLY the compressed A4 prompt (`latched_trace`
+    or `structured_latch`) to the downstream `PolicyGenerator`.
     """
 
     def __init__(
         self,
         *,
         scorer: OnlineTraceScorer,
-        gate: PriorSeededLHopitalGate,
+        gate: PriorSeededLHopitalGate | SpectralLineGate,
         generator: PolicyGenerator,
         mode: str = "structured_latch",
         latch: WorkingMemoryLatch | None = None,
@@ -728,7 +747,7 @@ class A4LatchAgentBackend(AgentBackend):
         if max_history_turns < 0:
             raise ValueError(f"max_history_turns must be >= 0, got {max_history_turns}")
         self._scorer = scorer
-        self._gate = gate
+        self._gate: PriorSeededLHopitalGate | SpectralLineGate = gate
         self._generator = generator
         self._mode: A4Mode = validate_a4_mode(mode)
         self._latch = latch if latch is not None else WorkingMemoryLatch()
@@ -760,7 +779,7 @@ class A4LatchAgentBackend(AgentBackend):
         return self._scorer
 
     @property
-    def gate(self) -> PriorSeededLHopitalGate:
+    def gate(self) -> PriorSeededLHopitalGate | SpectralLineGate:
         return self._gate
 
     @property
@@ -781,7 +800,8 @@ class A4LatchAgentBackend(AgentBackend):
         self._gate.reset(prior=prior)
 
     def reset(self, prior: PositionalPrior | None = None) -> None:
-        """Reset all episode-local sensor, gate, latch, history, and generator state."""
+        """Reset all episode-local sensor KV cache, gate, latch, history, and generator state."""
+        self._scorer.reset_episode()
         self._gate.reset(prior=prior)
         self._latch.reset()
         self._generator.reset()
@@ -812,7 +832,7 @@ class A4LatchAgentBackend(AgentBackend):
                 turn_snapshot=observation.turn_snapshot,
             )
 
-        # 2. Score newly emitted trace lines strictly causally through PriorSeededLHopitalGate
+        # 2. Score newly emitted trace lines strictly causally through the active surprise gate
         if self._task_block is None:
             self._task_block = extract_task_block(observation)
 
@@ -834,6 +854,11 @@ class A4LatchAgentBackend(AgentBackend):
             scored_lines=scored_lines,
         )
         max_step_lh = max((sl.lh_score for sl in scored_lines), default=0.0)
+        max_step_gate_score = max(
+            (sl.gate_score if sl.gate_score is not None else sl.lh_score for sl in scored_lines),
+            default=0.0,
+        )
+        gate_type = "spectral" if isinstance(self._gate, SpectralLineGate) else "lhopital"
         step_truncated = bool(batch.seq_truncated or batch.truncated_lines > 0)
 
         # 3. Build compressed A4 observation prompt (raw trace completely excluded)
@@ -892,11 +917,14 @@ class A4LatchAgentBackend(AgentBackend):
                 "total_tokens": int(gen.total_tokens),
             },
             "sensor": {
+                "gate_type": gate_type,
                 "new_lines": len(scored_lines),
                 "newly_latched": len(newly_latched),
                 "max_step_lh": round(float(max_step_lh), 6),
+                "max_step_gate_score": round(float(max_step_gate_score), 6),
                 "episode_tokens": int(batch.episode_tokens),
-                "prefill_tokens": int(batch.episode_tokens),
+                "prefill_tokens": int(batch.effective_prefill_tokens),
+                "kv_cache_hit": bool(batch.kv_cache_hit),
                 "seq_truncated": bool(batch.seq_truncated),
                 "truncated_lines": int(batch.truncated_lines),
                 "step_truncated": step_truncated,
@@ -1048,11 +1076,14 @@ class BaselinePolicyAgentBackend(AgentBackend):
                 "total_tokens": int(gen.total_tokens),
             },
             "sensor": {
+                "gate_type": "none",
                 "new_lines": 0,
                 "newly_latched": 0,
                 "max_step_lh": 0.0,
+                "max_step_gate_score": 0.0,
                 "episode_tokens": 0,
                 "prefill_tokens": 0,
+                "kv_cache_hit": False,
                 "seq_truncated": False,
                 "truncated_lines": 0,
                 "step_truncated": False,

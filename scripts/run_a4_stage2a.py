@@ -70,9 +70,11 @@ from a4_memory.sensor import (
     UnsupervisedLOOPriorProvider,
     extract_task_block,
 )
+from a4_memory.spectral import SpectralLineGate
 
 BASELINE_CONTROL_MODES: tuple[str, ...] = ("baseline_a0", "baseline_a2")
 ALL_STAGE2A_MODES: tuple[str, ...] = (*BASELINE_CONTROL_MODES, *VALID_A4_MODES)
+VALID_GATE_TYPES: tuple[str, ...] = ("lhopital", "spectral")
 
 # Phase 1 canonical 40-episode token reference ranges (for compression reporting)
 PHASE1_A2_TOKENS_LOW: int = 644_672
@@ -155,6 +157,7 @@ def _calibrate_unsupervised_prior_with_stats(
     cal_prefill_tokens = 0
     with FogRepoEnv() as env:
         for cfg in cal_configs:
+            scorer.reset_episode()
             obs = env.reset(config=cfg)
             task_block = extract_task_block(obs)
             for cmd in (ActionCommand.STAGE_RELEASE, ActionCommand.INSPECT_STATUS):
@@ -170,10 +173,11 @@ def _calibrate_unsupervised_prior_with_stats(
                 start_line_index=0,
                 step_index=obs.step_index,
             )
-            cal_prefill_tokens += int(batch.episode_tokens)
+            cal_prefill_tokens += int(batch.effective_prefill_tokens)
             streams.append(
                 (cfg.seed, [(sl.mean_nll, sl.truncated) for sl in batch.scored_lines])
             )
+    scorer.reset_episode()
 
     prior = PositionalPrior.fit_unsupervised(
         streams,
@@ -257,7 +261,7 @@ def _aggregate_stage2a_telemetry(
     num_episodes: int,
     sensor_enabled: bool,
 ) -> dict[str, Any]:
-    """Roll up dual token accounting, trace retention, truncation, and compression ratios."""
+    """Roll up dual token accounting, trace retention, truncation, KV hits, and compression."""
     total_lines_seen = 0
     total_latched_events = 0
     clear_lines_seen = 0
@@ -267,6 +271,7 @@ def _aggregate_stage2a_telemetry(
     truncated_steps = 0
     truncated_lines = 0
     max_sensor_episode_tokens = 0
+    kv_cache_hits = 0
     episodes_with_any_latch_clear = 0
     episodes_with_any_latch_foggy = 0
     num_clear = 0
@@ -318,19 +323,26 @@ def _aggregate_stage2a_telemetry(
                 if sensor_meta.get("step_truncated"):
                     truncated_steps += 1
                 truncated_lines += int(sensor_meta.get("truncated_lines", 0) or 0)
+                step_ep_tokens = max(0, int(sensor_meta.get("episode_tokens", 0) or 0))
                 step_prefill = max(
                     0,
                     int(
                         sensor_meta.get(
                             "prefill_tokens",
-                            sensor_meta.get("episode_tokens", 0),
+                            step_ep_tokens,
                         )
                         or 0
                     ),
                 )
                 sensor_prefill_tokens += step_prefill
                 ep_sensor_tok += step_prefill
-                max_sensor_episode_tokens = max(max_sensor_episode_tokens, step_prefill)
+                max_sensor_episode_tokens = max(
+                    max_sensor_episode_tokens,
+                    step_ep_tokens,
+                    step_prefill,
+                )
+                if sensor_meta.get("kv_cache_hit"):
+                    kv_cache_hits += 1
 
             latch_meta = meta.get("latch")
             if isinstance(latch_meta, dict):
@@ -423,6 +435,7 @@ def _aggregate_stage2a_telemetry(
             "truncated_steps": truncated_steps,
             "truncated_lines": truncated_lines,
             "max_sensor_episode_tokens": max_sensor_episode_tokens,
+            "kv_cache_hits": int(kv_cache_hits),
         },
         "token_compression": {
             "total_tokens": int(policy_total_tokens),
@@ -456,12 +469,16 @@ def run_stage2a_benchmark(
     a4_mode: str = "structured_latch",
     policy_backend: str = "mock",
     model_id: str = "Qwen/Qwen3-4B",
+    adapter_path: Path | str | None = None,
+    gate_type: str = "lhopital",
+    spectral_gate_json: Path | str | None = None,
+    use_incremental_kv: bool = True,
     episodes: int = 40,
     clear_ratio: float = 0.5,
     snr_levels: Sequence[float] = (0.50, 0.80, 0.95),
     seed_start: int = 3000,
     max_steps: int = 12,
-    threshold: float = 1.65,
+    threshold: float | None = None,
     eps: float = 0.50,
     ema_alpha: float = 0.20,
     max_seq_len: int = 8192,
@@ -478,13 +495,15 @@ def run_stage2a_benchmark(
     shared_hf_model: Any | None = None,
     shared_hf_tokenizer: Any | None = None,
 ) -> dict[str, Any]:
-    """Execute Stage 2A zero-training A4 latch or same-model `baseline_a0`/`baseline_a2` control."""
+    """Execute Stage 2A/2B-1 A4 latch or same-model `baseline_a0`/`baseline_a2` control."""
     if a4_mode not in ALL_STAGE2A_MODES:
         raise ValueError(
             f"Unsupported a4_mode {a4_mode!r}; expected one of {ALL_STAGE2A_MODES}"
         )
     if policy_backend not in ("hf", "mock"):
         raise ValueError(f"Unsupported policy_backend {policy_backend!r}; expected 'hf' or 'mock'")
+    if gate_type not in VALID_GATE_TYPES:
+        raise ValueError(f"Unsupported gate_type {gate_type!r}; expected one of {VALID_GATE_TYPES}")
     if pack_archive and output_dir is None:
         raise ValueError("pack_archive=True requires output_dir")
 
@@ -499,14 +518,24 @@ def run_stage2a_benchmark(
             raise ValueError(
                 f"Prior calibration options are not used for control mode {a4_mode!r}"
             )
+        if gate_type != "lhopital" or spectral_gate_json is not None:
+            raise ValueError(
+                f"Spectral gate options are not used for control mode {a4_mode!r}"
+            )
     else:
         validate_a4_mode(a4_mode)
         if provided_prior_sources > 1:
             raise ValueError(
                 "Specify at most one of prior_from_jsonl, prior_json, or calibrate_disjoint_seeds"
             )
-        if provided_prior_sources == 0:
-            calibrate_disjoint_seeds = (2980, 2999)
+        if gate_type == "spectral":
+            if spectral_gate_json is None:
+                raise ValueError("--gate-type spectral requires --spectral-gate-json <path>")
+        else:
+            if spectral_gate_json is not None:
+                raise ValueError("--spectral-gate-json requires --gate-type spectral")
+            if provided_prior_sources == 0:
+                calibrate_disjoint_seeds = (2980, 2999)
 
     env_arm = (
         ObservationArm.A0_TURN_SNAPSHOT
@@ -534,7 +563,10 @@ def run_stage2a_benchmark(
     generator: PolicyGenerator
     if policy_backend == "hf":  # pragma: no cover
         if shared_hf_model is None or shared_hf_tokenizer is None:
-            loaded_model, loaded_tok = load_shared_hf_model(model_id)
+            loaded_model, loaded_tok = load_shared_hf_model(
+                model_id,
+                adapter_path=adapter_path,
+            )
             hf_model = shared_hf_model if shared_hf_model is not None else loaded_model
             hf_tok = shared_hf_tokenizer if shared_hf_tokenizer is not None else loaded_tok
         else:
@@ -547,6 +579,7 @@ def run_stage2a_benchmark(
                 model=hf_model,
                 tokenizer=hf_tok,
                 max_seq_len=max_seq_len,
+                use_incremental_kv=use_incremental_kv,
             )
         generator = HFPolicyGenerator(
             model_id=model_id,
@@ -559,12 +592,16 @@ def run_stage2a_benchmark(
         resolved_model = model_id
     else:
         if not is_baseline:
-            scorer = MockOnlineTraceScorer(max_seq_len=max_seq_len)
+            scorer = MockOnlineTraceScorer(
+                max_seq_len=max_seq_len,
+                use_incremental_kv=use_incremental_kv,
+            )
         generator = MockA4PolicyGenerator(model_name=f"mock-{a4_mode}")
         resolved_model = generator.model_name
 
     loo_provider: UnsupervisedLOOPriorProvider | None = None
     fixed_prior: PositionalPrior | None = None
+    loaded_spectral_gate: SpectralLineGate | None = None
     prior_meta: dict[str, Any]
     backend: AgentBackend
     gate_config: dict[str, Any]
@@ -577,10 +614,13 @@ def run_stage2a_benchmark(
         }
         gate_config = {
             "enabled": False,
+            "gate_type": "none",
+            "use_incremental_kv": False,
             "eps": None,
             "ema_alpha": None,
             "threshold": None,
             "max_seq_len": int(max_seq_len),
+            "spectral_gate_json": None,
         }
         backend = BaselinePolicyAgentBackend(
             generator=generator,
@@ -593,6 +633,7 @@ def run_stage2a_benchmark(
         assert scorer is not None
         t_cal_start = time.perf_counter()
         cal_prefill_tokens = 0
+        initial_prior: PositionalPrior | None = None
 
         if prior_from_jsonl is not None:
             loo_provider = UnsupervisedLOOPriorProvider(prior_from_jsonl)
@@ -618,8 +659,7 @@ def run_stage2a_benchmark(
                 "calibration_seeds_max": max(fixed_prior.calibration_seeds) if fixed_prior.calibration_seeds else None,
                 "protocol": fixed_prior.protocol,
             }
-        else:
-            assert calibrate_disjoint_seeds is not None
+        elif calibrate_disjoint_seeds is not None:
             cal_lo, cal_hi = calibrate_disjoint_seeds
             fixed_prior, cal_prefill_tokens = _calibrate_unsupervised_prior_with_stats(
                 scorer=scorer,
@@ -637,23 +677,76 @@ def run_stage2a_benchmark(
                 "calibration_seeds_count": len(fixed_prior.calibration_seeds),
                 "protocol": fixed_prior.protocol,
             }
+        else:
+            # gate_type == "spectral" using the disjoint prior bundled in spectral_gate.json
+            prior_meta = {
+                "mode": "embedded_spectral_gate_prior",
+                "source_path": str(spectral_gate_json),
+            }
+
         prior_meta["calibration_elapsed_seconds"] = max(0.0, time.perf_counter() - t_cal_start)
         prior_meta["calibration_sensor_prefill_tokens"] = int(cal_prefill_tokens)
 
-        gate = PriorSeededLHopitalGate(
-            prior=initial_prior,
-            eps=eps,
-            ema_alpha=ema_alpha,
-            threshold=threshold,
-        )
+        gate: PriorSeededLHopitalGate | SpectralLineGate
+        if gate_type == "spectral":
+            assert spectral_gate_json is not None
+            loaded_spectral_gate = SpectralLineGate.load_json(
+                spectral_gate_json,
+                prior=initial_prior,
+            )
+            if threshold is not None:
+                gate_dict = loaded_spectral_gate.to_dict()
+                gate_dict["threshold"] = float(threshold)
+                loaded_spectral_gate = SpectralLineGate.from_dict(
+                    gate_dict,
+                    prior=loaded_spectral_gate.prior,
+                )
+            loaded_spectral_gate.assert_disjoint_from(eval_seeds)
+            if fixed_prior is None and loo_provider is None:
+                fixed_prior = loaded_spectral_gate.prior
+                prior_meta["calibration_seeds_count"] = len(fixed_prior.calibration_seeds)
+                prior_meta["calibration_seeds_min"] = (
+                    min(fixed_prior.calibration_seeds) if fixed_prior.calibration_seeds else None
+                )
+                prior_meta["calibration_seeds_max"] = (
+                    max(fixed_prior.calibration_seeds) if fixed_prior.calibration_seeds else None
+                )
+                prior_meta["protocol"] = fixed_prior.protocol
+
+            gate = loaded_spectral_gate
+            gate_config = {
+                "enabled": True,
+                "gate_type": "spectral",
+                "use_incremental_kv": bool(use_incremental_kv),
+                "eps": float(loaded_spectral_gate.eps),
+                "ema_alpha": float(loaded_spectral_gate.ema_alpha),
+                "threshold": float(loaded_spectral_gate.threshold),
+                "max_seq_len": int(max_seq_len),
+                "spectral_gate_json": str(spectral_gate_json),
+                "spectral_feature_names": list(loaded_spectral_gate.feature_names),
+                "spectral_training_seeds_count": len(loaded_spectral_gate.training_seeds),
+            }
+        else:
+            assert initial_prior is not None
+            resolved_threshold = 1.65 if threshold is None else float(threshold)
+            gate = PriorSeededLHopitalGate(
+                prior=initial_prior,
+                eps=eps,
+                ema_alpha=ema_alpha,
+                threshold=resolved_threshold,
+            )
+            gate_config = {
+                "enabled": True,
+                "gate_type": "lhopital",
+                "use_incremental_kv": bool(use_incremental_kv),
+                "eps": float(eps),
+                "ema_alpha": float(ema_alpha),
+                "threshold": float(resolved_threshold),
+                "max_seq_len": int(max_seq_len),
+                "spectral_gate_json": None,
+            }
+
         latch = WorkingMemoryLatch()
-        gate_config = {
-            "enabled": True,
-            "eps": float(eps),
-            "ema_alpha": float(ema_alpha),
-            "threshold": float(threshold),
-            "max_seq_len": int(max_seq_len),
-        }
         backend = A4LatchAgentBackend(
             scorer=scorer,
             gate=gate,
@@ -671,6 +764,8 @@ def run_stage2a_benchmark(
     with FogRepoEnv(reward_weights=reward_weights) as env:
         for cfg in configs:
             if isinstance(backend, A4LatchAgentBackend):
+                if loaded_spectral_gate is not None:
+                    loaded_spectral_gate.assert_disjoint_from((cfg.seed,))
                 if loo_provider is not None:
                     ep_prior = loo_provider.prior_for_eval_seed(cfg.seed)
                     ep_prior.assert_disjoint_from((cfg.seed,))
@@ -706,6 +801,7 @@ def run_stage2a_benchmark(
         "a4_mode": a4_mode,
         "policy_backend": policy_backend,
         "model": resolved_model,
+        "adapter_path": str(adapter_path) if adapter_path is not None else None,
         "elapsed_seconds": elapsed_seconds,
         "episodes_per_second": episodes_per_second,
         "runtime": {
@@ -735,6 +831,11 @@ def run_stage2a_benchmark(
             report["positional_prior_path"] = str(prior_file)
             files_written.append("positional_prior.json")
 
+        if loaded_spectral_gate is not None:
+            sg_file = loaded_spectral_gate.save_json(out_path / "spectral_gate.json")
+            report["spectral_gate_path"] = str(sg_file)
+            files_written.append("spectral_gate.json")
+
         trajectories_path = out_path / "trajectories.jsonl"
         with trajectories_path.open("w", encoding="utf-8") as fp:
             for traj in trajectories:
@@ -758,6 +859,7 @@ def run_stage2a_benchmark(
             "a4_mode": a4_mode,
             "policy_backend": policy_backend,
             "model": resolved_model,
+            "adapter_path": str(adapter_path) if adapter_path is not None else None,
             "num_episodes": len(configs),
             "seed_start": int(seed_start),
             "clear_ratio": float(clear_ratio),
@@ -795,6 +897,7 @@ def format_stage2a_summary(report: dict[str, Any]) -> str:
     tf = s2a["trace_filtering"]
     tc = s2a["token_compression"]
     gate = s2a["sft_decision_gate"]
+    gcfg = report.get("gate_config", {})
     arch = gate["archetype_short_pass_rates"]
     arch_str = (
         f"{arch['config'] * 100:.0f}%/"
@@ -811,14 +914,17 @@ def format_stage2a_summary(report: dict[str, Any]) -> str:
         else "N/A (sensor disabled — control baseline)"
     )
     trunc_line = (
-        f"`truncated_steps={tf['truncated_steps']}`, `truncated_lines={tf['truncated_lines']}`, `max_sensor_tok={tf['max_sensor_episode_tokens']}/{report['gate_config']['max_seq_len']}`"
+        f"`gate={gcfg.get('gate_type', 'lhopital')}`, `kv_hits={tf.get('kv_cache_hits', 0)}`, "
+        f"`truncated_steps={tf['truncated_steps']}`, `truncated_lines={tf['truncated_lines']}`, "
+        f"`max_sensor_tok={tf['max_sensor_episode_tokens']}/{gcfg.get('max_seq_len', 8192)}`"
         if sensor_enabled
         else "N/A (sensor disabled)"
     )
+    adapter_tag = f", `adapter={report['adapter_path']}`" if report.get("adapter_path") else ""
 
     lines: list[str] = [
         f"### Stage 2A Benchmark Report (`mode={report['a4_mode']}`, `env_arm={report['env_arm']}`, "
-        f"`backend={report['policy_backend']}`, `model={report['model']}`, `n={report['num_episodes']}`)",
+        f"`backend={report['policy_backend']}`, `model={report['model']}`{adapter_tag}, `n={report['num_episodes']}`)",
         "",
         "| Metric | Value |",
         "| :--- | :--- |",
@@ -832,7 +938,7 @@ def format_stage2a_summary(report: dict[str, Any]) -> str:
         f"| Combined Ratio vs. Phase 1 A2 (`644,672–994,635`) | `{tc['combined_vs_a2_low_ratio']:.2f}x` to `{tc['combined_vs_a2_high_ratio']:.2f}x` (`-{tc['combined_vs_a2_low_reduction_pct']:.1f}%` to `-{tc['combined_vs_a2_high_reduction_pct']:.1f}%`) |",
         f"| Policy Ratio vs. Phase 1 A0 (`135,381–193,901`) | `{tc['vs_a0_low_ratio']:.2f}x` to `{tc['vs_a0_high_ratio']:.2f}x` |",
         f"| Trace Line Retention Rate | {retention_line} |",
-        f"| Sensor Truncation | {trunc_line} |",
+        f"| Sensor Status & Truncation | {trunc_line} |",
         f"| **SFT-vs-Pure-RL Decision Gate** (`min >= {gate['min_archetype_pass_rate_threshold'] * 100:.0f}%`) | **`{gate['decision']}`** |",
     ]
     if gate["failing_archetypes"]:
@@ -842,7 +948,7 @@ def format_stage2a_summary(report: dict[str, Any]) -> str:
 
 def build_arg_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="Run Stage 2A Zero-Training A4 Working-Memory Latch & Same-Model Controls on fog-trace-gym."
+        description="Run Stage 2A/2B-1 A4 Working-Memory Latch & Same-Model Controls on fog-trace-gym."
     )
     parser.add_argument(
         "--a4-mode",
@@ -864,6 +970,29 @@ def build_arg_parser() -> argparse.ArgumentParser:
         default="Qwen/Qwen3-4B",
         help="HuggingFace model ID when --policy-backend hf.",
     )
+    parser.add_argument(
+        "--adapter-path",
+        type=Path,
+        default=None,
+        help="Optional PEFT LoRA adapter directory to load onto --model for policy generation (disabled during sensory scoring).",
+    )
+    parser.add_argument(
+        "--gate-type",
+        choices=VALID_GATE_TYPES,
+        default="lhopital",
+        help="Online surprise gate type: 'lhopital' (default) or 'spectral' (requires --spectral-gate-json).",
+    )
+    parser.add_argument(
+        "--spectral-gate-json",
+        type=Path,
+        default=None,
+        help="Path to disjoint-fit spectral_gate.json when --gate-type spectral.",
+    )
+    parser.add_argument(
+        "--no-incremental-kv",
+        action="store_true",
+        help="Disable BPE-safe incremental KV caching in the online trace scorer (recompute full prefix each step).",
+    )
     parser.add_argument("--episodes", type=int, default=40, help="Number of evaluation episodes.")
     parser.add_argument("--clear-ratio", type=float, default=0.5, help="Fraction of Clear episodes.")
     parser.add_argument(
@@ -874,7 +1003,12 @@ def build_arg_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--seed-start", type=int, default=3000, help="Starting evaluation seed.")
     parser.add_argument("--max-steps", type=int, default=12, help="Max steps per episode.")
-    parser.add_argument("--threshold", type=float, default=1.65, help="Prior-seeded L'Hopital latch threshold.")
+    parser.add_argument(
+        "--threshold",
+        type=float,
+        default=None,
+        help="Optional gate latch threshold override (defaults to 1.65 for lhopital or JSON threshold for spectral).",
+    )
     parser.add_argument("--eps", type=float, default=0.50, help="L'Hopital denominator stabilizer epsilon.")
     parser.add_argument("--ema-alpha", type=float, default=0.20, help="Winsorized causal EMA smoothing alpha.")
     parser.add_argument("--max-seq-len", type=int, default=8192, help="Sensor max sequence length before truncation.")
@@ -929,6 +1063,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         a4_mode=args.a4_mode,
         policy_backend=args.policy_backend,
         model_id=args.model,
+        adapter_path=args.adapter_path,
+        gate_type=args.gate_type,
+        spectral_gate_json=args.spectral_gate_json,
+        use_incremental_kv=not args.no_incremental_kv,
         episodes=args.episodes,
         clear_ratio=args.clear_ratio,
         snr_levels=args.snr,

@@ -19,4 +19,5 @@ runs/verify_*
 runs/probe_*
 runs/colab_*
 runs/stage2a_*
+runs/stage2b*
 runs/a4_*

@@ -1,0 +1,850 @@
+#!/usr/bin/env python3
+"""Stage 2B-1 Disjoint Oracle SFT Dataset & Spectral Gate Builder.
+
+Constructs strictly seed-disjoint SFT training/validation datasets (`train_sft.jsonl`,
+`val_sft.jsonl`), an out-of-sample unsupervised `positional_prior.json`, and a
+disjoint-fit `spectral_gate.json` using `OraclePolicy` rollouts paired with the live
+incremental KV-cached `OnlineTraceScorer`, `SpectralLineGate` / `PriorSeededLHopitalGate`,
+and `WorkingMemoryLatch`.
+
+STRICT ANTI-LEAKAGE & SEED-DISJOINTNESS INVARIANTS:
+- Hard-asserts ZERO seed overlap with:
+  * Stage 2A calibration seeds `2980..2999`
+  * Canonical evaluation seeds `3000..3039`
+  * Cross-split overlaps between `(cal_seeds, train_seeds, val_seeds)`
+- Never places `is_causal`, `is_distractor`, `regime`, `archetype`, `TraceEventKind`
+  enum names, or hidden world state inside rendered SFT `messages`.
+- Uses the exact inference system prompt (`DEFAULT_SYSTEM_PROMPT`), compact multi-turn
+  history (`format_history_turn_summary`), and `format_a4_observation_prompt` so SFT
+  training inputs match `A4LatchAgentBackend` verbatim.
+- Hard-asserts 100% `OraclePolicy` episode pass rate across both train and val splits.
+"""
+
+from __future__ import annotations
+
+import argparse
+from collections.abc import Collection, Sequence
+import json
+from pathlib import Path
+import sys
+import time
+from typing import Any
+
+# Ensure repo root is importable when invoked as ./scripts/build_stage2b1_sft_data.py
+_REPO_ROOT = Path(__file__).resolve().parents[1]
+if str(_REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(_REPO_ROOT))
+
+from fog_gym.baselines.policies import OraclePolicy
+from fog_gym.contracts import (
+    ActionCommand,
+    ActionHorizon,
+    AgentAction,
+    EpisodeConfig,
+    EpisodeRegime,
+    NOISE_EVENT_KINDS,
+    ObservationArm,
+    TraceEvent,
+)
+from fog_gym.env import FogRepoEnv
+from fog_gym.runner.backends import DEFAULT_SYSTEM_PROMPT, format_history_turn_summary
+from fog_gym.runner.harness import _read_contracts_sha256, build_balanced_schedule
+
+from a4_memory.backend import load_shared_hf_model, parse_policy_action_text
+from a4_memory.latch import (
+    A4Mode,
+    VALID_A4_MODES,
+    WorkingMemoryLatch,
+    format_a4_observation_prompt,
+    validate_a4_mode,
+)
+from a4_memory.sensor import (
+    HFOnlineTraceScorer,
+    MockOnlineTraceScorer,
+    OnlineTraceScorer,
+    PositionalPrior,
+    PriorSeededLHopitalGate,
+    extract_task_block,
+)
+from a4_memory.spectral import DEFAULT_SPECTRAL_FEATURES, SpectralLineGate
+
+RESERVED_STAGE2A_CAL_SEEDS: frozenset[int] = frozenset(range(2980, 3000))
+RESERVED_EVAL_SEEDS: frozenset[int] = frozenset(range(3000, 3040))
+ALL_RESERVED_SEEDS: frozenset[int] = RESERVED_STAGE2A_CAL_SEEDS | RESERVED_EVAL_SEEDS
+
+_FORBIDDEN_PROMPT_TOKENS: tuple[str, ...] = (
+    "is_causal",
+    "is_distractor",
+    "config_precedence_inversion",
+    "lock_expiration_silent_fail",
+    "concurrent_worker_mutation",
+    "misleading_truncated_error",
+    "CONFIG_SHADOWED",
+    "ERROR_MASKED",
+    "LOCK_EPOCH",
+    "WORKER_MUTATION",
+    "CACHE_INVALIDATED",
+)
+
+
+def parse_snr_levels(raw: str) -> tuple[float, ...]:
+    parts = [chunk.strip() for chunk in raw.split(",") if chunk.strip()]
+    if not parts:
+        raise argparse.ArgumentTypeError("--snr must specify at least one float in [0.0, 1.0)")
+    values: list[float] = []
+    for part in parts:
+        try:
+            val = float(part)
+        except ValueError as exc:
+            raise argparse.ArgumentTypeError(f"Invalid SNR value: {part!r}") from exc
+        if not (0.0 <= val < 1.0):
+            raise argparse.ArgumentTypeError(f"SNR must be in [0.0, 1.0), got {val}")
+        values.append(val)
+    return tuple(values)
+
+
+def parse_a4_modes(raw: str) -> tuple[A4Mode, ...]:
+    parts = [chunk.strip() for chunk in raw.split(",") if chunk.strip()]
+    if not parts:
+        raise argparse.ArgumentTypeError(
+            f"--a4-modes must specify at least one mode from {VALID_A4_MODES}"
+        )
+    resolved: list[A4Mode] = []
+    for part in parts:
+        mode = validate_a4_mode(part)
+        if mode not in resolved:
+            resolved.append(mode)
+    return tuple(resolved)
+
+
+def validate_disjoint_stage2b1_seeds(
+    *,
+    cal_seeds: Collection[int],
+    train_seeds: Collection[int],
+    val_seeds: Collection[int],
+    reserved_seeds: Collection[int] = ALL_RESERVED_SEEDS,
+) -> None:
+    """Enforce hard seed disjointness across calibration, train, val, and reserved splits."""
+    cal_set = {int(s) for s in cal_seeds}
+    train_set = {int(s) for s in train_seeds}
+    val_set = {int(s) for s in val_seeds}
+    res_set = {int(s) for s in reserved_seeds}
+
+    if not train_set:
+        raise ValueError("train_seeds must be non-empty")
+    if not val_set:
+        raise ValueError("val_seeds must be non-empty")
+
+    for split_name, split_set in (
+        ("calibration", cal_set),
+        ("train", train_set),
+        ("val", val_set),
+    ):
+        overlap_reserved = sorted(split_set.intersection(res_set))
+        if overlap_reserved:
+            raise ValueError(
+                f"Seed-disjointness violation: {split_name} seeds overlap reserved Stage 2A "
+                f"calibration/eval seeds (2980..3039): {overlap_reserved[:10]}"
+            )
+
+    cal_train_overlap = sorted(cal_set.intersection(train_set))
+    if cal_train_overlap:
+        raise ValueError(
+            f"Seed-disjointness violation: calibration seeds overlap train seeds: {cal_train_overlap[:10]}"
+        )
+    cal_val_overlap = sorted(cal_set.intersection(val_set))
+    if cal_val_overlap:
+        raise ValueError(
+            f"Seed-disjointness violation: calibration seeds overlap val seeds: {cal_val_overlap[:10]}"
+        )
+    train_val_overlap = sorted(train_set.intersection(val_set))
+    if train_val_overlap:
+        raise ValueError(
+            f"Seed-disjointness violation: train seeds overlap val seeds: {train_val_overlap[:10]}"
+        )
+
+
+def _neutral_action_rationale(action: AgentAction) -> str:
+    """Build a concise, strictly observable rationale free of internal enum names."""
+    cmd = action.command
+    if cmd == ActionCommand.PROBE_CONFIG:
+        return "probe config precedence after observed config trace anomaly"
+    if cmd == ActionCommand.PROBE_DIAGNOSTICS:
+        return "probe subsystem diagnostics after observed diagnostics anomaly"
+    if cmd == ActionCommand.PROBE_LOCK:
+        return "renew release lock lease after observed lock anomaly"
+    if cmd == ActionCommand.PROBE_WORKER:
+        return "sync worker policy revision and checksum after observed worker anomaly"
+    if cmd == ActionCommand.REMEDIATE:
+        target = str(action.args.get("target", "subsystem")).strip() or "subsystem"
+        return f"apply probed {target} remediation before resuming release"
+    if cmd == ActionCommand.STAGE_RELEASE:
+        return "stage release with current verified parameters"
+    if cmd == ActionCommand.COMMIT_RELEASE:
+        return "commit staged release"
+    if cmd == ActionCommand.FINISH:
+        return "finish verified release workflow"
+    return f"execute {cmd.value}"
+
+
+def _format_target_action_json(action: AgentAction) -> str:
+    payload = {
+        "command": action.command.value,
+        "horizon": action.horizon.value,
+        "args": dict(action.args),
+        "rationale": _neutral_action_rationale(action),
+    }
+    return json.dumps(payload, sort_keys=True, separators=(",", ":"))
+
+
+def _assert_zero_leakage_messages(messages: Sequence[dict[str, str]]) -> None:
+    """Assert rendered SFT prompt/target messages contain zero hidden ground-truth tokens."""
+    for msg in messages:
+        content = str(msg.get("content", ""))
+        for forbidden in _FORBIDDEN_PROMPT_TOKENS:
+            if forbidden in content:
+                raise AssertionError(
+                    f"Anti-leakage violation: forbidden token {forbidden!r} found in SFT message "
+                    f"(role={msg.get('role')!r})"
+                )
+
+
+def _collect_disjoint_prior_and_spectral_gate(
+    *,
+    scorer: OnlineTraceScorer,
+    cal_configs: Sequence[EpisodeConfig],
+    train_configs: Sequence[EpisodeConfig],
+    val_seeds: Collection[int],
+    eps: float,
+    ema_alpha: float,
+    spectral_threshold: float,
+    spectral_c_reg: float = 1.0,
+) -> tuple[PositionalPrior, SpectralLineGate, dict[str, Any]]:
+    """Fit disjoint unsupervised `PositionalPrior` and `SpectralLineGate` on non-eval seeds."""
+    forbidden_eval = set(int(s) for s in val_seeds) | set(ALL_RESERVED_SEEDS)
+    train_seeds = [cfg.seed for cfg in train_configs]
+    cal_prefill_tokens = 0
+    spectral_fit_prefill_tokens = 0
+
+    fitted_prior: PositionalPrior | None = None
+    if cal_configs:
+        cal_streams: list[tuple[int, list[tuple[float, bool]]]] = []
+        with FogRepoEnv() as env:
+            for cfg in cal_configs:
+                scorer.reset_episode()
+                obs = env.reset(config=cfg)
+                task_block = extract_task_block(obs)
+                for cmd in (ActionCommand.STAGE_RELEASE, ActionCommand.INSPECT_STATUS):
+                    if obs.done:
+                        break
+                    obs, _rew, _done, _info = env.step(
+                        AgentAction(command=cmd, horizon=ActionHorizon.MACRO_COMMIT),
+                        policy_name="stage2b1_unsupervised_calibration",
+                    )
+                batch = scorer.score_new_lines(
+                    task_block=task_block,
+                    cumulative_lines=obs.raw_micro_trace,
+                    start_line_index=0,
+                    step_index=obs.step_index,
+                )
+                cal_prefill_tokens += int(batch.effective_prefill_tokens)
+                cal_streams.append(
+                    (cfg.seed, [(sl.mean_nll, sl.truncated) for sl in batch.scored_lines])
+                )
+        scorer.reset_episode()
+        fitted_prior = PositionalPrior.fit_unsupervised(
+            cal_streams,
+            model=scorer.model_name,
+            protocol=f"stage2b1_disjoint_cal_{cal_configs[0].seed}_{cal_configs[-1].seed}",
+            eval_seeds_for_disjoint_check=forbidden_eval | set(train_seeds),
+        )
+        fitted_prior.assert_disjoint_from(forbidden_eval | set(train_seeds))
+
+    # Collect causal/non-causal training line waveforms strictly on disjoint train_configs
+    spectral_episodes: list[dict[str, Any]] = []
+    with FogRepoEnv() as env:
+        for cfg in train_configs:
+            scorer.reset_episode()
+            obs = env.reset(config=cfg)
+            task_block = extract_task_block(obs)
+            for cmd in (ActionCommand.STAGE_RELEASE, ActionCommand.INSPECT_STATUS):
+                if obs.done:
+                    break
+                obs, _rew, _done, _info = env.step(
+                    AgentAction(command=cmd, horizon=ActionHorizon.MACRO_COMMIT),
+                    policy_name="stage2b1_spectral_fit_probe",
+                )
+            traj = env.export_trajectory_dict(policy_name="stage2b1_spectral_fit_probe")
+            events: list[TraceEvent] = [
+                TraceEvent.from_dict(d) for d in traj.get("reset_events", ())
+            ]
+            for step_d in traj.get("steps", ()):
+                for d in step_d.get("emitted_events", ()):
+                    events.append(TraceEvent.from_dict(d))
+
+            if len(events) != len(obs.raw_micro_trace):
+                raise RuntimeError(
+                    f"Trace alignment mismatch on seed={cfg.seed}: "
+                    f"{len(events)} events vs {len(obs.raw_micro_trace)} raw lines"
+                )
+
+            batch = scorer.score_new_lines(
+                task_block=task_block,
+                cumulative_lines=obs.raw_micro_trace,
+                start_line_index=0,
+                step_index=obs.step_index,
+            )
+            spectral_fit_prefill_tokens += int(batch.effective_prefill_tokens)
+
+            ep_lines: list[dict[str, Any]] = []
+            for sl, evt in zip(batch.scored_lines, events):
+                ep_lines.append(
+                    {
+                        "mean_nll": float(sl.mean_nll),
+                        "token_nlls": list(sl.token_nlls),
+                        "truncated": bool(sl.truncated),
+                        "is_causal": bool(evt.kind not in NOISE_EVENT_KINDS),
+                    }
+                )
+            spectral_episodes.append({"seed": int(cfg.seed), "lines": ep_lines})
+    scorer.reset_episode()
+
+    spectral_gate = SpectralLineGate.fit_disjoint(
+        spectral_episodes,
+        prior=fitted_prior,
+        feature_names=DEFAULT_SPECTRAL_FEATURES,
+        c_reg=spectral_c_reg,
+        threshold=spectral_threshold,
+        eps=eps,
+        ema_alpha=ema_alpha,
+        eval_seeds_for_disjoint_check=forbidden_eval,
+        model=scorer.model_name,
+        protocol=f"stage2b1_disjoint_train_{train_configs[0].seed}_{train_configs[-1].seed}",
+    )
+    spectral_gate.assert_disjoint_from(forbidden_eval)
+
+    resolved_prior = spectral_gate.prior
+    resolved_prior.assert_disjoint_from(forbidden_eval)
+
+    stats = {
+        "cal_episodes": len(cal_configs),
+        "cal_prefill_tokens": int(cal_prefill_tokens),
+        "spectral_fit_episodes": len(train_configs),
+        "spectral_fit_prefill_tokens": int(spectral_fit_prefill_tokens),
+        "spectral_feature_names": list(spectral_gate.feature_names),
+        "spectral_threshold": float(spectral_gate.threshold),
+    }
+    return resolved_prior, spectral_gate, stats
+
+
+def _rollout_oracle_sft_split(
+    *,
+    split_name: str,
+    configs: Sequence[EpisodeConfig],
+    scorer: OnlineTraceScorer,
+    gate: PriorSeededLHopitalGate | SpectralLineGate,
+    a4_modes: Sequence[A4Mode],
+    max_history_turns: int,
+) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """Run live `OraclePolicy` + causal sensor + `WorkingMemoryLatch` and collect SFT samples."""
+    records: list[dict[str, Any]] = []
+    oracle = OraclePolicy(policy_name="stage2b1_oracle_sft")
+
+    episodes_total = 0
+    episodes_passed = 0
+    clear_episodes = 0
+    foggy_episodes = 0
+    foggy_latched_before_probe = 0
+    total_lines_seen = 0
+    total_latched_events = 0
+    sensor_prefill_tokens = 0
+    sensor_episode_tokens_sum = 0
+    kv_cache_hits = 0
+    truncated_steps = 0
+    by_mode_counts: dict[str, int] = {m: 0 for m in a4_modes}
+    by_command_counts: dict[str, int] = {}
+
+    with FogRepoEnv() as env:
+        for cfg in configs:
+            episodes_total += 1
+            if cfg.regime == EpisodeRegime.CLEAR:
+                clear_episodes += 1
+            else:
+                foggy_episodes += 1
+
+            obs = env.reset(config=cfg)
+            oracle.reset()
+            scorer.reset_episode()
+            gate.reset()
+            latch = WorkingMemoryLatch()
+
+            task_block = extract_task_block(obs)
+            raw_trace_cursor = 0
+            prev_action: AgentAction | None = None
+            histories: dict[A4Mode, list[dict[str, str]]] = {m: [] for m in a4_modes}
+            ep_records: list[dict[str, Any]] = []
+            seen_first_probe = False
+            latched_before_first_probe = False
+
+            while not obs.done:
+                # 1. Record previous Oracle action outcome BEFORE scoring new step lines
+                if obs.step_index > 0 and prev_action is not None:
+                    latch.record_action_outcome(
+                        step_index=obs.step_index,
+                        action=prev_action,
+                        exit_code=obs.last_exit_code,
+                        turn_snapshot=obs.turn_snapshot,
+                    )
+
+                # 2. Score newly arrived raw trace lines strictly causally
+                total_raw = len(obs.raw_micro_trace)
+                if total_raw < raw_trace_cursor:
+                    raw_trace_cursor = 0
+                batch = scorer.score_new_lines(
+                    task_block=task_block,
+                    cumulative_lines=obs.raw_micro_trace,
+                    start_line_index=raw_trace_cursor,
+                    step_index=obs.step_index,
+                )
+                raw_trace_cursor = total_raw
+
+                sensor_prefill_tokens += int(batch.effective_prefill_tokens)
+                sensor_episode_tokens_sum += int(batch.episode_tokens)
+                if batch.kv_cache_hit:
+                    kv_cache_hits += 1
+                if batch.seq_truncated or batch.truncated_lines > 0:
+                    truncated_steps += 1
+
+                scored_lines = gate.score_step_lines(batch.scored_lines)
+                latch.ingest_scored_lines(
+                    step_index=obs.step_index,
+                    scored_lines=scored_lines,
+                )
+
+                # 3. Query OraclePolicy strictly from ObservationView
+                action = oracle.act(obs)
+                if (
+                    cfg.regime == EpisodeRegime.FOGGY
+                    and not seen_first_probe
+                    and action.horizon == ActionHorizon.MICRO_PROBE
+                ):
+                    seen_first_probe = True
+                    latched_before_first_probe = latch.latched_count > 0
+
+                target_json = _format_target_action_json(action)
+                parsed_act, parse_err, parse_reason = parse_policy_action_text(
+                    target_json,
+                    available_commands=obs.available_commands,
+                )
+                if parse_err or parsed_act.command != action.command:
+                    raise AssertionError(
+                        f"SFT target JSON round-trip failed on seed={cfg.seed} step={obs.step_index}: "
+                        f"err={parse_err}, reason={parse_reason}, target={target_json}"
+                    )
+
+                # 4. Emit exact inference-matched multi-turn messages for every requested A4 mode
+                hist_summary = format_history_turn_summary(obs)
+                for mode in a4_modes:
+                    user_prompt = format_a4_observation_prompt(obs, latch, mode=mode)
+                    messages: list[dict[str, str]] = [
+                        {"role": "system", "content": DEFAULT_SYSTEM_PROMPT},
+                        *histories[mode],
+                        {"role": "user", "content": user_prompt},
+                        {"role": "assistant", "content": target_json},
+                    ]
+                    _assert_zero_leakage_messages(messages)
+
+                    ep_records.append(
+                        {
+                            "split": split_name,
+                            "seed": int(cfg.seed),
+                            "mode": mode,
+                            "step_index": int(obs.step_index),
+                            "command": action.command.value,
+                            "horizon": action.horizon.value,
+                            "regime": cfg.regime.value,
+                            "archetype": cfg.archetype.value,
+                            "snr": float(cfg.snr_noise_ratio),
+                            "latched_count": int(latch.latched_count),
+                            "messages": messages,
+                        }
+                    )
+                    by_mode_counts[mode] += 1
+
+                    if max_history_turns > 0:
+                        histories[mode].append({"role": "user", "content": hist_summary})
+                        histories[mode].append({"role": "assistant", "content": target_json})
+                        max_msgs = 2 * max_history_turns
+                        if len(histories[mode]) > max_msgs:
+                            histories[mode] = histories[mode][-max_msgs:]
+
+                by_command_counts[action.command.value] = (
+                    by_command_counts.get(action.command.value, 0) + 1
+                )
+
+                # 5. Step environment forward
+                prev_action = action
+                obs, _reward, _done, _info = env.step(
+                    action,
+                    policy_name="stage2b1_oracle_sft",
+                )
+
+            traj = env.export_trajectory_dict(policy_name="stage2b1_oracle_sft")
+            ep_summary = traj["episode_summary"]
+            passed = bool(ep_summary.get("passed", False))
+            if not passed:
+                raise AssertionError(
+                    f"OraclePolicy failed on {split_name} seed={cfg.seed} "
+                    f"(regime={cfg.regime.value}, archetype={cfg.archetype.value}): "
+                    f"failure_reason={ep_summary.get('failure_reason')!r}"
+                )
+            episodes_passed += 1
+            if cfg.regime == EpisodeRegime.FOGGY and latched_before_first_probe:
+                foggy_latched_before_probe += 1
+
+            total_lines_seen += latch.total_lines_seen
+            total_latched_events += latch.latched_count
+            for rec in ep_records:
+                rec["passed"] = True
+                records.append(rec)
+
+    scorer.reset_episode()
+    split_stats = {
+        "episodes_total": episodes_total,
+        "episodes_passed": episodes_passed,
+        "oracle_pass_rate": (episodes_passed / episodes_total) if episodes_total > 0 else 0.0,
+        "clear_episodes": clear_episodes,
+        "foggy_episodes": foggy_episodes,
+        "examples_total": len(records),
+        "examples_by_mode": by_mode_counts,
+        "steps_by_command": dict(sorted(by_command_counts.items())),
+        "total_lines_seen": total_lines_seen,
+        "total_latched_events": total_latched_events,
+        "trace_line_retention_rate": (
+            total_latched_events / total_lines_seen if total_lines_seen > 0 else 0.0
+        ),
+        "foggy_latched_before_probe_count": foggy_latched_before_probe,
+        "foggy_latched_before_probe_rate": (
+            foggy_latched_before_probe / foggy_episodes if foggy_episodes > 0 else 0.0
+        ),
+        "sensor_prefill_tokens": int(sensor_prefill_tokens),
+        "sensor_full_recompute_equivalent_tokens": int(sensor_episode_tokens_sum),
+        "kv_prefill_reduction_pct": (
+            (1.0 - sensor_prefill_tokens / sensor_episode_tokens_sum) * 100.0
+            if sensor_episode_tokens_sum > 0
+            else 0.0
+        ),
+        "kv_cache_hits": int(kv_cache_hits),
+        "truncated_steps": int(truncated_steps),
+    }
+    return records, split_stats
+
+
+def build_stage2b1_sft_dataset(
+    *,
+    output_dir: Path | str,
+    train_seed_start: int = 1000,
+    train_episodes: int = 160,
+    val_seed_start: int = 1200,
+    val_episodes: int = 20,
+    cal_seed_start: int = 960,
+    cal_episodes: int = 40,
+    clear_ratio: float = 0.5,
+    snr_levels: Sequence[float] = (0.50, 0.80, 0.95),
+    max_steps: int = 12,
+    sensor_backend: str = "mock",
+    model_id: str = "Qwen/Qwen3-4B",
+    max_seq_len: int = 16384,
+    a4_modes: Sequence[str] = ("latched_trace", "structured_latch"),
+    gate_type: str = "spectral",
+    lhopital_threshold: float = 1.65,
+    spectral_threshold: float = 0.0,
+    eps: float = 0.50,
+    ema_alpha: float = 0.20,
+    max_history_turns: int = 12,
+    use_incremental_kv: bool = True,
+    shared_hf_model: Any | None = None,
+    shared_hf_tokenizer: Any | None = None,
+) -> dict[str, Any]:
+    """Build disjoint Stage 2B-1 Oracle SFT data, positional prior, and spectral gate."""
+    if sensor_backend not in ("hf", "mock"):
+        raise ValueError(f"Unsupported sensor_backend {sensor_backend!r}; expected 'hf' or 'mock'")
+    if gate_type not in ("spectral", "lhopital"):
+        raise ValueError(f"Unsupported gate_type {gate_type!r}; expected 'spectral' or 'lhopital'")
+    if cal_episodes < 0:
+        raise ValueError(f"cal_episodes must be >= 0, got {cal_episodes}")
+
+    resolved_modes: tuple[A4Mode, ...] = tuple(validate_a4_mode(m) for m in a4_modes)
+    if not resolved_modes:
+        raise ValueError("a4_modes must be non-empty")
+
+    cal_seeds = list(range(cal_seed_start, cal_seed_start + cal_episodes))
+    train_seeds = list(range(train_seed_start, train_seed_start + train_episodes))
+    val_seeds = list(range(val_seed_start, val_seed_start + val_episodes))
+    validate_disjoint_stage2b1_seeds(
+        cal_seeds=cal_seeds,
+        train_seeds=train_seeds,
+        val_seeds=val_seeds,
+    )
+
+    cal_configs = (
+        build_balanced_schedule(
+            num_episodes=cal_episodes,
+            clear_ratio=clear_ratio,
+            snr_levels=snr_levels,
+            arm=ObservationArm.A2_RAW_MICRO_TRACE,
+            seed_start=cal_seed_start,
+            max_steps=max_steps,
+        )
+        if cal_episodes > 0
+        else []
+    )
+    train_configs = build_balanced_schedule(
+        num_episodes=train_episodes,
+        clear_ratio=clear_ratio,
+        snr_levels=snr_levels,
+        arm=ObservationArm.A2_RAW_MICRO_TRACE,
+        seed_start=train_seed_start,
+        max_steps=max_steps,
+    )
+    val_configs = build_balanced_schedule(
+        num_episodes=val_episodes,
+        clear_ratio=clear_ratio,
+        snr_levels=snr_levels,
+        arm=ObservationArm.A2_RAW_MICRO_TRACE,
+        seed_start=val_seed_start,
+        max_steps=max_steps,
+    )
+
+    t_start = time.perf_counter()
+    scorer: OnlineTraceScorer
+    if sensor_backend == "hf":  # pragma: no cover
+        if shared_hf_model is None or shared_hf_tokenizer is None:
+            loaded_model, loaded_tok = load_shared_hf_model(model_id)
+            hf_model = shared_hf_model if shared_hf_model is not None else loaded_model
+            hf_tok = shared_hf_tokenizer if shared_hf_tokenizer is not None else loaded_tok
+        else:
+            hf_model = shared_hf_model
+            hf_tok = shared_hf_tokenizer
+        scorer = HFOnlineTraceScorer(
+            model_id=model_id,
+            model=hf_model,
+            tokenizer=hf_tok,
+            max_seq_len=max_seq_len,
+            use_incremental_kv=use_incremental_kv,
+        )
+        resolved_model = model_id
+    else:
+        scorer = MockOnlineTraceScorer(
+            max_seq_len=max_seq_len,
+            use_incremental_kv=use_incremental_kv,
+        )
+        resolved_model = scorer.model_name
+
+    prior, spectral_gate, fit_stats = _collect_disjoint_prior_and_spectral_gate(
+        scorer=scorer,
+        cal_configs=cal_configs,
+        train_configs=train_configs,
+        val_seeds=val_seeds,
+        eps=eps,
+        ema_alpha=ema_alpha,
+        spectral_threshold=spectral_threshold,
+    )
+
+    active_gate: PriorSeededLHopitalGate | SpectralLineGate
+    if gate_type == "spectral":
+        active_gate = spectral_gate
+    else:
+        active_gate = PriorSeededLHopitalGate(
+            prior=prior,
+            eps=eps,
+            ema_alpha=ema_alpha,
+            threshold=lhopital_threshold,
+        )
+
+    train_records, train_stats = _rollout_oracle_sft_split(
+        split_name="train",
+        configs=train_configs,
+        scorer=scorer,
+        gate=active_gate,
+        a4_modes=resolved_modes,
+        max_history_turns=max_history_turns,
+    )
+    val_records, val_stats = _rollout_oracle_sft_split(
+        split_name="val",
+        configs=val_configs,
+        scorer=scorer,
+        gate=active_gate,
+        a4_modes=resolved_modes,
+        max_history_turns=max_history_turns,
+    )
+
+    assert train_stats["oracle_pass_rate"] == 1.0, "Train Oracle pass rate must be 100%"
+    assert val_stats["oracle_pass_rate"] == 1.0, "Val Oracle pass rate must be 100%"
+
+    out_path = Path(output_dir)
+    out_path.mkdir(parents=True, exist_ok=True)
+
+    prior_path = prior.save_json(out_path / "positional_prior.json")
+    spectral_gate_path = spectral_gate.save_json(out_path / "spectral_gate.json")
+
+    train_path = out_path / "train_sft.jsonl"
+    with train_path.open("w", encoding="utf-8") as fp:
+        for rec in train_records:
+            fp.write(json.dumps(rec, sort_keys=True, separators=(",", ":")))
+            fp.write("\n")
+
+    val_path = out_path / "val_sft.jsonl"
+    with val_path.open("w", encoding="utf-8") as fp:
+        for rec in val_records:
+            fp.write(json.dumps(rec, sort_keys=True, separators=(",", ":")))
+            fp.write("\n")
+
+    elapsed_seconds = max(0.0, time.perf_counter() - t_start)
+    manifest: dict[str, Any] = {
+        "stage": "stage2b1_oracle_sft_dataset",
+        "sensor_backend": sensor_backend,
+        "model": resolved_model,
+        "gate_type": gate_type,
+        "use_incremental_kv": bool(use_incremental_kv),
+        "max_seq_len": int(max_seq_len),
+        "a4_modes": list(resolved_modes),
+        "clear_ratio": float(clear_ratio),
+        "snr_levels": [float(s) for s in snr_levels],
+        "max_steps": int(max_steps),
+        "seeds": {
+            "cal_range": (
+                [cal_seed_start, cal_seed_start + cal_episodes - 1]
+                if cal_episodes > 0
+                else None
+            ),
+            "train_range": [train_seed_start, train_seed_start + train_episodes - 1],
+            "val_range": [val_seed_start, val_seed_start + val_episodes - 1],
+            "reserved_excluded_ranges": [[2980, 2999], [3000, 3039]],
+        },
+        "sensor_calibration": fit_stats,
+        "splits": {
+            "train": train_stats,
+            "val": val_stats,
+        },
+        "files": {
+            "train_sft": str(train_path),
+            "val_sft": str(val_path),
+            "positional_prior": str(prior_path),
+            "spectral_gate": str(spectral_gate_path),
+        },
+        "contracts_sha256": _read_contracts_sha256(),
+        "elapsed_seconds": elapsed_seconds,
+    }
+
+    manifest_path = out_path / "dataset_manifest.json"
+    manifest_path.write_text(
+        json.dumps(manifest, sort_keys=True, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    return manifest
+
+
+def build_arg_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        description="Build disjoint Stage 2B-1 Oracle SFT dataset, positional prior, and spectral gate."
+    )
+    parser.add_argument(
+        "--output-dir",
+        type=Path,
+        default=Path("runs/stage2b1_sft_data"),
+        help="Output directory for train_sft.jsonl, val_sft.jsonl, positional_prior.json, spectral_gate.json, dataset_manifest.json.",
+    )
+    parser.add_argument("--cal-seed-start", type=int, default=960, help="Unsupervised prior calibration seed start.")
+    parser.add_argument("--cal-episodes", type=int, default=40, help="Unsupervised prior calibration episodes (0 = fit on train).")
+    parser.add_argument("--train-seed-start", type=int, default=1000, help="Disjoint train split seed start.")
+    parser.add_argument("--train-episodes", type=int, default=160, help="Disjoint train split episode count.")
+    parser.add_argument("--val-seed-start", type=int, default=1200, help="Disjoint validation split seed start.")
+    parser.add_argument("--val-episodes", type=int, default=20, help="Disjoint validation split episode count.")
+    parser.add_argument("--clear-ratio", type=float, default=0.5, help="Fraction of Clear episodes per split.")
+    parser.add_argument(
+        "--snr",
+        type=parse_snr_levels,
+        default=(0.50, 0.80, 0.95),
+        help="Comma-separated SNR noise ratios (default: 0.50,0.80,0.95).",
+    )
+    parser.add_argument("--max-steps", type=int, default=12, help="Max steps per episode.")
+    parser.add_argument(
+        "--sensor-backend",
+        choices=("hf", "mock"),
+        default="mock",
+        help="Online trace scorer backend ('hf' on GPU or 'mock' on CPU).",
+    )
+    parser.add_argument("--model", default="Qwen/Qwen3-4B", help="HuggingFace model ID when --sensor-backend hf.")
+    parser.add_argument("--max-seq-len", type=int, default=16384, help="Sensor max sequence length.")
+    parser.add_argument(
+        "--a4-modes",
+        type=parse_a4_modes,
+        default=("latched_trace", "structured_latch"),
+        help="Comma-separated A4 prompt modes to emit (default: latched_trace,structured_latch).",
+    )
+    parser.add_argument(
+        "--gate-type",
+        choices=("spectral", "lhopital"),
+        default="spectral",
+        help="Gate used to populate [LATCHED_TRACE_EVENTS] during SFT trajectory rollouts.",
+    )
+    parser.add_argument("--lhopital-threshold", type=float, default=1.65, help="Threshold when --gate-type lhopital.")
+    parser.add_argument("--spectral-threshold", type=float, default=0.0, help="Logit threshold for SpectralLineGate.")
+    parser.add_argument("--eps", type=float, default=0.50, help="L'Hopital stabilizer epsilon.")
+    parser.add_argument("--ema-alpha", type=float, default=0.20, help="Winsorized causal EMA alpha.")
+    parser.add_argument("--max-history-turns", type=int, default=12, help="Compact multi-turn history window.")
+    parser.add_argument(
+        "--no-incremental-kv",
+        action="store_true",
+        help="Disable BPE-safe incremental KV caching during dataset generation.",
+    )
+    return parser
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    parser = build_arg_parser()
+    args = parser.parse_args(argv)
+    manifest = build_stage2b1_sft_dataset(
+        output_dir=args.output_dir,
+        train_seed_start=args.train_seed_start,
+        train_episodes=args.train_episodes,
+        val_seed_start=args.val_seed_start,
+        val_episodes=args.val_episodes,
+        cal_seed_start=args.cal_seed_start,
+        cal_episodes=args.cal_episodes,
+        clear_ratio=args.clear_ratio,
+        snr_levels=args.snr,
+        max_steps=args.max_steps,
+        sensor_backend=args.sensor_backend,
+        model_id=args.model,
+        max_seq_len=args.max_seq_len,
+        a4_modes=args.a4_modes,
+        gate_type=args.gate_type,
+        lhopital_threshold=args.lhopital_threshold,
+        spectral_threshold=args.spectral_threshold,
+        eps=args.eps,
+        ema_alpha=args.ema_alpha,
+        max_history_turns=args.max_history_turns,
+        use_incremental_kv=not args.no_incremental_kv,
+    )
+    tr = manifest["splits"]["train"]
+    va = manifest["splits"]["val"]
+    print(
+        f"Stage 2B-1 SFT Dataset Built ({manifest['sensor_backend']} / {manifest['model']} | "
+        f"gate={manifest['gate_type']} | KV={'on' if manifest['use_incremental_kv'] else 'off'})\n"
+        f"  Train: {tr['episodes_total']} eps ({tr['oracle_pass_rate']*100:.0f}% Oracle pass), "
+        f"{tr['examples_total']} examples, retention={tr['trace_line_retention_rate']*100:.2f}%, "
+        f"fog_latched_before_probe={tr['foggy_latched_before_probe_rate']*100:.1f}%, "
+        f"KV prefill saved={tr['kv_prefill_reduction_pct']:.1f}% ({tr['sensor_prefill_tokens']:,} vs {tr['sensor_full_recompute_equivalent_tokens']:,})\n"
+        f"  Val:   {va['episodes_total']} eps ({va['oracle_pass_rate']*100:.0f}% Oracle pass), "
+        f"{va['examples_total']} examples, retention={va['trace_line_retention_rate']*100:.2f}%, "
+        f"fog_latched_before_probe={va['foggy_latched_before_probe_rate']*100:.1f}%, "
+        f"KV prefill saved={va['kv_prefill_reduction_pct']:.1f}%\n"
+        f"  Saved: {args.output_dir}"
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
