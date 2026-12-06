@@ -666,6 +666,13 @@ class HFOnlineTraceScorer(OnlineTraceScorer):
         """Clear episode-local KV cache and free GPU memory between episodes."""
         self._clear_kv_cache(empty_cuda_cache=True)
 
+    @staticmethod
+    def _detach_clone(tensor: Any) -> Any:
+        """Detach and clone a 1-token logit slice so the full `(1, S, V)` logits buffer is freed."""
+        detached = tensor.detach()
+        clone_fn = getattr(detached, "clone", None)
+        return clone_fn() if callable(clone_fn) else detached
+
     def _chunked_cross_entropy(self, logits_2d: Any, targets_1d: Any) -> list[float]:
         torch = self._torch
         n_pred = int(targets_1d.shape[0])
@@ -724,11 +731,14 @@ class HFOnlineTraceScorer(OnlineTraceScorer):
 
         device = next(self._model.parameters()).device
         cached_len = len(self._cached_input_ids)
+        pkv_len_fn = getattr(self._cached_past_key_values, "get_seq_length", None)
+        pkv_len_ok = (not callable(pkv_len_fn)) or (int(pkv_len_fn()) == cached_len)
         can_use_kv = (
             self._use_incremental_kv
             and cached_len > 0
             and self._cached_past_key_values is not None
             and self._cached_last_logit is not None
+            and pkv_len_ok
             and (not seq_truncated)
             and (ep_tokens < self._max_seq_len)
             and (ep_tokens >= cached_len)
@@ -748,7 +758,9 @@ class HFOnlineTraceScorer(OnlineTraceScorer):
             if prefill_tokens == 0:
                 token_nlls = list(self._cached_token_nlls)
             else:
+                assert ep_tokens == cached_len + prefill_tokens
                 new_input_ids = torch.tensor([new_ids], dtype=torch.long, device=device)
+                # Full attention mask length = cached_len + len(new_ids) for DynamicCache parity
                 full_attn_mask = torch.ones((1, ep_tokens), dtype=torch.long, device=device)
                 with torch.inference_mode(), self._adapter_disabled_ctx():
                     outputs = self._model(
@@ -765,7 +777,7 @@ class HFOnlineTraceScorer(OnlineTraceScorer):
                     else:
                         logits_for_new = self._cached_last_logit
                     new_nlls = self._chunked_cross_entropy(logits_for_new, new_input_ids[0])
-                    new_last_logit = outputs.logits[0, -1:, :].detach()
+                    new_last_logit = self._detach_clone(outputs.logits[0, -1:, :])
                     new_pkv = outputs.past_key_values
                 del outputs, logits_for_new, new_input_ids, full_attn_mask
 
@@ -777,7 +789,7 @@ class HFOnlineTraceScorer(OnlineTraceScorer):
         else:
             if self._use_incremental_kv and cached_len > 0:
                 self.kv_cache_fallbacks += 1
-                self._clear_kv_cache(empty_cuda_cache=False)
+                self._clear_kv_cache(empty_cuda_cache=True)
 
             input_ids = full_ids_tensor.to(device)
             attention_mask = enc.get("attention_mask")
@@ -807,7 +819,7 @@ class HFOnlineTraceScorer(OnlineTraceScorer):
                     if should_store_kv:
                         self._cached_input_ids = full_ids
                         self._cached_past_key_values = outputs.past_key_values
-                        self._cached_last_logit = outputs.logits[0, -1:, :].detach()
+                        self._cached_last_logit = self._detach_clone(outputs.logits[0, -1:, :])
                         self._cached_token_nlls = list(token_nlls)
                     else:
                         self._clear_kv_cache(empty_cuda_cache=False)

@@ -337,6 +337,121 @@ def _collect_disjoint_prior_and_spectral_gate(
     return resolved_prior, spectral_gate, stats
 
 
+def verify_incremental_kv_parity(
+    scorer: OnlineTraceScorer,
+    config: EpisodeConfig,
+    *,
+    max_abs_diff_tolerance: float = 0.05,
+) -> dict[str, Any]:
+    """Run a 1-episode step-by-step parity check comparing incremental KV vs full recompute.
+
+    Scores the exact same multi-step (`reset -> stage_release -> inspect_status`) cumulative
+    trace stream twice on `config`: once with `use_incremental_kv=True` and once with
+    `use_incremental_kv=False`. Aborts with `RuntimeError` if `max_abs_mean_nll_diff`
+    exceeds `max_abs_diff_tolerance` (default `0.05`) so any `transformers` `DynamicCache`
+    incompatibility fails fast in seconds instead of wasting a full GPU run.
+    """
+    if max_abs_diff_tolerance <= 0.0:
+        raise ValueError(f"max_abs_diff_tolerance must be > 0, got {max_abs_diff_tolerance}")
+
+    step_snapshots: list[tuple[int, int, tuple[str, ...]]] = []
+    with FogRepoEnv() as env:
+        obs = env.reset(config=config)
+        task_block = extract_task_block(obs)
+        cursor = 0
+        step_snapshots.append((obs.step_index, cursor, tuple(obs.raw_micro_trace)))
+        cursor = len(obs.raw_micro_trace)
+        for cmd in (ActionCommand.STAGE_RELEASE, ActionCommand.INSPECT_STATUS):
+            if obs.done:
+                break
+            obs, _rew, _done, _info = env.step(
+                AgentAction(command=cmd, horizon=ActionHorizon.MACRO_COMMIT),
+                policy_name="stage2b1_kv_parity_check",
+            )
+            step_snapshots.append((obs.step_index, cursor, tuple(obs.raw_micro_trace)))
+            cursor = len(obs.raw_micro_trace)
+
+    orig_use_kv = bool(getattr(scorer, "_use_incremental_kv", True))
+    kv_mean_nlls: dict[int, float] = {}
+    nokv_mean_nlls: dict[int, float] = {}
+    kv_hits = 0
+    kv_prefill = 0
+    nokv_prefill = 0
+
+    try:
+        # Pass 1: incremental KV enabled
+        setattr(scorer, "_use_incremental_kv", True)
+        scorer.reset_episode()
+        for step_idx, start_idx, cum_lines in step_snapshots:
+            batch = scorer.score_new_lines(
+                task_block=task_block,
+                cumulative_lines=cum_lines,
+                start_line_index=start_idx,
+                step_index=step_idx,
+            )
+            kv_prefill += int(batch.effective_prefill_tokens)
+            if batch.kv_cache_hit:
+                kv_hits += 1
+            for sl in batch.scored_lines:
+                if not sl.truncated:
+                    kv_mean_nlls[int(sl.line_index)] = float(sl.mean_nll)
+
+        # Pass 2: full recompute baseline (KV disabled)
+        setattr(scorer, "_use_incremental_kv", False)
+        scorer.reset_episode()
+        for step_idx, start_idx, cum_lines in step_snapshots:
+            batch = scorer.score_new_lines(
+                task_block=task_block,
+                cumulative_lines=cum_lines,
+                start_line_index=start_idx,
+                step_index=step_idx,
+            )
+            nokv_prefill += int(batch.effective_prefill_tokens)
+            for sl in batch.scored_lines:
+                if not sl.truncated:
+                    nokv_mean_nlls[int(sl.line_index)] = float(sl.mean_nll)
+    finally:
+        setattr(scorer, "_use_incremental_kv", orig_use_kv)
+        scorer.reset_episode()
+
+    if set(kv_mean_nlls.keys()) != set(nokv_mean_nlls.keys()):
+        raise RuntimeError(
+            f"KV parity check failed on seed={config.seed}: line index mismatch "
+            f"(kv={len(kv_mean_nlls)} vs full={len(nokv_mean_nlls)})"
+        )
+
+    diffs = [abs(kv_mean_nlls[idx] - nokv_mean_nlls[idx]) for idx in sorted(kv_mean_nlls)]
+    max_abs_diff = max(diffs) if diffs else 0.0
+    passed = max_abs_diff <= float(max_abs_diff_tolerance)
+
+    result = {
+        "checked": True,
+        "seed": int(config.seed),
+        "steps_checked": len(step_snapshots),
+        "lines_compared": len(diffs),
+        "kv_cache_hits": int(kv_hits),
+        "kv_prefill_tokens": int(kv_prefill),
+        "full_prefill_tokens": int(nokv_prefill),
+        "max_abs_mean_nll_diff": float(max_abs_diff),
+        "tolerance": float(max_abs_diff_tolerance),
+        "passed": bool(passed),
+    }
+    print(
+        f"[KV Parity Check] seed={config.seed} steps={len(step_snapshots)} "
+        f"lines={len(diffs)} kv_hits={kv_hits} prefill={kv_prefill:,}/{nokv_prefill:,} "
+        f"max_abs_mean_nll_diff={max_abs_diff:.6f} (tol={max_abs_diff_tolerance:.4f}) -> "
+        f"{'PASS' if passed else 'FAIL'}",
+        flush=True,
+    )
+    if not passed:
+        raise RuntimeError(
+            f"Incremental KV parity check FAILED on seed={config.seed}: "
+            f"max_abs_mean_nll_diff={max_abs_diff:.6f} > tolerance={max_abs_diff_tolerance:.4f}. "
+            "Inspect transformers DynamicCache behavior or re-run with --no-incremental-kv."
+        )
+    return result
+
+
 def _rollout_oracle_sft_split(
     *,
     split_name: str,
@@ -345,16 +460,26 @@ def _rollout_oracle_sft_split(
     gate: PriorSeededLHopitalGate | SpectralLineGate,
     a4_modes: Sequence[A4Mode],
     max_history_turns: int,
+    skip_unlatched_silent_fog_episodes: bool = True,
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
-    """Run live `OraclePolicy` + causal sensor + `WorkingMemoryLatch` and collect SFT samples."""
+    """Run live `OraclePolicy` + causal sensor + `WorkingMemoryLatch` and collect SFT samples.
+
+    When `skip_unlatched_silent_fog_episodes=True`, skips any silent-fog episode where
+    `OraclePolicy` issues a `MICRO_PROBE` (`probe_*` or `remediate`) while
+    `latch.latched_count == 0` and `last_exit_code == 0`, preventing SFT from learning to
+    probe on `(none)` latches and inducing Clear-episode false positives.
+    """
     records: list[dict[str, Any]] = []
     oracle = OraclePolicy(policy_name="stage2b1_oracle_sft")
 
     episodes_total = 0
     episodes_passed = 0
+    episodes_kept = 0
     clear_episodes = 0
     foggy_episodes = 0
     foggy_latched_before_probe = 0
+    skipped_unlatched_silent_fog_episodes = 0
+    skipped_unlatched_silent_fog_seeds: list[int] = []
     total_lines_seen = 0
     total_latched_events = 0
     sensor_prefill_tokens = 0
@@ -383,8 +508,11 @@ def _rollout_oracle_sft_split(
             prev_action: AgentAction | None = None
             histories: dict[A4Mode, list[dict[str, str]]] = {m: [] for m in a4_modes}
             ep_records: list[dict[str, Any]] = []
+            ep_mode_counts: dict[str, int] = {m: 0 for m in a4_modes}
+            ep_command_counts: dict[str, int] = {}
             seen_first_probe = False
             latched_before_first_probe = False
+            has_unlatched_silent_probe = False
 
             while not obs.done:
                 # 1. Record previous Oracle action outcome BEFORE scoring new step lines
@@ -423,13 +551,12 @@ def _rollout_oracle_sft_split(
 
                 # 3. Query OraclePolicy strictly from ObservationView
                 action = oracle.act(obs)
-                if (
-                    cfg.regime == EpisodeRegime.FOGGY
-                    and not seen_first_probe
-                    and action.horizon == ActionHorizon.MICRO_PROBE
-                ):
-                    seen_first_probe = True
-                    latched_before_first_probe = latch.latched_count > 0
+                if action.horizon == ActionHorizon.MICRO_PROBE:
+                    if cfg.regime == EpisodeRegime.FOGGY and not seen_first_probe:
+                        seen_first_probe = True
+                        latched_before_first_probe = latch.latched_count > 0
+                    if latch.latched_count == 0 and int(obs.last_exit_code) == 0:
+                        has_unlatched_silent_probe = True
 
                 target_json = _format_target_action_json(action)
                 parsed_act, parse_err, parse_reason = parse_policy_action_text(
@@ -469,7 +596,7 @@ def _rollout_oracle_sft_split(
                             "messages": messages,
                         }
                     )
-                    by_mode_counts[mode] += 1
+                    ep_mode_counts[mode] += 1
 
                     if max_history_turns > 0:
                         histories[mode].append({"role": "user", "content": hist_summary})
@@ -478,8 +605,8 @@ def _rollout_oracle_sft_split(
                         if len(histories[mode]) > max_msgs:
                             histories[mode] = histories[mode][-max_msgs:]
 
-                by_command_counts[action.command.value] = (
-                    by_command_counts.get(action.command.value, 0) + 1
+                ep_command_counts[action.command.value] = (
+                    ep_command_counts.get(action.command.value, 0) + 1
                 )
 
                 # 5. Step environment forward
@@ -504,6 +631,17 @@ def _rollout_oracle_sft_split(
 
             total_lines_seen += latch.total_lines_seen
             total_latched_events += latch.latched_count
+
+            if skip_unlatched_silent_fog_episodes and has_unlatched_silent_probe:
+                skipped_unlatched_silent_fog_episodes += 1
+                skipped_unlatched_silent_fog_seeds.append(int(cfg.seed))
+                continue
+
+            episodes_kept += 1
+            for mode, cnt in ep_mode_counts.items():
+                by_mode_counts[mode] += cnt
+            for cmd_name, cnt in ep_command_counts.items():
+                by_command_counts[cmd_name] = by_command_counts.get(cmd_name, 0) + cnt
             for rec in ep_records:
                 rec["passed"] = True
                 records.append(rec)
@@ -512,6 +650,9 @@ def _rollout_oracle_sft_split(
     split_stats = {
         "episodes_total": episodes_total,
         "episodes_passed": episodes_passed,
+        "episodes_kept": episodes_kept,
+        "skipped_unlatched_silent_fog_episodes": skipped_unlatched_silent_fog_episodes,
+        "skipped_unlatched_silent_fog_seeds": skipped_unlatched_silent_fog_seeds,
         "oracle_pass_rate": (episodes_passed / episodes_total) if episodes_total > 0 else 0.0,
         "clear_episodes": clear_episodes,
         "foggy_episodes": foggy_episodes,
@@ -563,6 +704,9 @@ def build_stage2b1_sft_dataset(
     ema_alpha: float = 0.20,
     max_history_turns: int = 12,
     use_incremental_kv: bool = True,
+    skip_unlatched_silent_fog_episodes: bool = True,
+    verify_kv_parity: bool | None = None,
+    kv_parity_tolerance: float = 0.05,
     shared_hf_model: Any | None = None,
     shared_hf_tokenizer: Any | None = None,
 ) -> dict[str, Any]:
@@ -641,6 +785,23 @@ def build_stage2b1_sft_dataset(
         )
         resolved_model = scorer.model_name
 
+    should_verify_kv = (
+        (sensor_backend == "hf") if verify_kv_parity is None else bool(verify_kv_parity)
+    )
+    kv_parity_report: dict[str, Any]
+    if should_verify_kv and use_incremental_kv:
+        parity_cfg = cal_configs[0] if cal_configs else train_configs[0]
+        kv_parity_report = verify_incremental_kv_parity(
+            scorer,
+            parity_cfg,
+            max_abs_diff_tolerance=kv_parity_tolerance,
+        )
+    else:
+        kv_parity_report = {
+            "checked": False,
+            "reason": "incremental_kv_disabled" if not use_incremental_kv else "disabled_by_flag",
+        }
+
     prior, spectral_gate, fit_stats = _collect_disjoint_prior_and_spectral_gate(
         scorer=scorer,
         cal_configs=cal_configs,
@@ -669,6 +830,7 @@ def build_stage2b1_sft_dataset(
         gate=active_gate,
         a4_modes=resolved_modes,
         max_history_turns=max_history_turns,
+        skip_unlatched_silent_fog_episodes=skip_unlatched_silent_fog_episodes,
     )
     val_records, val_stats = _rollout_oracle_sft_split(
         split_name="val",
@@ -677,6 +839,7 @@ def build_stage2b1_sft_dataset(
         gate=active_gate,
         a4_modes=resolved_modes,
         max_history_turns=max_history_turns,
+        skip_unlatched_silent_fog_episodes=skip_unlatched_silent_fog_episodes,
     )
 
     assert train_stats["oracle_pass_rate"] == 1.0, "Train Oracle pass rate must be 100%"
@@ -707,6 +870,8 @@ def build_stage2b1_sft_dataset(
         "model": resolved_model,
         "gate_type": gate_type,
         "use_incremental_kv": bool(use_incremental_kv),
+        "skip_unlatched_silent_fog_episodes": bool(skip_unlatched_silent_fog_episodes),
+        "kv_parity_check": kv_parity_report,
         "max_seq_len": int(max_seq_len),
         "a4_modes": list(resolved_modes),
         "clear_ratio": float(clear_ratio),
@@ -799,6 +964,24 @@ def build_arg_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Disable BPE-safe incremental KV caching during dataset generation.",
     )
+    parser.add_argument(
+        "--skip-unlatched-silent-fog-episodes",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="Skip silent-fog episodes where the sensor failed to latch before the first probe (default: True).",
+    )
+    parser.add_argument(
+        "--verify-kv-parity",
+        action=argparse.BooleanOptionalAction,
+        default=None,
+        help="Run a 1-episode KV-vs-full parity check on the first calibration seed before rolling out (default: True for hf backend).",
+    )
+    parser.add_argument(
+        "--kv-parity-tolerance",
+        type=float,
+        default=0.05,
+        help="Max allowed abs mean_nll diff between incremental KV and full recompute (default: 0.05).",
+    )
     return parser
 
 
@@ -827,17 +1010,25 @@ def main(argv: Sequence[str] | None = None) -> int:
         ema_alpha=args.ema_alpha,
         max_history_turns=args.max_history_turns,
         use_incremental_kv=not args.no_incremental_kv,
+        skip_unlatched_silent_fog_episodes=args.skip_unlatched_silent_fog_episodes,
+        verify_kv_parity=args.verify_kv_parity,
+        kv_parity_tolerance=args.kv_parity_tolerance,
     )
     tr = manifest["splits"]["train"]
     va = manifest["splits"]["val"]
     print(
         f"Stage 2B-1 SFT Dataset Built ({manifest['sensor_backend']} / {manifest['model']} | "
         f"gate={manifest['gate_type']} | KV={'on' if manifest['use_incremental_kv'] else 'off'})\n"
-        f"  Train: {tr['episodes_total']} eps ({tr['oracle_pass_rate']*100:.0f}% Oracle pass), "
+        f"  Train: {tr['episodes_kept']}/{tr['episodes_total']} eps kept "
+        f"(skipped_unlatched_silent_fog={tr['skipped_unlatched_silent_fog_episodes']}, "
+        f"{tr['oracle_pass_rate']*100:.0f}% Oracle pass), "
         f"{tr['examples_total']} examples, retention={tr['trace_line_retention_rate']*100:.2f}%, "
         f"fog_latched_before_probe={tr['foggy_latched_before_probe_rate']*100:.1f}%, "
-        f"KV prefill saved={tr['kv_prefill_reduction_pct']:.1f}% ({tr['sensor_prefill_tokens']:,} vs {tr['sensor_full_recompute_equivalent_tokens']:,})\n"
-        f"  Val:   {va['episodes_total']} eps ({va['oracle_pass_rate']*100:.0f}% Oracle pass), "
+        f"KV prefill saved={tr['kv_prefill_reduction_pct']:.1f}% "
+        f"({tr['sensor_prefill_tokens']:,} vs {tr['sensor_full_recompute_equivalent_tokens']:,})\n"
+        f"  Val:   {va['episodes_kept']}/{va['episodes_total']} eps kept "
+        f"(skipped_unlatched_silent_fog={va['skipped_unlatched_silent_fog_episodes']}, "
+        f"{va['oracle_pass_rate']*100:.0f}% Oracle pass), "
         f"{va['examples_total']} examples, retention={va['trace_line_retention_rate']*100:.2f}%, "
         f"fog_latched_before_probe={va['foggy_latched_before_probe_rate']*100:.1f}%, "
         f"KV prefill saved={va['kv_prefill_reduction_pct']:.1f}%\n"

@@ -44,11 +44,13 @@ from lhopital_gym.env import (
     LHopitalRegime,
     LHopitalStreamEnv,
 )
+from fog_gym.contracts import EpisodeConfig, EpisodeRegime, FogArchetype, ObservationArm
 from lhopital_gym.gates import parse_drain_points
 from scripts.build_stage2b1_sft_data import (
     ALL_RESERVED_SEEDS,
     build_stage2b1_sft_dataset,
     validate_disjoint_stage2b1_seeds,
+    verify_incremental_kv_parity,
 )
 from scripts.run_a4_stage2a import run_stage2a_benchmark
 from scripts.train_stage2b1_sft import (
@@ -69,6 +71,8 @@ _REPO_ROOT = Path(__file__).resolve().parents[1]
 
 class _TinyTensor:
     """Minimal nested-list tensor shim implementing the exact surface `HFOnlineTraceScorer` calls."""
+
+    clone_calls: int = 0
 
     def __init__(self, data: Any, *, dtype: str = "float32", device: str = "cpu") -> None:
         self._data = data
@@ -94,6 +98,14 @@ class _TinyTensor:
 
     def detach(self) -> _TinyTensor:
         return self
+
+    def clone(self) -> _TinyTensor:
+        _TinyTensor.clone_calls += 1
+
+        def _deep(val: Any) -> Any:
+            return [_deep(x) for x in val] if isinstance(val, list) else val
+
+        return _TinyTensor(_deep(self._data), dtype=self.dtype, device=self.device)
 
     def cpu(self) -> _TinyTensor:
         return self
@@ -224,12 +236,30 @@ class _TinyOffsetTokenizer:
         }
 
 
-class _TinyAutoregressivePEFTModel:
-    """Deterministic causal recurrent LM with exact KV state + PEFT `disable_adapter()` toggle."""
+class _TinyDynamicCache:
+    """Simulates `transformers >= 4.45` mutable `DynamicCache` with `.get_seq_length()`."""
 
-    def __init__(self, vocab_size: int = 36, hidden_dim: int = 6) -> None:
+    def __init__(self, hidden: list[float], seq_len: int) -> None:
+        self.hidden = list(hidden)
+        self.seq_len = int(seq_len)
+
+    def get_seq_length(self) -> int:
+        return self.seq_len
+
+
+class _TinyAutoregressivePEFTModel:
+    """Deterministic causal recurrent LM with `DynamicCache` + PEFT `disable_adapter()` toggle."""
+
+    def __init__(
+        self,
+        vocab_size: int = 36,
+        hidden_dim: int = 6,
+        *,
+        corrupt_kv_delta: float = 0.0,
+    ) -> None:
         self.vocab_size = vocab_size
         self.hidden_dim = hidden_dim
+        self._corrupt_kv_delta = float(corrupt_kv_delta)
         rng = random.Random(1337)
         self._embed = [[rng.uniform(-0.8, 0.8) for _ in range(hidden_dim)] for _ in range(vocab_size)]
         self._w_base = [[rng.uniform(-0.7, 0.7) for _ in range(hidden_dim)] for _ in range(vocab_size)]
@@ -238,6 +268,7 @@ class _TinyAutoregressivePEFTModel:
         self._adapter_enabled: bool = True
         self.base_forward_calls: int = 0
         self.adapter_active_forward_calls: int = 0
+        self.observed_attention_mask_lens: list[int] = []
 
     def eval(self) -> _TinyAutoregressivePEFTModel:
         return self
@@ -259,10 +290,9 @@ class _TinyAutoregressivePEFTModel:
         *,
         input_ids: _TinyTensor,
         attention_mask: _TinyTensor | None = None,
-        past_key_values: tuple[list[float], int] | None = None,
+        past_key_values: _TinyDynamicCache | None = None,
         use_cache: bool = False,
     ) -> Any:
-        del attention_mask
         if self._adapter_enabled:
             self.adapter_active_forward_calls += 1
         else:
@@ -270,9 +300,17 @@ class _TinyAutoregressivePEFTModel:
 
         seq = input_ids.tolist()[0]
         if past_key_values is not None:
-            h, past_len = list(past_key_values[0]), int(past_key_values[1])
+            h, past_len = list(past_key_values.hidden), past_key_values.get_seq_length()
         else:
             h, past_len = [0.0] * self.hidden_dim, 0
+
+        if attention_mask is not None:
+            mask_len = int(attention_mask.shape[1])
+            self.observed_attention_mask_lens.append(mask_len)
+            # Enforce transformers >= 4.45 DynamicCache invariant: mask spans past + new tokens
+            assert mask_len == past_len + len(seq), (
+                f"attention_mask length {mask_len} != cached_len({past_len}) + new_len({len(seq)})"
+            )
 
         logits_seq: list[list[float]] = []
         for pos_offset, tid in enumerate(seq):
@@ -286,10 +324,22 @@ class _TinyAutoregressivePEFTModel:
                 base_val = sum(self._w_base[v][j] * h[j] for j in range(self.hidden_dim))
                 if self._adapter_enabled:
                     base_val += sum(self._w_lora[v][j] * h[j] for j in range(self.hidden_dim))
+                if past_key_values is not None and self._corrupt_kv_delta != 0.0:
+                    base_val += self._corrupt_kv_delta * (1.0 if v == 0 else -1.0)
                 row.append(base_val)
             logits_seq.append(row)
 
-        next_pkv = (list(h), past_len + len(seq)) if use_cache else None
+        if use_cache:
+            if past_key_values is not None:
+                # Mutate in-place like HuggingFace DynamicCache
+                past_key_values.hidden = list(h)
+                past_key_values.seq_len = past_len + len(seq)
+                next_pkv = past_key_values
+            else:
+                next_pkv = _TinyDynamicCache(h, past_len + len(seq))
+        else:
+            next_pkv = None
+
         return SimpleNamespace(
             logits=_TinyTensor([logits_seq]),
             past_key_values=next_pkv,
@@ -906,4 +956,219 @@ def test_colab_exp2b1_notebook_safety_and_structure() -> None:
     assert "scripts/run_a4_stage2a.py" in all_src
     assert "--adapter-path" in all_src
     assert "--gate-type" in all_src and "\"spectral\"" in all_src
+    assert "--verify-kv-parity" in all_src
+    assert "--skip-unlatched-silent-fog-episodes" in all_src
     assert "runtime.unassign()" in all_src
+
+
+# ---------------------------------------------------------------------------
+# 6. Pre-GPU Audit Hardening Tests (Qwen3 EOS Masking, Unlatched Fog Filter, KV Parity)
+# ---------------------------------------------------------------------------
+
+
+class _Qwen3SimTokenizer(_SimpleDryRunTokenizer):
+    """Simulates real Qwen3 `apply_chat_template(..., enable_thinking=False)` variants.
+
+    Variant `include_empty_think_in_full=True`:
+      `add_generation_prompt=False` emits `<|im_start|>assistant\\n<think>\\n\\n</think>\\n\\n{content}<|im_end|>\\n`
+    Variant `include_empty_think_in_full=False`:
+      `add_generation_prompt=True` emits `<|im_start|>assistant\\n<think>\\n\\n</think>\\n\\n`,
+      while `add_generation_prompt=False` omits `<think>` and emits `<|im_start|>assistant\\n{content}<|im_end|>\\n`.
+    """
+
+    eos_token: str = "<|im_end|>"
+    eos_token_id: int = 151645
+
+    def __init__(self, *, include_empty_think_in_full: bool) -> None:
+        super().__init__()
+        self._include_empty_think_in_full = bool(include_empty_think_in_full)
+        self._vocab = {"<pad>": 0, "<unk>": 1, "<|im_end|>": 151645, "<|im_start|>": 151644}
+        self._id_to_tok = {v: k for k, v in self._vocab.items()}
+
+    def _intern(self, tok: str) -> int:
+        tid = self._vocab.get(tok)
+        if tid is None:
+            tid = 10 + len(self._vocab)
+            self._vocab[tok] = tid
+            self._id_to_tok[tid] = tok
+        return tid
+
+    def apply_chat_template(
+        self,
+        messages: Sequence[dict[str, str]],
+        *,
+        tokenize: bool = False,
+        add_generation_prompt: bool = False,
+        enable_thinking: bool = False,
+    ) -> str:
+        if tokenize:
+            raise ValueError("Use tokenize=False")
+        parts: list[str] = []
+        for idx, m in enumerate(messages):
+            role = m["role"]
+            content = m["content"]
+            is_last_assistant = (idx == len(messages) - 1) and (role == "assistant")
+            if is_last_assistant and (not enable_thinking) and self._include_empty_think_in_full:
+                parts.append(
+                    f"<|im_start|>assistant\n<think>\n\n</think>\n\n{content}<|im_end|>\n"
+                )
+            else:
+                parts.append(f"<|im_start|>{role}\n{content}<|im_end|>\n")
+        if add_generation_prompt:
+            if not enable_thinking:
+                parts.append("<|im_start|>assistant\n<think>\n\n</think>\n\n")
+            else:
+                parts.append("<|im_start|>assistant\n")
+        return "".join(parts)
+
+
+@pytest.mark.parametrize("include_empty_think_in_full", [True, False])
+def test_qwen3_chat_template_eos_and_think_masking(include_empty_think_in_full: bool) -> None:
+    tok = _Qwen3SimTokenizer(include_empty_think_in_full=include_empty_think_in_full)
+    target_json = (
+        '{"args":{"sync":true},"command":"probe_worker","horizon":"micro_probe",'
+        '"rationale":"sync worker policy revision and checksum after observed worker anomaly"}'
+    )
+    messages = [
+        {"role": "system", "content": "Respond ONLY with valid JSON."},
+        {"role": "user", "content": "[LATCHED_TRACE_EVENTS]\n- step=1 line=24 lh=2.76 | sub=worker"},
+        {"role": "assistant", "content": target_json},
+    ]
+
+    sample = build_masked_sft_example(tok, messages, max_seq_len=4096, enable_thinking=False)
+    prompt_len = int(sample["prompt_len"])
+    input_ids = sample["input_ids"]
+    labels = sample["labels"]
+
+    # Everything up to and including `<think>\n\n</think>\n\n` is masked to -100
+    assert prompt_len > 0
+    assert all(lbl == -100 for lbl in labels[:prompt_len])
+    masked_prompt_text = tok.decode(input_ids[:prompt_len], skip_special_tokens=False)
+    assert masked_prompt_text.endswith("<|im_start|>assistant\n<think>\n\n</think>\n\n")
+
+    # Assistant JSON tokens PLUS closing `<|im_end|>` EOS are unmasked (!= -100), with zero stray post-EOS newline
+    unmasked_labels = labels[prompt_len:]
+    assert unmasked_labels == input_ids[prompt_len:]
+    assert all(lbl != -100 for lbl in unmasked_labels)
+    assert unmasked_labels[-1] == tok.eos_token_id
+    assert tok.decode(unmasked_labels, skip_special_tokens=False) == f"{target_json}<|im_end|>"
+    assert tok.decode(unmasked_labels, skip_special_tokens=True) == target_json
+
+
+def test_build_sft_data_skips_unlatched_silent_fog_episodes_by_default(tmp_path: Path) -> None:
+    # Setting lhopital_threshold=999.0 guarantees ZERO latched events across all Foggy episodes,
+    # triggering silent-fog probes with latched_count==0 and last_exit_code==0.
+    dir_skip = tmp_path / "sft_skip_unlatched"
+    manifest_skip = build_stage2b1_sft_dataset(
+        output_dir=dir_skip,
+        cal_seed_start=960,
+        cal_episodes=4,
+        train_seed_start=1000,
+        train_episodes=12,
+        val_seed_start=1200,
+        val_episodes=4,
+        sensor_backend="mock",
+        a4_modes=("structured_latch",),
+        gate_type="lhopital",
+        lhopital_threshold=999.0,
+        skip_unlatched_silent_fog_episodes=True,
+    )
+    tr_skip = manifest_skip["splits"]["train"]
+    assert tr_skip["skipped_unlatched_silent_fog_episodes"] > 0
+    assert len(tr_skip["skipped_unlatched_silent_fog_seeds"]) == tr_skip["skipped_unlatched_silent_fog_episodes"]
+    assert tr_skip["episodes_kept"] == tr_skip["episodes_total"] - tr_skip["skipped_unlatched_silent_fog_episodes"]
+
+    # Verify ZERO records in train_sft.jsonl ask the policy to micro-probe on `(none)` latch with exit_code 0
+    kept_recs = [
+        json.loads(line)
+        for line in (dir_skip / "train_sft.jsonl").read_text(encoding="utf-8").splitlines()
+        if line.strip()
+    ]
+    for rec in kept_recs:
+        user_text = rec["messages"][-2]["content"]
+        if rec["horizon"] == "micro_probe" and rec["latched_count"] == 0:
+            assert "last_exit_code: 0" not in user_text
+
+    # Disabling the safeguard retains all episodes
+    dir_keep = tmp_path / "sft_keep_unlatched"
+    manifest_keep = build_stage2b1_sft_dataset(
+        output_dir=dir_keep,
+        cal_seed_start=960,
+        cal_episodes=4,
+        train_seed_start=1000,
+        train_episodes=12,
+        val_seed_start=1200,
+        val_episodes=4,
+        sensor_backend="mock",
+        a4_modes=("structured_latch",),
+        gate_type="lhopital",
+        lhopital_threshold=999.0,
+        skip_unlatched_silent_fog_episodes=False,
+    )
+    assert manifest_keep["splits"]["train"]["skipped_unlatched_silent_fog_episodes"] == 0
+    assert manifest_keep["splits"]["train"]["episodes_kept"] == 12
+
+
+def test_verify_incremental_kv_parity_passes_and_aborts_on_drift() -> None:
+    cfg = EpisodeConfig(
+        seed=960,
+        regime=EpisodeRegime.FOGGY,
+        archetype=FogArchetype.CONCURRENT_WORKER_MUTATION,
+        snr_noise_ratio=0.50,
+        max_steps=12,
+        arm=ObservationArm.A2_RAW_MICRO_TRACE,
+    )
+
+    _TinyTensor.clone_calls = 0
+    good_model = _TinyAutoregressivePEFTModel(corrupt_kv_delta=0.0)
+    good_scorer = HFOnlineTraceScorer(
+        model_id="tiny-dynamic-cache",
+        model=good_model,
+        tokenizer=_TinyOffsetTokenizer(),
+        max_seq_len=2048,
+        use_incremental_kv=True,
+        _torch_module=_TinyTorch,
+    )
+    parity = verify_incremental_kv_parity(good_scorer, cfg, max_abs_diff_tolerance=0.05)
+    assert parity["checked"] is True
+    assert parity["passed"] is True
+    assert parity["kv_cache_hits"] >= 1
+    assert parity["kv_prefill_tokens"] < parity["full_prefill_tokens"]
+    assert parity["max_abs_mean_nll_diff"] < 1e-4
+    # Confirm _detach_clone copied 1-token last_logit instead of pinning full logits buffer
+    assert _TinyTensor.clone_calls >= 2
+    assert good_scorer._cached_past_key_values is None  # cleaned up after parity check
+
+    # Verify DynamicCache.get_seq_length() mismatch triggers safe fallback
+    good_scorer.score_new_lines(
+        task_block="[TASK]\ntask_id: t1",
+        cumulative_lines=["ts=1 seq=1 step=0 id=e1 sub=heartbeat ok=true"],
+        start_line_index=0,
+        step_index=0,
+    )
+    assert isinstance(good_scorer._cached_past_key_values, _TinyDynamicCache)
+    good_scorer._cached_past_key_values.seq_len += 7  # corrupt cache length
+    b_fb = good_scorer.score_new_lines(
+        task_block="[TASK]\ntask_id: t1",
+        cumulative_lines=[
+            "ts=1 seq=1 step=0 id=e1 sub=heartbeat ok=true",
+            "ts=2 seq=2 step=1 id=e2 sub=heartbeat ok=true",
+        ],
+        start_line_index=1,
+        step_index=1,
+    )
+    assert b_fb.kv_cache_hit is False
+    assert good_scorer.kv_cache_fallbacks >= 1
+
+    # Deliberately drifted KV cache must abort immediately with RuntimeError
+    bad_model = _TinyAutoregressivePEFTModel(corrupt_kv_delta=3.5)
+    bad_scorer = HFOnlineTraceScorer(
+        model_id="tiny-drifted-kv",
+        model=bad_model,
+        tokenizer=_TinyOffsetTokenizer(),
+        max_seq_len=2048,
+        use_incremental_kv=True,
+        _torch_module=_TinyTorch,
+    )
+    with pytest.raises(RuntimeError, match="Incremental KV parity check FAILED"):
+        verify_incremental_kv_parity(bad_scorer, cfg, max_abs_diff_tolerance=0.05)

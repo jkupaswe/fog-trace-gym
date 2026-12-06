@@ -184,10 +184,17 @@ def render_chat_prefix_and_full(
                 )
             )
 
+        eos_tok = str(getattr(tokenizer, "eos_token", "") or "")
         if full_candidate.startswith(prefix_text) and len(full_candidate) > len(prefix_text):
-            full_text = full_candidate
+            tail = full_candidate[len(prefix_text) :]
+            if eos_tok:
+                # Trim post-EOS newline (e.g. Qwen3's `<|im_end|>\n`) so EOS is the final supervised token
+                if tail.endswith(f"{eos_tok}\n"):
+                    tail = tail[:-1]
+                elif not tail.endswith(eos_tok):
+                    tail = f"{tail}{eos_tok}"
+            full_text = f"{prefix_text}{tail}"
         else:
-            eos_tok = str(getattr(tokenizer, "eos_token", "") or "")
             full_text = f"{prefix_text}{assistant_content}{eos_tok}"
     else:
         prefix_text = (
@@ -202,6 +209,17 @@ def render_chat_prefix_and_full(
     return prefix_text, full_text
 
 
+def _valid_eos_token_ids(tokenizer: Any) -> set[int]:
+    raw = getattr(tokenizer, "eos_token_id", None)
+    if raw is None:
+        return set()
+    if isinstance(raw, int):
+        return {int(raw)}
+    if isinstance(raw, (list, tuple, set)):
+        return {int(x) for x in raw}
+    return set()
+
+
 def build_masked_sft_example(
     tokenizer: Any,
     messages: Sequence[Mapping[str, str]],
@@ -210,6 +228,12 @@ def build_masked_sft_example(
     enable_thinking: bool = False,
 ) -> dict[str, Any]:
     """Tokenize an SFT conversation and mask every non-assistant token label to `-100`.
+
+    Guarantees:
+    - All prompt tokens up to and including the generation prompt (e.g., Qwen3's
+      `<|im_start|>assistant\\n<think>\\n\\n</think>\\n\\n`) are masked to `-100`.
+    - All assistant JSON tokens AND the closing EOS token (`<|im_end|>`) are unmasked
+      (`label == input_id != -100`).
 
     Returns:
       `input_ids`, `attention_mask`, `labels`, `prompt_len`, `completion_len`, `truncated`.
@@ -255,10 +279,18 @@ def build_masked_sft_example(
     labels = [-100] * prompt_len + list(full_ids[prompt_len:])
     attention_mask = [1] * len(full_ids)
 
-    # Hard verification of assistant-only masking invariant
+    # Hard verification of assistant-only + closing EOS masking invariants
     assert len(labels) == len(full_ids) == len(attention_mask)
+    if prompt_len > 0:
+        assert labels[prompt_len - 1] == -100
     assert all(lbl == -100 for lbl in labels[:prompt_len])
     assert all(lbl == tid and lbl != -100 for lbl, tid in zip(labels[prompt_len:], full_ids[prompt_len:]))
+    eos_tok = str(getattr(tokenizer, "eos_token", "") or "")
+    valid_eos = _valid_eos_token_ids(tokenizer)
+    if eos_tok and valid_eos:
+        assert labels[-1] in valid_eos and full_ids[-1] in valid_eos, (
+            f"Closing EOS token must be unmasked final label (got {labels[-1]}, expected in {sorted(valid_eos)})"
+        )
 
     return {
         "input_ids": full_ids,
@@ -531,83 +563,88 @@ def train_stage2b1_lora(
     adapter_dir = out_path / "adapter"
 
     def _evaluate_val() -> dict[str, Any]:
+        was_training = bool(model.training)
         model.eval()
         model.config.use_cache = False
-        total_nll_sum = 0.0
-        total_sup_tokens = 0
-        with torch.inference_mode():
-            for sample in val_samples:
-                input_ids = torch.tensor([sample["input_ids"]], dtype=torch.long, device=device)
-                attn_mask = torch.tensor([sample["attention_mask"]], dtype=torch.long, device=device)
-                labels = torch.tensor([sample["labels"]], dtype=torch.long, device=device)
-                outputs = model(input_ids=input_ids, attention_mask=attn_mask, labels=labels)
-                sup_toks = int(sample["completion_len"])
-                total_nll_sum += float(outputs.loss.item()) * sup_toks
-                total_sup_tokens += sup_toks
-                del outputs, input_ids, attn_mask, labels
+        try:
+            total_nll_sum = 0.0
+            total_sup_tokens = 0
+            with torch.inference_mode():
+                for sample in val_samples:
+                    input_ids = torch.tensor([sample["input_ids"]], dtype=torch.long, device=device)
+                    attn_mask = torch.tensor([sample["attention_mask"]], dtype=torch.long, device=device)
+                    labels = torch.tensor([sample["labels"]], dtype=torch.long, device=device)
+                    outputs = model(input_ids=input_ids, attention_mask=attn_mask, labels=labels)
+                    sup_toks = int(sample["completion_len"])
+                    total_nll_sum += float(outputs.loss.item()) * sup_toks
+                    total_sup_tokens += sup_toks
+                    del outputs, input_ids, attn_mask, labels
 
-        val_loss = total_nll_sum / max(1, total_sup_tokens)
+            val_loss = total_nll_sum / max(1, total_sup_tokens)
 
-        # Greedy JSON-validity & exact command-match check on val samples
-        model.config.use_cache = True
-        check_subset = (
-            val_samples
-            if val_json_check_max_samples <= 0 or len(val_samples) <= val_json_check_max_samples
-            else val_samples[:val_json_check_max_samples]
-        )
-        json_valid = 0
-        cmd_match = 0
-        with torch.inference_mode():
-            for sample in check_subset:
-                enc = tokenizer(
-                    sample["prefix_text"],
-                    return_tensors="pt",
-                    add_special_tokens=False,
-                )
-                in_ids = enc["input_ids"].to(device)
-                in_mask = enc.get("attention_mask")
-                if in_mask is not None:
-                    in_mask = in_mask.to(device)
-                gen_kwargs: dict[str, Any] = {
-                    "input_ids": in_ids,
-                    "max_new_tokens": int(max_new_tokens),
-                    "do_sample": False,
-                    "use_cache": True,
-                    "pad_token_id": tokenizer.pad_token_id,
-                    "temperature": None,
-                    "top_p": None,
-                    "top_k": None,
-                }
-                if in_mask is not None:
-                    gen_kwargs["attention_mask"] = in_mask
-                if tokenizer.eos_token_id is not None:
-                    gen_kwargs["eos_token_id"] = tokenizer.eos_token_id
+            # Greedy JSON-validity & exact command-match check on val samples
+            model.config.use_cache = True
+            check_subset = (
+                val_samples
+                if val_json_check_max_samples <= 0 or len(val_samples) <= val_json_check_max_samples
+                else val_samples[:val_json_check_max_samples]
+            )
+            json_valid = 0
+            cmd_match = 0
+            with torch.inference_mode():
+                for sample in check_subset:
+                    enc = tokenizer(
+                        sample["prefix_text"],
+                        return_tensors="pt",
+                        add_special_tokens=False,
+                    )
+                    in_ids = enc["input_ids"].to(device)
+                    in_mask = enc.get("attention_mask")
+                    if in_mask is not None:
+                        in_mask = in_mask.to(device)
+                    gen_kwargs: dict[str, Any] = {
+                        "input_ids": in_ids,
+                        "max_new_tokens": int(max_new_tokens),
+                        "do_sample": False,
+                        "use_cache": True,
+                        "pad_token_id": tokenizer.pad_token_id,
+                        "temperature": None,
+                        "top_p": None,
+                        "top_k": None,
+                    }
+                    if in_mask is not None:
+                        gen_kwargs["attention_mask"] = in_mask
+                    if tokenizer.eos_token_id is not None:
+                        gen_kwargs["eos_token_id"] = tokenizer.eos_token_id
 
-                out_ids = model.generate(**gen_kwargs)
-                gen_text = tokenizer.decode(
-                    out_ids[0, in_ids.shape[1] :],
-                    skip_special_tokens=True,
-                ).strip()
-                act, parse_err, _reason = parse_policy_action_text(
-                    gen_text,
-                    available_commands=_ALL_AVAILABLE_COMMANDS,
-                )
-                if not parse_err:
-                    json_valid += 1
-                    if act.command.value == sample["target_command"]:
-                        cmd_match += 1
-                del out_ids, in_ids, in_mask, enc
+                    out_ids = model.generate(**gen_kwargs)
+                    gen_text = tokenizer.decode(
+                        out_ids[0, in_ids.shape[1] :],
+                        skip_special_tokens=True,
+                    ).strip()
+                    act, parse_err, _reason = parse_policy_action_text(
+                        gen_text,
+                        available_commands=_ALL_AVAILABLE_COMMANDS,
+                    )
+                    if not parse_err:
+                        json_valid += 1
+                        if act.command.value == sample["target_command"]:
+                            cmd_match += 1
+                    del out_ids, in_ids, in_mask, enc
 
-        model.config.use_cache = False
-        n_chk = max(1, len(check_subset))
-        return {
-            "val_loss": float(val_loss),
-            "val_supervised_tokens": int(total_sup_tokens),
-            "val_json_checked": len(check_subset),
-            "val_json_valid_count": int(json_valid),
-            "val_json_valid_rate": json_valid / n_chk,
-            "val_command_match_rate": cmd_match / n_chk,
-        }
+            n_chk = max(1, len(check_subset))
+            return {
+                "val_loss": float(val_loss),
+                "val_supervised_tokens": int(total_sup_tokens),
+                "val_json_checked": len(check_subset),
+                "val_json_valid_count": int(json_valid),
+                "val_json_valid_rate": json_valid / n_chk,
+                "val_command_match_rate": cmd_match / n_chk,
+            }
+        finally:
+            model.config.use_cache = False
+            if was_training:
+                model.train()
 
     epoch_history: list[dict[str, Any]] = []
     best_val_loss = float("inf")
