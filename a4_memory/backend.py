@@ -1014,6 +1014,7 @@ class A4LatchAgentBackend(AgentBackend):
                 "latched_count": self._latch.latched_count,
                 "total_lines_seen": self._latch.total_lines_seen,
                 "retention_rate": float(self._latch.retention_rate),
+                "latched_line_indices": [int(ev.line_index) for ev in self._latch.latched_events],
                 "staged_since_last_latched_event": self._latch.staged_since_last_latched_event,
                 "last_probe_tool": self._latch.last_probe_tool,
                 "remediated_targets": list(self._latch.remediated_targets),

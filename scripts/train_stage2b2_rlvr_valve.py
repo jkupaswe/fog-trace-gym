@@ -27,7 +27,7 @@ STRICT LABEL-FREE & ANTI-LEAKAGE INVARIANTS:
 from __future__ import annotations
 
 import argparse
-from collections.abc import Collection, Mapping, Sequence
+from collections.abc import Callable, Collection, Mapping, Sequence
 from dataclasses import dataclass
 import gc
 import hashlib
@@ -316,6 +316,8 @@ class GRPORollout:
     retention_rate: float = 0.0
     env_reward: float = 0.0
     passed: bool = False
+    balanced_retention: float | None = None
+    total_lines_seen: int = 0
 
 
 def compute_effective_lambda_ret(
@@ -354,23 +356,25 @@ def grpo_update_from_groups(
     clip_eps: float = 0.2,
     beta_ent: float = 0.01,
     lambda_ret_rb: float = 0.0,
+    min_ret_denom: int = 1,
     ppo_epochs: int = 2,
     lr_override: float | None = None,
     min_entropy: float = 0.0,
     obs_pass_rate: float | None = None,
     entropy_boost_factor: float = 3.0,
-    entropy_pass_cutoff: float = 0.85,
+    entropy_pass_cutoff: float | None = 0.90,
 ) -> dict[str, float]:
     """Perform `ppo_epochs` clipped GRPO updates on a batch of label-free rollout groups.
 
     Each group contains `G` rollouts of the same episode; group-standardized advantages
     `A_i = (R_i - mean_G) / (std_G + 1e-6)` depend strictly on scalar verifiable rewards.
     When `lambda_ret_rb > 0`, adds the exact Rao-Blackwellized gradient of the observable
-    expected trace retention cost `lambda_ret_rb * mean_t(p_write(x_t))` on head 0.
-    When `min_entropy > 0` and pre-update write-head entropy drops below `min_entropy` while
-    strictly observable `obs_pass_rate < entropy_pass_cutoff`, boosts `beta_ent` by
-    `entropy_boost_factor` (default 3x) and retains zero-variance groups with `adv=0` so a
-    shut valve always receives upward entropy pressure.
+    length-balanced expected retention cost `lambda_ret_rb * sum_t(p_write(x_t)) / max(n_lines, min_ret_denom)`
+    on head 0.
+    When `min_entropy > 0` and pre-update write-head entropy drops below `min_entropy`
+    (unconditionally when `entropy_pass_cutoff is None`, or while `obs_pass_rate < entropy_pass_cutoff`),
+    boosts `beta_ent` by `entropy_boost_factor` (default 3x) and retains zero-variance groups
+    with `adv=0` so write-head margins never over-collapse.
     """
     write_ent_sum = 0.0
     write_ent_count = 0
@@ -381,11 +385,15 @@ def grpo_update_from_groups(
                     write_ent_sum += bernoulli_entropy(dec.old_logit)
                     write_ent_count += 1
     pre_write_entropy = (write_ent_sum / write_ent_count) if write_ent_count > 0 else 0.0
+    pass_gate_ok = (
+        True
+        if entropy_pass_cutoff is None
+        else (obs_pass_rate is not None and float(obs_pass_rate) < float(entropy_pass_cutoff))
+    )
     entropy_boost_active = bool(
         float(min_entropy) > 0.0
         and write_ent_count > 0
-        and obs_pass_rate is not None
-        and float(obs_pass_rate) < float(entropy_pass_cutoff)
+        and pass_gate_ok
         and pre_write_entropy < float(min_entropy)
     )
     eff_beta_ent = float(beta_ent) * (float(entropy_boost_factor) if entropy_boost_active else 1.0)
@@ -427,6 +435,7 @@ def grpo_update_from_groups(
 
     n_ppo = max(1, int(ppo_epochs))
     rb_scale = min(1.0, 2.0 / float(n_ppo))
+    ret_denom_floor = max(1, int(min_ret_denom))
     for _ in range(n_ppo):
         grads = valve.zero_grads()
         for advs, grp in active_groups:
@@ -435,8 +444,11 @@ def grpo_update_from_groups(
                 n_dec = len(rollout.decisions)
                 if n_dec == 0:
                     continue
+                obs_lines = max(n_dec, int(rollout.total_lines_seen))
+                bal_denom = float(max(obs_lines, ret_denom_floor))
                 w_pg = 1.0 / float(n_active * g_size * math.sqrt(n_dec))
-                w_ent = 1.0 / float(n_active * g_size * n_dec)
+                w_ent = 1.0 / float(n_active * g_size * bal_denom)
+                w_ret = 1.0 / float(n_active * g_size * bal_denom)
                 for dec in rollout.decisions:
                     logits, cache = valve.forward_with_cache(dec.raw_features)
                     z = logits[dec.head_index]
@@ -459,14 +471,13 @@ def grpo_update_from_groups(
 
                     ent = bernoulli_entropy(z)
                     d_ent = -float(eff_beta_ent) * bernoulli_entropy_grad(z)
-                    # Exact Rao-Blackwellized gradient of observable expected retention rate on write head
-                    # (scaled by 1/ppo_epochs so unclipped RB sparsity stays invariant to inner PPO steps)
+                    # Exact Rao-Blackwellized gradient of observable length-balanced retention cost
                     d_ret = (
                         rb_scale * float(lambda_ret_rb) * p * (1.0 - p)
                         if (lambda_ret_rb > 0.0 and dec.head_index == 0)
                         else 0.0
                     )
-                    dz = w_pg * d_pg + w_ent * (d_ent + d_ret)
+                    dz = w_pg * d_pg + w_ent * d_ent + w_ret * d_ret
 
                     d_logits = [0.0, 0.0, 0.0]
                     d_logits[dec.head_index] = dz
@@ -529,13 +540,15 @@ def _collect_unsupervised_fog_features(
     eps: float = 0.50,
     ema_alpha: float = 0.20,
     window: int = 8,
+    env_factory: Callable[[], Any] | None = None,
 ) -> list[list[float]]:
     """Collect strictly observable raw 14-dim feature vectors from unlabeled `FogRepoEnv` rollouts.
 
     Never accesses `is_causal`, `is_distractor`, `regime`, or `archetype`.
     """
     rows: list[list[float]] = []
-    with FogRepoEnv() as env:
+    env_ctx = env_factory() if env_factory is not None else FogRepoEnv()
+    with env_ctx as env:
         for cfg in configs:
             scorer.reset_episode()
             lh_gate = PriorSeededLHopitalGate(prior=prior, eps=eps, ema_alpha=ema_alpha)
@@ -623,7 +636,7 @@ def _rollout_lhopital_group(
 
 
 def _rollout_fog_group(
-    env: FogRepoEnv,
+    env: Any,
     backend: A4LatchAgentBackend,
     valve_gate: SynapticValveGate,
     config: EpisodeConfig,
@@ -632,15 +645,16 @@ def _rollout_fog_group(
     lambda_ret: float,
     rng: random.Random,
     max_latched_per_rollout: int | None = None,
+    min_ret_denom: int = 100,
 ) -> list[GRPORollout]:
     """Run `group_size` live stochastic rollouts on one `FogRepoEnv` episode.
 
-    Strictly label-free reward:
-      `R_rlvr = env_episode_reward - lambda_ret * retention_rate`
-    where `retention_rate = latch.latched_count / max(1, latch.total_lines_seen)` and
-    `passed = bool(ep_summary["passed"])` are 100% observable (ZERO regime/label access).
+    Strictly label-free reward with length-balanced sparsity denominator (Calibration Addendum #1):
+      `R_rlvr = env_episode_reward - lambda_ret * (latched_count / max(total_lines_seen, min_ret_denom))`
+    where `latched_count`, `total_lines_seen`, and `passed` are 100% observable (ZERO label access).
     """
     rollouts: list[GRPORollout] = []
+    denom_floor = max(1, int(min_ret_denom))
     valve_gate.set_stochastic(
         True,
         rng,
@@ -654,7 +668,13 @@ def _rollout_fog_group(
             env_reward = float(ep_summary["total_reward"])
             passed = bool(ep_summary.get("passed", False))
             retention_rate = float(backend.latch.retention_rate)
-            shaped_reward = env_reward - float(lambda_ret) * retention_rate
+            total_lines = int(backend.latch.total_lines_seen)
+            balanced_ret = (
+                float(backend.latch.latched_count) / float(max(total_lines, denom_floor))
+                if total_lines > 0
+                else 0.0
+            )
+            shaped_reward = env_reward - float(lambda_ret) * balanced_ret
             rollouts.append(
                 GRPORollout(
                     reward=shaped_reward,
@@ -662,6 +682,8 @@ def _rollout_fog_group(
                     retention_rate=retention_rate,
                     env_reward=env_reward,
                     passed=passed,
+                    balanced_retention=balanced_ret,
+                    total_lines_seen=total_lines,
                 )
             )
     finally:
@@ -678,11 +700,19 @@ def _shape_fog_groups_with_effective_lambda(
     return [
         [
             GRPORollout(
-                reward=float(r.env_reward) - lam * float(r.retention_rate),
+                reward=float(r.env_reward)
+                - lam
+                * float(
+                    r.balanced_retention
+                    if r.balanced_retention is not None
+                    else r.retention_rate
+                ),
                 decisions=r.decisions,
                 retention_rate=r.retention_rate,
                 env_reward=r.env_reward,
                 passed=r.passed,
+                balanced_retention=r.balanced_retention,
+                total_lines_seen=r.total_lines_seen,
             )
             for r in grp
         ]
@@ -691,11 +721,12 @@ def _shape_fog_groups_with_effective_lambda(
 
 
 def _eval_fog_valve_unlabeled_objective(
-    env: FogRepoEnv,
+    env: Any,
     backend: A4LatchAgentBackend,
     configs: Sequence[EpisodeConfig],
     *,
     lambda_ret: float,
+    min_ret_denom: int = 100,
 ) -> tuple[float, float, float]:
     """Deterministic label-free validation stats `(mean_obj, pass_rate, mean_retention)`."""
     if not configs:
@@ -703,13 +734,20 @@ def _eval_fog_valve_unlabeled_objective(
     total_obj = 0.0
     total_passed = 0
     total_ret = 0.0
+    denom_floor = max(1, int(min_ret_denom))
     for cfg in configs:
         traj = run_episode(env, backend, cfg)
         ep_summary = traj["episode_summary"]
         env_r = float(ep_summary["total_reward"])
         passed = bool(ep_summary.get("passed", False))
         ret = float(backend.latch.retention_rate)
-        total_obj += env_r - float(lambda_ret) * ret
+        total_lines = int(backend.latch.total_lines_seen)
+        bal_ret = (
+            float(backend.latch.latched_count) / float(max(total_lines, denom_floor))
+            if total_lines > 0
+            else 0.0
+        )
+        total_obj += env_r - float(lambda_ret) * bal_ret
         total_passed += 1 if passed else 0
         total_ret += ret
     n = float(len(configs))
@@ -759,7 +797,10 @@ def train_stage2b2_rlvr_valve(
     clip_eps: float = 0.2,
     beta_ent: float = 0.03,
     min_entropy: float = 0.10,
+    entropy_pass_cutoff: float | None = 0.90,
     lambda_ret: float = 2.0,
+    min_ret_denom: int = 1,
+    ckpt_tie_tol: float = 0.0,
     sparsity_ramp_low: float = 0.65,
     sparsity_ramp_high: float = 0.90,
     write_bias_init: float = -1.5,
@@ -779,6 +820,7 @@ def train_stage2b2_rlvr_valve(
     shared_sensor_tokenizer: Any | None = None,
     custom_scorer: OnlineTraceScorer | None = None,
     custom_generator: PolicyGenerator | None = None,
+    env_factory: Callable[[], Any] | None = None,
     evaluate_unseen: bool = True,
     evaluate_fog_unseen: bool = True,
 ) -> dict[str, Any]:
@@ -981,6 +1023,7 @@ def train_stage2b2_rlvr_valve(
                 eps=eps,
                 ema_alpha=ema_alpha,
                 window=window,
+                env_factory=env_factory,
             )
         )
     valve.fit_unsupervised_scaler(scaler_rows)
@@ -1094,7 +1137,8 @@ def train_stage2b2_rlvr_valve(
     best_valve = valve.clone()
     best_obj = float("-inf")
     best_det_fog_pass_rate = 0.0
-    best_ckpt_key: tuple[int, float] = (0, float("-inf"))
+    best_pass_tier = 0
+    best_entropy = float("-inf")
     best_epoch = 0
     epoch_history: list[dict[str, Any]] = []
     total_live_episodes = 0
@@ -1103,7 +1147,8 @@ def train_stage2b2_rlvr_valve(
     lh_ckpt_subset = lh_train_configs[: min(60, len(lh_train_configs))]
     fog_ckpt_subset = fog_train_configs[: min(32, len(fog_train_configs))]
 
-    with FogRepoEnv(reward_weights=reward_weights) as fog_env:
+    env_ctx = env_factory() if env_factory is not None else FogRepoEnv(reward_weights=reward_weights)
+    with env_ctx as fog_env:
         # Evaluate initial deterministic label-free objective
         init_det_lh_obj = (
             _eval_lhopital_valve_unlabeled_objective(lh_env, lh_gate, lh_ckpt_subset)
@@ -1112,7 +1157,11 @@ def train_stage2b2_rlvr_valve(
         )
         init_det_fog_obj, init_det_fog_pass, init_det_fog_ret = (
             _eval_fog_valve_unlabeled_objective(
-                fog_env, fog_backend, fog_ckpt_subset, lambda_ret=lambda_ret
+                fog_env,
+                fog_backend,
+                fog_ckpt_subset,
+                lambda_ret=lambda_ret,
+                min_ret_denom=min_ret_denom,
             )
             if (use_fog and fog_backend is not None)
             else (0.0, 0.0, 0.0)
@@ -1121,10 +1170,7 @@ def train_stage2b2_rlvr_valve(
         best_obj = init_det_obj
         best_det_fog_pass_rate = init_det_fog_pass
         cur_det_fog_pass_rate = init_det_fog_pass
-        best_ckpt_key = (
-            1 if (use_fog and init_det_fog_pass >= 0.85) else 0,
-            init_det_obj,
-        )
+        best_pass_tier = 1 if (use_fog and init_det_fog_pass >= 0.85) else 0
 
         for ep_idx in range(1, int(epochs) + 1):
             t_ep = time.perf_counter()
@@ -1183,17 +1229,13 @@ def train_stage2b2_rlvr_valve(
                             lambda_ret=0.0,
                             rng=rng,
                             max_latched_per_rollout=max_latched_per_rollout,
+                            min_ret_denom=min_ret_denom,
                         )
                         for cfg in batch_cfgs
                     ]
                     total_live_episodes += len(batch_cfgs) * group_size
                     for grp in raw_groups:
                         ep_fog_passed.extend(1.0 if r.passed else 0.0 for r in grp)
-                    # Strictly observable R5-safe pass rates (ZERO regime/label peeking):
-                    # drive sparsity ramp & entropy floor from the current deterministic
-                    # valve's verifiable pass rate so lucky stochastic latches cannot slam
-                    # a shut gate prematurely and exploration noise cannot stall pruning
-                    # once deterministic pass has reached >= 90%.
                     rollout_obs_pass = (
                         sum(ep_fog_passed) / len(ep_fog_passed) if ep_fog_passed else 0.0
                     )
@@ -1221,41 +1263,15 @@ def train_stage2b2_rlvr_valve(
                         clip_eps=clip_eps,
                         beta_ent=beta_ent,
                         lambda_ret_rb=eff_lambda_ret,
+                        min_ret_denom=min_ret_denom,
                         ppo_epochs=ppo_epochs,
                         lr_override=cur_lr,
                         min_entropy=min_entropy,
                         obs_pass_rate=ramp_pass_rate,
+                        entropy_pass_cutoff=entropy_pass_cutoff,
                     )
                     ep_update_stats.append(upd)
 
-            # Label-free deterministic checkpoint selection (pass_rate >= 0.85 tie-breaker)
-            det_lh_obj = (
-                _eval_lhopital_valve_unlabeled_objective(lh_env, lh_gate, lh_ckpt_subset)
-                if (use_lhopital and lh_gate is not None)
-                else 0.0
-            )
-            det_fog_obj, det_fog_pass_rate, det_fog_ret = (
-                _eval_fog_valve_unlabeled_objective(
-                    fog_env, fog_backend, fog_ckpt_subset, lambda_ret=lambda_ret
-                )
-                if (use_fog and fog_backend is not None)
-                else (0.0, 0.0, 0.0)
-            )
-            cur_det_fog_pass_rate = det_fog_pass_rate
-            det_obj = det_lh_obj + det_fog_obj
-            ckpt_key = (
-                1 if (use_fog and det_fog_pass_rate >= 0.85) else 0,
-                det_obj,
-            )
-            is_best = ckpt_key >= best_ckpt_key
-            if is_best:
-                best_ckpt_key = ckpt_key
-                best_obj = det_obj
-                best_det_fog_pass_rate = det_fog_pass_rate
-                best_epoch = ep_idx
-                best_valve = valve.clone()
-
-            ep_elapsed = max(0.0, time.perf_counter() - t_ep)
             mean_ent = (
                 sum(u["mean_entropy"] for u in ep_update_stats) / len(ep_update_stats)
                 if ep_update_stats
@@ -1266,6 +1282,51 @@ def train_stage2b2_rlvr_valve(
                 if ep_update_stats
                 else 0.0
             )
+
+            # Label-free deterministic checkpoint selection with Calibration Addendum #3:
+            # Earliest / higher-entropy high-margin tie-break within `ckpt_tie_tol` (0.005)
+            det_lh_obj = (
+                _eval_lhopital_valve_unlabeled_objective(lh_env, lh_gate, lh_ckpt_subset)
+                if (use_lhopital and lh_gate is not None)
+                else 0.0
+            )
+            det_fog_obj, det_fog_pass_rate, det_fog_ret = (
+                _eval_fog_valve_unlabeled_objective(
+                    fog_env,
+                    fog_backend,
+                    fog_ckpt_subset,
+                    lambda_ret=lambda_ret,
+                    min_ret_denom=min_ret_denom,
+                )
+                if (use_fog and fog_backend is not None)
+                else (0.0, 0.0, 0.0)
+            )
+            cur_det_fog_pass_rate = det_fog_pass_rate
+            det_obj = det_lh_obj + det_fog_obj
+            pass_tier = 1 if (use_fog and det_fog_pass_rate >= 0.85) else 0
+            if float(ckpt_tie_tol) > 0.0:
+                if pass_tier != best_pass_tier:
+                    is_best = pass_tier > best_pass_tier
+                elif use_fog and abs(det_fog_pass_rate - best_det_fog_pass_rate) > 1e-9:
+                    is_best = det_fog_pass_rate > best_det_fog_pass_rate
+                elif det_obj > best_obj + float(ckpt_tie_tol):
+                    is_best = True
+                elif abs(det_obj - best_obj) <= float(ckpt_tie_tol):
+                    is_best = (best_epoch == 0) or (mean_ent > best_entropy + 1e-6)
+                else:
+                    is_best = False
+            else:
+                is_best = (pass_tier, det_obj) >= (best_pass_tier, best_obj)
+
+            if is_best:
+                best_pass_tier = pass_tier
+                best_obj = det_obj
+                best_det_fog_pass_rate = det_fog_pass_rate
+                best_entropy = mean_ent
+                best_epoch = ep_idx
+                best_valve = valve.clone()
+
+            ep_elapsed = max(0.0, time.perf_counter() - t_ep)
             ent_boost_steps = int(
                 sum(1 for u in ep_update_stats if u.get("entropy_boost_active", 0.0) > 0.5)
             )

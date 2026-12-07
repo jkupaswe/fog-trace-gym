@@ -66,6 +66,7 @@ assert m.STAGE2B2_GPU_FALLBACK == ["A100-80GB", "RTX-PRO-6000", "H100"]
 assert m.P132_GPU_FALLBACK == ["RTX-PRO-6000", "A100-80GB", "H100"]
 assert m.DEFAULT_P132_OUTPUT_SUBDIR == "stage2b2_p132_fog_rlvr"
 assert m.DEFAULT_EXP21_OUTPUT_SUBDIR == "stage2b2_exp21_asymmetric_ear"
+assert m.DEFAULT_EXP21B_OUTPUT_SUBDIR == "stage2b2_exp21b_foveal_cascade"
 assert m.HF_CACHE_VOL_NAME == "memfog-hf-cache"
 assert m.RUNS_VOL_NAME == "memfog-runs"
 assert m.HF_CACHE_MOUNT == "/cache/huggingface"
@@ -76,6 +77,7 @@ assert m.probe_gpu is not None
 assert m.run_stage2b2_remote is not None
 assert m.run_p132_fog_rlvr_remote is not None
 assert m.run_exp21_asymmetric_ear_remote is not None
+assert m.run_exp21b_foveal_cascade_remote is not None
 assert m._parse_stages_csv("1,2,3") == [1, 2, 3]
 assert m._parse_stages_csv(" 2, 3, 2 ") == [2, 3]
 print(json.dumps({"ok": True}))
