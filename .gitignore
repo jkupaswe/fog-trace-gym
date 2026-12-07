@@ -10,6 +10,8 @@ build/
 .env
 .env.*
 *.key
+.modal.toml
+scratch/
 
 # Large raw trajectories, binary archives, and temporary scratch runs
 runs/*/trajectories.jsonl

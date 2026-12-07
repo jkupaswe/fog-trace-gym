@@ -23,7 +23,7 @@ optional immediate Google Drive synchronization:
 from __future__ import annotations
 
 import argparse
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from datetime import datetime, timezone
 import json
 from pathlib import Path
@@ -240,6 +240,7 @@ def run_stage2b2_unified(
     rlvr_fog_train_seeds: tuple[int, int] = (1000, 1031),
     rlvr_lhopital_train_seeds: tuple[int, int] = (1000, 1199),
     seed: int = 42,
+    on_stage_complete: Callable[[int, Path], None] | None = None,
 ) -> dict[str, Any]:
     """Execute requested Stage 2B-2 stages with per-stage verified `done.marker` skip/resume."""
     if backend not in ("hf", "mock"):
@@ -397,6 +398,8 @@ def run_stage2b2_unified(
                 extra={"kv_cache_hits": kv_report["kv_cache_hits"]},
             )
             _sync_stage_to_drive(s1_dir, drive_dir)
+            if on_stage_complete is not None:
+                on_stage_complete(1, s1_dir)
             stage_status["stage1"] = "completed"
 
     # ------------------------------------------------------------------
@@ -527,6 +530,8 @@ def run_stage2b2_unified(
                 elapsed_seconds=max(0.0, time.perf_counter() - t2),
             )
             _sync_stage_to_drive(s2_dir, drive_dir)
+            if on_stage_complete is not None:
+                on_stage_complete(2, s2_dir)
             stage_status["stage2"] = "completed"
 
     # ------------------------------------------------------------------
@@ -635,6 +640,8 @@ def run_stage2b2_unified(
                 elapsed_seconds=max(0.0, time.perf_counter() - t3),
             )
             _sync_stage_to_drive(s3_dir, drive_dir)
+            if on_stage_complete is not None:
+                on_stage_complete(3, s3_dir)
             stage_status["stage3"] = "completed"
 
     report_md = format_unified_stage2b2_table(root)
