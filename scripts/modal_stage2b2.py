@@ -39,7 +39,19 @@ from typing import Any
 
 import modal
 
-REPO_ROOT = Path(__file__).resolve().parents[1]
+APP_NAME = "memfog-stage2b2"
+REMOTE_REPO_PATH = "/workspace/fog-trace-gym"
+HF_CACHE_VOL_NAME = "memfog-hf-cache"
+RUNS_VOL_NAME = "memfog-runs"
+HF_CACHE_MOUNT = "/cache/huggingface"
+RUNS_VOL_MOUNT = "/vol/runs"
+
+_LOCAL_CANDIDATE_ROOT = Path(__file__).resolve().parents[1]
+REPO_ROOT = (
+    Path(REMOTE_REPO_PATH)
+    if (not (_LOCAL_CANDIDATE_ROOT / "a4_memory").is_dir() and Path(REMOTE_REPO_PATH).is_dir())
+    else _LOCAL_CANDIDATE_ROOT
+)
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
@@ -53,13 +65,6 @@ from a4_memory.provider_lock import (
 # ---------------------------------------------------------------------------
 # Constants & Atomic Provider Lock Arbiter (`O_CREAT | O_EXCL`)
 # ---------------------------------------------------------------------------
-
-APP_NAME = "memfog-stage2b2"
-REMOTE_REPO_PATH = "/workspace/fog-trace-gym"
-HF_CACHE_VOL_NAME = "memfog-hf-cache"
-RUNS_VOL_NAME = "memfog-runs"
-HF_CACHE_MOUNT = "/cache/huggingface"
-RUNS_VOL_MOUNT = "/vol/runs"
 
 # Ordered GPU fallback list with NO region pinning (zero region surcharge)
 STAGE2B2_GPU_FALLBACK: list[str] = ["A100-80GB", "RTX-PRO-6000", "H100"]
