@@ -383,8 +383,9 @@ def complete_item(
         if siblings and all(s.get("Status", "").strip() == "Done" for s in siblings):
             if prow.get("Status", "").strip() != "Done":
                 prow["Status"] = "Done"
+                prow["Commit_or_Artifact"] = proof
                 rolled_up_done.append(cur_parent)
-            if not prow.get("Commit_or_Artifact", "").strip():
+            elif not prow.get("Commit_or_Artifact", "").strip():
                 prow["Commit_or_Artifact"] = proof
         elif prow.get("Status", "").strip() in ("Queued", "Planned"):
             prow["Status"] = "In Progress"
@@ -392,6 +393,14 @@ def complete_item(
         cur_parent = _norm_parent_id(prow.get("Parent_ID", ""))
 
     return rolled_up_done, bumped_in_progress
+
+
+LEVEL_COMPLETION_ORDER: dict[str, int] = {
+    "Task": 0,
+    "PBI": 1,
+    "Feature": 2,
+    "Objective": 3,
+}
 
 
 def build_arg_parser() -> argparse.ArgumentParser:
@@ -418,12 +427,16 @@ def build_arg_parser() -> argparse.ArgumentParser:
     mode.add_argument(
         "--claim",
         metavar="ID",
-        help="Claim backlog item ID (Status -> In Progress; bumps parent chain).",
+        nargs="+",
+        action="extend",
+        help="Claim one or more backlog item IDs (Status -> In Progress; bumps parent chain).",
     )
     mode.add_argument(
         "--complete",
         metavar="ID",
-        help="Mark backlog item ID as Done (requires --artifact; auto-rolls up completed parents).",
+        nargs="+",
+        action="extend",
+        help="Mark one or more backlog item IDs as Done (requires --artifact; auto-rolls up completed parents).",
     )
     parser.add_argument(
         "--artifact",
@@ -481,15 +494,46 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 0
 
     if args.claim:
-        changed = claim_item(rows, args.claim, owner=args.owner)
+        all_changed: list[str] = []
+        seen_ids: set[str] = set()
+        for raw_id in args.claim:
+            item_id = raw_id.strip()
+            if not item_id or item_id in seen_ids:
+                continue
+            seen_ids.add(item_id)
+            for cid in claim_item(rows, item_id, owner=args.owner):
+                if cid not in all_changed:
+                    all_changed.append(cid)
         save_backlog(rows, args.csv, fieldnames=fieldnames)
-        print(f"Claimed {args.claim} -> In Progress (updated: {changed})")
+        print(f"Claimed {list(args.claim)} -> In Progress (updated: {all_changed})")
         return 0
 
     if args.complete:
         if not args.artifact.strip():
             parser.error("--complete requires --artifact <COMMIT_OR_PATH>")
-        rolled_done, bumped_ip = complete_item(rows, args.complete, artifact=args.artifact)
+        by_id = {r["ID"].strip(): r for r in rows}
+        dedup_ids: list[str] = []
+        for raw_id in args.complete:
+            item_id = raw_id.strip()
+            if item_id and item_id not in dedup_ids:
+                dedup_ids.append(item_id)
+        # Complete bottom-up (Task -> PBI -> Feature -> Objective) so parent rollups succeed cleanly
+        ordered_ids = sorted(
+            dedup_ids,
+            key=lambda iid: LEVEL_COMPLETION_ORDER.get(
+                (by_id.get(iid) or {}).get("Level", "").strip(), 99
+            ),
+        )
+        all_rolled_done: list[str] = []
+        all_bumped_ip: list[str] = []
+        for item_id in ordered_ids:
+            rolled_done, bumped_ip = complete_item(rows, item_id, artifact=args.artifact)
+            for rid in rolled_done:
+                if rid not in all_rolled_done:
+                    all_rolled_done.append(rid)
+            for bid in bumped_ip:
+                if bid not in all_bumped_ip:
+                    all_bumped_ip.append(bid)
         post_errors = validate_backlog(fieldnames, rows)
         if post_errors:
             print("Post-update validation failed:", file=sys.stderr)
@@ -498,8 +542,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             return 1
         save_backlog(rows, args.csv, fieldnames=fieldnames)
         print(
-            f"Completed {args.complete} -> Done (artifact={args.artifact.strip()!r}; "
-            f"rolled_up_done={rolled_done}; bumped_in_progress={bumped_ip})"
+            f"Completed {ordered_ids} -> Done (artifact={args.artifact.strip()!r}; "
+            f"rolled_up_done={all_rolled_done}; bumped_in_progress={all_bumped_ip})"
         )
         print()
         print(format_rollup_table(compute_objective_rollups(rows)))

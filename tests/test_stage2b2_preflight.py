@@ -38,6 +38,7 @@ from fog_gym.runner.harness import build_balanced_schedule
 from a4_memory.sensor import (
     HFOnlineTraceScorer,
     PositionalPrior,
+    ScoredTraceLine,
     extract_task_block,
 )
 from a4_memory.spectral import FORBIDDEN_LENGTH_SHORTCUT_FEATURES
@@ -63,9 +64,11 @@ from scripts.train_stage2b1_sft import (
     assert_sft_splits_disjoint,
     train_stage2b1_lora,
 )
+import scripts.train_stage2b2_rlvr_valve as rlvr_mod
 from scripts.train_stage2b2_rlvr_valve import (
     GRPORollout,
     assert_rlvr_seeds_disjoint,
+    compute_effective_lambda_ret,
     grpo_update_from_groups,
     train_stage2b2_rlvr_valve,
 )
@@ -909,6 +912,238 @@ def test_cpu_rlvr_converges_on_fog_repo_unseen_40_episodes(tmp_path: Path) -> No
     assert eval_rep["gate_config"]["gate_type"] == "synaptic_valve"
     assert eval_rep["gate_config"]["valve_num_parameters"] == 1059
     assert (tmp_path / "stage2a_valve_eval" / "synaptic_valve.json").is_file()
+
+
+def test_hostile_shut_gate_recovers_via_conditional_sparsity_and_entropy_floor(tmp_path: Path) -> None:
+    """Hostile shut-gate init (`write_bias_init=-2.5`) recovers >=95% pass, 0% Clear FPR, <5% ret on 3000..3039."""
+    # 1. Verify R5-safe observable sparsity ramp curve (0.65 -> 0.90)
+    assert compute_effective_lambda_ret(0.50, lambda_ret=2.0, ramp_low=0.65, ramp_high=0.90) == 0.0
+    assert compute_effective_lambda_ret(0.65, lambda_ret=2.0, ramp_low=0.65, ramp_high=0.90) == 0.0
+    assert abs(
+        compute_effective_lambda_ret(0.775, lambda_ret=2.0, ramp_low=0.65, ramp_high=0.90) - 1.0
+    ) < 1e-9
+    assert compute_effective_lambda_ret(0.90, lambda_ret=2.0, ramp_low=0.65, ramp_high=0.90) == 2.0
+    assert compute_effective_lambda_ret(1.00, lambda_ret=2.0, ramp_low=0.65, ramp_high=0.90) == 2.0
+
+    # 2. Verify ultra-shut gate (b=-4.5, H < 0.10) triggers 3x entropy boost & zero-variance rescue
+    shut_valve = TwoScaleSpectralSynapticValve.create_random(seed=11, init_bias=(-4.5, 0.0, -1.0))
+    shut_opt = ValveAdamW(shut_valve, lr=5e-2)
+    zero_feats = tuple(0.0 for _ in range(14))
+    z_before = shut_valve.forward_logits(zero_feats)[0]
+    assert bernoulli_entropy(z_before) < 0.10
+    dead_dec = ValveDecision(
+        raw_features=zero_feats,
+        head_index=0,
+        action=0,
+        old_logit=z_before,
+        old_prob=sigmoid(z_before),
+        old_log_prob=bernoulli_log_prob(z_before, 0),
+        step_index=0,
+        line_index=0,
+    )
+    # All G=4 rollouts identical -> std_r = 0; without entropy rescue this group would be skipped!
+    dead_grp = [
+        GRPORollout(reward=-6.0, decisions=(dead_dec,), retention_rate=0.0, env_reward=-6.0, passed=False)
+        for _ in range(4)
+    ]
+    upd = grpo_update_from_groups(
+        shut_valve,
+        shut_opt,
+        [dead_grp],
+        beta_ent=0.03,
+        lambda_ret_rb=0.0,
+        ppo_epochs=2,
+        min_entropy=0.10,
+        obs_pass_rate=0.50,
+    )
+    assert upd["entropy_boost_active"] == 1.0
+    assert abs(upd["effective_beta_ent"] - 0.09) < 1e-9
+    assert upd["active_groups"] == 1.0
+    assert shut_valve.forward_logits(zero_feats)[0] > z_before
+
+    # 3. Verify per-step stochastic safety cap keeps top-p_write lines & aligns ValveDecision actions
+    cap_prior = PositionalPrior.fit_unsupervised(
+        [(960, [(1.0 + 0.02 * i, False) for i in range(25)])]
+    )
+    cap_valve = TwoScaleSpectralSynapticValve.create_random(seed=3, init_bias=(4.0, 0.0, -1.0))
+    cap_gate = SynapticValveGate(prior=cap_prior, valve=cap_valve, training_seeds=(1000,))
+    sample_lines = [
+        ScoredTraceLine(
+            line_index=i,
+            step_index=0,
+            text=f"line_{i}",
+            mean_nll=1.0 + 0.2 * i,
+            max_nll=1.5 + 0.2 * i,
+            num_tokens=8,
+            token_nlls=(1.0 + 0.1 * i,) * 8,
+        )
+        for i in range(20)
+    ]
+    cap_gate.set_stochastic(True, random.Random(0), max_latched_per_rollout=5)
+    scored_stoch = cap_gate.score_step_lines(sample_lines)
+    stoch_decs = cap_gate.consume_episode_decisions()
+    assert sum(1 for sl in scored_stoch if sl.latched) <= 5
+    assert sum(d.action for d in stoch_decs) == sum(1 for sl in scored_stoch if sl.latched)
+    for sl, dec in zip(scored_stoch, stoch_decs):
+        assert bool(dec.action == 1) == sl.latched
+        assert abs(dec.old_log_prob - bernoulli_log_prob(dec.old_logit, dec.action)) < 1e-12
+    # Deterministic mode must ignore stochastic cap
+    cap_gate.set_stochastic(False)
+    cap_gate.reset()
+    scored_det = cap_gate.score_step_lines(sample_lines)
+    assert sum(1 for sl in scored_det if sl.latched) == 20
+
+    # 4. Full live CPU FogRepoEnv recovery from hostile write_bias_init=-2.5
+    metrics = train_stage2b2_rlvr_valve(
+        env_mode="fog_repo",
+        output_dir=tmp_path / "rlvr_hostile_shut",
+        policy_backend="mock",
+        cal_seed_range=(960, 967),
+        fog_train_range=(1000, 1023),
+        fog_eval_seed_start=3000,
+        fog_eval_episodes=40,
+        fog_snr_levels=(0.50, 0.80, 0.95),
+        fog_eval_snr_levels=(0.50, 0.80, 0.95),
+        a4_mode="latched_trace",
+        group_size=8,
+        epochs=6,
+        batch_episodes=8,
+        ppo_epochs=4,
+        lr=5e-3,
+        beta_ent=0.03,
+        min_entropy=0.10,
+        lambda_ret=2.0,
+        sparsity_ramp_low=0.65,
+        sparsity_ramp_high=0.90,
+        write_bias_init=-2.5,
+        max_latched_per_rollout=12,
+        seed=42,
+        evaluate_unseen=True,
+    )
+    fin_fg = metrics["final_eval"]["fog_repo"]
+    assert fin_fg["num_episodes"] == 40
+    assert fin_fg["pass_rates"]["overall"] >= 0.95
+    assert fin_fg["episode_confusion"]["fpr"] == 0.0
+    assert fin_fg["stage2a_metrics"]["trace_filtering"]["trace_line_retention_rate"] < 0.05
+    assert metrics["hyperparams"]["write_bias_init"] == -2.5
+    assert metrics["hyperparams"]["max_latched_per_rollout"] == 12
+    assert any(ep["effective_lambda_ret"] is not None for ep in metrics["epochs"])
+
+
+def test_r5_label_invariance_under_conditional_sparsity_and_entropy_floor(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Strict R5 proof: corrupting all regime/archetype/is_causal labels yields bit-identical valve weights & grads."""
+    # R2 guard also rejects 5000..5199 scale-up eval split
+    with pytest.raises(ValueError, match="5000..5199"):
+        assert_rlvr_seeds_disjoint(fog_train_seeds=[5050, 1000])
+
+    # Run 1: Clean baseline multi-epoch FogRepoEnv RLVR with conditional sparsity + adaptive entropy floor
+    m_clean = train_stage2b2_rlvr_valve(
+        env_mode="fog_repo",
+        output_dir=tmp_path / "r5_clean",
+        policy_backend="mock",
+        cal_seed_range=(960, 963),
+        fog_train_range=(1000, 1007),
+        fog_snr_levels=(0.50, 0.80),
+        a4_mode="latched_trace",
+        group_size=4,
+        epochs=3,
+        batch_episodes=4,
+        ppo_epochs=2,
+        lr=5e-3,
+        beta_ent=0.03,
+        min_entropy=0.10,
+        lambda_ret=2.0,
+        sparsity_ramp_low=0.65,
+        sparsity_ramp_high=0.90,
+        write_bias_init=-2.5,
+        max_latched_per_rollout=12,
+        seed=77,
+        evaluate_unseen=False,
+    )
+
+    # Run 2: Actively corrupt/flip every regime, archetype, confusion_cell, is_causal, is_distractor field
+    orig_run_episode = rlvr_mod.run_episode
+
+    def _corrupted_labels_run_episode(env: Any, backend_obj: Any, cfg: Any) -> dict[str, Any]:
+        traj = orig_run_episode(env, backend_obj, cfg)
+        ep_sum = dict(traj["episode_summary"])
+        ep_sum["regime"] = "clear" if ep_sum.get("regime") == "foggy" else "foggy"
+        ep_sum["archetype"] = "corrupted_archetype"
+        ep_sum["episode_confusion_cell"] = "FP"
+        corrupted_steps = []
+        for st in traj.get("steps", []):
+            st_copy = dict(st)
+            st_copy["is_causal"] = not bool(st_copy.get("is_causal", False))
+            st_copy["is_distractor"] = not bool(st_copy.get("is_distractor", False))
+            corrupted_steps.append(st_copy)
+        return {**traj, "episode_summary": ep_sum, "steps": corrupted_steps}
+
+    monkeypatch.setattr(rlvr_mod, "run_episode", _corrupted_labels_run_episode)
+    m_corrupt = train_stage2b2_rlvr_valve(
+        env_mode="fog_repo",
+        output_dir=tmp_path / "r5_corrupt",
+        policy_backend="mock",
+        cal_seed_range=(960, 963),
+        fog_train_range=(1000, 1007),
+        fog_snr_levels=(0.50, 0.80),
+        a4_mode="latched_trace",
+        group_size=4,
+        epochs=3,
+        batch_episodes=4,
+        ppo_epochs=2,
+        lr=5e-3,
+        beta_ent=0.03,
+        min_entropy=0.10,
+        lambda_ret=2.0,
+        sparsity_ramp_low=0.65,
+        sparsity_ramp_high=0.90,
+        write_bias_init=-2.5,
+        max_latched_per_rollout=12,
+        seed=77,
+        evaluate_unseen=False,
+    )
+
+    clean_valve = json.loads((tmp_path / "r5_clean" / "raw_valve.json").read_text(encoding="utf-8"))
+    corrupt_valve = json.loads((tmp_path / "r5_corrupt" / "raw_valve.json").read_text(encoding="utf-8"))
+    assert clean_valve == corrupt_valve
+    assert [e["mean_grad_norm"] for e in m_clean["epochs"]] == [
+        e["mean_grad_norm"] for e in m_corrupt["epochs"]
+    ]
+    assert [e["effective_lambda_ret"] for e in m_clean["epochs"]] == [
+        e["effective_lambda_ret"] for e in m_corrupt["epochs"]
+    ]
+    assert [e["obs_pass_rate"] for e in m_clean["epochs"]] == [
+        e["obs_pass_rate"] for e in m_corrupt["epochs"]
+    ]
+
+
+def test_stage2a_summary_logs_wall_clock_and_peak_vram_telemetry(tmp_path: Path) -> None:
+    """T1.1.1b: run_stage2a_benchmark must log mean_episode_wall_seconds, total_eval_wall_seconds, and peak_cuda_memory_mb."""
+    out_dir = tmp_path / "t111b_telemetry"
+    rep = run_stage2a_benchmark(
+        a4_mode="baseline_a2",
+        policy_backend="mock",
+        episodes=4,
+        clear_ratio=0.5,
+        snr_levels=(0.95,),
+        seed_start=3000,
+        output_dir=out_dir,
+    )
+    summary_on_disk = json.loads((out_dir / "summary.json").read_text(encoding="utf-8"))
+    manifest_on_disk = json.loads((out_dir / "manifest.json").read_text(encoding="utf-8"))
+
+    for doc in (rep, summary_on_disk, manifest_on_disk):
+        assert math.isfinite(doc["mean_episode_wall_seconds"]) and doc["mean_episode_wall_seconds"] >= 0.0
+        assert math.isfinite(doc["total_eval_wall_seconds"]) and doc["total_eval_wall_seconds"] >= 0.0
+        assert math.isfinite(doc["peak_cuda_memory_mb"]) and doc["peak_cuda_memory_mb"] >= 0.0
+        rt = doc["runtime"]
+        assert rt["mean_episode_wall_seconds"] == doc["mean_episode_wall_seconds"]
+        assert rt["total_eval_wall_seconds"] == doc["total_eval_wall_seconds"]
+        assert rt["peak_cuda_memory_mb"] == doc["peak_cuda_memory_mb"]
+        assert rt["min_episode_wall_seconds"] <= rt["median_episode_wall_seconds"] <= rt["max_episode_wall_seconds"]
 
 
 # ==============================================================================

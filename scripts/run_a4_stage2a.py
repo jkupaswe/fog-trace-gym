@@ -824,6 +824,21 @@ def run_stage2a_benchmark(
 
     trajectories: list[dict[str, Any]] = []
     summaries: list[EpisodeSummary] = []
+    episode_wall_seconds: list[float] = []
+
+    cuda_torch: Any | None = None
+    cuda_device_name: str | None = None
+    if policy_backend == "hf":
+        try:
+            import torch as _torch
+
+            if _torch.cuda.is_available():
+                cuda_torch = _torch
+                cuda_device_name = str(_torch.cuda.get_device_name(0))
+                _torch.cuda.synchronize()
+                _torch.cuda.reset_peak_memory_stats()
+        except Exception:
+            cuda_torch = None
 
     t_eval_start = time.perf_counter()
     with FogRepoEnv(reward_weights=reward_weights) as env:
@@ -841,12 +856,42 @@ def run_stage2a_benchmark(
                     fixed_prior.assert_disjoint_from((cfg.seed,))
                     backend.set_positional_prior(fixed_prior)
 
+            t_ep = time.perf_counter()
             traj = run_episode(env, backend, cfg)
+            if cuda_torch is not None:
+                cuda_torch.cuda.synchronize()
+            ep_wall = max(0.0, time.perf_counter() - t_ep)
+            episode_wall_seconds.append(ep_wall)
             trajectories.append(traj)
             summaries.append(EpisodeSummary.from_dict(traj["episode_summary"]))
 
+    if cuda_torch is not None:
+        cuda_torch.cuda.synchronize()
+        peak_cuda_memory_mb = round(float(cuda_torch.cuda.max_memory_allocated()) / (1024.0**2), 2)
+        peak_cuda_reserved_mb = round(float(cuda_torch.cuda.max_memory_reserved()) / (1024.0**2), 2)
+    else:
+        peak_cuda_memory_mb = 0.0
+        peak_cuda_reserved_mb = 0.0
+
     elapsed_seconds = max(0.0, time.perf_counter() - t_eval_start)
+    total_eval_wall_seconds = elapsed_seconds
     episodes_per_second = (len(configs) / elapsed_seconds) if elapsed_seconds > 0.0 else 0.0
+    mean_episode_wall_seconds = (
+        sum(episode_wall_seconds) / len(episode_wall_seconds) if episode_wall_seconds else 0.0
+    )
+    sorted_walls = sorted(episode_wall_seconds)
+    mid = len(sorted_walls) // 2
+    median_episode_wall_seconds = (
+        0.0
+        if not sorted_walls
+        else (
+            sorted_walls[mid]
+            if len(sorted_walls) % 2 == 1
+            else 0.5 * (sorted_walls[mid - 1] + sorted_walls[mid])
+        )
+    )
+    min_episode_wall_seconds = sorted_walls[0] if sorted_walls else 0.0
+    max_episode_wall_seconds = sorted_walls[-1] if sorted_walls else 0.0
 
     aggregated = aggregate_episode_summaries(summaries)
     backend_stats = _aggregate_backend_stats(trajectories)
@@ -860,6 +905,19 @@ def run_stage2a_benchmark(
         min_arch_pass_rate=sft_min_arch_pass_rate,
     )
 
+    runtime_stats: dict[str, Any] = {
+        "elapsed_seconds": elapsed_seconds,
+        "total_eval_wall_seconds": total_eval_wall_seconds,
+        "mean_episode_wall_seconds": mean_episode_wall_seconds,
+        "median_episode_wall_seconds": median_episode_wall_seconds,
+        "min_episode_wall_seconds": min_episode_wall_seconds,
+        "max_episode_wall_seconds": max_episode_wall_seconds,
+        "episodes_per_second": episodes_per_second,
+        "peak_cuda_memory_mb": peak_cuda_memory_mb,
+        "peak_cuda_reserved_mb": peak_cuda_reserved_mb,
+        "cuda_device": cuda_device_name,
+    }
+
     report: dict[str, Any] = {
         **aggregated,
         "backend_name": backend.name,
@@ -870,11 +928,11 @@ def run_stage2a_benchmark(
         "model": resolved_model,
         "adapter_path": str(adapter_path) if adapter_path is not None else None,
         "elapsed_seconds": elapsed_seconds,
+        "total_eval_wall_seconds": total_eval_wall_seconds,
+        "mean_episode_wall_seconds": mean_episode_wall_seconds,
         "episodes_per_second": episodes_per_second,
-        "runtime": {
-            "elapsed_seconds": elapsed_seconds,
-            "episodes_per_second": episodes_per_second,
-        },
+        "peak_cuda_memory_mb": peak_cuda_memory_mb,
+        "runtime": runtime_stats,
         "reward_weights": reward_weights.to_dict(),
         "gate_config": gate_config,
         "prior_source": prior_meta,
@@ -941,7 +999,11 @@ def run_stage2a_benchmark(
             "token_accounting": stage2a_telemetry["token_accounting"],
             "contracts_sha256": contracts_sha256,
             "elapsed_seconds": elapsed_seconds,
+            "total_eval_wall_seconds": total_eval_wall_seconds,
+            "mean_episode_wall_seconds": mean_episode_wall_seconds,
             "episodes_per_second": episodes_per_second,
+            "peak_cuda_memory_mb": peak_cuda_memory_mb,
+            "runtime": runtime_stats,
             "sft_decision_gate": sft_gate["decision"],
             "files": sorted(files_written),
             "reward_weights": reward_weights.to_dict(),
@@ -992,6 +1054,9 @@ def format_stage2a_summary(report: dict[str, Any]) -> str:
         if sensor_enabled
         else "N/A (sensor disabled)"
     )
+    mean_wall = float(report.get("mean_episode_wall_seconds", 0.0) or 0.0)
+    tot_wall = float(report.get("total_eval_wall_seconds", report.get("elapsed_seconds", 0.0)) or 0.0)
+    peak_vram = float(report.get("peak_cuda_memory_mb", 0.0) or 0.0)
     adapter_tag = f", `adapter={report['adapter_path']}`" if report.get("adapter_path") else ""
 
     lines: list[str] = [
@@ -1011,6 +1076,7 @@ def format_stage2a_summary(report: dict[str, Any]) -> str:
         f"| Policy Ratio vs. Phase 1 A0 (`135,381–193,901`) | `{tc['vs_a0_low_ratio']:.2f}x` to `{tc['vs_a0_high_ratio']:.2f}x` |",
         f"| Trace Line Retention Rate | {retention_line} |",
         f"| Sensor Status & Truncation | {trunc_line} |",
+        f"| Wall-Clock & Peak CUDA VRAM | **{mean_wall:.2f} s/ep** (`total={tot_wall:.1f}s`) \\| Peak CUDA VRAM: **{peak_vram:,.1f} MB** |",
         f"| **SFT-vs-Pure-RL Decision Gate** (`min >= {gate['min_archetype_pass_rate_threshold'] * 100:.0f}%`) | **`{gate['decision']}`** |",
     ]
     if gate["failing_archetypes"]:

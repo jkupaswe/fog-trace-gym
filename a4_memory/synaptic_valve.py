@@ -688,6 +688,7 @@ class SynapticValveGate:
         self._lh_history: list[float] = []
         self._stochastic: bool = False
         self._rng: random.Random | None = None
+        self._max_latched_per_rollout: int | None = None
         self._episode_decisions: list[ValveDecision] = []
         self._last_step_g_probs: list[float] = []
 
@@ -760,10 +761,26 @@ class SynapticValveGate:
             )
         self._lhopital_gate.prior.assert_disjoint_from(eval_set)
 
-    def set_stochastic(self, enabled: bool, rng: random.Random | None = None) -> None:
-        """Enable/disable stochastic Bernoulli rollout sampling for GRPO training."""
+    def set_stochastic(
+        self,
+        enabled: bool,
+        rng: random.Random | None = None,
+        *,
+        max_latched_per_rollout: int | None = None,
+    ) -> None:
+        """Enable/disable stochastic Bernoulli rollout sampling for GRPO training.
+
+        When `enabled=True` and `max_latched_per_rollout > 0`, `score_step_lines` caps
+        each step's sampled latches to the top-`p_write` sampled lines so warm-bias
+        exploration never bloats policy prompts or starves later steps. Never applies
+        during deterministic evaluation (`enabled=False`).
+        """
         self._stochastic = bool(enabled)
         self._rng = rng if rng is not None else (random.Random(0) if enabled else None)
+        if enabled and max_latched_per_rollout is not None and int(max_latched_per_rollout) > 0:
+            self._max_latched_per_rollout = int(max_latched_per_rollout)
+        else:
+            self._max_latched_per_rollout = None
 
     def consume_episode_decisions(self) -> list[ValveDecision]:
         """Return and clear all stochastic `ValveDecision` records from the current episode."""
@@ -838,6 +855,7 @@ class SynapticValveGate:
     def score_step_lines(self, scored_lines: Sequence[ScoredTraceLine]) -> list[ScoredTraceLine]:
         """Attach `lh_score`, `gate_score` (`p_write`), `latched`, and 14-dim spectral features."""
         enriched: list[ScoredTraceLine] = []
+        decision_indices: list[int | None] = []
         g_probs: list[float] = []
         for sl in scored_lines:
             pre_intra = (
@@ -846,6 +864,7 @@ class SynapticValveGate:
                 and all(k in sl.spectral_features for k in VALVE_INTRA_FEATURES if k != "lh")
                 else None
             )
+            dec_before = len(self._episode_decisions)
             lh, p_write, latched, p_probe, all_feats = self.score_line_with_tokens(
                 sl.mean_nll,
                 sl.token_nlls,
@@ -854,6 +873,8 @@ class SynapticValveGate:
                 step_index=sl.step_index,
                 line_index=sl.line_index,
             )
+            dec_idx = dec_before if len(self._episode_decisions) > dec_before else None
+            decision_indices.append(dec_idx)
             g_probs.append(p_probe)
             enriched.append(
                 ScoredTraceLine(
@@ -871,6 +892,49 @@ class SynapticValveGate:
                     gate_score=p_write,
                 )
             )
+
+        # Stochastic rollout safety cap: keep top-p_write sampled lines per step only
+        cap = self._max_latched_per_rollout
+        if self._stochastic and cap is not None and cap > 0:
+            latched_positions = [i for i, item in enumerate(enriched) if item.latched]
+            if len(latched_positions) > cap:
+                ranked = sorted(
+                    latched_positions,
+                    key=lambda idx: (-float(enriched[idx].gate_score or 0.0), idx),
+                )
+                keep_set = set(ranked[:cap])
+                for idx in latched_positions:
+                    if idx in keep_set:
+                        continue
+                    old_sl = enriched[idx]
+                    enriched[idx] = ScoredTraceLine(
+                        line_index=old_sl.line_index,
+                        step_index=old_sl.step_index,
+                        text=old_sl.text,
+                        mean_nll=old_sl.mean_nll,
+                        max_nll=old_sl.max_nll,
+                        num_tokens=old_sl.num_tokens,
+                        truncated=old_sl.truncated,
+                        lh_score=old_sl.lh_score,
+                        latched=False,
+                        token_nlls=old_sl.token_nlls,
+                        spectral_features=old_sl.spectral_features,
+                        gate_score=old_sl.gate_score,
+                    )
+                    dec_idx = decision_indices[idx]
+                    if dec_idx is not None:
+                        old_dec = self._episode_decisions[dec_idx]
+                        self._episode_decisions[dec_idx] = ValveDecision(
+                            raw_features=old_dec.raw_features,
+                            head_index=old_dec.head_index,
+                            action=0,
+                            old_logit=old_dec.old_logit,
+                            old_prob=old_dec.old_prob,
+                            old_log_prob=float(bernoulli_log_prob(old_dec.old_logit, 0)),
+                            step_index=old_dec.step_index,
+                            line_index=old_dec.line_index,
+                        )
+
         self._last_step_g_probs = g_probs
         return enriched
 

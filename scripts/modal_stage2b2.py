@@ -28,6 +28,7 @@ Usage:
 
 from __future__ import annotations
 
+import gc
 import json
 import os
 from pathlib import Path
@@ -66,8 +67,10 @@ from a4_memory.provider_lock import (
 # Constants & Atomic Provider Lock Arbiter (`O_CREAT | O_EXCL`)
 # ---------------------------------------------------------------------------
 
-# Ordered GPU fallback list with NO region pinning (zero region surcharge)
+# Ordered GPU fallback lists with NO region pinning (zero region surcharge)
 STAGE2B2_GPU_FALLBACK: list[str] = ["A100-80GB", "RTX-PRO-6000", "H100"]
+P132_GPU_FALLBACK: list[str] = ["RTX-PRO-6000", "A100-80GB", "H100"]
+DEFAULT_P132_OUTPUT_SUBDIR = "stage2b2_p132_fog_rlvr"
 
 LOCAL_IMAGE_IGNORE: list[str] = [
     ".git",
@@ -405,6 +408,507 @@ def run_stage2b2_remote(
 
 
 # ---------------------------------------------------------------------------
+# Standalone P1.3.2 (`fog_repo` Label-Free RLVR) + T1.1.1b Matched-GPU Audit
+# ---------------------------------------------------------------------------
+
+
+def _compact_eval_telemetry(rep: dict[str, Any]) -> dict[str, Any]:
+    pr = rep["pass_rates"]
+    mr = rep["mean_rewards"]
+    cm = rep["episode_confusion"]
+    ta = rep["stage2a_metrics"]["token_accounting"]
+    tf = rep["stage2a_metrics"]["trace_filtering"]
+    arch = rep["sft_decision_gate"]["archetype_short_pass_rates"]
+    rt = rep.get("runtime") or {}
+    return {
+        "arm": rep.get("arm"),
+        "a4_mode": rep.get("a4_mode"),
+        "gate_type": (rep.get("gate_config") or {}).get("gate_type"),
+        "num_episodes": int(rep["num_episodes"]),
+        "pass_all": float(pr["overall"]),
+        "pass_clear": float(pr["clear"]),
+        "pass_foggy": float(pr["foggy"]),
+        "mean_reward": float(mr["overall"]),
+        "clear_fpr": float(cm["fpr"]),
+        "fog_recall": float(cm["recall"]),
+        "arch_pass": {
+            "config": float(arch["config"]),
+            "lock": float(arch["lock"]),
+            "worker": float(arch["worker"]),
+            "diag": float(arch["diag"]),
+        },
+        "policy_total_tokens": int(ta["policy_total_tokens"]),
+        "sensor_prefill_tokens": int(ta["sensor_prefill_tokens"]),
+        "combined_forward_tokens": int(ta["combined_forward_tokens"]),
+        "trace_line_retention_rate": float(tf["trace_line_retention_rate"]),
+        "kv_cache_hits": int(tf.get("kv_cache_hits", 0)),
+        "mean_episode_wall_seconds": float(
+            rep.get("mean_episode_wall_seconds", rt.get("mean_episode_wall_seconds", 0.0))
+        ),
+        "median_episode_wall_seconds": float(rt.get("median_episode_wall_seconds", 0.0)),
+        "total_eval_wall_seconds": float(
+            rep.get("total_eval_wall_seconds", rep.get("elapsed_seconds", 0.0))
+        ),
+        "peak_cuda_memory_mb": float(
+            rep.get("peak_cuda_memory_mb", rt.get("peak_cuda_memory_mb", 0.0))
+        ),
+        "peak_cuda_reserved_mb": float(rt.get("peak_cuda_reserved_mb", 0.0)),
+    }
+
+
+@app.function(
+    image=image,
+    gpu=P132_GPU_FALLBACK,
+    volumes={
+        HF_CACHE_MOUNT: hf_cache_vol,
+        RUNS_VOL_MOUNT: runs_vol,
+    },
+    timeout=14400,
+    retries=0,
+)
+def run_p132_fog_rlvr_remote(
+    *,
+    model_id: str = "Qwen/Qwen3-4B",
+    output_subdir: str = DEFAULT_P132_OUTPUT_SUBDIR,
+    fog_train_seeds: tuple[int, int] = (1000, 1031),
+    fog_snr_levels: tuple[float, ...] = (0.50, 0.80, 0.95, 0.98),
+    rlvr_epochs: int = 6,
+    rlvr_group_size: int = 8,
+    rlvr_batch_episodes: int = 8,
+    rlvr_lr: float = 5e-3,
+    lambda_ret: float = 2.0,
+    beta_ent: float = 0.03,
+    min_entropy: float = 0.10,
+    write_bias_init: float = -1.5,
+    max_latched_per_rollout: int = 12,
+    sparsity_ramp_low: float = 0.65,
+    sparsity_ramp_high: float = 0.90,
+    rlvr_max_new_tokens: int = 192,
+    eval_max_new_tokens: int = 384,
+    canonical_episodes: int = 40,
+    ood_episodes: int = 24,
+    t111b_slice_episodes: int = 12,
+    run_t111b_benchmark: bool = True,
+    seed: int = 42,
+) -> dict[str, Any]:
+    """Run standalone P1.3.2 (`env_mode='fog_repo'`) label-free RLVR + Canon/OOD98 evals + T1.1.1b audit."""
+    import accelerate
+    import peft
+    import torch
+    import transformers
+
+    if output_subdir.strip("/") == "stage2b2_unified":
+        raise ValueError(
+            "Refusing to write P1.3.2 outputs into 'stage2b2_unified'; use a dedicated subdir."
+        )
+
+    t0 = time.perf_counter()
+    os.chdir(REMOTE_REPO_PATH)
+    if REMOTE_REPO_PATH not in sys.path:
+        sys.path.insert(0, REMOTE_REPO_PATH)
+
+    if not torch.cuda.is_available():
+        raise RuntimeError("CUDA is NOT available inside Modal GPU container!")
+
+    device_name = torch.cuda.get_device_name(0)
+    vram_gb = round(torch.cuda.get_device_properties(0).total_memory / (1024**3), 2)
+    contracts_out = _verify_contracts_in_container()
+    print(
+        f"[modal-p132] GPU={device_name} ({vram_gb} GB) | "
+        f"torch={torch.__version__} transformers={transformers.__version__} "
+        f"peft={peft.__version__} accelerate={accelerate.__version__} | {contracts_out}",
+        flush=True,
+    )
+
+    runs_vol.reload()
+    hf_cache_vol.reload()
+
+    vol_runs = Path(RUNS_VOL_MOUNT)
+    stage2b1_adapter_dir = vol_runs / "stage2b1_qwen3_4b_lora" / "adapter"
+    stage2b1_data_dir = vol_runs / "stage2b1_sft_data"
+    prior_json = stage2b1_data_dir / "positional_prior.json"
+    spectral_gate_json = stage2b1_data_dir / "spectral_gate.json"
+    a2_lora_adapter_dir = (
+        vol_runs / "stage2b2_unified" / "stage2_path_a_baseline_a2_lora" / "a2_lora" / "adapter"
+    )
+    output_root = vol_runs / output_subdir
+    output_root.mkdir(parents=True, exist_ok=True)
+
+    for rel in REQUIRED_2B1_LOCAL_FILES:
+        p = vol_runs / rel
+        if not p.is_file():
+            raise FileNotFoundError(
+                f"Required Stage 2B-1 warm-start artifact missing on Modal volume '{RUNS_VOL_NAME}': {p}"
+            )
+
+    from a4_memory.backend import load_shared_hf_model
+    import scripts.run_a4_stage2a as s2a_mod
+    from scripts.run_a4_stage2a import format_stage2a_summary, run_stage2a_benchmark
+    from scripts.train_stage2b2_rlvr_valve import train_stage2b2_rlvr_valve
+
+    stop_hb = threading.Event()
+
+    def _heartbeat() -> None:
+        while not stop_hb.wait(60.0):
+            try:
+                smi = subprocess.check_output(
+                    [
+                        "nvidia-smi",
+                        "--query-gpu=utilization.gpu,memory.used,memory.total",
+                        "--format=csv,noheader",
+                    ],
+                    text=True,
+                ).strip()
+            except Exception as exc:
+                smi = f"smi_err={exc}"
+            print(
+                f"[modal-p132-heartbeat] elapsed={time.perf_counter() - t0:.0f}s | gpu={smi}",
+                flush=True,
+            )
+
+    hb_thread = threading.Thread(target=_heartbeat, daemon=True)
+    hb_thread.start()
+
+    orig_run_episode = s2a_mod.run_episode
+    eval_ep_counter = [0]
+
+    def _logged_eval_episode(env: Any, backend_obj: Any, cfg: Any) -> dict[str, Any]:
+        t_ep = time.perf_counter()
+        traj = orig_run_episode(env, backend_obj, cfg)
+        eval_ep_counter[0] += 1
+        summ = traj.get("episode_summary") or {}
+        steps = traj.get("steps") or []
+        s_prefill = sum(
+            int(((st.get("backend_meta") or {}).get("sensor") or {}).get("prefill_tokens", 0) or 0)
+            for st in steps
+        )
+        kv_hits = sum(
+            1 for st in steps if ((st.get("backend_meta") or {}).get("sensor") or {}).get("kv_cache_hit")
+        )
+        latched = max(
+            (int(((st.get("backend_meta") or {}).get("latch") or {}).get("latched_count", 0) or 0) for st in steps),
+            default=0,
+        )
+        print(
+            f"[p132-eval #{eval_ep_counter[0]}] seed={cfg.seed} regime={cfg.regime.value} "
+            f"arch={cfg.archetype.value} snr={cfg.snr_noise_ratio:.2f} "
+            f"pass={summ.get('passed')} cm={summ.get('episode_confusion_cell')} "
+            f"steps={summ.get('total_steps')} pol_tok={summ.get('total_tokens')} "
+            f"sens_tok={s_prefill} kv_hits={kv_hits} latched={latched} "
+            f"dt={time.perf_counter() - t_ep:.1f}s",
+            flush=True,
+        )
+        return traj
+
+    hf_model: Any | None = None
+    hf_tok: Any | None = None
+    a2_model: Any | None = None
+    a2_tok: Any | None = None
+
+    try:
+        print(
+            f"[modal-p132] Loading shared {model_id} + Stage 2B-1 LoRA from {stage2b1_adapter_dir}...",
+            flush=True,
+        )
+        hf_model, hf_tok = load_shared_hf_model(
+            model_id,
+            adapter_path=stage2b1_adapter_dir,
+        )
+
+        # ------------------------------------------------------------------
+        # Phase 1: Isolated `fog_repo` Label-Free RLVR Valve Training
+        # ------------------------------------------------------------------
+        t_train = time.perf_counter()
+        rlvr_dir = output_root / "rlvr_fog_repo"
+        print(
+            f"[modal-p132] Phase 1: Standalone fog_repo RLVR training "
+            f"(seeds={fog_train_seeds}, snr={fog_snr_levels}, G={rlvr_group_size}, "
+            f"epochs={rlvr_epochs}, lr={rlvr_lr}, lam={lambda_ret}, beta_ent={beta_ent}, "
+            f"min_ent={min_entropy}, bias={write_bias_init}, cap={max_latched_per_rollout}, "
+            f"ramp={sparsity_ramp_low}->{sparsity_ramp_high})...",
+            flush=True,
+        )
+        rlvr_metrics = train_stage2b2_rlvr_valve(
+            env_mode="fog_repo",
+            output_dir=rlvr_dir,
+            policy_backend="hf",
+            model_id=model_id,
+            adapter_path=stage2b1_adapter_dir,
+            prior_json=prior_json,
+            fog_train_range=fog_train_seeds,
+            fog_snr_levels=fog_snr_levels,
+            a4_mode="latched_trace",
+            max_seq_len=24576,
+            max_new_tokens=rlvr_max_new_tokens,
+            group_size=rlvr_group_size,
+            epochs=rlvr_epochs,
+            batch_episodes=rlvr_batch_episodes,
+            ppo_epochs=4,
+            clip_eps=0.2,
+            beta_ent=beta_ent,
+            min_entropy=min_entropy,
+            lambda_ret=lambda_ret,
+            sparsity_ramp_low=sparsity_ramp_low,
+            sparsity_ramp_high=sparsity_ramp_high,
+            write_bias_init=write_bias_init,
+            max_latched_per_rollout=max_latched_per_rollout,
+            lr=rlvr_lr,
+            seed=seed,
+            use_incremental_kv=True,
+            shared_hf_model=hf_model,
+            shared_hf_tokenizer=hf_tok,
+            evaluate_unseen=False,
+        )
+        train_elapsed = round(time.perf_counter() - t_train, 2)
+        valve_json = rlvr_dir / "synaptic_valve.json"
+        if not valve_json.is_file():
+            raise FileNotFoundError(f"Expected trained valve checkpoint at {valve_json}")
+        runs_vol.commit()
+        hf_cache_vol.commit()
+        print(
+            f"[modal-p132] Phase 1 complete ({train_elapsed:.1f}s) | "
+            f"best_epoch={rlvr_metrics['best_epoch']} best_det_obj={rlvr_metrics['best_det_obj']:.3f} "
+            f"best_det_pass={(rlvr_metrics.get('best_det_fog_pass_rate') or 0.0) * 100:.1f}% | "
+            f"Modal volume committed.",
+            flush=True,
+        )
+
+        # Hook concise per-episode logging for evaluation phases only
+        s2a_mod.run_episode = _logged_eval_episode
+
+        # ------------------------------------------------------------------
+        # Phase 2: Canonical Unseen Evaluation (`3000..3039`, n=40)
+        # ------------------------------------------------------------------
+        gc.collect()
+        torch.cuda.empty_cache()
+        print(
+            f"[modal-p132] Phase 2: Canonical unseen eval (`3000..{3000 + canonical_episodes - 1}`, n={canonical_episodes})...",
+            flush=True,
+        )
+        eval_canon = run_stage2a_benchmark(
+            a4_mode="latched_trace",
+            policy_backend="hf",
+            model_id=model_id,
+            adapter_path=stage2b1_adapter_dir,
+            gate_type="synaptic_valve",
+            synaptic_valve_json=valve_json,
+            use_incremental_kv=True,
+            episodes=canonical_episodes,
+            clear_ratio=0.5,
+            snr_levels=(0.50, 0.80, 0.95),
+            seed_start=3000,
+            max_steps=12,
+            max_seq_len=16384,
+            temperature=0.0,
+            max_new_tokens=eval_max_new_tokens,
+            shared_hf_model=hf_model,
+            shared_hf_tokenizer=hf_tok,
+            output_dir=output_root / "eval_canon_p132",
+        )
+        print("\n" + format_stage2a_summary(eval_canon), flush=True)
+        runs_vol.commit()
+        print("[modal-p132] Phase 2 committed to Modal volume.", flush=True)
+
+        # ------------------------------------------------------------------
+        # Phase 3: OOD SNR=0.98 Unseen Evaluation (`4000..4023`, n=24)
+        # ------------------------------------------------------------------
+        gc.collect()
+        torch.cuda.empty_cache()
+        print(
+            f"[modal-p132] Phase 3: OOD SNR=0.98 unseen eval (`4000..{4000 + ood_episodes - 1}`, n={ood_episodes})...",
+            flush=True,
+        )
+        eval_ood98 = run_stage2a_benchmark(
+            a4_mode="latched_trace",
+            policy_backend="hf",
+            model_id=model_id,
+            adapter_path=stage2b1_adapter_dir,
+            gate_type="synaptic_valve",
+            synaptic_valve_json=valve_json,
+            use_incremental_kv=True,
+            episodes=ood_episodes,
+            clear_ratio=0.5,
+            snr_levels=(0.98,),
+            seed_start=4000,
+            max_steps=12,
+            max_seq_len=24576,
+            temperature=0.0,
+            max_new_tokens=eval_max_new_tokens,
+            shared_hf_model=hf_model,
+            shared_hf_tokenizer=hf_tok,
+            output_dir=output_root / "eval_ood98_p132",
+        )
+        print("\n" + format_stage2a_summary(eval_ood98), flush=True)
+        runs_vol.commit()
+        print("[modal-p132] Phase 3 committed to Modal volume.", flush=True)
+
+        # ------------------------------------------------------------------
+        # Phase 4: T1.1.1b Matched-GPU Wall-Clock & Peak CUDA VRAM Audit
+        # ------------------------------------------------------------------
+        t111b_report: dict[str, Any] = {"enabled": bool(run_t111b_benchmark)}
+        if run_t111b_benchmark:
+            print(
+                f"[modal-p132] Phase 4 (T1.1.1b): Matched-GPU latency & peak VRAM benchmark "
+                f"on {device_name} (n={t111b_slice_episodes} eps/slice at SNR=0.95 & SNR=0.98)...",
+                flush=True,
+            )
+            bench_dir = output_root / "t111b_benchmark"
+            bench_dir.mkdir(parents=True, exist_ok=True)
+            slices_spec = (
+                ("snr_095", 3000, (0.95,), 16384),
+                ("snr_098", 4000, (0.98,), 24576),
+            )
+            slice_results: dict[str, dict[str, Any]] = {name: {} for name, _, _, _ in slices_spec}
+
+            # Arm 1 & Arm 2 share Stage 2B-1 LoRA model (single model instance in VRAM)
+            for slice_name, s_start, s_snrs, s_max_seq in slices_spec:
+                gc.collect()
+                torch.cuda.empty_cache()
+                rep_spec = run_stage2a_benchmark(
+                    a4_mode="latched_trace",
+                    policy_backend="hf",
+                    model_id=model_id,
+                    adapter_path=stage2b1_adapter_dir,
+                    gate_type="spectral",
+                    spectral_gate_json=spectral_gate_json,
+                    use_incremental_kv=True,
+                    episodes=t111b_slice_episodes,
+                    clear_ratio=0.5,
+                    snr_levels=s_snrs,
+                    seed_start=s_start,
+                    max_steps=12,
+                    max_seq_len=s_max_seq,
+                    temperature=0.0,
+                    max_new_tokens=eval_max_new_tokens,
+                    shared_hf_model=hf_model,
+                    shared_hf_tokenizer=hf_tok,
+                    output_dir=bench_dir / f"a4_spectral_{slice_name}",
+                )
+                slice_results[slice_name]["kv_fixed_a4_spectral"] = _compact_eval_telemetry(rep_spec)
+
+                gc.collect()
+                torch.cuda.empty_cache()
+                rep_valve = run_stage2a_benchmark(
+                    a4_mode="latched_trace",
+                    policy_backend="hf",
+                    model_id=model_id,
+                    adapter_path=stage2b1_adapter_dir,
+                    gate_type="synaptic_valve",
+                    synaptic_valve_json=valve_json,
+                    use_incremental_kv=True,
+                    episodes=t111b_slice_episodes,
+                    clear_ratio=0.5,
+                    snr_levels=s_snrs,
+                    seed_start=s_start,
+                    max_steps=12,
+                    max_seq_len=s_max_seq,
+                    temperature=0.0,
+                    max_new_tokens=eval_max_new_tokens,
+                    shared_hf_model=hf_model,
+                    shared_hf_tokenizer=hf_tok,
+                    output_dir=bench_dir / f"p132_rlvr_valve_{slice_name}",
+                )
+                slice_results[slice_name]["p132_rlvr_valve"] = _compact_eval_telemetry(rep_valve)
+
+            # Release Stage 2B-1 LoRA model cleanly before loading A2-LoRA so VRAM is 1:1 comparable
+            del hf_model, hf_tok
+            hf_model = None
+            hf_tok = None
+            gc.collect()
+            torch.cuda.empty_cache()
+            torch.cuda.synchronize()
+
+            if a2_lora_adapter_dir.is_dir():
+                print(
+                    f"[modal-p132] Phase 4 (T1.1.1b): Loading A2-LoRA control from {a2_lora_adapter_dir}...",
+                    flush=True,
+                )
+                a2_model, a2_tok = load_shared_hf_model(
+                    model_id,
+                    adapter_path=a2_lora_adapter_dir,
+                )
+                for slice_name, s_start, s_snrs, s_max_seq in slices_spec:
+                    gc.collect()
+                    torch.cuda.empty_cache()
+                    rep_a2 = run_stage2a_benchmark(
+                        a4_mode="baseline_a2",
+                        policy_backend="hf",
+                        model_id=model_id,
+                        adapter_path=a2_lora_adapter_dir,
+                        use_incremental_kv=False,
+                        episodes=t111b_slice_episodes,
+                        clear_ratio=0.5,
+                        snr_levels=s_snrs,
+                        seed_start=s_start,
+                        max_steps=12,
+                        max_seq_len=s_max_seq,
+                        temperature=0.0,
+                        max_new_tokens=eval_max_new_tokens,
+                        shared_hf_model=a2_model,
+                        shared_hf_tokenizer=a2_tok,
+                        output_dir=bench_dir / f"a2_lora_{slice_name}",
+                    )
+                    slice_results[slice_name]["baseline_a2_lora"] = _compact_eval_telemetry(rep_a2)
+            else:
+                print(
+                    f"[modal-p132] WARNING: A2-LoRA adapter not found at {a2_lora_adapter_dir}; skipping A2 arm.",
+                    flush=True,
+                )
+
+            t111b_report = {
+                "enabled": True,
+                "gpu_device": device_name,
+                "gpu_vram_gb": vram_gb,
+                "episodes_per_slice": int(t111b_slice_episodes),
+                "slices": slice_results,
+            }
+            (output_root / "t111b_latency_vram_benchmark.json").write_text(
+                json.dumps(t111b_report, sort_keys=True, indent=2) + "\n",
+                encoding="utf-8",
+            )
+            runs_vol.commit()
+            print("[modal-p132] Phase 4 (T1.1.1b) committed to Modal volume.", flush=True)
+
+        summary: dict[str, Any] = {
+            "task": "P1.3.2_and_T1.1.1b",
+            "provider": "modal",
+            "gpu_device": device_name,
+            "gpu_vram_gb": vram_gb,
+            "model_id": model_id,
+            "output_subdir": output_subdir,
+            "train_elapsed_seconds": train_elapsed,
+            "elapsed_seconds": round(time.perf_counter() - t0, 2),
+            "rlvr_best_epoch": int(rlvr_metrics["best_epoch"]),
+            "rlvr_best_det_obj": float(rlvr_metrics["best_det_obj"]),
+            "rlvr_best_det_fog_pass_rate": rlvr_metrics.get("best_det_fog_pass_rate"),
+            "rlvr_memoization_stats": rlvr_metrics.get("memoization_stats"),
+            "eval_canon_p132": _compact_eval_telemetry(eval_canon),
+            "eval_ood98_p132": _compact_eval_telemetry(eval_ood98),
+            "t111b_benchmark": t111b_report,
+            "contracts": contracts_out,
+        }
+        (output_root / "modal_p132_metadata.json").write_text(
+            json.dumps(summary, sort_keys=True, indent=2) + "\n",
+            encoding="utf-8",
+        )
+        runs_vol.commit()
+        return summary
+    finally:
+        s2a_mod.run_episode = orig_run_episode
+        stop_hb.set()
+        hb_thread.join(timeout=5)
+        del hf_model, hf_tok, a2_model, a2_tok
+        gc.collect()
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()
+        try:
+            runs_vol.commit()
+            hf_cache_vol.commit()
+        except Exception as exc:
+            print(f"[modal-p132] Warning during final volume commit: {exc}", flush=True)
+
+
+# ---------------------------------------------------------------------------
 # Local Helpers: Warm-Start Upload & Artifact Download
 # ---------------------------------------------------------------------------
 
@@ -502,11 +1006,12 @@ def download_stage2b2_artifacts(
 def main(
     probe_only: bool = False,
     run_stage2b2: bool = False,
+    run_p132_fog_rlvr: bool = False,
     stages: str = "1,2,3",
     force_rerun: bool = False,
     skip_upload: bool = False,
     skip_download: bool = False,
-    output_subdir: str = "stage2b2_unified",
+    output_subdir: str = "",
     lock_file: str = str(DEFAULT_LOCK_PATH),
     model_id: str = "Qwen/Qwen3-4B",
     canonical_episodes: int = 40,
@@ -515,12 +1020,17 @@ def main(
     a2_val_episodes: int = 20,
     rlvr_epochs: int = 6,
     rlvr_group_size: int = 8,
+    t111b_slice_episodes: int = 12,
+    skip_t111b: bool = False,
 ) -> None:
-    if probe_only and run_stage2b2:
-        raise ValueError("Pass either --probe-only OR --run-stage2b2, not both.")
-    if not probe_only and not run_stage2b2:
+    modes_selected = sum(bool(flag) for flag in (probe_only, run_stage2b2, run_p132_fog_rlvr))
+    if modes_selected > 1:
         raise ValueError(
-            "Explicit mode required: pass --probe-only (5s GPU check) or --run-stage2b2 (full run)."
+            "Pass strictly ONE mode: --probe-only, --run-stage2b2, or --run-p132-fog-rlvr."
+        )
+    if modes_selected == 0:
+        raise ValueError(
+            "Explicit mode required: pass --probe-only, --run-stage2b2, or --run-p132-fog-rlvr."
         )
 
     if probe_only:
@@ -528,11 +1038,52 @@ def main(
         print("MODAL_PROBE_OK:" + json.dumps(info, sort_keys=True), flush=True)
         return
 
+    if run_p132_fog_rlvr:
+        resolved_subdir = output_subdir.strip() or DEFAULT_P132_OUTPUT_SUBDIR
+        if resolved_subdir.strip("/") == "stage2b2_unified":
+            raise ValueError(
+                "Refusing to overwrite 'stage2b2_unified' in --run-p132-fog-rlvr mode."
+            )
+        ok, holder = ensure_provider_lock(
+            lock_file,
+            "modal",
+            metadata={"app": APP_NAME, "mode": "p132_fog_rlvr", "output_subdir": resolved_subdir},
+        )
+        if not ok:
+            raise RuntimeError(
+                f"Refusing to start Modal P1.3.2 RLVR: provider lockfile {lock_file} is already held by "
+                f"{json.dumps(holder, sort_keys=True)}"
+            )
+        print(f"[modal-arbiter] Lockfile acquired/verified for Modal P1.3.2: {lock_file}", flush=True)
+
+        if not skip_upload:
+            upload_stage2b1_warmstart_to_volume(local_runs_dir=REPO_ROOT / "runs", volume=runs_vol)
+
+        summary = run_p132_fog_rlvr_remote.remote(
+            model_id=model_id,
+            output_subdir=resolved_subdir,
+            rlvr_epochs=rlvr_epochs,
+            rlvr_group_size=rlvr_group_size,
+            canonical_episodes=canonical_episodes,
+            ood_episodes=ood_episodes,
+            t111b_slice_episodes=t111b_slice_episodes,
+            run_t111b_benchmark=not skip_t111b,
+        )
+        print("MODAL_P132_SUMMARY:" + json.dumps(summary, sort_keys=True), flush=True)
+
+        if not skip_download:
+            download_stage2b2_artifacts(
+                output_subdir=resolved_subdir,
+                local_runs_dir=REPO_ROOT / "runs",
+            )
+        return
+
     # Full Stage 2B-2 execution: enforce strict atomic provider lockfile arbitration
+    resolved_subdir = output_subdir.strip() or "stage2b2_unified"
     ok, holder = ensure_provider_lock(
         lock_file,
         "modal",
-        metadata={"app": APP_NAME, "output_subdir": output_subdir},
+        metadata={"app": APP_NAME, "output_subdir": resolved_subdir},
     )
     if not ok:
         raise RuntimeError(
@@ -549,7 +1100,7 @@ def main(
         stages=stage_list,
         force_rerun=force_rerun,
         model_id=model_id,
-        output_subdir=output_subdir,
+        output_subdir=resolved_subdir,
         canonical_episodes=canonical_episodes,
         ood_episodes=ood_episodes,
         a2_train_episodes=a2_train_episodes,
@@ -561,6 +1112,6 @@ def main(
 
     if not skip_download:
         download_stage2b2_artifacts(
-            output_subdir=output_subdir,
+            output_subdir=resolved_subdir,
             local_runs_dir=REPO_ROOT / "runs",
         )

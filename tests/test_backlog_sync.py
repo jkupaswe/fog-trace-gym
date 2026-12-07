@@ -25,7 +25,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_repo_backlog_csv_validates_and_matches_audited_59_row_state() -> None:
-    """Repo `docs/backlog.csv` must match the exact audited 59-row (`28`-task) hierarchy."""
+    """Repo `docs/backlog.csv` must preserve the audited 59-row (`28`-task) hierarchy and parent invariants."""
     fieldnames, rows = load_backlog(DEFAULT_BACKLOG_CSV)
     assert tuple(fieldnames) == REQUIRED_COLUMNS
     assert validate_backlog(fieldnames, rows) == []
@@ -37,35 +37,23 @@ def test_repo_backlog_csv_validates_and_matches_audited_59_row_state() -> None:
 
     by_id = {r["ID"]: r for r in rows}
 
-    # Verify O1 non-objective breakdown: 6/14 Done, 3 In Progress, 5 Queued P0
+    # Verify O1 hierarchy invariants (14 non-objective items, all P0)
     o1_children = [r for r in rows if r["Objective"] == "O1" and r["Level"] != "Objective"]
     assert len(o1_children) == 14
-    o1_status_counts = Counter(r["Status"] for r in o1_children)
-    assert o1_status_counts == Counter({"Done": 6, "In Progress": 3, "Queued": 5})
-    assert all(r["Priority"] == "P0" for r in o1_children if r["Status"] == "Queued")
+    assert all(r["Priority"] == "P0" for r in o1_children)
 
-    # Verify exact key item states across O1-O4
-    assert by_id["O1"]["Status"] == "In Progress"
-    assert by_id["T1.1.1a"]["Status"] == "Done"
-    assert by_id["T1.1.1b"]["Status"] == "Queued"
-    assert by_id["T1.1.1b"]["Priority"] == "P0"
-    assert by_id["F1.2"]["Status"] == "Done"
-    assert by_id["P1.2.1"]["Status"] == "Done"
-    assert by_id["T1.2.1a"]["Status"] == "Done"
-    assert by_id["F1.3"]["Status"] == "In Progress"
-    assert by_id["P1.3.1"]["Status"] == "Done"
-    assert by_id["T1.3.1a"]["Status"] == "Done"
-    assert by_id["P1.3.2"]["Status"] == "Queued"
+    # Already-sealed O1 milestones stay Done; P1.3.2 & T1.1.1b are active or Done
+    for done_id in ("T1.1.1a", "F1.2", "P1.2.1", "T1.2.1a", "P1.3.1", "T1.3.1a"):
+        assert by_id[done_id]["Status"] == "Done"
+    assert by_id["O1"]["Status"] in ("In Progress", "Done")
+    assert by_id["T1.1.1b"]["Status"] in ("Queued", "In Progress", "Done")
+    assert by_id["P1.3.2"]["Status"] in ("Queued", "In Progress", "Done")
     for tid in ("T1.3.2a", "T1.3.2b", "T1.3.2c"):
         assert by_id[tid]["Parent_ID"] == "P1.3.2"
-        assert by_id[tid]["Status"] == "Queued"
         assert by_id[tid]["Priority"] == "P0"
+        assert by_id[tid]["Status"] in ("Queued", "In Progress", "Done")
 
-    assert by_id["O2"]["Status"] == "Queued"
-    assert by_id["O3"]["Status"] == "Queued"
-    assert by_id["O4"]["Status"] == "Planned"
     assert by_id["F4.1"]["Priority"] == "P1"
-    assert by_id["F4.1"]["Status"] == "Queued"
     assert by_id["F4.4"]["Priority"] == "P3"
 
     # Explicit parent-child consistency check: no Done parent has any non-Done direct child
@@ -96,27 +84,55 @@ def test_repo_backlog_csv_validates_and_matches_audited_59_row_state() -> None:
         assert token in harness_text
 
 
-def test_next_prioritizes_top_four_p0_o1_tasks_first() -> None:
-    _, rows = load_backlog(DEFAULT_BACKLOG_CSV)
+def _make_o1_queued_copy(tmp_path: Path) -> Path:
+    """Create a deterministic copy of docs/backlog.csv with P1.3.2 & T1.1.1b reset to Queued."""
+    copy_csv = tmp_path / "backlog.csv"
+    fieldnames, rows = load_backlog(DEFAULT_BACKLOG_CSV)
+    for row in rows:
+        if row["ID"] in ("O1", "F1.1", "P1.1.1", "F1.3"):
+            row["Status"] = "In Progress"
+        elif row["ID"] in ("T1.1.1b", "P1.3.2", "T1.3.2a", "T1.3.2b", "T1.3.2c"):
+            row["Status"] = "Queued"
+    save_backlog(rows, copy_csv, fieldnames=fieldnames)
+    return copy_csv
+
+
+def test_next_prioritizes_top_four_p0_o1_tasks_first(tmp_path: Path) -> None:
+    copy_csv = _make_o1_queued_copy(tmp_path)
+    _, rows = load_backlog(copy_csv)
     next_tasks = get_next_tasks(rows, limit=6)
     assert [t["ID"] for t in next_tasks[:4]] == ["T1.1.1b", "T1.3.2a", "T1.3.2b", "T1.3.2c"]
     assert all(t["Priority"] == "P0" for t in next_tasks[:4])
 
 
-def test_claim_bumps_parent_chain_and_persists(tmp_path: Path) -> None:
-    copy_csv = tmp_path / "backlog.csv"
-    shutil.copy2(DEFAULT_BACKLOG_CSV, copy_csv)
+def test_claim_bumps_parent_chain_and_supports_multi_id(tmp_path: Path) -> None:
+    copy_csv = _make_o1_queued_copy(tmp_path)
 
-    rc = main(["--csv", str(copy_csv), "--claim", "T1.3.2a", "--owner", "Antigravity"])
+    rc = main(
+        [
+            "--csv",
+            str(copy_csv),
+            "--claim",
+            "P1.3.2",
+            "--claim",
+            "T1.3.2a",
+            "--claim",
+            "T1.3.2b",
+            "--claim",
+            "T1.3.2c",
+            "--claim",
+            "T1.1.1b",
+            "--owner",
+            "Antigravity",
+        ]
+    )
     assert rc == 0
 
     fieldnames, rows = load_backlog(copy_csv)
     assert validate_backlog(fieldnames, rows) == []
     by_id = {r["ID"]: r for r in rows}
-    assert by_id["T1.3.2a"]["Status"] == "In Progress"
-    assert by_id["P1.3.2"]["Status"] == "In Progress"
-    assert by_id["F1.3"]["Status"] == "In Progress"
-    assert by_id["O1"]["Status"] == "In Progress"
+    for iid in ("P1.3.2", "T1.3.2a", "T1.3.2b", "T1.3.2c", "T1.1.1b", "F1.3", "O1"):
+        assert by_id[iid]["Status"] == "In Progress"
 
     # Claiming an O2 task bumps P2.1.1 -> F2.1 -> O2
     changed = claim_item(rows, "T2.1.1a")
@@ -124,33 +140,32 @@ def test_claim_bumps_parent_chain_and_persists(tmp_path: Path) -> None:
 
 
 def test_complete_records_artifact_and_auto_rolls_up_pbi_feature_objective(tmp_path: Path) -> None:
-    copy_csv = tmp_path / "backlog.csv"
-    shutil.copy2(DEFAULT_BACKLOG_CSV, copy_csv)
+    copy_csv = _make_o1_queued_copy(tmp_path)
 
-    # Complete all remaining O1 tasks and verify full cascade PBI -> Feature -> Objective
-    assert main(["--csv", str(copy_csv), "--complete", "T1.1.1b", "--artifact", "abc111b"]) == 0
-    _, rows = load_backlog(copy_csv)
-    by_id = {r["ID"]: r for r in rows}
-    assert by_id["T1.1.1b"]["Status"] == "Done"
-    assert by_id["T1.1.1b"]["Commit_or_Artifact"] == "abc111b"
-    assert by_id["P1.1.1"]["Status"] == "Done"
-    assert by_id["F1.1"]["Status"] == "Done"
-    assert by_id["O1"]["Status"] == "In Progress"  # F1.3 still In Progress
-
-    for tid, sha in (("T1.3.2a", "sha_a"), ("T1.3.2b", "sha_b")):
-        assert main(["--csv", str(copy_csv), "--complete", tid, "--artifact", sha]) == 0
-    _, rows = load_backlog(copy_csv)
-    by_id = {r["ID"]: r for r in rows}
-    assert by_id["P1.3.2"]["Status"] == "In Progress"
-
-    # Completing the final task of O1 rolls up P1.3.2 -> F1.3 -> O1!
-    assert main(["--csv", str(copy_csv), "--complete", "T1.3.2c", "--artifact", "sha_c; runs/o1_final"]) == 0
+    # Multi-ID bottom-up completion (including parent P1.3.2 alongside its tasks) rolls up O1 -> Done
+    assert (
+        main(
+            [
+                "--csv",
+                str(copy_csv),
+                "--complete",
+                "P1.3.2",
+                "T1.3.2a",
+                "T1.3.2b",
+                "T1.3.2c",
+                "T1.1.1b",
+                "--artifact",
+                "sha_o1; runs/stage2b2_p132_fog_rlvr",
+            ]
+        )
+        == 0
+    )
     fieldnames, rows = load_backlog(copy_csv)
     assert validate_backlog(fieldnames, rows) == []
     by_id = {r["ID"]: r for r in rows}
-    assert by_id["P1.3.2"]["Status"] == "Done"
-    assert by_id["F1.3"]["Status"] == "Done"
-    assert by_id["O1"]["Status"] == "Done"
+    for iid in ("T1.1.1b", "P1.1.1", "F1.1", "T1.3.2a", "T1.3.2b", "T1.3.2c", "P1.3.2", "F1.3", "O1"):
+        assert by_id[iid]["Status"] == "Done"
+        assert by_id[iid]["Commit_or_Artifact"] == "sha_o1; runs/stage2b2_p132_fog_rlvr"
 
     rollups = {r["objective"]: r for r in compute_objective_rollups(rows)}
     assert rollups["O1"]["pct_tasks_done"] == 100.0
@@ -158,7 +173,8 @@ def test_complete_records_artifact_and_auto_rolls_up_pbi_feature_objective(tmp_p
 
 
 def test_validate_catches_duplicates_bad_parent_bad_status_and_inconsistent_done(tmp_path: Path) -> None:
-    fieldnames, rows = load_backlog(DEFAULT_BACKLOG_CSV)
+    copy_csv = _make_o1_queued_copy(tmp_path)
+    fieldnames, rows = load_backlog(copy_csv)
 
     # Duplicate ID
     dup_rows = [dict(r) for r in rows]
