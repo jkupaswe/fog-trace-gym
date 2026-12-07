@@ -629,6 +629,7 @@ class HFOnlineTraceScorer(OnlineTraceScorer):
         self.kv_cache_hits: int = 0
         self.kv_cache_crop_hits: int = 0
         self.kv_cache_fallbacks: int = 0
+        self._last_kv_debug: dict[str, Any] = {}
 
     @staticmethod
     def _inspect_forward_params(model: Any) -> set[str]:
@@ -666,10 +667,10 @@ class HFOnlineTraceScorer(OnlineTraceScorer):
 
     @staticmethod
     def _extract_cache_from_outputs(outputs: Any) -> Any | None:
-        """Extract KV cache cleanly from `transformers` 4.x (`past_key_values`) or 5.x (`cache`)."""
-        cache = getattr(outputs, "past_key_values", None)
+        """Extract KV cache cleanly from `transformers` 5.x (`cache`) or 4.x (`past_key_values`)."""
+        cache = getattr(outputs, "cache", None)
         if cache is None:
-            cache = getattr(outputs, "cache", None)
+            cache = getattr(outputs, "past_key_values", None)
         return cache
 
     @staticmethod
@@ -691,6 +692,9 @@ class HFOnlineTraceScorer(OnlineTraceScorer):
                     return int(layer0_fn())
                 except Exception:
                     pass
+            layer0_keys = getattr(layers[0], "keys", None)
+            if layer0_keys is not None and hasattr(layer0_keys, "shape") and len(layer0_keys.shape) >= 2:
+                return int(layer0_keys.shape[-2])
         if (
             isinstance(pkv, (tuple, list))
             and len(pkv) > 0
@@ -703,20 +707,63 @@ class HFOnlineTraceScorer(OnlineTraceScorer):
         return None
 
     @classmethod
-    def _crop_kv_cache(cls, pkv: Any, crop_len: int) -> tuple[Any | None, bool]:
-        """Crop `DynamicCache` or legacy `(k, v)` layer tuples cleanly to `crop_len` tokens."""
+    def _crop_kv_cache_with_reason(
+        cls,
+        pkv: Any,
+        crop_len: int,
+        *,
+        cached_len: int | None = None,
+    ) -> tuple[Any | None, bool, str | None]:
+        """Crop `DynamicCache` (4.x positive `max_length` & 5.x negative `tokens_to_remove`) or tuples."""
         if pkv is None or crop_len < 1:
-            return None, False
+            return None, False, "invalid_pkv_or_crop_len"
+        cur_len = cls._get_cache_seq_length(pkv)
+        if cur_len is None:
+            cur_len = cached_len
+        if cur_len is not None:
+            if int(crop_len) == int(cur_len):
+                return pkv, True, None
+            if int(crop_len) > int(cur_len):
+                return None, False, f"crop_len({crop_len})>cur_len({cur_len})"
+
         crop_fn = getattr(pkv, "crop", None)
         if callable(crop_fn):
+            param_names: tuple[str, ...] = ()
             try:
-                crop_fn(int(crop_len))
-                new_len = cls._get_cache_seq_length(pkv)
-                if new_len is None or new_len == int(crop_len):
-                    return pkv, True
-                return None, False
-            except Exception:
-                return None, False
+                param_names = tuple(inspect.signature(crop_fn).parameters.keys())
+            except (TypeError, ValueError):
+                param_names = ()
+
+            # `transformers >= 5.x` defines `crop(tokens_to_remove)` taking a negative integer
+            # `-(cur_len - crop_len)` and raises `ValueError` on positive values.
+            # `transformers 4.x` defines `crop(max_length)` accepting positive target length
+            # (and also negative offsets).
+            use_negative_first = cur_len is not None and (
+                "tokens_to_remove" in param_names or "max_length" not in param_names
+            )
+            candidates: list[int] = []
+            if use_negative_first:
+                assert cur_len is not None
+                candidates.append(-(int(cur_len) - int(crop_len)))
+                candidates.append(int(crop_len))
+            else:
+                candidates.append(int(crop_len))
+                if cur_len is not None:
+                    candidates.append(-(int(cur_len) - int(crop_len)))
+
+            last_err: str | None = None
+            for arg in candidates:
+                try:
+                    crop_fn(arg)
+                    new_len = cls._get_cache_seq_length(pkv)
+                    if new_len is None or new_len == int(crop_len):
+                        return pkv, True, None
+                    last_err = f"post_crop_len({new_len})!=target({crop_len})_arg({arg})"
+                    if cur_len is not None and new_len != cur_len:
+                        return None, False, last_err
+                except Exception as exc:
+                    last_err = f"{type(exc).__name__}:{exc}"
+            return None, False, last_err or "crop_failed"
 
         if (
             isinstance(pkv, (tuple, list))
@@ -732,11 +779,23 @@ class HFOnlineTraceScorer(OnlineTraceScorer):
                     k_cropped = k[..., :crop_len, :]
                     v_cropped = v[..., :crop_len, :]
                     cropped_layers.append((k_cropped, v_cropped, *rest))
-                return tuple(cropped_layers), True
-            except Exception:
-                return None, False
+                return tuple(cropped_layers), True, None
+            except Exception as exc:
+                return None, False, f"tuple_crop_{type(exc).__name__}:{exc}"
 
-        return None, False
+        return None, False, f"unsupported_cache_type:{type(pkv).__name__}"
+
+    @classmethod
+    def _crop_kv_cache(
+        cls,
+        pkv: Any,
+        crop_len: int,
+        *,
+        cached_len: int | None = None,
+    ) -> tuple[Any | None, bool]:
+        """Crop `DynamicCache` or legacy `(k, v)` layer tuples cleanly to `crop_len` tokens."""
+        cropped, ok, _ = cls._crop_kv_cache_with_reason(pkv, crop_len, cached_len=cached_len)
+        return cropped, ok
 
     def _forward_with_cache(
         self,
@@ -917,14 +976,31 @@ class HFOnlineTraceScorer(OnlineTraceScorer):
         can_cropped_kv = False
         cropped_pkv: Any | None = None
         crop_len = 0
+        crop_error: str | None = None
         if kv_base_eligible and (not can_exact_kv) and lcp < cached_len:
             # Crop 1 token before the divergence boundary so `full_ids[lcp - 1]` is re-fed
             # and its output logit predicts `full_ids[lcp]` with zero boundary mismatch.
             crop_len = lcp - 1
-            cropped_pkv, can_cropped_kv = self._crop_kv_cache(
+            cropped_pkv, can_cropped_kv, crop_error = self._crop_kv_cache_with_reason(
                 self._cached_past_key_values,
                 crop_len,
+                cached_len=cached_len,
             )
+
+        self._last_kv_debug = {
+            "step_index": int(step_index),
+            "cached_len": int(cached_len),
+            "ep_tokens": int(ep_tokens),
+            "lcp": int(lcp),
+            "pkv_type": type(self._cached_past_key_values).__name__ if self._cached_past_key_values is not None else None,
+            "pkv_seq_len": pkv_seq_len,
+            "pkv_len_ok": bool(pkv_len_ok),
+            "kv_base_eligible": bool(kv_base_eligible),
+            "can_exact_kv": bool(can_exact_kv),
+            "crop_len": int(crop_len),
+            "can_cropped_kv": bool(can_cropped_kv),
+            "crop_error": crop_error,
+        }
 
         kv_hit = False
         prefill_tokens = ep_tokens

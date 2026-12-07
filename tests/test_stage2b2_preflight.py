@@ -223,6 +223,26 @@ class _CroppableDynamicCache:
         self.history = self.history[:max_length]
 
 
+class _TransformersV5NegativeCropCache:
+    """Mimics `transformers >= 5.24` `DynamicCache.crop(tokens_to_remove)` strictly requiring `<= 0`."""
+
+    def __init__(self, history: list[int]) -> None:
+        self.history: list[int] = list(history)
+
+    def get_seq_length(self) -> int:
+        return len(self.history)
+
+    def crop(self, tokens_to_remove: int) -> None:
+        if tokens_to_remove > 0:
+            raise ValueError(
+                f"Calling `crop` with a positive value (`{tokens_to_remove}`) is not supported. "
+                "Please use a negative integer to remove that number of tokens from the cache instead."
+            )
+        if tokens_to_remove == 0:
+            return
+        self.history = self.history[: -abs(tokens_to_remove)]
+
+
 class _NonCroppableCache:
     """Cache without `.crop()` — forces fallback when BPE merges final token."""
 
@@ -234,10 +254,24 @@ class _NonCroppableCache:
 
 
 class _FakeOutput:
-    def __init__(self, logits: _FakeTensor, *, past_key_values: Any = None, cache: Any = None) -> None:
+    def __init__(
+        self,
+        logits: _FakeTensor,
+        *,
+        past_key_values: Any = None,
+        cache: Any = None,
+        forbid_past_key_values_access: bool = False,
+    ) -> None:
         self.logits = logits
-        self.past_key_values = past_key_values
+        self._past_key_values = past_key_values
         self.cache = cache
+        self._forbid_past_key_values_access = forbid_past_key_values_access
+
+    @property
+    def past_key_values(self) -> Any:
+        if self._forbid_past_key_values_access:
+            raise AssertionError("Should read `outputs.cache` before deprecated `outputs.past_key_values`")
+        return self._past_key_values
 
 
 class _BpeTrailingNewlineTokenizer:
@@ -338,7 +372,7 @@ class _ExactCausalToyLM:
 
         past_toks: list[int] = []
         if pkv is not None:
-            if isinstance(pkv, (_CroppableDynamicCache, _NonCroppableCache)):
+            if isinstance(pkv, (_CroppableDynamicCache, _TransformersV5NegativeCropCache, _NonCroppableCache)):
                 past_toks = list(pkv.history)
             elif isinstance(pkv, tuple):
                 # Tuple of ((k, v),) where k has shape (1, 1, seq, 1) storing past token ints
@@ -371,7 +405,15 @@ class _ExactCausalToyLM:
                 out_cache = pkv
             else:
                 out_cache = _CroppableDynamicCache(full_prefix)
-            return _FakeOutput(logits, cache=out_cache)
+            return _FakeOutput(logits, cache=out_cache, forbid_past_key_values_access=True)
+
+        if self._cache_mode == "v5_neg_crop":
+            if isinstance(pkv, _TransformersV5NegativeCropCache):
+                pkv.history = list(full_prefix)
+                out_cache = pkv
+            else:
+                out_cache = _TransformersV5NegativeCropCache(full_prefix)
+            return _FakeOutput(logits, cache=out_cache, forbid_past_key_values_access=True)
 
         if self._cache_mode == "non_croppable":
             return _FakeOutput(logits, past_key_values=_NonCroppableCache(full_prefix))
@@ -447,6 +489,7 @@ class _TransformersV5CacheKwargLM(_ExactCausalToyLM):
         ("dynamic", _LegacySignatureLM),
         ("tuple", _LegacySignatureLM),
         ("v5_cache", _TransformersV5CacheKwargLM),
+        ("v5_neg_crop", _TransformersV5CacheKwargLM),
     ],
 )
 def test_hf_online_trace_scorer_bpe_merge_kv_crop_parity(cache_mode: str, model_cls: Any) -> None:
