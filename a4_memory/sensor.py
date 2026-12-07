@@ -615,6 +615,7 @@ class HFOnlineTraceScorer(OnlineTraceScorer):
         self._model = model
         self._model.eval()
         self._cache_kwarg_name: str = self._resolve_cache_kwarg_name(self._model)
+        self._supports_cache_position: bool = self._resolve_supports_cache_position(self._model)
 
         # Episode-local incremental KV cache state
         self._cached_input_ids: list[int] = []
@@ -630,8 +631,7 @@ class HFOnlineTraceScorer(OnlineTraceScorer):
         self.kv_cache_fallbacks: int = 0
 
     @staticmethod
-    def _resolve_cache_kwarg_name(model: Any) -> str:
-        """Detect whether `model` expects `cache` (`transformers >= 5.x`) or `past_key_values`."""
+    def _inspect_forward_params(model: Any) -> set[str]:
         target = model
         get_base = getattr(target, "get_base_model", None)
         if callable(get_base):
@@ -644,14 +644,25 @@ class HFOnlineTraceScorer(OnlineTraceScorer):
             fn = getattr(target, "__call__", None)
         if callable(fn):
             try:
-                params = set(inspect.signature(fn).parameters.keys())
-                if "cache" in params:
-                    return "cache"
-                if "past_key_values" in params:
-                    return "past_key_values"
+                return set(inspect.signature(fn).parameters.keys())
             except (TypeError, ValueError):
                 pass
+        return set()
+
+    @classmethod
+    def _resolve_cache_kwarg_name(cls, model: Any) -> str:
+        """Detect whether `model` expects `cache` (`transformers >= 5.x`) or `past_key_values`."""
+        params = cls._inspect_forward_params(model)
+        if "cache" in params:
+            return "cache"
+        if "past_key_values" in params:
+            return "past_key_values"
         return "past_key_values"
+
+    @classmethod
+    def _resolve_supports_cache_position(cls, model: Any) -> bool:
+        """Detect whether `model.forward` accepts explicit `cache_position`."""
+        return "cache_position" in cls._inspect_forward_params(model)
 
     @staticmethod
     def _extract_cache_from_outputs(outputs: Any) -> Any | None:
@@ -734,6 +745,7 @@ class HFOnlineTraceScorer(OnlineTraceScorer):
         attention_mask: Any | None,
         pkv: Any | None,
         use_cache: bool,
+        past_len: int | None = None,
     ) -> Any:
         """Invoke `self._model(...)` cleanly across `transformers` 4.x (`past_key_values`) & 5.x (`cache`)."""
         kwargs: dict[str, Any] = {
@@ -744,17 +756,33 @@ class HFOnlineTraceScorer(OnlineTraceScorer):
             kwargs["attention_mask"] = attention_mask
         if pkv is not None:
             kwargs[self._cache_kwarg_name] = pkv
+            if self._supports_cache_position and past_len is not None:
+                n_new = int(input_ids.shape[1])
+                kwargs["cache_position"] = self._torch.arange(
+                    int(past_len),
+                    int(past_len) + n_new,
+                    dtype=self._torch.long,
+                    device=input_ids.device,
+                )
         try:
             return self._model(**kwargs)
         except TypeError:
             if pkv is None:
                 raise
+            # First try swapping cache kwarg name (`cache` <-> `past_key_values`)
             alt = "past_key_values" if self._cache_kwarg_name == "cache" else "cache"
             kwargs.pop(self._cache_kwarg_name, None)
             kwargs[alt] = pkv
-            out = self._model(**kwargs)
-            self._cache_kwarg_name = alt
-            return out
+            try:
+                out = self._model(**kwargs)
+                self._cache_kwarg_name = alt
+                return out
+            except TypeError:
+                if "cache_position" not in kwargs:
+                    raise
+                kwargs.pop("cache_position", None)
+                self._supports_cache_position = False
+                return self._model(**kwargs)
 
     @property
     def model_name(self) -> str:
@@ -921,6 +949,7 @@ class HFOnlineTraceScorer(OnlineTraceScorer):
                         attention_mask=full_attn_mask,
                         pkv=self._cached_past_key_values,
                         use_cache=True,
+                        past_len=cached_len,
                     )
                     if prefill_tokens > 1:
                         logits_for_new = torch.cat(
@@ -955,6 +984,7 @@ class HFOnlineTraceScorer(OnlineTraceScorer):
                     attention_mask=full_attn_mask,
                     pkv=cropped_pkv,
                     use_cache=True,
+                    past_len=crop_len,
                 )
                 if prefill_tokens > 1:
                     logits_for_new = outputs.logits[0, :-1, :]

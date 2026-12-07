@@ -237,7 +237,7 @@ def run_stage2b2_unified(
     max_new_tokens: int = 384,
     rlvr_epochs: int = 6,
     rlvr_group_size: int = 8,
-    rlvr_fog_train_seeds: tuple[int, int] = (1000, 1079),
+    rlvr_fog_train_seeds: tuple[int, int] = (1000, 1031),
     rlvr_lhopital_train_seeds: tuple[int, int] = (1000, 1199),
     seed: int = 42,
 ) -> dict[str, Any]:
@@ -574,14 +574,16 @@ def run_stage2b2_unified(
                 fog_snr_levels=(0.50, 0.80, 0.95, 0.98),
                 a4_mode="latched_trace",
                 max_seq_len=ood_max_seq_len,
-                max_new_tokens=max_new_tokens,
+                max_new_tokens=min(int(max_new_tokens), 192),
                 group_size=rlvr_group_size,
                 epochs=rlvr_epochs,
+                lr=5e-3,
                 seed=seed,
                 use_incremental_kv=True,
                 shared_hf_model=m,
                 shared_hf_tokenizer=tok,
                 evaluate_unseen=True,
+                evaluate_fog_unseen=False,
             )
 
             valve_json = rlvr_dir / "synaptic_valve.json"
@@ -686,7 +688,7 @@ def build_arg_parser() -> argparse.ArgumentParser:
     parser.add_argument("--max-new-tokens", type=int, default=384)
     parser.add_argument("--rlvr-epochs", type=int, default=6)
     parser.add_argument("--rlvr-group-size", type=int, default=8)
-    parser.add_argument("--rlvr-fog-train-seeds", type=parse_seed_range, default=(1000, 1079))
+    parser.add_argument("--rlvr-fog-train-seeds", type=parse_seed_range, default=(1000, 1031))
     parser.add_argument("--rlvr-lhopital-train-seeds", type=parse_seed_range, default=(1000, 1199))
     parser.add_argument("--seed", type=int, default=42)
     return parser

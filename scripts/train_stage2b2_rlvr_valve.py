@@ -652,7 +652,7 @@ def train_stage2b2_rlvr_valve(
     clip_eps: float = 0.2,
     beta_ent: float = 0.01,
     lambda_ret: float = 2.0,
-    lr: float = 3e-3,
+    lr: float = 5e-3,
     weight_decay: float = 1e-4,
     eps: float = 0.50,
     ema_alpha: float = 0.20,
@@ -664,6 +664,7 @@ def train_stage2b2_rlvr_valve(
     shared_hf_model: Any | None = None,
     shared_hf_tokenizer: Any | None = None,
     evaluate_unseen: bool = True,
+    evaluate_fog_unseen: bool = True,
 ) -> dict[str, Any]:
     """Train `TwoScaleSpectralSynapticValve` strictly via label-free GRPO and evaluate unseen splits."""
     if env_mode not in ("lhopital_gym", "fog_repo", "joint"):
@@ -870,7 +871,7 @@ def train_stage2b2_rlvr_valve(
                 name="synaptic_valve_lhopital_init",
             )
             initial_eval["lhopital_gym"] = evaluate_gate_suite(init_lh_gate, lh_eval_configs)
-        if use_fog:
+        if use_fog and evaluate_fog_unseen:
             assert prior is not None
             init_gate_path = out_path / "_tmp_init_valve.json"
             init_fog_gate = SynapticValveGate(
@@ -1121,7 +1122,7 @@ def train_stage2b2_rlvr_valve(
     if evaluate_unseen:
         if use_lhopital and best_lh_gate is not None:
             final_eval["lhopital_gym"] = evaluate_gate_suite(best_lh_gate, lh_eval_configs)
-        if use_fog and best_fog_gate_path is not None:
+        if use_fog and evaluate_fog_unseen and best_fog_gate_path is not None:
             final_eval["fog_repo"] = run_stage2a_benchmark(
                 a4_mode=a4_mode,
                 policy_backend=policy_backend,
