@@ -39,6 +39,7 @@ The repository mirror of Tab 2 (`Ambitious Swings Backlog`) lives at [`docs/back
 | Stage 2A Reserved Cal | `FogRepoEnv` | `2980..2999` | 20 | Reserved Stage 2A calibration block (excluded from Stage 2B+ training) |
 | Canonical Unseen Eval | `FogRepoEnv` | `3000..3039` | 40 | Primary unseen head-to-head split (`SNR 0.50 / 0.80 / 0.95`, 20 Clear / 20 Foggy) |
 | OOD High-Noise Eval | `FogRepoEnv` | `4000..4023` | 24 | Unseen high-noise stress split (`SNR=0.98`, 12 Clear / 12 Foggy, never seen in SFT) |
+| Scale-Up Unseen Eval | `FogRepoEnv` | `5000..5199` | 200 | Statistical CI & 4-fold LOAO unseen evaluation (`O2.F2.2`) — LOCKED SCALE-UP EVAL, zero overlap with SFT/RLVR |
 
 ---
 

@@ -90,6 +90,12 @@ def save_backlog(
     return p
 
 
+def _norm_parent_id(raw: str | None) -> str:
+    """Normalize root Parent_ID markers (`''` or `'-'`) to `''`."""
+    val = (raw or "").strip()
+    return "" if val in ("", "-") else val
+
+
 def validate_backlog(
     fieldnames: Sequence[str],
     rows: Sequence[dict[str, str]],
@@ -140,13 +146,13 @@ def validate_backlog(
         if not item_id or item_id not in by_id:
             continue
         level = row.get("Level", "").strip()
-        parent_id = row.get("Parent_ID", "").strip()
+        parent_id = _norm_parent_id(row.get("Parent_ID", ""))
         objective = row.get("Objective", "").strip()
 
         expected_parent_level = EXPECTED_PARENT_LEVEL.get(level)
         if expected_parent_level is None:
             if parent_id:
-                errors.append(f"Row {idx} ({item_id}): Objective must have empty Parent_ID, got {parent_id!r}")
+                errors.append(f"Row {idx} ({item_id}): Objective must have empty/'-' Parent_ID, got {parent_id!r}")
             if objective != item_id:
                 errors.append(f"Row {idx} ({item_id}): Objective column ({objective!r}) must match ID ({item_id!r})")
         else:
@@ -178,7 +184,7 @@ def validate_backlog(
                 break
             seen.add(cur)
             parent_obj = by_id.get(cur)
-            cur = parent_obj.get("Parent_ID", "").strip() if parent_obj else ""
+            cur = _norm_parent_id(parent_obj.get("Parent_ID", "")) if parent_obj else ""
 
     # Rollup integrity: a parent marked Done cannot have non-Done direct children
     for parent_id, kids in children_map.items():
@@ -227,6 +233,8 @@ def compute_objective_rollups(rows: Sequence[dict[str, str]]) -> list[dict[str, 
                 "pct_tasks_done": pct_done,
                 "child_items_total": sum(all_counts.values()),
                 "child_items_done": all_counts.get("Done", 0),
+                "child_items_in_progress": all_counts.get("In Progress", 0),
+                "child_items_queued": all_counts.get("Queued", 0),
             }
         )
     return rollups
@@ -324,13 +332,13 @@ def claim_item(
         target["Owner"] = owner.strip()
 
     # Bump ancestor chain if Queued or Planned
-    cur_parent = target.get("Parent_ID", "").strip()
+    cur_parent = _norm_parent_id(target.get("Parent_ID", ""))
     while cur_parent and cur_parent in by_id:
         prow = by_id[cur_parent]
         if prow["Status"].strip() in ("Queued", "Planned"):
             prow["Status"] = "In Progress"
             changed.append(cur_parent)
-        cur_parent = prow.get("Parent_ID", "").strip()
+        cur_parent = _norm_parent_id(prow.get("Parent_ID", ""))
 
     return changed
 
@@ -355,7 +363,7 @@ def complete_item(
         raise KeyError(f"Backlog item {item_id!r} not found")
 
     # Refuse to mark a parent Done directly if any direct child is still not Done
-    direct_children = [r for r in rows if r.get("Parent_ID", "").strip() == item_id.strip()]
+    direct_children = [r for r in rows if _norm_parent_id(r.get("Parent_ID", "")) == item_id.strip()]
     incomplete_children = [c["ID"] for c in direct_children if c.get("Status", "").strip() != "Done"]
     if incomplete_children:
         raise ValueError(
@@ -368,10 +376,10 @@ def complete_item(
     rolled_up_done: list[str] = [target["ID"].strip()]
     bumped_in_progress: list[str] = []
 
-    cur_parent = target.get("Parent_ID", "").strip()
+    cur_parent = _norm_parent_id(target.get("Parent_ID", ""))
     while cur_parent and cur_parent in by_id:
         prow = by_id[cur_parent]
-        siblings = [r for r in rows if r.get("Parent_ID", "").strip() == cur_parent]
+        siblings = [r for r in rows if _norm_parent_id(r.get("Parent_ID", "")) == cur_parent]
         if siblings and all(s.get("Status", "").strip() == "Done" for s in siblings):
             if prow.get("Status", "").strip() != "Done":
                 prow["Status"] = "Done"
@@ -381,7 +389,7 @@ def complete_item(
         elif prow.get("Status", "").strip() in ("Queued", "Planned"):
             prow["Status"] = "In Progress"
             bumped_in_progress.append(cur_parent)
-        cur_parent = prow.get("Parent_ID", "").strip()
+        cur_parent = _norm_parent_id(prow.get("Parent_ID", ""))
 
     return rolled_up_done, bumped_in_progress
 

@@ -1,7 +1,8 @@
-"""Unit tests for the MemFog backlog mirror (`docs/backlog.csv`) and `scripts/backlog_sync.py`."""
+"""Unit tests for the audited 59-row MemFog backlog (`docs/backlog.csv`) and `scripts/backlog_sync.py`."""
 
 from __future__ import annotations
 
+from collections import Counter
 from pathlib import Path
 import shutil
 
@@ -23,23 +24,37 @@ from scripts.backlog_sync import (
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
 
-def test_repo_backlog_csv_validates_and_matches_o1_o4_state() -> None:
-    """Repo `docs/backlog.csv` must satisfy all 13 columns, hierarchy, and Stage 2B-2 statuses."""
+def test_repo_backlog_csv_validates_and_matches_audited_59_row_state() -> None:
+    """Repo `docs/backlog.csv` must match the exact audited 59-row (`28`-task) hierarchy."""
     fieldnames, rows = load_backlog(DEFAULT_BACKLOG_CSV)
     assert tuple(fieldnames) == REQUIRED_COLUMNS
     assert validate_backlog(fieldnames, rows) == []
 
+    # Exact row and level breakdown (1 header + 59 rows = 60 lines)
+    assert len(rows) == 59
+    level_counts = Counter(r["Level"] for r in rows)
+    assert level_counts == Counter({"Objective": 4, "Feature": 11, "PBI": 16, "Task": 28})
+
     by_id = {r["ID"]: r for r in rows}
-    # Verify exact O1-O4 milestone states
+
+    # Verify O1 non-objective breakdown: 6/14 Done, 3 In Progress, 5 Queued P0
+    o1_children = [r for r in rows if r["Objective"] == "O1" and r["Level"] != "Objective"]
+    assert len(o1_children) == 14
+    o1_status_counts = Counter(r["Status"] for r in o1_children)
+    assert o1_status_counts == Counter({"Done": 6, "In Progress": 3, "Queued": 5})
+    assert all(r["Priority"] == "P0" for r in o1_children if r["Status"] == "Queued")
+
+    # Verify exact key item states across O1-O4
     assert by_id["O1"]["Status"] == "In Progress"
     assert by_id["T1.1.1a"]["Status"] == "Done"
     assert by_id["T1.1.1b"]["Status"] == "Queued"
-    assert by_id["T1.1.1b"]["Priority"] == "P1"
+    assert by_id["T1.1.1b"]["Priority"] == "P0"
     assert by_id["F1.2"]["Status"] == "Done"
     assert by_id["P1.2.1"]["Status"] == "Done"
     assert by_id["T1.2.1a"]["Status"] == "Done"
     assert by_id["F1.3"]["Status"] == "In Progress"
     assert by_id["P1.3.1"]["Status"] == "Done"
+    assert by_id["T1.3.1a"]["Status"] == "Done"
     assert by_id["P1.3.2"]["Status"] == "Queued"
     for tid in ("T1.3.2a", "T1.3.2b", "T1.3.2c"):
         assert by_id[tid]["Parent_ID"] == "P1.3.2"
@@ -47,22 +62,45 @@ def test_repo_backlog_csv_validates_and_matches_o1_o4_state() -> None:
         assert by_id[tid]["Priority"] == "P0"
 
     assert by_id["O2"]["Status"] == "Queued"
-    assert by_id["O3"]["Status"] == "Planned"
+    assert by_id["O3"]["Status"] == "Queued"
     assert by_id["O4"]["Status"] == "Planned"
     assert by_id["F4.1"]["Priority"] == "P1"
+    assert by_id["F4.1"]["Status"] == "Queued"
     assert by_id["F4.4"]["Priority"] == "P3"
 
-    # Verify harness doc exists and covers R1-R8 and 6-step lifecycle
+    # Explicit parent-child consistency check: no Done parent has any non-Done direct child
+    for row in rows:
+        if row["Status"] == "Done":
+            kids = [c for c in rows if c["Parent_ID"] == row["ID"]]
+            assert all(c["Status"] == "Done" for c in kids), (
+                f"Done parent {row['ID']} has incomplete children: "
+                f"{[c['ID'] for c in kids if c['Status'] != 'Done']}"
+            )
+
+    # Verify harness doc covers R1-R8, 6-step lifecycle, and locked 5000..5199 scale-up eval split
     harness_text = (REPO_ROOT / "docs" / "ANTIGRAVITY_HARNESS.md").read_text(encoding="utf-8")
-    for token in ("R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8", "Empirical Ledger", "6-Step Task Lifecycle"):
+    for token in (
+        "R1",
+        "R2",
+        "R3",
+        "R4",
+        "R5",
+        "R6",
+        "R7",
+        "R8",
+        "5000..5199",
+        "Scale-Up Unseen Eval",
+        "Empirical Ledger",
+        "6-Step Task Lifecycle",
+    ):
         assert token in harness_text
 
 
-def test_next_prioritizes_p0_fogrepo_rlvr_tasks_first() -> None:
+def test_next_prioritizes_top_four_p0_o1_tasks_first() -> None:
     _, rows = load_backlog(DEFAULT_BACKLOG_CSV)
-    next_tasks = get_next_tasks(rows, limit=5)
-    assert [t["ID"] for t in next_tasks[:3]] == ["T1.3.2a", "T1.3.2b", "T1.3.2c"]
-    assert all(t["Priority"] == "P0" for t in next_tasks[:3])
+    next_tasks = get_next_tasks(rows, limit=6)
+    assert [t["ID"] for t in next_tasks[:4]] == ["T1.1.1b", "T1.3.2a", "T1.3.2b", "T1.3.2c"]
+    assert all(t["Priority"] == "P0" for t in next_tasks[:4])
 
 
 def test_claim_bumps_parent_chain_and_persists(tmp_path: Path) -> None:
@@ -116,7 +154,7 @@ def test_complete_records_artifact_and_auto_rolls_up_pbi_feature_objective(tmp_p
 
     rollups = {r["objective"]: r for r in compute_objective_rollups(rows)}
     assert rollups["O1"]["pct_tasks_done"] == 100.0
-    assert rollups["O1"]["tasks_done"] == rollups["O1"]["tasks_total"]
+    assert rollups["O1"]["tasks_done"] == rollups["O1"]["tasks_total"] == 7
 
 
 def test_validate_catches_duplicates_bad_parent_bad_status_and_inconsistent_done(tmp_path: Path) -> None:
