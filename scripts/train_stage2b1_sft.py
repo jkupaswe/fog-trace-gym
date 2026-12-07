@@ -40,7 +40,8 @@ from fog_gym.runner.harness import _read_contracts_sha256
 
 from a4_memory.backend import parse_policy_action_text
 
-RESERVED_STAGE2A_SEEDS: frozenset[int] = frozenset(range(2980, 3040))
+RESERVED_OOD_SNR98_SEEDS: frozenset[int] = frozenset(range(4000, 4024))
+RESERVED_STAGE2A_SEEDS: frozenset[int] = frozenset(range(2980, 3040)) | RESERVED_OOD_SNR98_SEEDS
 DEFAULT_LORA_TARGET_MODULES: tuple[str, ...] = (
     "q_proj",
     "k_proj",
@@ -413,6 +414,7 @@ def run_dry_run_validation(
             "valid_json_targets": valid_json_targets,
             "target_json_valid_rate": valid_json_targets / len(records),
             "truncated_examples": truncated_count,
+            "truncated_pct": (truncated_count / len(records)) * 100.0 if records else 0.0,
             "mean_seq_len": sum(total_seq_lens) / len(total_seq_lens),
             "max_seq_len_observed": max(total_seq_lens),
             "mean_prompt_len": sum(prompt_lens) / len(prompt_lens),
@@ -593,15 +595,21 @@ def train_stage2b1_lora(
             cmd_match = 0
             with torch.inference_mode():
                 for sample in check_subset:
-                    enc = tokenizer(
-                        sample["prefix_text"],
-                        return_tensors="pt",
-                        add_special_tokens=False,
-                    )
-                    in_ids = enc["input_ids"].to(device)
-                    in_mask = enc.get("attention_mask")
-                    if in_mask is not None:
-                        in_mask = in_mask.to(device)
+                    prefix_ids = sample["input_ids"][: int(sample["prompt_len"])]
+                    if not prefix_ids:
+                        enc = tokenizer(
+                            sample["prefix_text"],
+                            return_tensors="pt",
+                            add_special_tokens=False,
+                        )
+                        in_ids = enc["input_ids"].to(device)
+                        in_mask = enc.get("attention_mask")
+                        if in_mask is not None:
+                            in_mask = in_mask.to(device)
+                        del enc
+                    else:
+                        in_ids = torch.tensor([prefix_ids], dtype=torch.long, device=device)
+                        in_mask = torch.ones_like(in_ids)
                     gen_kwargs: dict[str, Any] = {
                         "input_ids": in_ids,
                         "max_new_tokens": int(max_new_tokens),
@@ -630,7 +638,7 @@ def train_stage2b1_lora(
                         json_valid += 1
                         if act.command.value == sample["target_command"]:
                             cmd_match += 1
-                    del out_ids, in_ids, in_mask, enc
+                    del out_ids, in_ids, in_mask
 
             n_chk = max(1, len(check_subset))
             return {
@@ -721,6 +729,8 @@ def train_stage2b1_lora(
         )
 
     total_elapsed = max(0.0, time.perf_counter() - t_start)
+    train_trunc_count = sum(1 for s in train_samples if s["truncated"])
+    val_trunc_count = sum(1 for s in val_samples if s["truncated"])
     metrics: dict[str, Any] = {
         "mode": "lora_sft",
         "model": model_id,
@@ -731,8 +741,10 @@ def train_stage2b1_lora(
         "dataset_stats": {
             "train_examples": len(train_samples),
             "val_examples": len(val_samples),
-            "train_truncated": sum(1 for s in train_samples if s["truncated"]),
-            "val_truncated": sum(1 for s in val_samples if s["truncated"]),
+            "train_truncated": int(train_trunc_count),
+            "train_truncated_pct": (train_trunc_count / max(1, len(train_samples))) * 100.0,
+            "val_truncated": int(val_trunc_count),
+            "val_truncated_pct": (val_trunc_count / max(1, len(val_samples))) * 100.0,
             "train_max_seq_len_observed": max(len(s["input_ids"]) for s in train_samples),
             "val_max_seq_len_observed": max(len(s["input_ids"]) for s in val_samples),
         },

@@ -90,6 +90,36 @@ def _rfft_power(
     if start_k >= n_bins:
         return [floor]
 
+    # Exact closed-form 8-point real FFT (matches general DFT / numpy.fft.rfft to <1e-14)
+    if n == 8:
+        x0, x1, x2, x3, x4, x5, x6, x7 = x
+        s17 = x1 + x7
+        d17 = x1 - x7
+        s35 = x3 + x5
+        d35 = x3 - x5
+        s26 = x2 + x6
+        d26 = x2 - x6
+        c4 = 0.7071067811865475244
+        re_diff = c4 * (s17 - s35)
+        im_diff = c4 * (d17 + d35)
+        re1 = (x0 - x4) + re_diff
+        im1 = -d26 - im_diff
+        re2 = (x0 + x4) - s26
+        im2 = -x1 + x3 - x5 + x7
+        re3 = (x0 - x4) - re_diff
+        im3 = d26 - im_diff
+        re4 = (x0 + x2 + x4 + x6) - (x1 + x3 + x5 + x7)
+        powers_8 = [
+            re1 * re1 + im1 * im1 + floor,
+            re2 * re2 + im2 * im2 + floor,
+            re3 * re3 + im3 * im3 + floor,
+            re4 * re4 + floor,
+        ]
+        if not drop_dc:
+            dc = x0 + x1 + x2 + x3 + x4 + x5 + x6 + x7
+            return [dc * dc + floor, *powers_8]
+        return powers_8
+
     powers: list[float] = []
     two_pi_over_n = -2.0 * math.pi / n
     for k in range(start_k, n_bins):

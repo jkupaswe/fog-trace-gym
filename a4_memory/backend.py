@@ -53,6 +53,7 @@ from a4_memory.sensor import (
     extract_task_block,
 )
 from a4_memory.spectral import SpectralLineGate
+from a4_memory.synaptic_valve import SynapticValveGate
 
 _HISTORY_HEADER_RE = re.compile(
     r"^\[HISTORY_STEP step=(\d+)/\d+ last_command=(\S+) last_exit_code=(-?\d+)\]"
@@ -736,7 +737,7 @@ class A4LatchAgentBackend(AgentBackend):
         self,
         *,
         scorer: OnlineTraceScorer,
-        gate: PriorSeededLHopitalGate | SpectralLineGate,
+        gate: PriorSeededLHopitalGate | SpectralLineGate | SynapticValveGate,
         generator: PolicyGenerator,
         mode: str = "structured_latch",
         latch: WorkingMemoryLatch | None = None,
@@ -747,7 +748,7 @@ class A4LatchAgentBackend(AgentBackend):
         if max_history_turns < 0:
             raise ValueError(f"max_history_turns must be >= 0, got {max_history_turns}")
         self._scorer = scorer
-        self._gate: PriorSeededLHopitalGate | SpectralLineGate = gate
+        self._gate: PriorSeededLHopitalGate | SpectralLineGate | SynapticValveGate = gate
         self._generator = generator
         self._mode: A4Mode = validate_a4_mode(mode)
         self._latch = latch if latch is not None else WorkingMemoryLatch()
@@ -779,7 +780,7 @@ class A4LatchAgentBackend(AgentBackend):
         return self._scorer
 
     @property
-    def gate(self) -> PriorSeededLHopitalGate | SpectralLineGate:
+    def gate(self) -> PriorSeededLHopitalGate | SpectralLineGate | SynapticValveGate:
         return self._gate
 
     @property
@@ -858,7 +859,15 @@ class A4LatchAgentBackend(AgentBackend):
             (sl.gate_score if sl.gate_score is not None else sl.lh_score for sl in scored_lines),
             default=0.0,
         )
-        gate_type = "spectral" if isinstance(self._gate, SpectralLineGate) else "lhopital"
+        if isinstance(self._gate, SynapticValveGate):
+            gate_type = "synaptic_valve"
+            max_step_g_prob = float(self._gate.max_last_step_g_prob)
+        elif isinstance(self._gate, SpectralLineGate):
+            gate_type = "spectral"
+            max_step_g_prob = 0.0
+        else:
+            gate_type = "lhopital"
+            max_step_g_prob = 0.0
         step_truncated = bool(batch.seq_truncated or batch.truncated_lines > 0)
 
         # 3. Build compressed A4 observation prompt (raw trace completely excluded)
@@ -922,6 +931,7 @@ class A4LatchAgentBackend(AgentBackend):
                 "newly_latched": len(newly_latched),
                 "max_step_lh": round(float(max_step_lh), 6),
                 "max_step_gate_score": round(float(max_step_gate_score), 6),
+                "max_step_g_prob": round(float(max_step_g_prob), 6),
                 "episode_tokens": int(batch.episode_tokens),
                 "prefill_tokens": int(batch.effective_prefill_tokens),
                 "kv_cache_hit": bool(batch.kv_cache_hit),

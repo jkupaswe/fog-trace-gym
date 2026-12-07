@@ -47,7 +47,11 @@ from fog_gym.contracts import (
     TraceEvent,
 )
 from fog_gym.env import FogRepoEnv
-from fog_gym.runner.backends import DEFAULT_SYSTEM_PROMPT, format_history_turn_summary
+from fog_gym.runner.backends import (
+    DEFAULT_SYSTEM_PROMPT,
+    format_history_turn_summary,
+    format_observation_prompt,
+)
 from fog_gym.runner.harness import _read_contracts_sha256, build_balanced_schedule
 
 from a4_memory.backend import load_shared_hf_model, parse_policy_action_text
@@ -70,7 +74,11 @@ from a4_memory.spectral import DEFAULT_SPECTRAL_FEATURES, SpectralLineGate
 
 RESERVED_STAGE2A_CAL_SEEDS: frozenset[int] = frozenset(range(2980, 3000))
 RESERVED_EVAL_SEEDS: frozenset[int] = frozenset(range(3000, 3040))
-ALL_RESERVED_SEEDS: frozenset[int] = RESERVED_STAGE2A_CAL_SEEDS | RESERVED_EVAL_SEEDS
+RESERVED_OOD_SNR98_SEEDS: frozenset[int] = frozenset(range(4000, 4024))
+ALL_RESERVED_SEEDS: frozenset[int] = (
+    RESERVED_STAGE2A_CAL_SEEDS | RESERVED_EVAL_SEEDS | RESERVED_OOD_SNR98_SEEDS
+)
+VALID_SFT_MODES: tuple[str, ...] = (*VALID_A4_MODES, "baseline_a2")
 
 _FORBIDDEN_PROMPT_TOKENS: tuple[str, ...] = (
     "is_causal",
@@ -103,15 +111,29 @@ def parse_snr_levels(raw: str) -> tuple[float, ...]:
     return tuple(values)
 
 
-def parse_a4_modes(raw: str) -> tuple[A4Mode, ...]:
+def validate_sft_mode(mode: str) -> str:
+    cleaned = str(mode).strip()
+    if cleaned == "baseline_a2":
+        return "baseline_a2"
+    if cleaned in VALID_A4_MODES:
+        return validate_a4_mode(cleaned)
+    raise ValueError(
+        f"Unsupported SFT mode {mode!r}; expected one of {VALID_SFT_MODES}"
+    )
+
+
+def parse_a4_modes(raw: str) -> tuple[str, ...]:
     parts = [chunk.strip() for chunk in raw.split(",") if chunk.strip()]
     if not parts:
         raise argparse.ArgumentTypeError(
-            f"--a4-modes must specify at least one mode from {VALID_A4_MODES}"
+            f"--a4-modes must specify at least one mode from {VALID_SFT_MODES}"
         )
-    resolved: list[A4Mode] = []
+    resolved: list[str] = []
     for part in parts:
-        mode = validate_a4_mode(part)
+        try:
+            mode = validate_sft_mode(part)
+        except ValueError as exc:
+            raise argparse.ArgumentTypeError(str(exc)) from exc
         if mode not in resolved:
             resolved.append(mode)
     return tuple(resolved)
@@ -143,8 +165,8 @@ def validate_disjoint_stage2b1_seeds(
         overlap_reserved = sorted(split_set.intersection(res_set))
         if overlap_reserved:
             raise ValueError(
-                f"Seed-disjointness violation: {split_name} seeds overlap reserved Stage 2A "
-                f"calibration/eval seeds (2980..3039): {overlap_reserved[:10]}"
+                f"Seed-disjointness violation: {split_name} seeds overlap reserved "
+                f"calibration/eval seeds (2980..3039, 4000..4023): {overlap_reserved[:10]}"
             )
 
     cal_train_overlap = sorted(cal_set.intersection(train_set))
@@ -342,14 +364,17 @@ def verify_incremental_kv_parity(
     config: EpisodeConfig,
     *,
     max_abs_diff_tolerance: float = 0.05,
+    require_kv_hits: bool = True,
 ) -> dict[str, Any]:
     """Run a 1-episode step-by-step parity check comparing incremental KV vs full recompute.
 
     Scores the exact same multi-step (`reset -> stage_release -> inspect_status`) cumulative
     trace stream twice on `config`: once with `use_incremental_kv=True` and once with
-    `use_incremental_kv=False`. Aborts with `RuntimeError` if `max_abs_mean_nll_diff`
-    exceeds `max_abs_diff_tolerance` (default `0.05`) so any `transformers` `DynamicCache`
-    incompatibility fails fast in seconds instead of wasting a full GPU run.
+    `use_incremental_kv=False`. Aborts with `RuntimeError` if:
+      1. `max_abs_mean_nll_diff > max_abs_diff_tolerance` (default `0.05`), OR
+      2. `require_kv_hits=True` and `kv_cache_hits == 0` despite `>= 2` steps with new lines,
+    so any `transformers` `DynamicCache` incompatibility or silent KV-miss regression fails
+    fast in seconds instead of wasting a full GPU run.
     """
     if max_abs_diff_tolerance <= 0.0:
         raise ValueError(f"max_abs_diff_tolerance must be > 0, got {max_abs_diff_tolerance}")
@@ -371,12 +396,16 @@ def verify_incremental_kv_parity(
             step_snapshots.append((obs.step_index, cursor, tuple(obs.raw_micro_trace)))
             cursor = len(obs.raw_micro_trace)
 
+    steps_with_new_lines = sum(
+        1 for _step_idx, start_idx, cum_lines in step_snapshots if start_idx < len(cum_lines)
+    )
     orig_use_kv = bool(getattr(scorer, "_use_incremental_kv", True))
     kv_mean_nlls: dict[int, float] = {}
     nokv_mean_nlls: dict[int, float] = {}
     kv_hits = 0
     kv_prefill = 0
     nokv_prefill = 0
+    crop_hits_before = int(getattr(scorer, "kv_cache_crop_hits", 0))
 
     try:
         # Pass 1: incremental KV enabled
@@ -395,6 +424,7 @@ def verify_incremental_kv_parity(
             for sl in batch.scored_lines:
                 if not sl.truncated:
                     kv_mean_nlls[int(sl.line_index)] = float(sl.mean_nll)
+        crop_hits_delta = max(0, int(getattr(scorer, "kv_cache_crop_hits", 0)) - crop_hits_before)
 
         # Pass 2: full recompute baseline (KV disabled)
         setattr(scorer, "_use_incremental_kv", False)
@@ -422,32 +452,50 @@ def verify_incremental_kv_parity(
 
     diffs = [abs(kv_mean_nlls[idx] - nokv_mean_nlls[idx]) for idx in sorted(kv_mean_nlls)]
     max_abs_diff = max(diffs) if diffs else 0.0
-    passed = max_abs_diff <= float(max_abs_diff_tolerance)
+    nll_ok = max_abs_diff <= float(max_abs_diff_tolerance)
+    kv_hits_ok = (not require_kv_hits) or (steps_with_new_lines < 2) or (kv_hits > 0)
+    passed = nll_ok and kv_hits_ok
+    prefill_reduction_pct = (
+        (1.0 - kv_prefill / nokv_prefill) * 100.0 if nokv_prefill > 0 else 0.0
+    )
 
     result = {
         "checked": True,
         "seed": int(config.seed),
         "steps_checked": len(step_snapshots),
+        "steps_with_new_lines": int(steps_with_new_lines),
         "lines_compared": len(diffs),
         "kv_cache_hits": int(kv_hits),
+        "kv_cache_crop_hits": int(crop_hits_delta),
         "kv_prefill_tokens": int(kv_prefill),
         "full_prefill_tokens": int(nokv_prefill),
+        "kv_prefill_reduction_pct": float(prefill_reduction_pct),
         "max_abs_mean_nll_diff": float(max_abs_diff),
         "tolerance": float(max_abs_diff_tolerance),
+        "nll_parity_passed": bool(nll_ok),
+        "kv_hits_passed": bool(kv_hits_ok),
         "passed": bool(passed),
     }
     print(
         f"[KV Parity Check] seed={config.seed} steps={len(step_snapshots)} "
-        f"lines={len(diffs)} kv_hits={kv_hits} prefill={kv_prefill:,}/{nokv_prefill:,} "
+        f"(new_line_steps={steps_with_new_lines}) lines={len(diffs)} "
+        f"kv_hits={kv_hits} (crop_hits={crop_hits_delta}) "
+        f"prefill={kv_prefill:,}/{nokv_prefill:,} (-{prefill_reduction_pct:.1f}%) "
         f"max_abs_mean_nll_diff={max_abs_diff:.6f} (tol={max_abs_diff_tolerance:.4f}) -> "
         f"{'PASS' if passed else 'FAIL'}",
         flush=True,
     )
-    if not passed:
+    if not nll_ok:
         raise RuntimeError(
             f"Incremental KV parity check FAILED on seed={config.seed}: "
             f"max_abs_mean_nll_diff={max_abs_diff:.6f} > tolerance={max_abs_diff_tolerance:.4f}. "
             "Inspect transformers DynamicCache behavior or re-run with --no-incremental-kv."
+        )
+    if not kv_hits_ok:
+        raise RuntimeError(
+            f"Incremental KV cache-hit check FAILED on seed={config.seed}: "
+            f"kv_cache_hits=0 across {steps_with_new_lines} multi-step scoring calls "
+            f"(prefill={kv_prefill:,}/{nokv_prefill:,}). Fix BPE boundary crop / cache API."
         )
     return result
 
@@ -456,19 +504,25 @@ def _rollout_oracle_sft_split(
     *,
     split_name: str,
     configs: Sequence[EpisodeConfig],
-    scorer: OnlineTraceScorer,
-    gate: PriorSeededLHopitalGate | SpectralLineGate,
-    a4_modes: Sequence[A4Mode],
+    scorer: OnlineTraceScorer | None,
+    gate: PriorSeededLHopitalGate | SpectralLineGate | None,
+    a4_modes: Sequence[str],
     max_history_turns: int,
     skip_unlatched_silent_fog_episodes: bool = True,
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
-    """Run live `OraclePolicy` + causal sensor + `WorkingMemoryLatch` and collect SFT samples.
+    """Run live `OraclePolicy` (+ optional causal sensor & `WorkingMemoryLatch`) and collect SFT samples.
 
-    When `skip_unlatched_silent_fog_episodes=True`, skips any silent-fog episode where
+    Supports both A4 modes (`latched_trace`, `structured_latch`) and same-budget raw-trace
+    control mode (`baseline_a2`). When A4 modes are requested and
+    `skip_unlatched_silent_fog_episodes=True`, skips any silent-fog episode where
     `OraclePolicy` issues a `MICRO_PROBE` (`probe_*` or `remediate`) while
     `latch.latched_count == 0` and `last_exit_code == 0`, preventing SFT from learning to
     probe on `(none)` latches and inducing Clear-episode false positives.
     """
+    needs_sensor = any(m in VALID_A4_MODES for m in a4_modes)
+    if needs_sensor and (scorer is None or gate is None):
+        raise ValueError("A4 modes require both scorer and gate")
+
     records: list[dict[str, Any]] = []
     oracle = OraclePolicy(policy_name="stage2b1_oracle_sft")
 
@@ -499,14 +553,18 @@ def _rollout_oracle_sft_split(
 
             obs = env.reset(config=cfg)
             oracle.reset()
-            scorer.reset_episode()
-            gate.reset()
-            latch = WorkingMemoryLatch()
+            latch: WorkingMemoryLatch | None = None
+            task_block = ""
+            if needs_sensor:
+                assert scorer is not None and gate is not None
+                scorer.reset_episode()
+                gate.reset()
+                latch = WorkingMemoryLatch()
+                task_block = extract_task_block(obs)
 
-            task_block = extract_task_block(obs)
             raw_trace_cursor = 0
             prev_action: AgentAction | None = None
-            histories: dict[A4Mode, list[dict[str, str]]] = {m: [] for m in a4_modes}
+            histories: dict[str, list[dict[str, str]]] = {m: [] for m in a4_modes}
             ep_records: list[dict[str, Any]] = []
             ep_mode_counts: dict[str, int] = {m: 0 for m in a4_modes}
             ep_command_counts: dict[str, int] = {}
@@ -515,43 +573,45 @@ def _rollout_oracle_sft_split(
             has_unlatched_silent_probe = False
 
             while not obs.done:
-                # 1. Record previous Oracle action outcome BEFORE scoring new step lines
-                if obs.step_index > 0 and prev_action is not None:
-                    latch.record_action_outcome(
+                if needs_sensor:
+                    assert scorer is not None and gate is not None and latch is not None
+                    # 1. Record previous Oracle action outcome BEFORE scoring new step lines
+                    if obs.step_index > 0 and prev_action is not None:
+                        latch.record_action_outcome(
+                            step_index=obs.step_index,
+                            action=prev_action,
+                            exit_code=obs.last_exit_code,
+                            turn_snapshot=obs.turn_snapshot,
+                        )
+
+                    # 2. Score newly arrived raw trace lines strictly causally
+                    total_raw = len(obs.raw_micro_trace)
+                    if total_raw < raw_trace_cursor:
+                        raw_trace_cursor = 0
+                    batch = scorer.score_new_lines(
+                        task_block=task_block,
+                        cumulative_lines=obs.raw_micro_trace,
+                        start_line_index=raw_trace_cursor,
                         step_index=obs.step_index,
-                        action=prev_action,
-                        exit_code=obs.last_exit_code,
-                        turn_snapshot=obs.turn_snapshot,
                     )
+                    raw_trace_cursor = total_raw
 
-                # 2. Score newly arrived raw trace lines strictly causally
-                total_raw = len(obs.raw_micro_trace)
-                if total_raw < raw_trace_cursor:
-                    raw_trace_cursor = 0
-                batch = scorer.score_new_lines(
-                    task_block=task_block,
-                    cumulative_lines=obs.raw_micro_trace,
-                    start_line_index=raw_trace_cursor,
-                    step_index=obs.step_index,
-                )
-                raw_trace_cursor = total_raw
+                    sensor_prefill_tokens += int(batch.effective_prefill_tokens)
+                    sensor_episode_tokens_sum += int(batch.episode_tokens)
+                    if batch.kv_cache_hit:
+                        kv_cache_hits += 1
+                    if batch.seq_truncated or batch.truncated_lines > 0:
+                        truncated_steps += 1
 
-                sensor_prefill_tokens += int(batch.effective_prefill_tokens)
-                sensor_episode_tokens_sum += int(batch.episode_tokens)
-                if batch.kv_cache_hit:
-                    kv_cache_hits += 1
-                if batch.seq_truncated or batch.truncated_lines > 0:
-                    truncated_steps += 1
-
-                scored_lines = gate.score_step_lines(batch.scored_lines)
-                latch.ingest_scored_lines(
-                    step_index=obs.step_index,
-                    scored_lines=scored_lines,
-                )
+                    scored_lines = gate.score_step_lines(batch.scored_lines)
+                    latch.ingest_scored_lines(
+                        step_index=obs.step_index,
+                        scored_lines=scored_lines,
+                    )
 
                 # 3. Query OraclePolicy strictly from ObservationView
                 action = oracle.act(obs)
-                if action.horizon == ActionHorizon.MICRO_PROBE:
+                if needs_sensor and latch is not None and action.horizon == ActionHorizon.MICRO_PROBE:
                     if cfg.regime == EpisodeRegime.FOGGY and not seen_first_probe:
                         seen_first_probe = True
                         latched_before_first_probe = latch.latched_count > 0
@@ -569,10 +629,14 @@ def _rollout_oracle_sft_split(
                         f"err={parse_err}, reason={parse_reason}, target={target_json}"
                     )
 
-                # 4. Emit exact inference-matched multi-turn messages for every requested A4 mode
+                # 4. Emit exact inference-matched multi-turn messages for every requested mode
                 hist_summary = format_history_turn_summary(obs)
                 for mode in a4_modes:
-                    user_prompt = format_a4_observation_prompt(obs, latch, mode=mode)
+                    if mode == "baseline_a2":
+                        user_prompt = format_observation_prompt(obs)
+                    else:
+                        assert latch is not None
+                        user_prompt = format_a4_observation_prompt(obs, latch, mode=mode)
                     messages: list[dict[str, str]] = [
                         {"role": "system", "content": DEFAULT_SYSTEM_PROMPT},
                         *histories[mode],
@@ -592,7 +656,7 @@ def _rollout_oracle_sft_split(
                             "regime": cfg.regime.value,
                             "archetype": cfg.archetype.value,
                             "snr": float(cfg.snr_noise_ratio),
-                            "latched_count": int(latch.latched_count),
+                            "latched_count": int(latch.latched_count) if latch is not None else 0,
                             "messages": messages,
                         }
                     )
@@ -626,13 +690,16 @@ def _rollout_oracle_sft_split(
                     f"failure_reason={ep_summary.get('failure_reason')!r}"
                 )
             episodes_passed += 1
-            if cfg.regime == EpisodeRegime.FOGGY and latched_before_first_probe:
+            if needs_sensor and cfg.regime == EpisodeRegime.FOGGY and latched_before_first_probe:
                 foggy_latched_before_probe += 1
 
-            total_lines_seen += latch.total_lines_seen
-            total_latched_events += latch.latched_count
+            if latch is not None:
+                total_lines_seen += latch.total_lines_seen
+                total_latched_events += latch.latched_count
+            else:
+                total_lines_seen += len(obs.raw_micro_trace)
 
-            if skip_unlatched_silent_fog_episodes and has_unlatched_silent_probe:
+            if needs_sensor and skip_unlatched_silent_fog_episodes and has_unlatched_silent_probe:
                 skipped_unlatched_silent_fog_episodes += 1
                 skipped_unlatched_silent_fog_seeds.append(int(cfg.seed))
                 continue
@@ -646,7 +713,8 @@ def _rollout_oracle_sft_split(
                 rec["passed"] = True
                 records.append(rec)
 
-    scorer.reset_episode()
+    if scorer is not None:
+        scorer.reset_episode()
     split_stats = {
         "episodes_total": episodes_total,
         "episodes_passed": episodes_passed,
@@ -710,7 +778,7 @@ def build_stage2b1_sft_dataset(
     shared_hf_model: Any | None = None,
     shared_hf_tokenizer: Any | None = None,
 ) -> dict[str, Any]:
-    """Build disjoint Stage 2B-1 Oracle SFT data, positional prior, and spectral gate."""
+    """Build disjoint Stage 2B-1/2B-2 Oracle SFT data (+ optional prior & spectral gate)."""
     if sensor_backend not in ("hf", "mock"):
         raise ValueError(f"Unsupported sensor_backend {sensor_backend!r}; expected 'hf' or 'mock'")
     if gate_type not in ("spectral", "lhopital"):
@@ -718,11 +786,14 @@ def build_stage2b1_sft_dataset(
     if cal_episodes < 0:
         raise ValueError(f"cal_episodes must be >= 0, got {cal_episodes}")
 
-    resolved_modes: tuple[A4Mode, ...] = tuple(validate_a4_mode(m) for m in a4_modes)
+    resolved_modes: tuple[str, ...] = tuple(dict.fromkeys(validate_sft_mode(m) for m in a4_modes))
     if not resolved_modes:
         raise ValueError("a4_modes must be non-empty")
 
-    cal_seeds = list(range(cal_seed_start, cal_seed_start + cal_episodes))
+    needs_sensor = any(m in VALID_A4_MODES for m in resolved_modes)
+    effective_cal_episodes = cal_episodes if needs_sensor else 0
+
+    cal_seeds = list(range(cal_seed_start, cal_seed_start + effective_cal_episodes))
     train_seeds = list(range(train_seed_start, train_seed_start + train_episodes))
     val_seeds = list(range(val_seed_start, val_seed_start + val_episodes))
     validate_disjoint_stage2b1_seeds(
@@ -733,14 +804,14 @@ def build_stage2b1_sft_dataset(
 
     cal_configs = (
         build_balanced_schedule(
-            num_episodes=cal_episodes,
+            num_episodes=effective_cal_episodes,
             clear_ratio=clear_ratio,
             snr_levels=snr_levels,
             arm=ObservationArm.A2_RAW_MICRO_TRACE,
             seed_start=cal_seed_start,
             max_steps=max_steps,
         )
-        if cal_episodes > 0
+        if effective_cal_episodes > 0
         else []
     )
     train_configs = build_balanced_schedule(
@@ -761,67 +832,81 @@ def build_stage2b1_sft_dataset(
     )
 
     t_start = time.perf_counter()
-    scorer: OnlineTraceScorer
-    if sensor_backend == "hf":  # pragma: no cover
-        if shared_hf_model is None or shared_hf_tokenizer is None:
-            loaded_model, loaded_tok = load_shared_hf_model(model_id)
-            hf_model = shared_hf_model if shared_hf_model is not None else loaded_model
-            hf_tok = shared_hf_tokenizer if shared_hf_tokenizer is not None else loaded_tok
-        else:
-            hf_model = shared_hf_model
-            hf_tok = shared_hf_tokenizer
-        scorer = HFOnlineTraceScorer(
-            model_id=model_id,
-            model=hf_model,
-            tokenizer=hf_tok,
-            max_seq_len=max_seq_len,
-            use_incremental_kv=use_incremental_kv,
-        )
-        resolved_model = model_id
-    else:
-        scorer = MockOnlineTraceScorer(
-            max_seq_len=max_seq_len,
-            use_incremental_kv=use_incremental_kv,
-        )
-        resolved_model = scorer.model_name
-
-    should_verify_kv = (
-        (sensor_backend == "hf") if verify_kv_parity is None else bool(verify_kv_parity)
-    )
+    scorer: OnlineTraceScorer | None = None
+    prior: PositionalPrior | None = None
+    spectral_gate: SpectralLineGate | None = None
+    active_gate: PriorSeededLHopitalGate | SpectralLineGate | None = None
+    fit_stats: dict[str, Any] = {"sensor_enabled": bool(needs_sensor)}
     kv_parity_report: dict[str, Any]
-    if should_verify_kv and use_incremental_kv:
-        parity_cfg = cal_configs[0] if cal_configs else train_configs[0]
-        kv_parity_report = verify_incremental_kv_parity(
-            scorer,
-            parity_cfg,
-            max_abs_diff_tolerance=kv_parity_tolerance,
+    resolved_sensor_backend = sensor_backend if needs_sensor else "none"
+    resolved_gate_type = gate_type if needs_sensor else "none"
+
+    if needs_sensor:
+        if sensor_backend == "hf":  # pragma: no cover
+            if shared_hf_model is None or shared_hf_tokenizer is None:
+                loaded_model, loaded_tok = load_shared_hf_model(model_id)
+                hf_model = shared_hf_model if shared_hf_model is not None else loaded_model
+                hf_tok = shared_hf_tokenizer if shared_hf_tokenizer is not None else loaded_tok
+            else:
+                hf_model = shared_hf_model
+                hf_tok = shared_hf_tokenizer
+            scorer = HFOnlineTraceScorer(
+                model_id=model_id,
+                model=hf_model,
+                tokenizer=hf_tok,
+                max_seq_len=max_seq_len,
+                use_incremental_kv=use_incremental_kv,
+            )
+            resolved_model = model_id
+        else:
+            scorer = MockOnlineTraceScorer(
+                max_seq_len=max_seq_len,
+                use_incremental_kv=use_incremental_kv,
+            )
+            resolved_model = scorer.model_name
+
+        should_verify_kv = (
+            (sensor_backend == "hf") if verify_kv_parity is None else bool(verify_kv_parity)
         )
-    else:
-        kv_parity_report = {
-            "checked": False,
-            "reason": "incremental_kv_disabled" if not use_incremental_kv else "disabled_by_flag",
-        }
+        if should_verify_kv and use_incremental_kv:
+            parity_cfg = cal_configs[0] if cal_configs else train_configs[0]
+            kv_parity_report = verify_incremental_kv_parity(
+                scorer,
+                parity_cfg,
+                max_abs_diff_tolerance=kv_parity_tolerance,
+            )
+        else:
+            kv_parity_report = {
+                "checked": False,
+                "reason": "incremental_kv_disabled" if not use_incremental_kv else "disabled_by_flag",
+            }
 
-    prior, spectral_gate, fit_stats = _collect_disjoint_prior_and_spectral_gate(
-        scorer=scorer,
-        cal_configs=cal_configs,
-        train_configs=train_configs,
-        val_seeds=val_seeds,
-        eps=eps,
-        ema_alpha=ema_alpha,
-        spectral_threshold=spectral_threshold,
-    )
-
-    active_gate: PriorSeededLHopitalGate | SpectralLineGate
-    if gate_type == "spectral":
-        active_gate = spectral_gate
-    else:
-        active_gate = PriorSeededLHopitalGate(
-            prior=prior,
+        prior, spectral_gate, fit_stats = _collect_disjoint_prior_and_spectral_gate(
+            scorer=scorer,
+            cal_configs=cal_configs,
+            train_configs=train_configs,
+            val_seeds=val_seeds,
             eps=eps,
             ema_alpha=ema_alpha,
-            threshold=lhopital_threshold,
+            spectral_threshold=spectral_threshold,
         )
+        fit_stats["sensor_enabled"] = True
+
+        if gate_type == "spectral":
+            active_gate = spectral_gate
+        else:
+            active_gate = PriorSeededLHopitalGate(
+                prior=prior,
+                eps=eps,
+                ema_alpha=ema_alpha,
+                threshold=lhopital_threshold,
+            )
+    else:
+        resolved_model = "none_baseline_a2"
+        kv_parity_report = {
+            "checked": False,
+            "reason": "sensor_not_required_for_baseline_a2",
+        }
 
     train_records, train_stats = _rollout_oracle_sft_split(
         split_name="train",
@@ -848,8 +933,12 @@ def build_stage2b1_sft_dataset(
     out_path = Path(output_dir)
     out_path.mkdir(parents=True, exist_ok=True)
 
-    prior_path = prior.save_json(out_path / "positional_prior.json")
-    spectral_gate_path = spectral_gate.save_json(out_path / "spectral_gate.json")
+    prior_path = prior.save_json(out_path / "positional_prior.json") if prior is not None else None
+    spectral_gate_path = (
+        spectral_gate.save_json(out_path / "spectral_gate.json")
+        if spectral_gate is not None
+        else None
+    )
 
     train_path = out_path / "train_sft.jsonl"
     with train_path.open("w", encoding="utf-8") as fp:
@@ -866,11 +955,13 @@ def build_stage2b1_sft_dataset(
     elapsed_seconds = max(0.0, time.perf_counter() - t_start)
     manifest: dict[str, Any] = {
         "stage": "stage2b1_oracle_sft_dataset",
-        "sensor_backend": sensor_backend,
+        "sensor_backend": resolved_sensor_backend,
         "model": resolved_model,
-        "gate_type": gate_type,
-        "use_incremental_kv": bool(use_incremental_kv),
-        "skip_unlatched_silent_fog_episodes": bool(skip_unlatched_silent_fog_episodes),
+        "gate_type": resolved_gate_type,
+        "use_incremental_kv": bool(use_incremental_kv) if needs_sensor else False,
+        "skip_unlatched_silent_fog_episodes": (
+            bool(skip_unlatched_silent_fog_episodes) if needs_sensor else False
+        ),
         "kv_parity_check": kv_parity_report,
         "max_seq_len": int(max_seq_len),
         "a4_modes": list(resolved_modes),
@@ -879,13 +970,13 @@ def build_stage2b1_sft_dataset(
         "max_steps": int(max_steps),
         "seeds": {
             "cal_range": (
-                [cal_seed_start, cal_seed_start + cal_episodes - 1]
-                if cal_episodes > 0
+                [cal_seed_start, cal_seed_start + effective_cal_episodes - 1]
+                if effective_cal_episodes > 0
                 else None
             ),
             "train_range": [train_seed_start, train_seed_start + train_episodes - 1],
             "val_range": [val_seed_start, val_seed_start + val_episodes - 1],
-            "reserved_excluded_ranges": [[2980, 2999], [3000, 3039]],
+            "reserved_excluded_ranges": [[2980, 2999], [3000, 3039], [4000, 4023]],
         },
         "sensor_calibration": fit_stats,
         "splits": {
@@ -895,8 +986,8 @@ def build_stage2b1_sft_dataset(
         "files": {
             "train_sft": str(train_path),
             "val_sft": str(val_path),
-            "positional_prior": str(prior_path),
-            "spectral_gate": str(spectral_gate_path),
+            "positional_prior": str(prior_path) if prior_path is not None else None,
+            "spectral_gate": str(spectral_gate_path) if spectral_gate_path is not None else None,
         },
         "contracts_sha256": _read_contracts_sha256(),
         "elapsed_seconds": elapsed_seconds,
@@ -912,13 +1003,13 @@ def build_stage2b1_sft_dataset(
 
 def build_arg_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="Build disjoint Stage 2B-1 Oracle SFT dataset, positional prior, and spectral gate."
+        description="Build disjoint Stage 2B-1/2B-2 Oracle SFT dataset (A4 modes or baseline_a2 control)."
     )
     parser.add_argument(
         "--output-dir",
         type=Path,
         default=Path("runs/stage2b1_sft_data"),
-        help="Output directory for train_sft.jsonl, val_sft.jsonl, positional_prior.json, spectral_gate.json, dataset_manifest.json.",
+        help="Output directory for train_sft.jsonl, val_sft.jsonl, dataset_manifest.json (plus prior/gate for A4 modes).",
     )
     parser.add_argument("--cal-seed-start", type=int, default=960, help="Unsupervised prior calibration seed start.")
     parser.add_argument("--cal-episodes", type=int, default=40, help="Unsupervised prior calibration episodes (0 = fit on train).")
@@ -938,7 +1029,7 @@ def build_arg_parser() -> argparse.ArgumentParser:
         "--sensor-backend",
         choices=("hf", "mock"),
         default="mock",
-        help="Online trace scorer backend ('hf' on GPU or 'mock' on CPU).",
+        help="Online trace scorer backend ('hf' on GPU or 'mock' on CPU; unused for pure baseline_a2).",
     )
     parser.add_argument("--model", default="Qwen/Qwen3-4B", help="HuggingFace model ID when --sensor-backend hf.")
     parser.add_argument("--max-seq-len", type=int, default=16384, help="Sensor max sequence length.")
@@ -946,7 +1037,7 @@ def build_arg_parser() -> argparse.ArgumentParser:
         "--a4-modes",
         type=parse_a4_modes,
         default=("latched_trace", "structured_latch"),
-        help="Comma-separated A4 prompt modes to emit (default: latched_trace,structured_latch).",
+        help="Comma-separated SFT prompt modes from (latched_trace, structured_latch, baseline_a2).",
     )
     parser.add_argument(
         "--gate-type",

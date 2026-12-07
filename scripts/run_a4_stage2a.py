@@ -71,10 +71,11 @@ from a4_memory.sensor import (
     extract_task_block,
 )
 from a4_memory.spectral import SpectralLineGate
+from a4_memory.synaptic_valve import SynapticValveGate
 
 BASELINE_CONTROL_MODES: tuple[str, ...] = ("baseline_a0", "baseline_a2")
 ALL_STAGE2A_MODES: tuple[str, ...] = (*BASELINE_CONTROL_MODES, *VALID_A4_MODES)
-VALID_GATE_TYPES: tuple[str, ...] = ("lhopital", "spectral")
+VALID_GATE_TYPES: tuple[str, ...] = ("lhopital", "spectral", "synaptic_valve")
 
 # Phase 1 canonical 40-episode token reference ranges (for compression reporting)
 PHASE1_A2_TOKENS_LOW: int = 644_672
@@ -472,6 +473,7 @@ def run_stage2a_benchmark(
     adapter_path: Path | str | None = None,
     gate_type: str = "lhopital",
     spectral_gate_json: Path | str | None = None,
+    synaptic_valve_json: Path | str | None = None,
     use_incremental_kv: bool = True,
     episodes: int = 40,
     clear_ratio: float = 0.5,
@@ -495,7 +497,7 @@ def run_stage2a_benchmark(
     shared_hf_model: Any | None = None,
     shared_hf_tokenizer: Any | None = None,
 ) -> dict[str, Any]:
-    """Execute Stage 2A/2B-1 A4 latch or same-model `baseline_a0`/`baseline_a2` control."""
+    """Execute Stage 2A/2B-1/2B-2 A4 latch or same-model `baseline_a0`/`baseline_a2` control."""
     if a4_mode not in ALL_STAGE2A_MODES:
         raise ValueError(
             f"Unsupported a4_mode {a4_mode!r}; expected one of {ALL_STAGE2A_MODES}"
@@ -518,9 +520,13 @@ def run_stage2a_benchmark(
             raise ValueError(
                 f"Prior calibration options are not used for control mode {a4_mode!r}"
             )
-        if gate_type != "lhopital" or spectral_gate_json is not None:
+        if (
+            gate_type != "lhopital"
+            or spectral_gate_json is not None
+            or synaptic_valve_json is not None
+        ):
             raise ValueError(
-                f"Spectral gate options are not used for control mode {a4_mode!r}"
+                f"Gate JSON options are not used for control mode {a4_mode!r}"
             )
     else:
         validate_a4_mode(a4_mode)
@@ -531,9 +537,18 @@ def run_stage2a_benchmark(
         if gate_type == "spectral":
             if spectral_gate_json is None:
                 raise ValueError("--gate-type spectral requires --spectral-gate-json <path>")
+            if synaptic_valve_json is not None:
+                raise ValueError("--synaptic-valve-json cannot be combined with --gate-type spectral")
+        elif gate_type == "synaptic_valve":
+            if synaptic_valve_json is None:
+                raise ValueError("--gate-type synaptic_valve requires --synaptic-valve-json <path>")
+            if spectral_gate_json is not None:
+                raise ValueError("--spectral-gate-json cannot be combined with --gate-type synaptic_valve")
         else:
             if spectral_gate_json is not None:
                 raise ValueError("--spectral-gate-json requires --gate-type spectral")
+            if synaptic_valve_json is not None:
+                raise ValueError("--synaptic-valve-json requires --gate-type synaptic_valve")
             if provided_prior_sources == 0:
                 calibrate_disjoint_seeds = (2980, 2999)
 
@@ -602,6 +617,7 @@ def run_stage2a_benchmark(
     loo_provider: UnsupervisedLOOPriorProvider | None = None
     fixed_prior: PositionalPrior | None = None
     loaded_spectral_gate: SpectralLineGate | None = None
+    loaded_synaptic_valve_gate: SynapticValveGate | None = None
     prior_meta: dict[str, Any]
     backend: AgentBackend
     gate_config: dict[str, Any]
@@ -621,6 +637,7 @@ def run_stage2a_benchmark(
             "threshold": None,
             "max_seq_len": int(max_seq_len),
             "spectral_gate_json": None,
+            "synaptic_valve_json": None,
         }
         backend = BaselinePolicyAgentBackend(
             generator=generator,
@@ -677,6 +694,11 @@ def run_stage2a_benchmark(
                 "calibration_seeds_count": len(fixed_prior.calibration_seeds),
                 "protocol": fixed_prior.protocol,
             }
+        elif gate_type == "synaptic_valve":
+            prior_meta = {
+                "mode": "embedded_synaptic_valve_prior",
+                "source_path": str(synaptic_valve_json),
+            }
         else:
             # gate_type == "spectral" using the disjoint prior bundled in spectral_gate.json
             prior_meta = {
@@ -687,7 +709,7 @@ def run_stage2a_benchmark(
         prior_meta["calibration_elapsed_seconds"] = max(0.0, time.perf_counter() - t_cal_start)
         prior_meta["calibration_sensor_prefill_tokens"] = int(cal_prefill_tokens)
 
-        gate: PriorSeededLHopitalGate | SpectralLineGate
+        gate: PriorSeededLHopitalGate | SpectralLineGate | SynapticValveGate
         if gate_type == "spectral":
             assert spectral_gate_json is not None
             loaded_spectral_gate = SpectralLineGate.load_json(
@@ -723,8 +745,50 @@ def run_stage2a_benchmark(
                 "threshold": float(loaded_spectral_gate.threshold),
                 "max_seq_len": int(max_seq_len),
                 "spectral_gate_json": str(spectral_gate_json),
+                "synaptic_valve_json": None,
                 "spectral_feature_names": list(loaded_spectral_gate.feature_names),
                 "spectral_training_seeds_count": len(loaded_spectral_gate.training_seeds),
+            }
+        elif gate_type == "synaptic_valve":
+            assert synaptic_valve_json is not None
+            loaded_synaptic_valve_gate = SynapticValveGate.load_json(
+                synaptic_valve_json,
+                prior=initial_prior,
+            )
+            if threshold is not None:
+                valve_dict = loaded_synaptic_valve_gate.to_dict()
+                valve_dict["threshold"] = float(threshold)
+                loaded_synaptic_valve_gate = SynapticValveGate.from_dict(
+                    valve_dict,
+                    prior=loaded_synaptic_valve_gate.prior,
+                )
+            loaded_synaptic_valve_gate.assert_disjoint_from(eval_seeds)
+            if fixed_prior is None and loo_provider is None:
+                fixed_prior = loaded_synaptic_valve_gate.prior
+                prior_meta["calibration_seeds_count"] = len(fixed_prior.calibration_seeds)
+                prior_meta["calibration_seeds_min"] = (
+                    min(fixed_prior.calibration_seeds) if fixed_prior.calibration_seeds else None
+                )
+                prior_meta["calibration_seeds_max"] = (
+                    max(fixed_prior.calibration_seeds) if fixed_prior.calibration_seeds else None
+                )
+                prior_meta["protocol"] = fixed_prior.protocol
+
+            gate = loaded_synaptic_valve_gate
+            gate_config = {
+                "enabled": True,
+                "gate_type": "synaptic_valve",
+                "use_incremental_kv": bool(use_incremental_kv),
+                "eps": float(loaded_synaptic_valve_gate.eps),
+                "ema_alpha": float(loaded_synaptic_valve_gate.ema_alpha),
+                "threshold": float(loaded_synaptic_valve_gate.threshold),
+                "window": int(loaded_synaptic_valve_gate.window),
+                "max_seq_len": int(max_seq_len),
+                "spectral_gate_json": None,
+                "synaptic_valve_json": str(synaptic_valve_json),
+                "valve_feature_names": list(loaded_synaptic_valve_gate.feature_names),
+                "valve_num_parameters": int(loaded_synaptic_valve_gate.valve.num_parameters),
+                "valve_training_seeds_count": len(loaded_synaptic_valve_gate.training_seeds),
             }
         else:
             assert initial_prior is not None
@@ -744,6 +808,7 @@ def run_stage2a_benchmark(
                 "threshold": float(resolved_threshold),
                 "max_seq_len": int(max_seq_len),
                 "spectral_gate_json": None,
+                "synaptic_valve_json": None,
             }
 
         latch = WorkingMemoryLatch()
@@ -766,6 +831,8 @@ def run_stage2a_benchmark(
             if isinstance(backend, A4LatchAgentBackend):
                 if loaded_spectral_gate is not None:
                     loaded_spectral_gate.assert_disjoint_from((cfg.seed,))
+                if loaded_synaptic_valve_gate is not None:
+                    loaded_synaptic_valve_gate.assert_disjoint_from((cfg.seed,))
                 if loo_provider is not None:
                     ep_prior = loo_provider.prior_for_eval_seed(cfg.seed)
                     ep_prior.assert_disjoint_from((cfg.seed,))
@@ -835,6 +902,11 @@ def run_stage2a_benchmark(
             sg_file = loaded_spectral_gate.save_json(out_path / "spectral_gate.json")
             report["spectral_gate_path"] = str(sg_file)
             files_written.append("spectral_gate.json")
+
+        if loaded_synaptic_valve_gate is not None:
+            sv_file = loaded_synaptic_valve_gate.save_json(out_path / "synaptic_valve.json")
+            report["synaptic_valve_path"] = str(sv_file)
+            files_written.append("synaptic_valve.json")
 
         trajectories_path = out_path / "trajectories.jsonl"
         with trajectories_path.open("w", encoding="utf-8") as fp:
@@ -948,7 +1020,7 @@ def format_stage2a_summary(report: dict[str, Any]) -> str:
 
 def build_arg_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="Run Stage 2A/2B-1 A4 Working-Memory Latch & Same-Model Controls on fog-trace-gym."
+        description="Run Stage 2A/2B-1/2B-2 A4 Working-Memory Latch & Same-Model Controls on fog-trace-gym."
     )
     parser.add_argument(
         "--a4-mode",
@@ -980,13 +1052,19 @@ def build_arg_parser() -> argparse.ArgumentParser:
         "--gate-type",
         choices=VALID_GATE_TYPES,
         default="lhopital",
-        help="Online surprise gate type: 'lhopital' (default) or 'spectral' (requires --spectral-gate-json).",
+        help="Online surprise gate type: 'lhopital' (default), 'spectral', or 'synaptic_valve'.",
     )
     parser.add_argument(
         "--spectral-gate-json",
         type=Path,
         default=None,
         help="Path to disjoint-fit spectral_gate.json when --gate-type spectral.",
+    )
+    parser.add_argument(
+        "--synaptic-valve-json",
+        type=Path,
+        default=None,
+        help="Path to label-free RLVR synaptic_valve.json when --gate-type synaptic_valve.",
     )
     parser.add_argument(
         "--no-incremental-kv",
@@ -1007,7 +1085,7 @@ def build_arg_parser() -> argparse.ArgumentParser:
         "--threshold",
         type=float,
         default=None,
-        help="Optional gate latch threshold override (defaults to 1.65 for lhopital or JSON threshold for spectral).",
+        help="Optional gate latch threshold override (1.65 for lhopital, 0.0 for spectral, 0.5 for synaptic_valve).",
     )
     parser.add_argument("--eps", type=float, default=0.50, help="L'Hopital denominator stabilizer epsilon.")
     parser.add_argument("--ema-alpha", type=float, default=0.20, help="Winsorized causal EMA smoothing alpha.")
@@ -1066,6 +1144,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         adapter_path=args.adapter_path,
         gate_type=args.gate_type,
         spectral_gate_json=args.spectral_gate_json,
+        synaptic_valve_json=args.synaptic_valve_json,
         use_incremental_kv=not args.no_incremental_kv,
         episodes=args.episodes,
         clear_ratio=args.clear_ratio,

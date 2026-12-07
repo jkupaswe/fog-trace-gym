@@ -18,6 +18,7 @@ from dataclasses import dataclass
 import gc
 import hashlib
 import importlib.util
+import inspect
 import json
 import math
 from pathlib import Path
@@ -613,6 +614,7 @@ class HFOnlineTraceScorer(OnlineTraceScorer):
         self._tokenizer = tokenizer
         self._model = model
         self._model.eval()
+        self._cache_kwarg_name: str = self._resolve_cache_kwarg_name(self._model)
 
         # Episode-local incremental KV cache state
         self._cached_input_ids: list[int] = []
@@ -624,7 +626,135 @@ class HFOnlineTraceScorer(OnlineTraceScorer):
         self.truncated_lines: int = 0
         self.max_tokens_seen: int = 0
         self.kv_cache_hits: int = 0
+        self.kv_cache_crop_hits: int = 0
         self.kv_cache_fallbacks: int = 0
+
+    @staticmethod
+    def _resolve_cache_kwarg_name(model: Any) -> str:
+        """Detect whether `model` expects `cache` (`transformers >= 5.x`) or `past_key_values`."""
+        target = model
+        get_base = getattr(target, "get_base_model", None)
+        if callable(get_base):
+            try:
+                target = get_base()
+            except Exception:
+                pass
+        fn = getattr(target, "forward", None)
+        if not callable(fn):
+            fn = getattr(target, "__call__", None)
+        if callable(fn):
+            try:
+                params = set(inspect.signature(fn).parameters.keys())
+                if "cache" in params:
+                    return "cache"
+                if "past_key_values" in params:
+                    return "past_key_values"
+            except (TypeError, ValueError):
+                pass
+        return "past_key_values"
+
+    @staticmethod
+    def _extract_cache_from_outputs(outputs: Any) -> Any | None:
+        """Extract KV cache cleanly from `transformers` 4.x (`past_key_values`) or 5.x (`cache`)."""
+        cache = getattr(outputs, "past_key_values", None)
+        if cache is None:
+            cache = getattr(outputs, "cache", None)
+        return cache
+
+    @staticmethod
+    def _get_cache_seq_length(pkv: Any) -> int | None:
+        """Return cached sequence length for `DynamicCache` (4.x/5.x) or legacy layer tuples."""
+        if pkv is None:
+            return None
+        seq_fn = getattr(pkv, "get_seq_length", None)
+        if callable(seq_fn):
+            try:
+                return int(seq_fn())
+            except Exception:
+                pass
+        layers = getattr(pkv, "layers", None)
+        if isinstance(layers, (list, tuple)) and layers:
+            layer0_fn = getattr(layers[0], "get_seq_length", None)
+            if callable(layer0_fn):
+                try:
+                    return int(layer0_fn())
+                except Exception:
+                    pass
+        if (
+            isinstance(pkv, (tuple, list))
+            and len(pkv) > 0
+            and isinstance(pkv[0], (tuple, list))
+            and len(pkv[0]) >= 1
+            and hasattr(pkv[0][0], "shape")
+            and len(pkv[0][0].shape) >= 2
+        ):
+            return int(pkv[0][0].shape[-2])
+        return None
+
+    @classmethod
+    def _crop_kv_cache(cls, pkv: Any, crop_len: int) -> tuple[Any | None, bool]:
+        """Crop `DynamicCache` or legacy `(k, v)` layer tuples cleanly to `crop_len` tokens."""
+        if pkv is None or crop_len < 1:
+            return None, False
+        crop_fn = getattr(pkv, "crop", None)
+        if callable(crop_fn):
+            try:
+                crop_fn(int(crop_len))
+                new_len = cls._get_cache_seq_length(pkv)
+                if new_len is None or new_len == int(crop_len):
+                    return pkv, True
+                return None, False
+            except Exception:
+                return None, False
+
+        if (
+            isinstance(pkv, (tuple, list))
+            and len(pkv) > 0
+            and isinstance(pkv[0], (tuple, list))
+            and len(pkv[0]) >= 2
+        ):
+            try:
+                cropped_layers = []
+                for layer in pkv:
+                    k, v = layer[0], layer[1]
+                    rest = tuple(layer[2:]) if len(layer) > 2 else ()
+                    k_cropped = k[..., :crop_len, :]
+                    v_cropped = v[..., :crop_len, :]
+                    cropped_layers.append((k_cropped, v_cropped, *rest))
+                return tuple(cropped_layers), True
+            except Exception:
+                return None, False
+
+        return None, False
+
+    def _forward_with_cache(
+        self,
+        *,
+        input_ids: Any,
+        attention_mask: Any | None,
+        pkv: Any | None,
+        use_cache: bool,
+    ) -> Any:
+        """Invoke `self._model(...)` cleanly across `transformers` 4.x (`past_key_values`) & 5.x (`cache`)."""
+        kwargs: dict[str, Any] = {
+            "input_ids": input_ids,
+            "use_cache": use_cache,
+        }
+        if attention_mask is not None:
+            kwargs["attention_mask"] = attention_mask
+        if pkv is not None:
+            kwargs[self._cache_kwarg_name] = pkv
+        try:
+            return self._model(**kwargs)
+        except TypeError:
+            if pkv is None:
+                raise
+            alt = "past_key_values" if self._cache_kwarg_name == "cache" else "cache"
+            kwargs.pop(self._cache_kwarg_name, None)
+            kwargs[alt] = pkv
+            out = self._model(**kwargs)
+            self._cache_kwarg_name = alt
+            return out
 
     @property
     def model_name(self) -> str:
@@ -731,25 +861,48 @@ class HFOnlineTraceScorer(OnlineTraceScorer):
 
         device = next(self._model.parameters()).device
         cached_len = len(self._cached_input_ids)
-        pkv_len_fn = getattr(self._cached_past_key_values, "get_seq_length", None)
-        pkv_len_ok = (not callable(pkv_len_fn)) or (int(pkv_len_fn()) == cached_len)
-        can_use_kv = (
+        pkv_seq_len = self._get_cache_seq_length(self._cached_past_key_values)
+        pkv_len_ok = (pkv_seq_len is None) or (pkv_seq_len == cached_len)
+
+        # Compute exact longest common prefix (handles BPE trailing-`\n` merges cleanly)
+        max_cmp = min(cached_len, ep_tokens)
+        lcp = 0
+        while lcp < max_cmp and self._cached_input_ids[lcp] == full_ids[lcp]:
+            lcp += 1
+
+        kv_base_eligible = (
             self._use_incremental_kv
-            and cached_len > 0
+            and cached_len >= 2
+            and lcp >= 2
             and self._cached_past_key_values is not None
-            and self._cached_last_logit is not None
             and pkv_len_ok
             and (not seq_truncated)
             and (ep_tokens < self._max_seq_len)
-            and (ep_tokens >= cached_len)
-            and (full_ids[:cached_len] == self._cached_input_ids)
         )
+
+        can_exact_kv = (
+            kv_base_eligible
+            and lcp == cached_len
+            and ep_tokens >= cached_len
+            and self._cached_last_logit is not None
+        )
+        can_cropped_kv = False
+        cropped_pkv: Any | None = None
+        crop_len = 0
+        if kv_base_eligible and (not can_exact_kv) and lcp < cached_len:
+            # Crop 1 token before the divergence boundary so `full_ids[lcp - 1]` is re-fed
+            # and its output logit predicts `full_ids[lcp]` with zero boundary mismatch.
+            crop_len = lcp - 1
+            cropped_pkv, can_cropped_kv = self._crop_kv_cache(
+                self._cached_past_key_values,
+                crop_len,
+            )
 
         kv_hit = False
         prefill_tokens = ep_tokens
         token_nlls: list[float]
 
-        if can_use_kv:
+        if can_exact_kv:
             kv_hit = True
             new_ids = full_ids[cached_len:]
             prefill_tokens = len(new_ids)
@@ -763,10 +916,10 @@ class HFOnlineTraceScorer(OnlineTraceScorer):
                 # Full attention mask length = cached_len + len(new_ids) for DynamicCache parity
                 full_attn_mask = torch.ones((1, ep_tokens), dtype=torch.long, device=device)
                 with torch.inference_mode(), self._adapter_disabled_ctx():
-                    outputs = self._model(
+                    outputs = self._forward_with_cache(
                         input_ids=new_input_ids,
                         attention_mask=full_attn_mask,
-                        past_key_values=self._cached_past_key_values,
+                        pkv=self._cached_past_key_values,
                         use_cache=True,
                     )
                     if prefill_tokens > 1:
@@ -778,7 +931,7 @@ class HFOnlineTraceScorer(OnlineTraceScorer):
                         logits_for_new = self._cached_last_logit
                     new_nlls = self._chunked_cross_entropy(logits_for_new, new_input_ids[0])
                     new_last_logit = self._detach_clone(outputs.logits[0, -1:, :])
-                    new_pkv = outputs.past_key_values
+                    new_pkv = self._extract_cache_from_outputs(outputs)
                 del outputs, logits_for_new, new_input_ids, full_attn_mask
 
                 self._cached_input_ids = full_ids
@@ -786,6 +939,39 @@ class HFOnlineTraceScorer(OnlineTraceScorer):
                 self._cached_last_logit = new_last_logit
                 self._cached_token_nlls = self._cached_token_nlls + new_nlls
                 token_nlls = list(self._cached_token_nlls)
+        elif can_cropped_kv and cropped_pkv is not None:
+            kv_hit = True
+            new_ids = full_ids[crop_len:]
+            prefill_tokens = len(new_ids)
+            self.kv_cache_hits += 1
+            self.kv_cache_crop_hits += 1
+
+            assert ep_tokens == crop_len + prefill_tokens
+            new_input_ids = torch.tensor([new_ids], dtype=torch.long, device=device)
+            full_attn_mask = torch.ones((1, ep_tokens), dtype=torch.long, device=device)
+            with torch.inference_mode(), self._adapter_disabled_ctx():
+                outputs = self._forward_with_cache(
+                    input_ids=new_input_ids,
+                    attention_mask=full_attn_mask,
+                    pkv=cropped_pkv,
+                    use_cache=True,
+                )
+                if prefill_tokens > 1:
+                    logits_for_new = outputs.logits[0, :-1, :]
+                    targets_for_new = new_input_ids[0, 1:]
+                    new_nlls = self._chunked_cross_entropy(logits_for_new, targets_for_new)
+                else:
+                    new_nlls = []
+                new_last_logit = self._detach_clone(outputs.logits[0, -1:, :])
+                new_pkv = self._extract_cache_from_outputs(outputs)
+            del outputs, new_input_ids, full_attn_mask
+
+            kept_nlls = self._cached_token_nlls[: lcp - 1]
+            self._cached_input_ids = full_ids
+            self._cached_past_key_values = new_pkv
+            self._cached_last_logit = new_last_logit
+            self._cached_token_nlls = kept_nlls + new_nlls
+            token_nlls = list(self._cached_token_nlls)
         else:
             if self._use_incremental_kv and cached_len > 0:
                 self.kv_cache_fallbacks += 1
@@ -808,9 +994,10 @@ class HFOnlineTraceScorer(OnlineTraceScorer):
                     self._clear_kv_cache(empty_cuda_cache=False)
             else:
                 with torch.inference_mode(), self._adapter_disabled_ctx():
-                    outputs = self._model(
+                    outputs = self._forward_with_cache(
                         input_ids=input_ids,
                         attention_mask=attention_mask,
+                        pkv=None,
                         use_cache=should_store_kv,
                     )
                     logits_shifted = outputs.logits[0, :-1, :]
@@ -818,7 +1005,7 @@ class HFOnlineTraceScorer(OnlineTraceScorer):
                     token_nlls = self._chunked_cross_entropy(logits_shifted, targets)
                     if should_store_kv:
                         self._cached_input_ids = full_ids
-                        self._cached_past_key_values = outputs.past_key_values
+                        self._cached_past_key_values = self._extract_cache_from_outputs(outputs)
                         self._cached_last_logit = self._detach_clone(outputs.logits[0, -1:, :])
                         self._cached_token_nlls = list(token_nlls)
                     else:
