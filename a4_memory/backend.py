@@ -23,6 +23,8 @@ from dataclasses import dataclass
 import json
 from pathlib import Path
 import re
+import sys
+import time
 from typing import Any
 
 from fog_gym.contracts import (
@@ -66,6 +68,20 @@ _PROBE_HISTORY_LINE_RE = re.compile(
     r"^- step=(\d+) tool=(\S+) exit=(-?\d+) summary=(.*)$"
 )
 _CLOSED_THINK_RE = re.compile(r"<think>.*?</think>", flags=re.DOTALL | re.IGNORECASE)
+
+
+def _cuda_sync_if_available() -> None:
+    """Synchronize CUDA stream when torch CUDA is loaded so sensor/policy wall times are exact."""
+    torch_mod = sys.modules.get("torch")
+    if torch_mod is None:
+        return
+    cuda = getattr(torch_mod, "cuda", None)
+    if cuda is None:
+        return
+    is_avail = getattr(cuda, "is_available", None)
+    sync = getattr(cuda, "synchronize", None)
+    if callable(is_avail) and callable(sync) and is_avail():
+        sync()
 
 
 def strip_think_blocks(raw_text: str) -> str:
@@ -145,6 +161,44 @@ def load_shared_hf_model(
             ) from exc
         model = PeftModel.from_pretrained(model, str(resolved_adapter))
     model.eval()
+    return model, tokenizer
+
+
+def load_frozen_hf_sensor_model(
+    model_id: str,
+    *,
+    device_map: str | None = "auto",
+) -> tuple[Any, Any]:  # pragma: no cover
+    """Load a strictly frozen base sensory ear `(model, tokenizer)` with zero LoRA adapters (R4).
+
+    Always pairs the ear with its own fast tokenizer so BPE-safe `DynamicCache.crop(lcp - 1)`
+    uses exact token boundaries for `model_id`, sets `eval()`, and disables all parameter grads.
+    """
+    try:
+        import torch
+        from transformers import AutoModelForCausalLM, AutoTokenizer
+    except ImportError as exc:
+        raise RuntimeError(
+            "Loading HuggingFace sensory ear models requires `torch` and `transformers`. "
+            "Use `--policy-backend mock` on local CPU."
+        ) from exc
+
+    tokenizer = AutoTokenizer.from_pretrained(model_id, use_fast=True)
+    if tokenizer.pad_token_id is None and tokenizer.eos_token_id is not None:
+        tokenizer.pad_token_id = tokenizer.eos_token_id
+
+    use_cuda = torch.cuda.is_available()
+    dtype = torch.bfloat16 if use_cuda else torch.float32
+    resolved_device_map = device_map if use_cuda else None
+    model = AutoModelForCausalLM.from_pretrained(
+        model_id,
+        torch_dtype=dtype,
+        device_map=resolved_device_map,
+    )
+    model.eval()
+    req_grad_fn = getattr(model, "requires_grad_", None)
+    if callable(req_grad_fn):
+        req_grad_fn(False)
     return model, tokenizer
 
 
@@ -841,6 +895,8 @@ class A4LatchAgentBackend(AgentBackend):
         if total_raw_lines < self._raw_trace_cursor:
             self._raw_trace_cursor = 0
 
+        _cuda_sync_if_available()
+        t_sensor_start = time.perf_counter()
         batch = self._scorer.score_new_lines(
             task_block=self._task_block,
             cumulative_lines=observation.raw_micro_trace,
@@ -854,6 +910,9 @@ class A4LatchAgentBackend(AgentBackend):
             step_index=observation.step_index,
             scored_lines=scored_lines,
         )
+        _cuda_sync_if_available()
+        sensor_wall_seconds = max(0.0, time.perf_counter() - t_sensor_start)
+
         max_step_lh = max((sl.lh_score for sl in scored_lines), default=0.0)
         max_step_gate_score = max(
             (sl.gate_score if sl.gate_score is not None else sl.lh_score for sl in scored_lines),
@@ -885,10 +944,15 @@ class A4LatchAgentBackend(AgentBackend):
         ]
 
         # 4. Generate action strictly from compressed messages
+        _cuda_sync_if_available()
+        t_policy_start = time.perf_counter()
         gen = self._generator.generate(
             messages=messages,
             available_commands=observation.available_commands,
         )
+        _cuda_sync_if_available()
+        policy_wall_seconds = max(0.0, time.perf_counter() - t_policy_start)
+
         action = AgentAction(
             command=gen.action.command,
             horizon=gen.action.horizon,
@@ -925,8 +989,13 @@ class A4LatchAgentBackend(AgentBackend):
                 "completion_tokens": int(gen.completion_tokens),
                 "total_tokens": int(gen.total_tokens),
             },
+            "timing": {
+                "sensor_wall_seconds": float(sensor_wall_seconds),
+                "policy_wall_seconds": float(policy_wall_seconds),
+            },
             "sensor": {
                 "gate_type": gate_type,
+                "sensor_model": self._scorer.model_name,
                 "new_lines": len(scored_lines),
                 "newly_latched": len(newly_latched),
                 "max_step_lh": round(float(max_step_lh), 6),
@@ -939,6 +1008,7 @@ class A4LatchAgentBackend(AgentBackend):
                 "truncated_lines": int(batch.truncated_lines),
                 "step_truncated": step_truncated,
                 "threshold": float(self._gate.threshold),
+                "wall_seconds": float(sensor_wall_seconds),
             },
             "latch": {
                 "latched_count": self._latch.latched_count,
@@ -1047,10 +1117,15 @@ class BaselinePolicyAgentBackend(AgentBackend):
             {"role": "user", "content": user_prompt},
         ]
 
+        _cuda_sync_if_available()
+        t_policy_start = time.perf_counter()
         gen = self._generator.generate(
             messages=messages,
             available_commands=observation.available_commands,
         )
+        _cuda_sync_if_available()
+        policy_wall_seconds = max(0.0, time.perf_counter() - t_policy_start)
+
         action = AgentAction(
             command=gen.action.command,
             horizon=gen.action.horizon,
@@ -1085,8 +1160,13 @@ class BaselinePolicyAgentBackend(AgentBackend):
                 "completion_tokens": int(gen.completion_tokens),
                 "total_tokens": int(gen.total_tokens),
             },
+            "timing": {
+                "sensor_wall_seconds": 0.0,
+                "policy_wall_seconds": float(policy_wall_seconds),
+            },
             "sensor": {
                 "gate_type": "none",
+                "sensor_model": None,
                 "new_lines": 0,
                 "newly_latched": 0,
                 "max_step_lh": 0.0,
@@ -1098,6 +1178,7 @@ class BaselinePolicyAgentBackend(AgentBackend):
                 "truncated_lines": 0,
                 "step_truncated": False,
                 "threshold": None,
+                "wall_seconds": 0.0,
             },
             "latch": None,
         }
@@ -1111,6 +1192,7 @@ __all__ = [
     "MockA4PolicyGenerator",
     "PolicyGenerationResult",
     "PolicyGenerator",
+    "load_frozen_hf_sensor_model",
     "load_shared_hf_model",
     "parse_policy_action_text",
     "strip_think_blocks",

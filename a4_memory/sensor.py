@@ -72,6 +72,24 @@ def _load_align_token_nlls_fn():
 
 align_token_nlls_to_line_spans = _load_align_token_nlls_fn()
 
+_MODEL_PARAMS_B_RE = re.compile(r"(?:^|[-_/])(\d+(?:\.\d+)?)\s*[bB](?:$|[-_/.])")
+
+
+def infer_model_params_billions(
+    model_id: str | None,
+    *,
+    default: float = 4.0,
+) -> float:
+    """Infer parameter scale in billions (e.g., `Qwen/Qwen3-0.6B` -> `0.6`, `1.7B` -> `1.7`)."""
+    if not model_id:
+        return float(default)
+    match = _MODEL_PARAMS_B_RE.search(str(model_id).strip())
+    if match:
+        val = float(match.group(1))
+        if math.isfinite(val) and val > 0.0:
+            return val
+    return float(default)
+
 
 def _median(sorted_vals: Sequence[float]) -> float:
     """Exact median of a non-empty ascending sorted sequence."""
@@ -1238,9 +1256,16 @@ class MockOnlineTraceScorer(OnlineTraceScorer):
     - Never accesses hidden labels, regimes, archetypes, or hardcoded fog keyword lists.
     """
 
-    def __init__(self, *, max_seq_len: int = 8192, use_incremental_kv: bool = True) -> None:
+    def __init__(
+        self,
+        *,
+        max_seq_len: int = 8192,
+        use_incremental_kv: bool = True,
+        model_name: str = "mock-online-cpu",
+    ) -> None:
         self._max_seq_len = int(max_seq_len)
         self._use_incremental_kv = bool(use_incremental_kv)
+        self._model_name = str(model_name)
         self._cached_tokens: list[str] = []
         self.truncated_steps: int = 0
         self.truncated_lines: int = 0
@@ -1250,7 +1275,7 @@ class MockOnlineTraceScorer(OnlineTraceScorer):
 
     @property
     def model_name(self) -> str:
-        return "mock-online-cpu"
+        return self._model_name
 
     @property
     def max_seq_len(self) -> int:
@@ -1442,5 +1467,6 @@ __all__ = [
     "bucket_for_line_index",
     "build_trace_prompt_and_spans",
     "extract_task_block",
+    "infer_model_params_billions",
     "load_unlabeled_nll_streams_from_jsonl",
 ]

@@ -29,6 +29,7 @@ from __future__ import annotations
 import argparse
 from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass
+import gc
 import hashlib
 import json
 import math
@@ -60,6 +61,7 @@ from a4_memory.backend import (
     MockA4PolicyGenerator,
     PolicyGenerationResult,
     PolicyGenerator,
+    load_frozen_hf_sensor_model,
     load_shared_hf_model,
 )
 from a4_memory.latch import WorkingMemoryLatch, validate_a4_mode
@@ -735,6 +737,7 @@ def train_stage2b2_rlvr_valve(
     output_dir: Path | str,
     policy_backend: str = "mock",
     model_id: str = "Qwen/Qwen3-4B",
+    sensor_model_id: str | None = None,
     adapter_path: Path | str | None = None,
     prior_json: Path | str | None = None,
     cal_seed_range: tuple[int, int] = (960, 979),
@@ -772,6 +775,10 @@ def train_stage2b2_rlvr_valve(
     reward_weights: RewardWeights = DEFAULT_REWARD_WEIGHTS,
     shared_hf_model: Any | None = None,
     shared_hf_tokenizer: Any | None = None,
+    shared_sensor_model: Any | None = None,
+    shared_sensor_tokenizer: Any | None = None,
+    custom_scorer: OnlineTraceScorer | None = None,
+    custom_generator: PolicyGenerator | None = None,
     evaluate_unseen: bool = True,
     evaluate_fog_unseen: bool = True,
 ) -> dict[str, Any]:
@@ -853,42 +860,90 @@ def train_stage2b2_rlvr_valve(
     memo_generator: MemoizedPolicyGenerator | None = None
     prior: PositionalPrior | None = None
     resolved_model = "pure_cpu_lhopital"
+    resolved_sensor_model_id: str | None = (
+        str(sensor_model_id).strip()
+        if (sensor_model_id is not None and str(sensor_model_id).strip())
+        else None
+    )
+    resolved_sensor_model = "pure_cpu_lhopital"
+    hf_model: Any | None = shared_hf_model
+    hf_tok: Any | None = shared_hf_tokenizer
+    sensor_hf_model: Any | None = shared_sensor_model
+    sensor_hf_tok: Any | None = shared_sensor_tokenizer
+    owns_sensor_model = False
 
     if use_fog:
-        if policy_backend == "hf":  # pragma: no cover
-            if shared_hf_model is None or shared_hf_tokenizer is None:
+        if custom_scorer is not None and custom_generator is not None:
+            raw_scorer = custom_scorer
+            raw_generator = custom_generator
+            resolved_model = getattr(custom_generator, "model_name", model_id)
+            resolved_sensor_model = resolved_sensor_model_id or custom_scorer.model_name
+        elif policy_backend == "hf":  # pragma: no cover
+            if hf_model is None or hf_tok is None:
                 loaded_model, loaded_tok = load_shared_hf_model(
                     model_id,
                     adapter_path=adapter_path,
                 )
-                hf_model = shared_hf_model if shared_hf_model is not None else loaded_model
-                hf_tok = shared_hf_tokenizer if shared_hf_tokenizer is not None else loaded_tok
+                hf_model = hf_model if hf_model is not None else loaded_model
+                hf_tok = hf_tok if hf_tok is not None else loaded_tok
+
+            ear_id = resolved_sensor_model_id or model_id
+            if custom_scorer is not None:
+                raw_scorer = custom_scorer
+                resolved_sensor_model = custom_scorer.model_name
             else:
-                hf_model = shared_hf_model
-                hf_tok = shared_hf_tokenizer
-            raw_scorer = HFOnlineTraceScorer(
-                model_id=model_id,
-                model=hf_model,
-                tokenizer=hf_tok,
-                max_seq_len=max_seq_len,
-                use_incremental_kv=use_incremental_kv,
-            )
-            raw_generator = HFPolicyGenerator(
-                model_id=model_id,
-                model=hf_model,
-                tokenizer=hf_tok,
-                temperature=0.0,
-                max_new_tokens=max_new_tokens,
-                enable_thinking=False,
+                if sensor_hf_model is not None and sensor_hf_tok is not None:
+                    ear_model = sensor_hf_model
+                    ear_tok = sensor_hf_tok
+                elif ear_id != model_id:
+                    ear_model, ear_tok = load_frozen_hf_sensor_model(ear_id)
+                    sensor_hf_model = ear_model
+                    sensor_hf_tok = ear_tok
+                    owns_sensor_model = True
+                else:
+                    ear_model = hf_model
+                    ear_tok = hf_tok
+                    sensor_hf_model = hf_model
+                    sensor_hf_tok = hf_tok
+                raw_scorer = HFOnlineTraceScorer(
+                    model_id=ear_id,
+                    model=ear_model,
+                    tokenizer=ear_tok,
+                    max_seq_len=max_seq_len,
+                    use_incremental_kv=use_incremental_kv,
+                )
+                resolved_sensor_model = ear_id
+
+            raw_generator = (
+                custom_generator
+                if custom_generator is not None
+                else HFPolicyGenerator(
+                    model_id=model_id,
+                    model=hf_model,
+                    tokenizer=hf_tok,
+                    temperature=0.0,
+                    max_new_tokens=max_new_tokens,
+                    enable_thinking=False,
+                )
             )
             resolved_model = model_id
         else:
-            raw_scorer = MockOnlineTraceScorer(
-                max_seq_len=max_seq_len,
-                use_incremental_kv=use_incremental_kv,
+            raw_scorer = (
+                custom_scorer
+                if custom_scorer is not None
+                else MockOnlineTraceScorer(
+                    max_seq_len=max_seq_len,
+                    use_incremental_kv=use_incremental_kv,
+                    model_name=resolved_sensor_model_id or "mock-online-cpu",
+                )
             )
-            raw_generator = MockA4PolicyGenerator(model_name=f"mock-{a4_mode}")
-            resolved_model = raw_scorer.model_name
+            raw_generator = (
+                custom_generator
+                if custom_generator is not None
+                else MockA4PolicyGenerator(model_name=f"mock-{a4_mode}")
+            )
+            resolved_model = raw_generator.model_name
+            resolved_sensor_model = raw_scorer.model_name
 
         memo_scorer = MemoizedOnlineTraceScorer(raw_scorer)
         memo_generator = MemoizedPolicyGenerator(raw_generator)
@@ -958,7 +1013,7 @@ def train_stage2b2_rlvr_valve(
             window=window,
             training_seeds=fog_train_seeds,
             unsupervised_scaler_seeds=fog_train_seeds,
-            model=resolved_model,
+            model=resolved_sensor_model,
             protocol=f"stage2b2_rlvr_grpo_{env_mode}",
         )
         fog_backend = A4LatchAgentBackend(
@@ -968,7 +1023,7 @@ def train_stage2b2_rlvr_valve(
             mode=a4_mode,
             latch=WorkingMemoryLatch(),
             max_history_turns=12,
-            name=f"rlvr_{a4_mode}:{resolved_model}",
+            name=f"rlvr_{a4_mode}:{resolved_sensor_model}->{resolved_model}",
         )
 
     # 4. Pre-training baseline evaluation on unseen canonical splits (read-only!)
@@ -995,7 +1050,7 @@ def train_stage2b2_rlvr_valve(
                 window=window,
                 training_seeds=fog_train_seeds,
                 unsupervised_scaler_seeds=fog_train_seeds,
-                model=resolved_model,
+                model=resolved_sensor_model,
                 protocol="init_random_valve",
             )
             init_fog_gate.save_json(init_gate_path)
@@ -1004,6 +1059,7 @@ def train_stage2b2_rlvr_valve(
                     a4_mode=a4_mode,
                     policy_backend=policy_backend,
                     model_id=model_id,
+                    sensor_model_id=resolved_sensor_model_id,
                     adapter_path=adapter_path,
                     gate_type="synaptic_valve",
                     synaptic_valve_json=init_gate_path,
@@ -1017,8 +1073,12 @@ def train_stage2b2_rlvr_valve(
                     temperature=0.0,
                     max_new_tokens=max_new_tokens,
                     reward_weights=reward_weights,
-                    shared_hf_model=shared_hf_model,
-                    shared_hf_tokenizer=shared_hf_tokenizer,
+                    shared_hf_model=hf_model,
+                    shared_hf_tokenizer=hf_tok,
+                    shared_sensor_model=sensor_hf_model,
+                    shared_sensor_tokenizer=sensor_hf_tok,
+                    custom_scorer=custom_scorer,
+                    custom_generator=custom_generator,
                 )
             finally:
                 init_gate_path.unlink(missing_ok=True)
@@ -1307,7 +1367,7 @@ def train_stage2b2_rlvr_valve(
             window=window,
             training_seeds=fog_train_seeds,
             unsupervised_scaler_seeds=fog_train_seeds,
-            model=resolved_model,
+            model=resolved_sensor_model,
             protocol=f"stage2b2_rlvr_grpo_{env_mode}",
         )
         best_fog_gate_path = best_fog_gate.save_json(out_path / "synaptic_valve.json")
@@ -1326,6 +1386,7 @@ def train_stage2b2_rlvr_valve(
                 a4_mode=a4_mode,
                 policy_backend=policy_backend,
                 model_id=model_id,
+                sensor_model_id=resolved_sensor_model_id,
                 adapter_path=adapter_path,
                 gate_type="synaptic_valve",
                 synaptic_valve_json=best_fog_gate_path,
@@ -1339,9 +1400,23 @@ def train_stage2b2_rlvr_valve(
                 temperature=0.0,
                 max_new_tokens=max_new_tokens,
                 reward_weights=reward_weights,
-                shared_hf_model=shared_hf_model,
-                shared_hf_tokenizer=shared_hf_tokenizer,
+                shared_hf_model=hf_model,
+                shared_hf_tokenizer=hf_tok,
+                shared_sensor_model=sensor_hf_model,
+                shared_sensor_tokenizer=sensor_hf_tok,
+                custom_scorer=custom_scorer,
+                custom_generator=custom_generator,
             )
+
+    if owns_sensor_model:  # pragma: no cover
+        raw_scorer = None
+        memo_scorer = None
+        sensor_hf_model = None
+        sensor_hf_tok = None
+        gc.collect()
+        torch_mod = sys.modules.get("torch")
+        if torch_mod is not None and torch_mod.cuda.is_available():
+            torch_mod.cuda.empty_cache()
 
     total_elapsed = max(0.0, time.perf_counter() - t_start)
     metrics: dict[str, Any] = {
@@ -1350,6 +1425,7 @@ def train_stage2b2_rlvr_valve(
         "label_free": True,
         "policy_backend": policy_backend,
         "model": resolved_model,
+        "sensor_model_id": resolved_sensor_model if use_fog else None,
         "adapter_path": str(adapter_path) if adapter_path is not None else None,
         "a4_mode": a4_mode if use_fog else None,
         "valve_architecture": {
@@ -1505,7 +1581,12 @@ def build_arg_parser() -> argparse.ArgumentParser:
         default="mock",
         help="Policy & sensor backend for FogRepoEnv ('hf' on GPU or 'mock' on CPU).",
     )
-    parser.add_argument("--model", default="Qwen/Qwen3-4B", help="Base HuggingFace model ID.")
+    parser.add_argument("--model", default="Qwen/Qwen3-4B", help="Base HuggingFace policy model ID.")
+    parser.add_argument(
+        "--sensor-model-id",
+        default=None,
+        help="Optional separate frozen HF sensory ear model ID (e.g. Qwen/Qwen3-0.6B or Qwen/Qwen3-1.7B). Defaults to --model.",
+    )
     parser.add_argument(
         "--adapter-path",
         type=Path,
@@ -1608,6 +1689,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         output_dir=args.output_dir,
         policy_backend=args.policy_backend,
         model_id=args.model,
+        sensor_model_id=args.sensor_model_id,
         adapter_path=args.adapter_path,
         prior_json=args.prior_json,
         cal_seed_range=args.cal_seed_range,

@@ -75,8 +75,12 @@ from a4_memory.spectral import DEFAULT_SPECTRAL_FEATURES, SpectralLineGate
 RESERVED_STAGE2A_CAL_SEEDS: frozenset[int] = frozenset(range(2980, 3000))
 RESERVED_EVAL_SEEDS: frozenset[int] = frozenset(range(3000, 3040))
 RESERVED_OOD_SNR98_SEEDS: frozenset[int] = frozenset(range(4000, 4024))
+RESERVED_SCALEUP_SEEDS: frozenset[int] = frozenset(range(5000, 5200))
 ALL_RESERVED_SEEDS: frozenset[int] = (
-    RESERVED_STAGE2A_CAL_SEEDS | RESERVED_EVAL_SEEDS | RESERVED_OOD_SNR98_SEEDS
+    RESERVED_STAGE2A_CAL_SEEDS
+    | RESERVED_EVAL_SEEDS
+    | RESERVED_OOD_SNR98_SEEDS
+    | RESERVED_SCALEUP_SEEDS
 )
 VALID_SFT_MODES: tuple[str, ...] = (*VALID_A4_MODES, "baseline_a2")
 

@@ -71,6 +71,7 @@ from a4_memory.provider_lock import (
 STAGE2B2_GPU_FALLBACK: list[str] = ["A100-80GB", "RTX-PRO-6000", "H100"]
 P132_GPU_FALLBACK: list[str] = ["RTX-PRO-6000", "A100-80GB", "H100"]
 DEFAULT_P132_OUTPUT_SUBDIR = "stage2b2_p132_fog_rlvr"
+DEFAULT_EXP21_OUTPUT_SUBDIR = "stage2b2_exp21_asymmetric_ear"
 
 LOCAL_IMAGE_IGNORE: list[str] = [
     ".git",
@@ -908,6 +909,210 @@ def run_p132_fog_rlvr_remote(
             print(f"[modal-p132] Warning during final volume commit: {exc}", flush=True)
 
 
+@app.function(
+    image=image,
+    gpu=P132_GPU_FALLBACK,
+    volumes={
+        HF_CACHE_MOUNT: hf_cache_vol,
+        RUNS_VOL_MOUNT: runs_vol,
+    },
+    timeout=14400,
+    retries=0,
+)
+def run_exp21_asymmetric_ear_remote(
+    *,
+    policy_model_id: str = "Qwen/Qwen3-4B",
+    ear_models: tuple[str, ...] = ("Qwen/Qwen3-0.6B", "Qwen/Qwen3-1.7B"),
+    output_subdir: str = DEFAULT_EXP21_OUTPUT_SUBDIR,
+    spectral_episodes: int = 160,
+    canonical_episodes: int = 40,
+    ood_episodes: int = 24,
+    rlvr_epochs: int = 6,
+    rlvr_group_size: int = 8,
+    benchmark_slice_episodes: int = 12,
+    force_rerun: bool = False,
+    seed: int = 42,
+) -> dict[str, Any]:
+    """Run Greenfield Experiment 2.1 (Asymmetric 0.6B/1.7B Ears -> 4B Cortex) on Modal GPU."""
+    import accelerate
+    import peft
+    import torch
+    import transformers
+
+    cleaned_subdir = output_subdir.strip("/")
+    if cleaned_subdir in {"stage2b2_unified", "stage2b2_p132_fog_rlvr"}:
+        raise ValueError(
+            f"Refusing to write Experiment 2.1 outputs into protected subdir '{cleaned_subdir}'."
+        )
+
+    t0 = time.perf_counter()
+    os.chdir(REMOTE_REPO_PATH)
+    if REMOTE_REPO_PATH not in sys.path:
+        sys.path.insert(0, REMOTE_REPO_PATH)
+
+    if not torch.cuda.is_available():
+        raise RuntimeError("CUDA is NOT available inside Modal GPU container!")
+
+    device_name = torch.cuda.get_device_name(0)
+    vram_gb = round(torch.cuda.get_device_properties(0).total_memory / (1024**3), 2)
+    contracts_out = _verify_contracts_in_container()
+    print(
+        f"[modal-exp21] GPU={device_name} ({vram_gb} GB) | "
+        f"torch={torch.__version__} transformers={transformers.__version__} "
+        f"peft={peft.__version__} accelerate={accelerate.__version__} | {contracts_out}",
+        flush=True,
+    )
+
+    runs_vol.reload()
+    hf_cache_vol.reload()
+
+    vol_runs = Path(RUNS_VOL_MOUNT)
+    stage2b1_adapter_dir = vol_runs / "stage2b1_qwen3_4b_lora" / "adapter"
+    a2_lora_adapter_dir = (
+        vol_runs / "stage2b2_unified" / "stage2_path_a_baseline_a2_lora" / "a2_lora" / "adapter"
+    )
+    p132_4b_valve_json = vol_runs / "stage2b2_p132_fog_rlvr" / "rlvr_fog_repo" / "synaptic_valve.json"
+    output_root = vol_runs / cleaned_subdir
+    output_root.mkdir(parents=True, exist_ok=True)
+
+    for label, req_path, is_dir in (
+        ("Stage 2B-1 4B LoRA adapter", stage2b1_adapter_dir, True),
+        ("A2-LoRA baseline adapter", a2_lora_adapter_dir, True),
+        ("P1.3.2 4B RLVR valve", p132_4b_valve_json, False),
+    ):
+        ok_exists = req_path.is_dir() if is_dir else req_path.is_file()
+        if not ok_exists:
+            raise FileNotFoundError(
+                f"Required warm-start artifact ({label}) missing on Modal volume '{RUNS_VOL_NAME}': {req_path}"
+            )
+
+    import scripts.run_a4_stage2a as s2a_mod
+    from scripts.exp21_asymmetric_ear import run_exp21_asymmetric_ear
+
+    stop_hb = threading.Event()
+
+    def _heartbeat() -> None:
+        while not stop_hb.wait(60.0):
+            try:
+                smi = subprocess.check_output(
+                    [
+                        "nvidia-smi",
+                        "--query-gpu=utilization.gpu,memory.used,memory.total",
+                        "--format=csv,noheader",
+                    ],
+                    text=True,
+                ).strip()
+            except Exception as exc:
+                smi = f"smi_err={exc}"
+            print(
+                f"[modal-exp21-heartbeat] elapsed={time.perf_counter() - t0:.0f}s | gpu={smi}",
+                flush=True,
+            )
+
+    hb_thread = threading.Thread(target=_heartbeat, daemon=True)
+    hb_thread.start()
+
+    orig_run_episode = s2a_mod.run_episode
+    eval_ep_counter = [0]
+
+    def _logged_eval_episode(env: Any, backend_obj: Any, cfg: Any) -> dict[str, Any]:
+        t_ep = time.perf_counter()
+        traj = orig_run_episode(env, backend_obj, cfg)
+        eval_ep_counter[0] += 1
+        summ = traj.get("episode_summary") or {}
+        steps = traj.get("steps") or []
+        s_prefill = sum(
+            int(((st.get("backend_meta") or {}).get("sensor") or {}).get("prefill_tokens", 0) or 0)
+            for st in steps
+        )
+        s_wall = sum(
+            float(((st.get("backend_meta") or {}).get("timing") or {}).get("sensor_wall_seconds", 0.0) or 0.0)
+            for st in steps
+        )
+        p_wall = sum(
+            float(((st.get("backend_meta") or {}).get("timing") or {}).get("policy_wall_seconds", 0.0) or 0.0)
+            for st in steps
+        )
+        kv_hits = sum(
+            1 for st in steps if ((st.get("backend_meta") or {}).get("sensor") or {}).get("kv_cache_hit")
+        )
+        latched = max(
+            (int(((st.get("backend_meta") or {}).get("latch") or {}).get("latched_count", 0) or 0) for st in steps),
+            default=0,
+        )
+        print(
+            f"[exp21-eval #{eval_ep_counter[0]}] seed={cfg.seed} regime={cfg.regime.value} "
+            f"snr={cfg.snr_noise_ratio:.2f} pass={summ.get('passed')} "
+            f"cm={summ.get('episode_confusion_cell')} pol_tok={summ.get('total_tokens')} "
+            f"sens_tok={s_prefill} kv_hits={kv_hits} latched={latched} "
+            f"sens_s={s_wall:.2f} pol_s={p_wall:.2f} dt={time.perf_counter() - t_ep:.2f}s",
+            flush=True,
+        )
+        return traj
+
+    def _on_phase_complete(phase_num: int, phase_dir: Path) -> None:
+        runs_vol.commit()
+        hf_cache_vol.commit()
+        print(
+            f"[modal-exp21] Phase {phase_num} ({phase_dir.name}) committed to Modal volumes "
+            f"(elapsed={time.perf_counter() - t0:.1f}s).",
+            flush=True,
+        )
+
+    s2a_mod.run_episode = _logged_eval_episode
+    try:
+        summary = run_exp21_asymmetric_ear(
+            output_root=output_root,
+            backend="hf",
+            policy_model_id=policy_model_id,
+            ear_models=ear_models,
+            stage2b1_adapter_dir=stage2b1_adapter_dir,
+            a2_lora_adapter_dir=a2_lora_adapter_dir,
+            p132_4b_valve_json=p132_4b_valve_json,
+            spectral_episodes=spectral_episodes,
+            canonical_episodes=canonical_episodes,
+            ood_episodes=ood_episodes,
+            rlvr_epochs=rlvr_epochs,
+            rlvr_group_size=rlvr_group_size,
+            benchmark_slice_episodes=benchmark_slice_episodes,
+            force_rerun=force_rerun,
+            seed=seed,
+            on_phase_complete=_on_phase_complete,
+        )
+        metadata: dict[str, Any] = {
+            "experiment": "exp21_asymmetric_sensory_ear",
+            "provider": "modal",
+            "gpu_device": device_name,
+            "gpu_vram_gb": vram_gb,
+            "policy_model_id": policy_model_id,
+            "ear_models": list(ear_models),
+            "output_subdir": cleaned_subdir,
+            "winning_ear_model_id": summary["winning_ear_model_id"],
+            "cleared_phase1_gate": bool(summary["phase1"]["selection"]["cleared_gate"]),
+            "elapsed_seconds": round(time.perf_counter() - t0, 2),
+            "contracts": contracts_out,
+        }
+        (output_root / "modal_exp21_metadata.json").write_text(
+            json.dumps(metadata, sort_keys=True, indent=2) + "\n",
+            encoding="utf-8",
+        )
+        runs_vol.commit()
+        hf_cache_vol.commit()
+        return metadata
+    finally:
+        s2a_mod.run_episode = orig_run_episode
+        stop_hb.set()
+        hb_thread.join(timeout=5)
+        gc.collect()
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()
+        try:
+            runs_vol.commit()
+            hf_cache_vol.commit()
+        except Exception as exc:
+            print(f"[modal-exp21] Warning during final volume commit: {exc}", flush=True)
+
+
 # ---------------------------------------------------------------------------
 # Local Helpers: Warm-Start Upload & Artifact Download
 # ---------------------------------------------------------------------------
@@ -974,6 +1179,32 @@ def upload_stage2b1_warmstart_to_volume(
     return uploaded
 
 
+def ensure_p132_valve_on_volume(
+    *,
+    local_runs_dir: Path = REPO_ROOT / "runs",
+    volume: modal.Volume = runs_vol,
+    force: bool = False,
+) -> list[str]:
+    """Ensure `stage2b2_p132_fog_rlvr/rlvr_fog_repo/synaptic_valve.json` is present on Modal volume."""
+    rel = "stage2b2_p132_fog_rlvr/rlvr_fog_repo/synaptic_valve.json"
+    existing = _remote_volume_paths(volume, "stage2b2_p132_fog_rlvr/rlvr_fog_repo")
+    if (not force) and (rel in existing):
+        print(
+            f"[modal-upload] P1.3.2 4B RLVR valve already present on volume '{RUNS_VOL_NAME}'; skipping upload.",
+            flush=True,
+        )
+        return []
+    local_p = local_runs_dir / rel
+    if not local_p.is_file():
+        raise FileNotFoundError(
+            f"P1.3.2 4B RLVR valve missing on both Modal volume and local disk: {local_p}"
+        )
+    with volume.batch_upload(force=True) as batch:
+        batch.put_file(local_p, rel)
+    print(f"[modal-upload] Uploaded P1.3.2 4B RLVR valve to volume '{RUNS_VOL_NAME}': {rel}", flush=True)
+    return [rel]
+
+
 def download_stage2b2_artifacts(
     *,
     output_subdir: str = "stage2b2_unified",
@@ -1007,6 +1238,7 @@ def main(
     probe_only: bool = False,
     run_stage2b2: bool = False,
     run_p132_fog_rlvr: bool = False,
+    run_exp21_asymmetric_ear: bool = False,
     stages: str = "1,2,3",
     force_rerun: bool = False,
     skip_upload: bool = False,
@@ -1014,6 +1246,8 @@ def main(
     output_subdir: str = "",
     lock_file: str = str(DEFAULT_LOCK_PATH),
     model_id: str = "Qwen/Qwen3-4B",
+    ear_models: str = "Qwen/Qwen3-0.6B,Qwen/Qwen3-1.7B",
+    spectral_episodes: int = 160,
     canonical_episodes: int = 40,
     ood_episodes: int = 24,
     a2_train_episodes: int = 160,
@@ -1023,19 +1257,78 @@ def main(
     t111b_slice_episodes: int = 12,
     skip_t111b: bool = False,
 ) -> None:
-    modes_selected = sum(bool(flag) for flag in (probe_only, run_stage2b2, run_p132_fog_rlvr))
+    modes_selected = sum(
+        bool(flag)
+        for flag in (probe_only, run_stage2b2, run_p132_fog_rlvr, run_exp21_asymmetric_ear)
+    )
     if modes_selected > 1:
         raise ValueError(
-            "Pass strictly ONE mode: --probe-only, --run-stage2b2, or --run-p132-fog-rlvr."
+            "Pass strictly ONE mode: --probe-only, --run-stage2b2, --run-p132-fog-rlvr, "
+            "or --run-exp21-asymmetric-ear."
         )
     if modes_selected == 0:
         raise ValueError(
-            "Explicit mode required: pass --probe-only, --run-stage2b2, or --run-p132-fog-rlvr."
+            "Explicit mode required: pass --probe-only, --run-stage2b2, --run-p132-fog-rlvr, "
+            "or --run-exp21-asymmetric-ear."
         )
 
     if probe_only:
         info = probe_gpu.remote()
         print("MODAL_PROBE_OK:" + json.dumps(info, sort_keys=True), flush=True)
+        return
+
+    if run_exp21_asymmetric_ear:
+        resolved_subdir = output_subdir.strip() or DEFAULT_EXP21_OUTPUT_SUBDIR
+        if resolved_subdir.strip("/") in {"stage2b2_unified", "stage2b2_p132_fog_rlvr"}:
+            raise ValueError(
+                f"Refusing to overwrite protected subdir '{resolved_subdir}' in --run-exp21-asymmetric-ear mode."
+            )
+        parsed_ears = tuple(s.strip() for s in str(ear_models).split(",") if s.strip())
+        if not parsed_ears:
+            raise ValueError("--ear-models must specify at least one HF model ID.")
+        ok, holder = ensure_provider_lock(
+            lock_file,
+            "modal",
+            metadata={
+                "app": APP_NAME,
+                "mode": "exp21_asymmetric_ear",
+                "output_subdir": resolved_subdir,
+                "ear_models": list(parsed_ears),
+            },
+        )
+        if not ok:
+            raise RuntimeError(
+                f"Refusing to start Modal Experiment 2.1: provider lockfile {lock_file} is already held by "
+                f"{json.dumps(holder, sort_keys=True)}"
+            )
+        print(
+            f"[modal-arbiter] Lockfile acquired/verified for Modal Experiment 2.1: {lock_file}",
+            flush=True,
+        )
+
+        if not skip_upload:
+            upload_stage2b1_warmstart_to_volume(local_runs_dir=REPO_ROOT / "runs", volume=runs_vol)
+            ensure_p132_valve_on_volume(local_runs_dir=REPO_ROOT / "runs", volume=runs_vol)
+
+        summary = run_exp21_asymmetric_ear_remote.remote(
+            policy_model_id=model_id,
+            ear_models=parsed_ears,
+            output_subdir=resolved_subdir,
+            spectral_episodes=spectral_episodes,
+            canonical_episodes=canonical_episodes,
+            ood_episodes=ood_episodes,
+            rlvr_epochs=rlvr_epochs,
+            rlvr_group_size=rlvr_group_size,
+            benchmark_slice_episodes=t111b_slice_episodes,
+            force_rerun=force_rerun,
+        )
+        print("MODAL_EXP21_SUMMARY:" + json.dumps(summary, sort_keys=True), flush=True)
+
+        if not skip_download:
+            download_stage2b2_artifacts(
+                output_subdir=resolved_subdir,
+                local_runs_dir=REPO_ROOT / "runs",
+            )
         return
 
     if run_p132_fog_rlvr:

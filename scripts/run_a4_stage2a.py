@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import argparse
 from collections.abc import Sequence
+import gc
 import json
 from pathlib import Path
 import sys
@@ -58,6 +59,7 @@ from a4_memory.backend import (
     HFPolicyGenerator,
     MockA4PolicyGenerator,
     PolicyGenerator,
+    load_frozen_hf_sensor_model,
     load_shared_hf_model,
 )
 from a4_memory.latch import VALID_A4_MODES, WorkingMemoryLatch, validate_a4_mode
@@ -69,6 +71,7 @@ from a4_memory.sensor import (
     PriorSeededLHopitalGate,
     UnsupervisedLOOPriorProvider,
     extract_task_block,
+    infer_model_params_billions,
 )
 from a4_memory.spectral import SpectralLineGate
 from a4_memory.synaptic_valve import SynapticValveGate
@@ -261,8 +264,9 @@ def _aggregate_stage2a_telemetry(
     *,
     num_episodes: int,
     sensor_enabled: bool,
+    sensor_params_b: float = 4.0,
 ) -> dict[str, Any]:
-    """Roll up dual token accounting, trace retention, truncation, KV hits, and compression."""
+    """Roll up dual token accounting, 4B-equiv tokens, component timing, trace retention, and compression."""
     total_lines_seen = 0
     total_latched_events = 0
     clear_lines_seen = 0
@@ -286,6 +290,9 @@ def _aggregate_stage2a_telemetry(
     foggy_policy_tokens = 0
     clear_sensor_tokens = 0
     foggy_sensor_tokens = 0
+
+    total_sensor_wall_seconds = 0.0
+    total_policy_wall_seconds = 0.0
 
     for traj in trajectories:
         summary = traj.get("episode_summary") or {}
@@ -319,8 +326,15 @@ def _aggregate_stage2a_telemetry(
                 policy_total_tokens += t_tok
                 ep_policy_tok += t_tok
 
+            timing_meta = meta.get("timing")
+            if isinstance(timing_meta, dict):
+                total_sensor_wall_seconds += max(0.0, float(timing_meta.get("sensor_wall_seconds") or 0.0))
+                total_policy_wall_seconds += max(0.0, float(timing_meta.get("policy_wall_seconds") or 0.0))
+
             sensor_meta = meta.get("sensor")
             if isinstance(sensor_meta, dict):
+                if not isinstance(timing_meta, dict):
+                    total_sensor_wall_seconds += max(0.0, float(sensor_meta.get("wall_seconds") or 0.0))
                 if sensor_meta.get("step_truncated"):
                     truncated_steps += 1
                 truncated_lines += int(sensor_meta.get("truncated_lines", 0) or 0)
@@ -368,6 +382,10 @@ def _aggregate_stage2a_telemetry(
                 episodes_with_any_latch_foggy += 1
 
     combined_forward_tokens = policy_total_tokens + sensor_prefill_tokens
+    ear_scale = (float(sensor_params_b) / 4.0) if sensor_enabled else 0.0
+    four_b_equiv_tokens = float(policy_total_tokens) + float(sensor_prefill_tokens) * ear_scale
+    mean_sensor_wall_seconds = (total_sensor_wall_seconds / num_episodes) if num_episodes > 0 else 0.0
+    mean_policy_wall_seconds = (total_policy_wall_seconds / num_episodes) if num_episodes > 0 else 0.0
 
     scale = (num_episodes / PHASE1_REFERENCE_EPISODES) if num_episodes > 0 else 1.0
     ref_a2_low = PHASE1_A2_TOKENS_LOW * scale
@@ -389,6 +407,11 @@ def _aggregate_stage2a_telemetry(
         "policy_total_tokens": int(policy_total_tokens),
         "sensor_prefill_tokens": int(sensor_prefill_tokens),
         "combined_forward_tokens": int(combined_forward_tokens),
+        "sensor_params_b": float(sensor_params_b) if sensor_enabled else 0.0,
+        "four_b_equiv_tokens": round(four_b_equiv_tokens, 1),
+        "mean_four_b_equiv_tokens": (
+            round(four_b_equiv_tokens / num_episodes, 1) if num_episodes > 0 else 0.0
+        ),
         "mean_policy_total_tokens": (
             policy_total_tokens / num_episodes if num_episodes > 0 else 0.0
         ),
@@ -403,17 +426,29 @@ def _aggregate_stage2a_telemetry(
                 "policy_total_tokens": int(clear_policy_tokens),
                 "sensor_prefill_tokens": int(clear_sensor_tokens),
                 "combined_forward_tokens": int(clear_policy_tokens + clear_sensor_tokens),
+                "four_b_equiv_tokens": round(
+                    float(clear_policy_tokens) + float(clear_sensor_tokens) * ear_scale, 1
+                ),
             },
             "foggy": {
                 "policy_total_tokens": int(foggy_policy_tokens),
                 "sensor_prefill_tokens": int(foggy_sensor_tokens),
                 "combined_forward_tokens": int(foggy_policy_tokens + foggy_sensor_tokens),
+                "four_b_equiv_tokens": round(
+                    float(foggy_policy_tokens) + float(foggy_sensor_tokens) * ear_scale, 1
+                ),
             },
         },
     }
 
     return {
         "token_accounting": token_accounting,
+        "component_timing": {
+            "total_sensor_wall_seconds": float(total_sensor_wall_seconds),
+            "total_policy_wall_seconds": float(total_policy_wall_seconds),
+            "mean_sensor_wall_seconds": float(mean_sensor_wall_seconds),
+            "mean_policy_wall_seconds": float(mean_policy_wall_seconds),
+        },
         "trace_filtering": {
             "sensor_enabled": bool(sensor_enabled),
             "total_lines_seen": total_lines_seen,
@@ -445,6 +480,7 @@ def _aggregate_stage2a_telemetry(
             "policy_total_tokens": int(policy_total_tokens),
             "sensor_prefill_tokens": int(sensor_prefill_tokens),
             "combined_forward_tokens": int(combined_forward_tokens),
+            "four_b_equiv_tokens": round(four_b_equiv_tokens, 1),
             "mean_tokens_per_episode": (
                 policy_total_tokens / num_episodes if num_episodes > 0 else 0.0
             ),
@@ -470,6 +506,7 @@ def run_stage2a_benchmark(
     a4_mode: str = "structured_latch",
     policy_backend: str = "mock",
     model_id: str = "Qwen/Qwen3-4B",
+    sensor_model_id: str | None = None,
     adapter_path: Path | str | None = None,
     gate_type: str = "lhopital",
     spectral_gate_json: Path | str | None = None,
@@ -496,8 +533,12 @@ def run_stage2a_benchmark(
     reward_weights: RewardWeights = DEFAULT_REWARD_WEIGHTS,
     shared_hf_model: Any | None = None,
     shared_hf_tokenizer: Any | None = None,
+    shared_sensor_model: Any | None = None,
+    shared_sensor_tokenizer: Any | None = None,
+    custom_scorer: OnlineTraceScorer | None = None,
+    custom_generator: PolicyGenerator | None = None,
 ) -> dict[str, Any]:
-    """Execute Stage 2A/2B-1/2B-2 A4 latch or same-model `baseline_a0`/`baseline_a2` control."""
+    """Execute Stage 2A/2B-1/2B-2 A4 latch (shared or asymmetric ear) or control benchmark."""
     if a4_mode not in ALL_STAGE2A_MODES:
         raise ValueError(
             f"Unsupported a4_mode {a4_mode!r}; expected one of {ALL_STAGE2A_MODES}"
@@ -573,9 +614,19 @@ def run_stage2a_benchmark(
     )
     eval_seeds = [cfg.seed for cfg in configs]
 
-    # Build generator (and shared-model scorer when running an A4 latch mode)
+    cleaned_sensor_id = (
+        sensor_model_id.strip()
+        if isinstance(sensor_model_id, str) and sensor_model_id.strip()
+        else None
+    )
+
+    # Build generator (and shared or decoupled frozen ear scorer when running an A4 latch mode)
     scorer: OnlineTraceScorer | None = None
     generator: PolicyGenerator
+    owned_sensor_model: Any | None = None
+    owned_sensor_tok: Any | None = None
+    resolved_sensor_model_id: str | None = None
+
     if policy_backend == "hf":  # pragma: no cover
         if shared_hf_model is None or shared_hf_tokenizer is None:
             loaded_model, loaded_tok = load_shared_hf_model(
@@ -589,30 +640,74 @@ def run_stage2a_benchmark(
             hf_tok = shared_hf_tokenizer
 
         if not is_baseline:
-            scorer = HFOnlineTraceScorer(
+            if custom_scorer is not None:
+                scorer = custom_scorer
+                resolved_sensor_model_id = cleaned_sensor_id or custom_scorer.model_name
+            else:
+                target_sensor_id = cleaned_sensor_id or model_id
+                decoupled_sensor = (target_sensor_id != model_id) or (shared_sensor_model is not None)
+                if decoupled_sensor:
+                    if shared_sensor_model is not None and shared_sensor_tokenizer is not None:
+                        s_model = shared_sensor_model
+                        s_tok = shared_sensor_tokenizer
+                    else:
+                        s_model, s_tok = load_frozen_hf_sensor_model(target_sensor_id)
+                        owned_sensor_model = s_model
+                        owned_sensor_tok = s_tok
+                    scorer = HFOnlineTraceScorer(
+                        model_id=target_sensor_id,
+                        model=s_model,
+                        tokenizer=s_tok,
+                        max_seq_len=max_seq_len,
+                        use_incremental_kv=use_incremental_kv,
+                    )
+                else:
+                    scorer = HFOnlineTraceScorer(
+                        model_id=model_id,
+                        model=hf_model,
+                        tokenizer=hf_tok,
+                        max_seq_len=max_seq_len,
+                        use_incremental_kv=use_incremental_kv,
+                    )
+                resolved_sensor_model_id = target_sensor_id
+        generator = (
+            custom_generator
+            if custom_generator is not None
+            else HFPolicyGenerator(
                 model_id=model_id,
                 model=hf_model,
                 tokenizer=hf_tok,
-                max_seq_len=max_seq_len,
-                use_incremental_kv=use_incremental_kv,
+                temperature=temperature,
+                max_new_tokens=max_new_tokens,
+                enable_thinking=False,
             )
-        generator = HFPolicyGenerator(
-            model_id=model_id,
-            model=hf_model,
-            tokenizer=hf_tok,
-            temperature=temperature,
-            max_new_tokens=max_new_tokens,
-            enable_thinking=False,
         )
         resolved_model = model_id
     else:
         if not is_baseline:
-            scorer = MockOnlineTraceScorer(
-                max_seq_len=max_seq_len,
-                use_incremental_kv=use_incremental_kv,
-            )
-        generator = MockA4PolicyGenerator(model_name=f"mock-{a4_mode}")
+            if custom_scorer is not None:
+                scorer = custom_scorer
+                resolved_sensor_model_id = cleaned_sensor_id or custom_scorer.model_name
+            else:
+                mock_sensor_name = cleaned_sensor_id or "mock-online-cpu"
+                scorer = MockOnlineTraceScorer(
+                    max_seq_len=max_seq_len,
+                    use_incremental_kv=use_incremental_kv,
+                    model_name=mock_sensor_name,
+                )
+                resolved_sensor_model_id = cleaned_sensor_id or scorer.model_name
+        generator = (
+            custom_generator
+            if custom_generator is not None
+            else MockA4PolicyGenerator(model_name=f"mock-{a4_mode}")
+        )
         resolved_model = generator.model_name
+
+    sensor_params_b = (
+        infer_model_params_billions(resolved_sensor_model_id, default=4.0)
+        if not is_baseline
+        else 0.0
+    )
 
     loo_provider: UnsupervisedLOOPriorProvider | None = None
     fixed_prior: PositionalPrior | None = None
@@ -873,6 +968,15 @@ def run_stage2a_benchmark(
         peak_cuda_memory_mb = 0.0
         peak_cuda_reserved_mb = 0.0
 
+    # Release decoupled frozen sensory ear cleanly if loaded locally inside this call
+    if owned_sensor_model is not None or owned_sensor_tok is not None:
+        if scorer is not None:
+            scorer.reset_episode()
+        del owned_sensor_model, owned_sensor_tok
+        gc.collect()
+        if cuda_torch is not None:
+            cuda_torch.cuda.empty_cache()
+
     elapsed_seconds = max(0.0, time.perf_counter() - t_eval_start)
     total_eval_wall_seconds = elapsed_seconds
     episodes_per_second = (len(configs) / elapsed_seconds) if elapsed_seconds > 0.0 else 0.0
@@ -899,7 +1003,15 @@ def run_stage2a_benchmark(
         trajectories,
         num_episodes=len(configs),
         sensor_enabled=not is_baseline,
+        sensor_params_b=sensor_params_b,
     )
+    comp_timing = stage2a_telemetry["component_timing"]
+    mean_sensor_wall_seconds = float(comp_timing["mean_sensor_wall_seconds"])
+    mean_policy_wall_seconds = float(comp_timing["mean_policy_wall_seconds"])
+    total_sensor_wall_seconds = float(comp_timing["total_sensor_wall_seconds"])
+    total_policy_wall_seconds = float(comp_timing["total_policy_wall_seconds"])
+    four_b_equiv_tokens = float(stage2a_telemetry["token_accounting"]["four_b_equiv_tokens"])
+
     sft_gate = compute_sft_decision_gate(
         aggregated["per_archetype_pass_rates"],
         min_arch_pass_rate=sft_min_arch_pass_rate,
@@ -912,6 +1024,10 @@ def run_stage2a_benchmark(
         "median_episode_wall_seconds": median_episode_wall_seconds,
         "min_episode_wall_seconds": min_episode_wall_seconds,
         "max_episode_wall_seconds": max_episode_wall_seconds,
+        "total_sensor_wall_seconds": total_sensor_wall_seconds,
+        "total_policy_wall_seconds": total_policy_wall_seconds,
+        "mean_sensor_wall_seconds": mean_sensor_wall_seconds,
+        "mean_policy_wall_seconds": mean_policy_wall_seconds,
         "episodes_per_second": episodes_per_second,
         "peak_cuda_memory_mb": peak_cuda_memory_mb,
         "peak_cuda_reserved_mb": peak_cuda_reserved_mb,
@@ -926,10 +1042,15 @@ def run_stage2a_benchmark(
         "a4_mode": a4_mode,
         "policy_backend": policy_backend,
         "model": resolved_model,
+        "sensor_model_id": resolved_sensor_model_id,
+        "sensor_params_b": float(sensor_params_b),
+        "four_b_equiv_tokens": four_b_equiv_tokens,
         "adapter_path": str(adapter_path) if adapter_path is not None else None,
         "elapsed_seconds": elapsed_seconds,
         "total_eval_wall_seconds": total_eval_wall_seconds,
         "mean_episode_wall_seconds": mean_episode_wall_seconds,
+        "mean_sensor_wall_seconds": mean_sensor_wall_seconds,
+        "mean_policy_wall_seconds": mean_policy_wall_seconds,
         "episodes_per_second": episodes_per_second,
         "peak_cuda_memory_mb": peak_cuda_memory_mb,
         "runtime": runtime_stats,
@@ -989,6 +1110,9 @@ def run_stage2a_benchmark(
             "a4_mode": a4_mode,
             "policy_backend": policy_backend,
             "model": resolved_model,
+            "sensor_model_id": resolved_sensor_model_id,
+            "sensor_params_b": float(sensor_params_b),
+            "four_b_equiv_tokens": four_b_equiv_tokens,
             "adapter_path": str(adapter_path) if adapter_path is not None else None,
             "num_episodes": len(configs),
             "seed_start": int(seed_start),
@@ -1001,6 +1125,8 @@ def run_stage2a_benchmark(
             "elapsed_seconds": elapsed_seconds,
             "total_eval_wall_seconds": total_eval_wall_seconds,
             "mean_episode_wall_seconds": mean_episode_wall_seconds,
+            "mean_sensor_wall_seconds": mean_sensor_wall_seconds,
+            "mean_policy_wall_seconds": mean_policy_wall_seconds,
             "episodes_per_second": episodes_per_second,
             "peak_cuda_memory_mb": peak_cuda_memory_mb,
             "runtime": runtime_stats,
@@ -1055,13 +1181,21 @@ def format_stage2a_summary(report: dict[str, Any]) -> str:
         else "N/A (sensor disabled)"
     )
     mean_wall = float(report.get("mean_episode_wall_seconds", 0.0) or 0.0)
+    mean_sens_wall = float(report.get("mean_sensor_wall_seconds", 0.0) or 0.0)
+    mean_pol_wall = float(report.get("mean_policy_wall_seconds", 0.0) or 0.0)
     tot_wall = float(report.get("total_eval_wall_seconds", report.get("elapsed_seconds", 0.0)) or 0.0)
     peak_vram = float(report.get("peak_cuda_memory_mb", 0.0) or 0.0)
+    four_b_eq = float(report.get("four_b_equiv_tokens", ta.get("four_b_equiv_tokens", ta["combined_forward_tokens"])))
+    sensor_tag = (
+        f", `sensor={report['sensor_model_id']}`"
+        if report.get("sensor_model_id") and report.get("sensor_model_id") != report.get("model")
+        else ""
+    )
     adapter_tag = f", `adapter={report['adapter_path']}`" if report.get("adapter_path") else ""
 
     lines: list[str] = [
         f"### Stage 2A Benchmark Report (`mode={report['a4_mode']}`, `env_arm={report['env_arm']}`, "
-        f"`backend={report['policy_backend']}`, `model={report['model']}`{adapter_tag}, `n={report['num_episodes']}`)",
+        f"`backend={report['policy_backend']}`, `model={report['model']}`{sensor_tag}{adapter_tag}, `n={report['num_episodes']}`)",
         "",
         "| Metric | Value |",
         "| :--- | :--- |",
@@ -1070,13 +1204,13 @@ def format_stage2a_summary(report: dict[str, Any]) -> str:
         f"| Episode Confusion Matrix | `{cm_str}` (Clear FPR={ep_cm['fpr'] * 100:.1f}%, Fog Recall={ep_cm['recall'] * 100:.1f}%) |",
         f"| Fog Pass by Archetype (`cfg/lock/wrk/diag`) | `{arch_str}` (min={gate['observed_min_archetype_pass_rate'] * 100:.1f}%) |",
         f"| Policy Tokens vs. Sensor Prefill Tokens | Policy: **{ta['policy_total_tokens']:,}** (`prompt={ta['policy_prompt_tokens']:,}` + `comp={ta['policy_completion_tokens']:,}`, {ta['mean_policy_total_tokens']:,.1f}/ep) \\| Sensor Prefill (0 decode): **{ta['sensor_prefill_tokens']:,}** ({ta['mean_sensor_prefill_tokens']:,.1f}/ep) |",
-        f"| Combined Forward Tokens (`policy + sensor`) | **{ta['combined_forward_tokens']:,}** ({ta['mean_combined_forward_tokens']:,.1f}/ep) |",
+        f"| Combined Forward Tokens (4B-Equiv) | Combined: **{ta['combined_forward_tokens']:,}** \\| **4B-Equiv: {four_b_eq:,.1f}** |",
         f"| Policy Compression vs. Phase 1 A2 (`644,672–994,635`) | `{tc['vs_a2_low_ratio']:.2f}x` to `{tc['vs_a2_high_ratio']:.2f}x` (`-{tc['vs_a2_low_reduction_pct']:.1f}%` to `-{tc['vs_a2_high_reduction_pct']:.1f}%`) |",
         f"| Combined Ratio vs. Phase 1 A2 (`644,672–994,635`) | `{tc['combined_vs_a2_low_ratio']:.2f}x` to `{tc['combined_vs_a2_high_ratio']:.2f}x` (`-{tc['combined_vs_a2_low_reduction_pct']:.1f}%` to `-{tc['combined_vs_a2_high_reduction_pct']:.1f}%`) |",
         f"| Policy Ratio vs. Phase 1 A0 (`135,381–193,901`) | `{tc['vs_a0_low_ratio']:.2f}x` to `{tc['vs_a0_high_ratio']:.2f}x` |",
         f"| Trace Line Retention Rate | {retention_line} |",
         f"| Sensor Status & Truncation | {trunc_line} |",
-        f"| Wall-Clock & Peak CUDA VRAM | **{mean_wall:.2f} s/ep** (`total={tot_wall:.1f}s`) \\| Peak CUDA VRAM: **{peak_vram:,.1f} MB** |",
+        f"| Wall-Clock & Peak CUDA VRAM | **{mean_wall:.2f} s/ep** (`sensor={mean_sens_wall:.2f}s`, `policy={mean_pol_wall:.2f}s`, `total={tot_wall:.1f}s`) \\| Peak CUDA VRAM: **{peak_vram:,.1f} MB** |",
         f"| **SFT-vs-Pure-RL Decision Gate** (`min >= {gate['min_archetype_pass_rate_threshold'] * 100:.0f}%`) | **`{gate['decision']}`** |",
     ]
     if gate["failing_archetypes"]:
@@ -1106,7 +1240,15 @@ def build_arg_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--model",
         default="Qwen/Qwen3-4B",
-        help="HuggingFace model ID when --policy-backend hf.",
+        help="HuggingFace policy cortex model ID when --policy-backend hf.",
+    )
+    parser.add_argument(
+        "--sensor-model-id",
+        default=None,
+        help=(
+            "Optional decoupled frozen sensory ear model ID (e.g., 'Qwen/Qwen3-0.6B' or "
+            "'Qwen/Qwen3-1.7B'). When omitted, shares --model with disable_adapter()."
+        ),
     )
     parser.add_argument(
         "--adapter-path",
@@ -1207,6 +1349,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         a4_mode=args.a4_mode,
         policy_backend=args.policy_backend,
         model_id=args.model,
+        sensor_model_id=args.sensor_model_id,
         adapter_path=args.adapter_path,
         gate_type=args.gate_type,
         spectral_gate_json=args.spectral_gate_json,
