@@ -23,7 +23,7 @@ Implements Greenfield Experiment 2.2 (`eval_adapters/rcaeval_bridge.py`) under s
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 import hashlib
 import json
@@ -36,9 +36,12 @@ from typing import Any, Protocol
 
 from a4_memory.neural_gate import (
     CachedEarCase,
+    CachedPerServiceEarCase,
+    CachedServiceEar,
     DEFAULT_KEEP_FRACTION,
     compute_hidden_cosine_drift_scores,
     compute_keep_budget,
+    compute_mrr5_reward,
     render_selected_blocks,
     select_top_k_deterministic,
 )
@@ -1518,6 +1521,7 @@ def _aggregate_rcaeval_subset(
             "AC@3": 0.0,
             "AC@5": 0.0,
             "Avg@5": 0.0,
+            "MRR@5": 0.0,
             "Chance@5": 0.0,
             "Lift@5": 0.0,
             "Inspected@root": 0.0,
@@ -1528,6 +1532,15 @@ def _aggregate_rcaeval_subset(
         for k in range(1, 6)
     }
     avg5 = sum(ac_k[k] for k in range(1, 6)) / 5.0
+    mrr5 = (
+        sum(
+            (1.0 / float(r["service_rank"]))
+            if (r["service_rank"] is not None and 1 <= int(r["service_rank"]) <= 5)
+            else 0.0
+            for r in rows
+        )
+        / float(n)
+    )
     chance_k = {
         k: sum(
             (min(k, int(r["n_candidates"])) / float(r["n_candidates"]))
@@ -1546,6 +1559,7 @@ def _aggregate_rcaeval_subset(
         "AC@3": round(ac_k[3], 4),
         "AC@5": round(ac_k[5], 4),
         "Avg@5": round(avg5, 4),
+        "MRR@5": round(mrr5, 4),
         "Chance@5": round(chance5, 4),
         "Lift@5": round(avg5 - chance5, 4),
         "Inspected@root": round(insp, 4),
@@ -1561,6 +1575,7 @@ def score_blind_predictions(
     ear_params_b: float = 0.0,
     peak_cuda_memory_mb: float = 0.0,
     peak_cuda_reserved_mb: float = 0.0,
+    lazy_services_scanned_by_case: Mapping[str, int] | None = None,
 ) -> dict[str, Any]:
     """Compute full official `RCAEval` scoreboard + token/wall/VRAM telemetry for one arm."""
     per_case_rows: list[dict[str, Any]] = []
@@ -1568,6 +1583,7 @@ def score_blind_predictions(
     tot_ear_tok = 0
     tot_cortex_wall = 0.0
     tot_ear_wall = 0.0
+    tot_lazy_svcs = 0
 
     for gt in answers:
         pred = predictions_by_case.get(gt.case_id)
@@ -1580,13 +1596,24 @@ def score_blind_predictions(
 
         c_tok = int(pred.get("cortex_total_tokens", 0)) if pred else 0
         c_wall = float(pred.get("cortex_wall_seconds", 0.0)) if pred else 0.0
-        e_tok = int((ear_prefill_tokens_by_case or {}).get(gt.case_id, 0))
-        e_wall = float((ear_wall_seconds_by_case or {}).get(gt.case_id, 0.0))
+        if ear_prefill_tokens_by_case is not None:
+            e_tok = int(ear_prefill_tokens_by_case.get(gt.case_id, 0))
+        else:
+            e_tok = int(pred.get("lazy_ear_prefill_tokens", 0)) if pred else 0
+        if ear_wall_seconds_by_case is not None:
+            e_wall = float(ear_wall_seconds_by_case.get(gt.case_id, 0.0))
+        else:
+            e_wall = float(pred.get("lazy_ear_wall_seconds", 0.0)) if pred else 0.0
+        if lazy_services_scanned_by_case is not None:
+            n_lazy_s = int(lazy_services_scanned_by_case.get(gt.case_id, 0))
+        else:
+            n_lazy_s = int(pred.get("num_lazy_services_scanned", 0)) if pred else 0
 
         tot_cortex_tok += c_tok
         tot_ear_tok += e_tok
         tot_cortex_wall += c_wall
         tot_ear_wall += e_wall
+        tot_lazy_svcs += n_lazy_s
 
         per_case_rows.append(
             {
@@ -1601,6 +1628,7 @@ def score_blind_predictions(
                 "ac1": bool(rank == 1),
                 "ac3": bool(rank is not None and rank <= 3),
                 "ac5": bool(rank is not None and rank <= 5),
+                "mrr5": round((1.0 / float(rank)) if (rank is not None and 1 <= rank <= 5) else 0.0, 4),
                 "inspected_root": bool(insp),
                 "n_candidates": int(gt.n_candidate_services),
                 "answer_in_candidates": bool(gt.answer_in_candidates),
@@ -1608,6 +1636,7 @@ def score_blind_predictions(
                 "ear_prefill_tokens": e_tok,
                 "cortex_wall_seconds": round(c_wall, 4),
                 "ear_wall_seconds": round(e_wall, 4),
+                "num_lazy_services_scanned": n_lazy_s,
             }
         )
 
@@ -1639,6 +1668,7 @@ def score_blind_predictions(
             "mean_ear_wall_s_per_case": round(tot_ear_wall / float(n), 4),
             "mean_cortex_wall_s_per_case": round(tot_cortex_wall / float(n), 4),
             "mean_total_wall_s_per_case": round((tot_ear_wall + tot_cortex_wall) / float(n), 4),
+            "mean_lazy_services_scanned_per_case": round(tot_lazy_svcs / float(n), 2),
             "peak_cuda_memory_mb": round(float(peak_cuda_memory_mb), 2),
             "peak_cuda_reserved_mb": round(float(peak_cuda_reserved_mb), 2),
         },
@@ -1888,6 +1918,1308 @@ def run_posthoc_forensics(
     }
 
 
+# ---------------------------------------------------------------------------
+# Exp 2.2b: Per-Service Partitioning, Blind Trace Callgraph, Logs+Traces-Only
+# Toolkit & Per-Service Anti-UUID Post-Hoc Forensics
+# ---------------------------------------------------------------------------
+
+
+class ToolError(RuntimeError):
+    """Raised when an agent attempts to call a disabled tool (e.g. OS metrics in Logs+Traces-Only mode)."""
+
+
+_STREAM_LINE_RE = re.compile(r"^\[T\+([0-9.]+)s\] \[(LOG|TRACE)\] svc=(\S+)\s*(.*)$")
+_TRACE_BODY_RE = re.compile(
+    r"op=(.*?)\s+dur_ms=([0-9.eE+-]+)\s+status=(\S*)\s+span=(\S*)\s+parent=(\S*)"
+)
+_OK_TRACE_STATUSES: frozenset[str] = frozenset({"", "0", "200", "201", "204", "ok", "true"})
+
+DEFAULT_LAZY_TRIAGE_M: int = 4
+
+
+def parse_blind_stream_events(stream_text: str) -> list[dict[str, Any]]:
+    """Parse blind serialized `[T+...] [LOG|TRACE] svc=...` lines (zero ground-truth access)."""
+    events: list[dict[str, Any]] = []
+    for ln in str(stream_text or "").splitlines():
+        if not ln:
+            continue
+        m = _STREAM_LINE_RE.match(ln)
+        if not m:
+            continue
+        t_rel = float(m.group(1))
+        kind = m.group(2).lower()
+        svc = to_service(m.group(3))
+        rest = m.group(4)
+        ev: dict[str, Any] = {
+            "t_rel": t_rel,
+            "kind": kind,
+            "service": svc,
+            "raw_service": m.group(3),
+            "line": ln,
+            "rest": rest,
+        }
+        if kind == "trace":
+            mt = _TRACE_BODY_RE.search(rest)
+            if mt:
+                try:
+                    dur_ms = float(mt.group(2))
+                except ValueError:
+                    dur_ms = 0.0
+                ev["op"] = mt.group(1).strip()
+                ev["dur_ms"] = dur_ms
+                ev["status"] = mt.group(3).strip()
+                ev["span_id"] = mt.group(4).strip()
+                ev["parent_id"] = mt.group(5).strip()
+        events.append(ev)
+    return events
+
+
+def partition_blind_stream_by_service(stream_text: str) -> dict[str, str]:
+    """Partition blind telemetry strictly by `service_name` preserving chronological order.
+
+    Guarantees two different services NEVER share a `0.6B` context window or running baseline.
+    """
+    grouped: dict[str, list[str]] = {}
+    for ln in str(stream_text or "").splitlines():
+        if not ln:
+            continue
+        m = _STREAM_LINE_RE.match(ln)
+        if not m:
+            continue
+        svc = to_service(m.group(3))
+        grouped.setdefault(svc, []).append(ln)
+    return {svc: "\n".join(lines) for svc, lines in sorted(grouped.items())}
+
+
+def partition_spans_by_service(
+    stream_text: str,
+    span_metas: Sequence[StreamSpanMeta],
+) -> dict[str, list[StreamSpanMeta]]:
+    """Map out-of-band forensic `StreamSpanMeta` entries to per-service local char offsets (post-hoc ONLY)."""
+    out: dict[str, list[StreamSpanMeta]] = {}
+    cursors: dict[str, int] = {}
+    for sp in sorted(span_metas, key=lambda m: (m.char_start, m.char_end)):
+        line = stream_text[sp.char_start : sp.char_end]
+        if not line:
+            continue
+        svc = to_service(sp.service_norm)
+        prev_c = cursors.get(svc, 0)
+        if prev_c > 0:
+            prev_c += 1  # account for '\n' separator in per-service stream
+        c_end = prev_c + len(line)
+        out.setdefault(svc, []).append(
+            StreamSpanMeta(
+                char_start=prev_c,
+                char_end=c_end,
+                t_unix=float(sp.t_unix),
+                service_norm=svc,
+                event_kind=sp.event_kind,
+                high_entropy_alnum=bool(sp.high_entropy_alnum),
+            )
+        )
+        cursors[svc] = c_end
+    return out
+
+
+def _percentile(vals: Sequence[float], q: float) -> float:
+    if not vals:
+        return 0.0
+    s = sorted(float(v) for v in vals)
+    pos = max(0, min(len(s) - 1, int(math.ceil(q * len(s))) - 1))
+    return float(s[pos])
+
+
+def compute_blind_trace_callgraph_overview(
+    blind_view: BlindCaseView,
+    *,
+    top_k: int = 10,
+) -> dict[str, Any]:
+    """Observable Jaeger RPC call-graph latency & status summary (strictly blind, ZERO OS metrics!)."""
+    events = parse_blind_stream_events(blind_view.stream_text)
+    trace_events = [e for e in events if e["kind"] == "trace" and "dur_ms" in e]
+    if not trace_events:
+        return {
+            "has_traces": False,
+            "num_trace_spans": 0,
+            "services": [],
+            "callgraph_edges": [],
+            "note": (
+                "No distributed traces recorded for this case (logs-only system). "
+                "Use `triage_service_logs` and `inspect_logs_and_traces`."
+            ),
+        }
+
+    t_max = max((float(e["t_rel"]) for e in trace_events), default=0.0)
+    t_mid = 0.5 * t_max
+    by_svc: dict[str, list[dict[str, Any]]] = {}
+    span_to_svc: dict[str, str] = {}
+    for ev in trace_events:
+        svc = ev["service"]
+        by_svc.setdefault(svc, []).append(ev)
+        sid = str(ev.get("span_id", ""))
+        if sid:
+            span_to_svc[sid] = svc
+
+    # Build caller -> callee RPC edges from observed parent->child span links
+    edge_stats: dict[tuple[str, str], list[tuple[float, bool]]] = {}
+    for ev in trace_events:
+        pid = str(ev.get("parent_id", ""))
+        caller = span_to_svc.get(pid)
+        callee = ev["service"]
+        if caller and caller != callee:
+            st = str(ev.get("status", "")).strip().lower()
+            is_err = st not in _OK_TRACE_STATUSES
+            edge_stats.setdefault((caller, callee), []).append((float(ev["dur_ms"]), is_err))
+
+    edges: list[dict[str, Any]] = []
+    for (caller, callee), rows in edge_stats.items():
+        durs = [r[0] for r in rows]
+        errs = sum(1 for r in rows if r[1])
+        edges.append(
+            {
+                "caller": caller,
+                "callee": callee,
+                "span_count": len(rows),
+                "error_count": errs,
+                "p95_dur_ms": round(_percentile(durs, 0.95), 2),
+                "max_dur_ms": round(max(durs), 2),
+            }
+        )
+    edges.sort(key=lambda r: (-r["error_count"], -r["p95_dur_ms"], -r["span_count"], r["caller"], r["callee"]))
+
+    svc_rows: list[dict[str, Any]] = []
+    for svc, evs in by_svc.items():
+        durs = [float(e["dur_ms"]) for e in evs]
+        errs = [
+            e
+            for e in evs
+            if str(e.get("status", "")).strip().lower() not in _OK_TRACE_STATUSES
+        ]
+        err_cnt = len(errs)
+        err_rate = err_cnt / float(max(1, len(evs)))
+        med = float(statistics.median(durs))
+        p95 = _percentile(durs, 0.95)
+        max_d = max(durs)
+
+        early_d = [float(e["dur_ms"]) for e in evs if float(e["t_rel"]) < t_mid]
+        late_d = [float(e["dur_ms"]) for e in evs if float(e["t_rel"]) >= t_mid]
+        if not early_d or not late_d:
+            mid_i = max(1, len(durs) // 2)
+            early_d = durs[:mid_i]
+            late_d = durs[mid_i:] or durs[:mid_i]
+        early_p95 = _percentile(early_d, 0.95)
+        late_p95 = _percentile(late_d, 0.95)
+        surge_ratio = (late_p95 + 1.0) / (early_p95 + 1.0)
+
+        abs_dev = [abs(v - med) for v in durs]
+        mad = float(statistics.median(abs_dev))
+        std = float(statistics.pstdev(durs)) if len(durs) > 1 else 0.0
+        scale = 1.4826 * mad if mad > 1e-6 else max(std, 1.0)
+        lat_z = min(100.0, abs(max_d - med) / max(scale, 1.0))
+
+        rpc_score = (
+            err_rate * 25.0
+            + (4.0 if err_cnt > 0 else 0.0)
+            + max(0.0, surge_ratio - 1.0) * 5.0
+            + min(lat_z, 50.0) * 0.4
+        )
+
+        # Top slow/errored operations for this service
+        op_map: dict[str, list[tuple[float, bool]]] = {}
+        for e in evs:
+            op_name = str(e.get("op", "unknown"))[:60]
+            is_e = str(e.get("status", "")).strip().lower() not in _OK_TRACE_STATUSES
+            op_map.setdefault(op_name, []).append((float(e["dur_ms"]), is_e))
+        top_ops = sorted(
+            (
+                {
+                    "op": op_n,
+                    "count": len(vals),
+                    "error_count": sum(1 for v in vals if v[1]),
+                    "max_dur_ms": round(max(v[0] for v in vals), 2),
+                }
+                for op_n, vals in op_map.items()
+            ),
+            key=lambda r: (-r["error_count"], -r["max_dur_ms"], r["op"]),
+        )[:2]
+
+        svc_rows.append(
+            {
+                "service": svc,
+                "span_count": len(evs),
+                "error_count": err_cnt,
+                "error_rate": round(err_rate, 4),
+                "median_dur_ms": round(med, 2),
+                "p95_dur_ms": round(p95, 2),
+                "max_dur_ms": round(max_d, 2),
+                "early_p95_ms": round(early_p95, 2),
+                "late_p95_ms": round(late_p95, 2),
+                "latency_surge_ratio": round(surge_ratio, 3),
+                "latency_robust_z": round(lat_z, 2),
+                "rpc_anomaly_score": round(rpc_score, 3),
+                "top_slow_ops": top_ops,
+            }
+        )
+
+    svc_rows.sort(key=lambda r: (-float(r["rpc_anomaly_score"]), -r["error_count"], r["service"]))
+    return {
+        "has_traces": True,
+        "num_trace_spans": len(trace_events),
+        "services": svc_rows[: max(1, int(top_k))],
+        "all_traced_services_count": len(svc_rows),
+        "callgraph_edges": edges[:12],
+        "note": "Computed strictly from blind Jaeger trace spans (durations/status codes; zero OS metrics).",
+    }
+
+
+def compute_blind_log_burstiness(blind_view: BlindCaseView) -> dict[str, dict[str, Any]]:
+    """Compute strictly blind per-service log-volume burstiness from timestamps ONLY (zero regex, zero metrics)."""
+    events = parse_blind_stream_events(blind_view.stream_text)
+    log_events = [e for e in events if e["kind"] == "log"]
+    if not log_events:
+        return {}
+    t_max = max((float(e["t_rel"]) for e in log_events), default=1.0)
+    t_span = max(1.0, t_max)
+    n_bins = 10
+
+    by_svc: dict[str, list[float]] = {}
+    for ev in log_events:
+        by_svc.setdefault(ev["service"], []).append(float(ev["t_rel"]))
+
+    out: dict[str, dict[str, Any]] = {}
+    for svc, ts in by_svc.items():
+        bins = [0] * n_bins
+        for t in ts:
+            b = min(n_bins - 1, max(0, int((t / t_span) * n_bins)))
+            bins[b] += 1
+        early = sum(bins[: n_bins // 2])
+        late = sum(bins[n_bins // 2 :])
+        late_early_ratio = (float(late) + 1.0) / (float(early) + 1.0)
+        shift_mag = abs(math.log(late_early_ratio))
+        med = float(statistics.median(bins))
+        mad = float(statistics.median([abs(v - med) for v in bins]))
+        peak_z = (float(max(bins)) - med) / (1.4826 * mad + 1.0)
+        mean_b = sum(bins) / float(n_bins)
+        cv = (float(statistics.pstdev(bins)) / (mean_b + 1.0)) if n_bins > 1 else 0.0
+        raw_score = 0.5 * peak_z + 1.5 * shift_mag + 1.0 * cv
+        # Damp tiny 1-2 line services so isolated heartbeats do not outrank real bursts
+        damp = min(1.0, len(ts) / 3.0)
+        out[svc] = {
+            "service": svc,
+            "total_log_lines": len(ts),
+            "early_logs": int(early),
+            "late_logs": int(late),
+            "late_to_early_ratio": round(late_early_ratio, 3),
+            "peak_bin_z": round(peak_z, 3),
+            "log_burst_score": round(raw_score * damp, 4),
+        }
+    return out
+
+
+def select_lazy_triage_candidates(
+    blind_view: BlindCaseView,
+    per_service_streams: Mapping[str, str],
+    *,
+    max_candidates: int = DEFAULT_LAZY_TRIAGE_M,
+) -> list[str]:
+    """Select top `M = 4` candidate services strictly blindly from trace callgraph + log burstiness.
+
+    Zero OS metrics, zero regex/keywords, zero ground truth (`R2`/`R3`).
+    Never runs `0.6B` on the remaining `10–50+` quiet background services.
+    """
+    m_cap = max(1, int(max_candidates))
+    active = sorted(s for s, txt in per_service_streams.items() if txt.strip())
+    if not active:
+        return []
+    cand_set = set(blind_view.candidate_services)
+    preferred = [s for s in active if s in cand_set]
+    pool = preferred if len(preferred) >= min(m_cap, len(active)) else active
+    pool_set = set(pool)
+
+    trace_ov = compute_blind_trace_callgraph_overview(blind_view, top_k=len(active) + 5)
+    burst_map = compute_blind_log_burstiness(blind_view)
+
+    trace_ranked = [
+        str(r["service"])
+        for r in trace_ov.get("services", [])
+        if str(r["service"]) in pool_set
+    ]
+    trace_score_map = {
+        str(r["service"]): float(r["rpc_anomaly_score"])
+        for r in trace_ov.get("services", [])
+        if str(r["service"]) in pool_set
+    }
+    burst_ranked = sorted(
+        pool,
+        key=lambda s: (
+            -float((burst_map.get(s) or {}).get("log_burst_score", 0.0)),
+            -int((burst_map.get(s) or {}).get("total_log_lines", 0)),
+            s,
+        ),
+    )
+
+    chosen: list[str] = []
+    if trace_ranked:
+        # Interleave top 2 trace-anomalous + top 2 log-bursty services so both RE2 infra & RE3 code faults surface
+        n_trace_slots = min(max(1, m_cap // 2), len(trace_ranked))
+        for svc in trace_ranked[:n_trace_slots]:
+            if svc not in chosen:
+                chosen.append(svc)
+        for svc in burst_ranked:
+            if len(chosen) >= m_cap:
+                break
+            if svc not in chosen:
+                chosen.append(svc)
+        # Backfill any remainder from combined rank
+        for svc in trace_ranked:
+            if len(chosen) >= m_cap:
+                break
+            if svc not in chosen:
+                chosen.append(svc)
+    else:
+        for svc in burst_ranked[:m_cap]:
+            if svc not in chosen:
+                chosen.append(svc)
+
+    # Final backfill if needed
+    for svc in sorted(pool, key=lambda s: (-trace_score_map.get(s, 0.0), -len(per_service_streams[s]), s)):
+        if len(chosen) >= m_cap:
+            break
+        if svc not in chosen:
+            chosen.append(svc)
+
+    return chosen[:m_cap]
+
+
+DIAGNOSIS_SYSTEM_PROMPT_LOGS_TRACES_ONLY: str = """You are an SRE root-cause localization agent diagnosing a live microservice incident from blind logs and distributed traces ONLY.
+OS/container metrics are NOT available for this incident, and you have NO access to fault injection timestamps or ground-truth labels.
+Use the available tools to identify the single root-cause microservice and rank the top 5 most likely root-cause services from `candidate_services` (most likely first).
+
+Available tools (reply with ONLY ONE valid JSON object per turn, no extra text):
+1. {"tool": "list_services", "args": {}}
+   Returns system name, candidate_services, available modalities (logs/traces only), and active service counts.
+2. {"tool": "get_trace_callgraph_overview", "args": {"top_k": 10}}
+   Returns Jaeger RPC call-graph latency/status summaries and caller->callee edges computed strictly from distributed traces.
+3. {"tool": "triage_service_logs", "args": {}}
+   Returns a log-triage overview highlighting anomalous services and short previews.
+4. {"tool": "inspect_logs_and_traces", "args": {"service": "<service_name>", "page": 1}}
+   Returns log/trace telemetry for one specific `service` (optionally `page` >= 1).
+5. {"tool": "submit", "args": {"ranks": ["service_1", "service_2", "service_3", "service_4", "service_5"], "reasoning": "brief evidence"}}
+   Submits your final ranked candidate services and ends the diagnosis.
+
+Protocol:
+- Start by calling `triage_service_logs` and (if `traces=True`) `get_trace_callgraph_overview`.
+- Inspect your top 1-2 suspected services directly via `inspect_logs_and_traces(service="<name>")` before calling `submit`.
+- Every service in `ranks` MUST come from `candidate_services`.
+- You have at most 5 tool calls total; call `submit` on or before step 5."""
+
+
+LazyServiceScorerFn = Callable[
+    [str],
+    tuple[CachedServiceEar, list[float], list[int], list[float]],
+]
+
+
+class SurgicalBlindCaseToolkit:
+    """Per-service lazy toolkit supporting Mode 1 (`logs_traces_only`) & Mode 2 (`full_toolkit`).
+
+    - In `logs_traces_only` mode: OS/container metrics are 100% stripped (never stored on `self`)
+      and calling `get_metric_anomalies` raises `ToolError`.
+    - For `arm_kind == "lazy_0p6b"`, `score_service_fn(svc)` is invoked LAZILY and cached per
+      service within the episode so each touched service is charged to `lazy_ear_prefill_tokens`
+      and `lazy_ear_wall_seconds` at most once (zero upfront cluster scan!).
+    """
+
+    def __init__(
+        self,
+        *,
+        blind_view: BlindCaseView,
+        arm_name: str,
+        arm_kind: str,  # "raw" | "regex" | "lazy_0p6b"
+        mode: str,  # "logs_traces_only" | "full_toolkit"
+        per_service_streams: Mapping[str, str],
+        per_service_block_spans: Mapping[str, Sequence[tuple[int, int]]] | None = None,
+        score_service_fn: LazyServiceScorerFn | None = None,
+        lazy_triage_candidates: Sequence[str] | None = None,
+        keep_fraction: float = DEFAULT_KEEP_FRACTION,
+        max_tool_chars: int = DEFAULT_MAX_TOOL_CHARS,
+    ) -> None:
+        if mode not in ("logs_traces_only", "full_toolkit"):
+            raise ValueError(f"Unsupported mode: {mode!r}")
+        if arm_kind not in ("raw", "regex", "lazy_0p6b"):
+            raise ValueError(f"Unsupported arm_kind: {arm_kind!r}")
+        if arm_kind == "lazy_0p6b" and score_service_fn is None:
+            raise ValueError("score_service_fn is required when arm_kind == 'lazy_0p6b'")
+
+        self._case_id = blind_view.case_id
+        self._dataset = blind_view.dataset
+        self._system_name = blind_view.system_name
+        self._candidate_services = list(blind_view.candidate_services)
+        self._has_logs = bool(blind_view.has_logs)
+        self._has_traces = bool(blind_view.has_traces)
+        self._stream_duration_seconds = float(blind_view.stream_duration_seconds)
+        self._arm_name = str(arm_name)
+        self._arm_kind = str(arm_kind)
+        self._mode = str(mode)
+        self._metrics_enabled = mode == "full_toolkit"
+        self._keep_fraction = float(keep_fraction)
+        self._max_tool_chars = max(1000, int(max_tool_chars))
+
+        # Strictly strip OS metrics in Logs+Traces-Only mode (R2/Mode-1 structural guarantee!)
+        self._blind_metric_anomalies: list[dict[str, Any]] | None = (
+            list(blind_view.blind_metric_anomalies) if self._metrics_enabled else None
+        )
+        self._per_service_metrics: dict[str, list[dict[str, Any]]] | None = (
+            {k: list(v) for k, v in blind_view.per_service_metrics.items()}
+            if self._metrics_enabled
+            else None
+        )
+
+        self._per_service_streams = {str(k): str(v) for k, v in per_service_streams.items()}
+        self._per_service_block_spans = (
+            {str(k): list(v) for k, v in per_service_block_spans.items()}
+            if per_service_block_spans is not None
+            else {}
+        )
+        self._score_service_fn = score_service_fn
+        self._trace_overview_cache: dict[str, Any] = compute_blind_trace_callgraph_overview(
+            blind_view, top_k=max(12, len(self._per_service_streams))
+        )
+        self._lazy_candidates: list[str] = (
+            list(lazy_triage_candidates)
+            if lazy_triage_candidates is not None
+            else select_lazy_triage_candidates(
+                blind_view, self._per_service_streams, max_candidates=DEFAULT_LAZY_TRIAGE_M
+            )
+        )
+        self._raw_stream_text = blind_view.stream_text
+
+        # Episode lazy accounting & Plackett-Luce rollout state
+        self._lazy_scored_cache: dict[str, tuple[CachedServiceEar, list[float], list[int], list[float]]] = {}
+        self.touched_services: list[str] = []
+        self.lazy_ear_prefill_tokens: int = 0
+        self.lazy_ear_wall_seconds: float = 0.0
+        self.plackett_luce_trajectories: dict[str, tuple[tuple[int, ...], tuple[float, ...]]] = {}
+        self.calls: list[dict[str, Any]] = []
+        self.submission: dict[str, Any] | None = None
+
+    def _cap(self, text: str) -> str:
+        if len(text) <= self._max_tool_chars:
+            return text
+        return text[-self._max_tool_chars :]
+
+    def _ensure_lazy_scored(
+        self,
+        svc: str,
+    ) -> tuple[CachedServiceEar, list[float], list[int], list[float]] | None:
+        svc_norm = to_service(svc)
+        if svc_norm not in self._per_service_streams or not self._per_service_streams[svc_norm].strip():
+            return None
+        cached = self._lazy_scored_cache.get(svc_norm)
+        if cached is not None:
+            return cached
+        assert self._score_service_fn is not None
+        se, scores, sel_blocks, step_lps = self._score_service_fn(svc_norm)
+        self._lazy_scored_cache[svc_norm] = (se, scores, sel_blocks, step_lps)
+        self.touched_services.append(svc_norm)
+        self.lazy_ear_prefill_tokens += int(se.prefill_tokens)
+        self.lazy_ear_wall_seconds += float(se.ear_wall_seconds)
+        if sel_blocks:
+            self.plackett_luce_trajectories[svc_norm] = (
+                tuple(int(b) for b in sel_blocks),
+                tuple(float(lp) for lp in step_lps),
+            )
+        return se, scores, sel_blocks, step_lps
+
+    def _fallback_char_spans(self, text: str, chunk_chars: int = 256) -> list[tuple[int, int]]:
+        n = len(text)
+        return [(s, min(n, s + chunk_chars)) for s in range(0, n, chunk_chars)]
+
+    def _render_service_telemetry(self, svc_norm: str) -> str:
+        svc_txt = self._per_service_streams.get(svc_norm, "")
+        if not svc_txt.strip():
+            return ""
+        if self._arm_kind == "raw":
+            return svc_txt
+        if self._arm_kind == "regex":
+            spans = self._per_service_block_spans.get(svc_norm) or self._fallback_char_spans(svc_txt)
+            sel, _cnts = select_sre_regex_blocks(svc_txt, spans, keep_fraction=self._keep_fraction)
+            if not sel:
+                return ""
+            return render_selected_blocks(svc_txt, spans, sel, max_chars=self._max_tool_chars)
+        # lazy_0p6b
+        scored = self._ensure_lazy_scored(svc_norm)
+        if scored is None:
+            return ""
+        se, _scores, sel_blocks, _lps = scored
+        return render_selected_blocks(
+            svc_txt, se.block_char_spans, sel_blocks, max_chars=self._max_tool_chars
+        )
+
+    def _triage_service_logs(self) -> dict[str, Any]:
+        active_svcs = [s for s in sorted(self._per_service_streams) if self._per_service_streams[s].strip()]
+        if self._arm_kind == "raw":
+            # Uniform chronological/tail log samples across active services (0 ear tokens)
+            cand_set = set(self._candidate_services)
+            ordered = sorted(
+                active_svcs,
+                key=lambda s: (0 if s in cand_set else 1, -len(self._per_service_streams[s].splitlines()), s),
+            )
+            summaries: list[dict[str, Any]] = []
+            for svc in ordered[:8]:
+                lines = self._per_service_streams[svc].splitlines()
+                idx = _uniform_stride_indices(len(lines), 3)
+                sample = [lines[i][:180] for i in idx]
+                summaries.append(
+                    {
+                        "service": svc,
+                        "event_count": len(lines),
+                        "uniform_samples": sample,
+                    }
+                )
+            return {
+                "triage_mode": "raw_uniform_samples",
+                "active_services_count": len(active_svcs),
+                "service_summaries": summaries,
+                "note": "Uniform chronological samples across busiest active services (raw baseline).",
+            }
+
+        if self._arm_kind == "regex":
+            # Per-service SRE grep match counts & density (0 ear tokens)
+            rows: list[dict[str, Any]] = []
+            for svc in active_svcs:
+                lines = self._per_service_streams[svc].splitlines()
+                matched_lines = [ln for ln in lines if SRE_REGEX.search(ln)]
+                n_matches = sum(len(SRE_REGEX.findall(ln)) for ln in matched_lines)
+                density = len(matched_lines) / float(max(1, len(lines)))
+                rows.append(
+                    {
+                        "service": svc,
+                        "event_count": len(lines),
+                        "regex_matched_lines": len(matched_lines),
+                        "regex_match_count": int(n_matches),
+                        "regex_line_density": round(density, 4),
+                        "sample_match": matched_lines[-1][:220] if matched_lines else "",
+                    }
+                )
+            rows.sort(
+                key=lambda r: (
+                    -int(r["regex_match_count"]),
+                    -float(r["regex_line_density"]),
+                    r["service"],
+                )
+            )
+            return {
+                "triage_mode": "sre_regex_grep",
+                "regex_pattern": SRE_REGEX_PATTERN,
+                "active_services_count": len(active_svcs),
+                "service_summaries": rows[:10],
+                "note": "Per-service SRE regex match counts and line density (0 ear tokens).",
+            }
+
+        # lazy_0p6b: Lazily score ONLY the M=4 candidate services (zero upfront cluster scan!)
+        summaries = []
+        for svc in self._lazy_candidates:
+            scored = self._ensure_lazy_scored(svc)
+            if scored is None:
+                continue
+            se, scores, sel_blocks, _lps = scored
+            if not scores or not sel_blocks:
+                continue
+            svc_txt = self._per_service_streams[svc]
+            top_b = int(sel_blocks[0])
+            c_s, c_e = se.block_char_spans[top_b]
+            preview = svc_txt[c_s:c_e].strip()[:320]
+            top3 = [float(scores[b]) for b in sel_blocks[:3]]
+            summaries.append(
+                {
+                    "service": svc,
+                    "peak_anomaly_score": round(float(scores[top_b]), 4),
+                    "top3_mean_score": round(sum(top3) / float(max(1, len(top3))), 4),
+                    "num_blocks": int(se.num_blocks),
+                    "top_block_preview": preview,
+                }
+            )
+        summaries.sort(
+            key=lambda r: (-float(r["peak_anomaly_score"]), -float(r["top3_mean_score"]), r["service"])
+        )
+        unscanned = max(0, len(active_svcs) - len(self.touched_services))
+        return {
+            "triage_mode": "lazy_per_service_0p6b",
+            "lazy_services_scanned": list(self._lazy_candidates),
+            "unscanned_background_services": int(unscanned),
+            "service_summaries": summaries,
+            "note": (
+                "Lazily scored top M=4 trace/burst candidate services with isolated per-service 0.6B "
+                "hidden+spectral gate. Call inspect_logs_and_traces(service=...) on any service for its top-10% blocks."
+            ),
+        }
+
+    def call(self, tool_name: str, args: Mapping[str, Any] | None = None) -> dict[str, Any]:
+        clean_args = dict(args or {})
+        name = str(tool_name).strip()
+
+        if name == "get_metric_anomalies":
+            if not self._metrics_enabled:
+                raise ToolError(
+                    "get_metric_anomalies is disabled in Logs+Traces-Only mode (OS metrics unavailable)."
+                )
+            assert self._blind_metric_anomalies is not None and self._per_service_metrics is not None
+            svc_arg = clean_args.get("service")
+            top_k = max(1, min(30, int(clean_args.get("top_k") or 12)))
+            if isinstance(svc_arg, str) and svc_arg.strip():
+                svc_norm = to_service(svc_arg)
+                rows = self._per_service_metrics.get(svc_norm, [])[:top_k]
+                result: dict[str, Any] = {
+                    "service": svc_norm,
+                    "metrics": rows,
+                    "note": "Blind unsupervised robust-z and late-vs-early window stats (no inject_time).",
+                }
+            else:
+                result = {
+                    "top_anomalous_metrics": self._blind_metric_anomalies[:top_k],
+                    "note": "Blind unsupervised robust-z and late-vs-early window stats (no inject_time).",
+                }
+
+        elif name == "list_services":
+            result = {
+                "case_id": self._case_id,
+                "system": self._system_name,
+                "dataset": self._dataset,
+                "candidate_services": list(self._candidate_services),
+                "services_with_telemetry": sorted(self._per_service_streams.keys()),
+                "has_metrics": self._metrics_enabled,
+                "has_logs": self._has_logs,
+                "has_traces": self._has_traces,
+                "stream_duration_seconds": self._stream_duration_seconds,
+            }
+
+        elif name == "get_trace_callgraph_overview":
+            top_k = max(1, min(25, int(clean_args.get("top_k") or 10)))
+            ov = dict(self._trace_overview_cache)
+            ov["services"] = list(ov.get("services", []))[:top_k]
+            result = ov
+
+        elif name == "triage_service_logs":
+            result = self._triage_service_logs()
+
+        elif name == "inspect_logs_and_traces":
+            svc_arg = clean_args.get("service")
+            page = max(1, int(clean_args.get("page") or 1))
+            if isinstance(svc_arg, str) and svc_arg.strip():
+                svc_norm = to_service(svc_arg)
+                src = self._render_service_telemetry(svc_norm)
+                svc_filter: str | None = svc_norm
+            else:
+                svc_filter = None
+                if self._arm_kind == "raw":
+                    src = self._raw_stream_text
+                elif self._arm_kind == "regex":
+                    parts = [
+                        f"=== service={s} ===\n{txt}"
+                        for s in sorted(self._per_service_streams)
+                        if (txt := self._render_service_telemetry(s))
+                    ]
+                    src = "\n\n".join(parts)
+                else:
+                    # Lazy cap: even if model passes service=None, never scan > M=4 candidate services!
+                    parts = [
+                        f"=== service={s} ===\n{txt}"
+                        for s in self._lazy_candidates
+                        if (txt := self._render_service_telemetry(s))
+                    ]
+                    src = "\n\n".join(parts)
+
+            if not src.strip():
+                snippet = "(No matching log/trace telemetry spans available for this service/view.)"
+                total_pages = 1
+            else:
+                chunk_chars = max(1000, self._max_tool_chars - 512)
+                total_pages = max(1, int(math.ceil(len(src) / float(chunk_chars))))
+                p_clamped = min(page, total_pages)
+                end_pos = len(src) - (p_clamped - 1) * chunk_chars
+                start_pos = max(0, end_pos - chunk_chars)
+                snippet = src[start_pos:end_pos]
+            result = {
+                "service_filter": svc_filter,
+                "page": page,
+                "total_pages": total_pages,
+                "telemetry": self._cap(snippet),
+            }
+
+        elif name == "submit":
+            raw_ranks = clean_args.get("ranks") or []
+            if isinstance(raw_ranks, str):
+                raw_ranks = [s.strip() for s in raw_ranks.split(",") if s.strip()]
+            ranks = normalize_service_ranks([str(x) for x in raw_ranks])[:5]
+            valid_set = set(self._candidate_services)
+            filtered_ranks = [r for r in ranks if r in valid_set]
+            final_ranks = filtered_ranks if filtered_ranks else ranks
+            self.submission = {
+                "ranks": final_ranks,
+                "reasoning": str(clean_args.get("reasoning") or "")[:500],
+            }
+            result = {"status": "submitted", "ranks": final_ranks}
+
+        else:
+            valid_tools = (
+                "list_services, get_metric_anomalies, inspect_logs_and_traces, submit"
+                if self._metrics_enabled
+                else "list_services, get_trace_callgraph_overview, triage_service_logs, inspect_logs_and_traces, submit"
+            )
+            result = {"error": f"Unknown tool {name!r}. Valid tools: {valid_tools}."}
+
+        self.calls.append({"seq": len(self.calls) + 1, "tool": name, "args": clean_args})
+        return result
+
+
+class MockSurgicalDiagnosisGenerator:
+    """Deterministic strictly blind mock cortex supporting `logs_traces_only` and `full_toolkit` (`R6`)."""
+
+    def __init__(self, model_name: str = "mock-qwen3-4b-base") -> None:
+        self._model_name = str(model_name)
+
+    @property
+    def model_name(self) -> str:
+        return self._model_name
+
+    def generate_turn(
+        self,
+        messages: Sequence[Mapping[str, str]],
+    ) -> tuple[str, int, int, float]:
+        n_asst = sum(1 for m in messages if m.get("role") == "assistant")
+        prompt_tok = sum(max(1, len(str(m.get("content", ""))) // 4) for m in messages)
+        sys_txt = str(messages[0].get("content", "")) if messages else ""
+        logs_only = "triage_service_logs" in sys_txt
+        full_user = "\n".join(str(m.get("content", "")) for m in messages if m.get("role") == "user")
+        has_traces = "traces=True" in full_user
+
+        if logs_only:
+            if n_asst == 0:
+                return json.dumps({"tool": "triage_service_logs", "args": {}}), prompt_tok, 16, 0.001
+            if n_asst == 1 and has_traces:
+                return (
+                    json.dumps({"tool": "get_trace_callgraph_overview", "args": {"top_k": 10}}),
+                    prompt_tok,
+                    18,
+                    0.001,
+                )
+        else:
+            if n_asst == 0:
+                return (
+                    json.dumps({"tool": "get_metric_anomalies", "args": {"service": None, "top_k": 12}}),
+                    prompt_tok,
+                    20,
+                    0.001,
+                )
+
+        # Extract candidate services strictly from conversation messages
+        cand_match = re.search(r"candidate_services:\s*(\[[^\]]+\])", full_user)
+        cands: list[str] = []
+        if cand_match:
+            try:
+                cands = [str(s) for s in json.loads(cand_match.group(1))]
+            except Exception:
+                cands = []
+        if not cands:
+            cands = sorted(set(re.findall(r"svc=([a-z0-9-]+)", full_user.lower())))
+
+        scores: dict[str, float] = {s: 0.0 for s in cands}
+
+        # Parse structured JSON tool outputs cleanly
+        for m in messages:
+            if m.get("role") != "user":
+                continue
+            txt = str(m.get("content", ""))
+            j_start = txt.find("{")
+            if j_start < 0:
+                continue
+            j_end = txt.rfind("}")
+            if j_end <= j_start:
+                continue
+            try:
+                obj = json.loads(txt[j_start : j_end + 1])
+            except Exception:
+                continue
+            if not isinstance(obj, dict):
+                continue
+
+            for row in obj.get("service_summaries") or []:
+                if not isinstance(row, dict):
+                    continue
+                svc = to_service(str(row.get("service", "")))
+                if svc not in scores:
+                    continue
+                if "peak_anomaly_score" in row:
+                    scores[svc] += 1.5 * float(row["peak_anomaly_score"])
+                if "regex_match_count" in row:
+                    scores[svc] += 0.5 * float(row["regex_match_count"])
+                prev = str(row.get("top_block_preview") or row.get("sample_match") or "")
+                if prev and (SRE_REGEX.search(prev) or "oom" in prev.lower() or "status=5" in prev.lower()):
+                    scores[svc] += 5.0
+                for smp in row.get("uniform_samples") or []:
+                    if SRE_REGEX.search(str(smp)):
+                        scores[svc] += 2.0
+
+            for row in obj.get("services") or []:
+                if not isinstance(row, dict):
+                    continue
+                svc = to_service(str(row.get("service", "")))
+                if svc in scores:
+                    scores[svc] += 0.35 * float(row.get("rpc_anomaly_score", 0.0))
+
+            for row in obj.get("top_anomalous_metrics") or []:
+                if not isinstance(row, dict):
+                    continue
+                svc = to_service(str(row.get("service", "")))
+                if svc in scores:
+                    scores[svc] += 0.25 * float(row.get("blind_anomaly_score", 0.0))
+
+            tel = str(obj.get("telemetry") or "")
+            svc_f = obj.get("service_filter")
+            if tel:
+                for ln in tel.splitlines():
+                    low = ln.lower()
+                    ms = re.search(r"svc=([a-z0-9-]+)", low)
+                    svc = ms.group(1) if ms else (to_service(str(svc_f)) if svc_f else "")
+                    if svc in scores:
+                        if SRE_REGEX.search(ln) or "status=5" in low or "oom" in low:
+                            scores[svc] += 3.5
+                        else:
+                            scores[svc] += 0.05
+
+        ranked = sorted(cands, key=lambda s: (-scores.get(s, 0.0), s))
+        top_svc = ranked[0] if ranked else "unknown"
+
+        # Inspect top service before submitting
+        inspect_turn = 2 if (logs_only and has_traces) else 1
+        if n_asst == inspect_turn:
+            return (
+                json.dumps(
+                    {"tool": "inspect_logs_and_traces", "args": {"service": top_svc, "page": 1}}
+                ),
+                prompt_tok,
+                22,
+                0.001,
+            )
+
+        return (
+            json.dumps(
+                {
+                    "tool": "submit",
+                    "args": {
+                        "ranks": ranked[:5],
+                        "reasoning": f"Highest blind telemetry/trace anomaly evidence on {top_svc}.",
+                    },
+                }
+            ),
+            prompt_tok,
+            34,
+            0.001,
+        )
+
+
+def run_surgical_diagnosis_case(
+    *,
+    blind_view: BlindCaseView,
+    arm_name: str,
+    arm_kind: str,
+    mode: str,
+    per_service_streams: Mapping[str, str],
+    generator: DiagnosisGenerator,
+    per_service_block_spans: Mapping[str, Sequence[tuple[int, int]]] | None = None,
+    score_service_fn: LazyServiceScorerFn | None = None,
+    lazy_triage_candidates: Sequence[str] | None = None,
+    keep_fraction: float = DEFAULT_KEEP_FRACTION,
+    max_steps: int = DEFAULT_MAX_AGENT_STEPS,
+    max_tool_chars: int = DEFAULT_MAX_TOOL_CHARS,
+) -> dict[str, Any]:
+    """Run one blind multi-turn surgical diagnosis (`logs_traces_only` or `full_toolkit`)."""
+    toolkit = SurgicalBlindCaseToolkit(
+        blind_view=blind_view,
+        arm_name=arm_name,
+        arm_kind=arm_kind,
+        mode=mode,
+        per_service_streams=per_service_streams,
+        per_service_block_spans=per_service_block_spans,
+        score_service_fn=score_service_fn,
+        lazy_triage_candidates=lazy_triage_candidates,
+        keep_fraction=keep_fraction,
+        max_tool_chars=max_tool_chars,
+    )
+
+    if mode == "logs_traces_only":
+        sys_prompt = DIAGNOSIS_SYSTEM_PROMPT_LOGS_TRACES_ONLY
+        init_user = (
+            f"Incident case_id={blind_view.case_id} | system={blind_view.system_name} ({blind_view.dataset})\n"
+            f"candidate_services: {json.dumps(blind_view.candidate_services)}\n"
+            f"Available modalities: metrics=DISABLED, logs={blind_view.has_logs}, traces={blind_view.has_traces}.\n"
+            f"Diagnose the root-cause service in at most {int(max_steps)} tool steps and finish with `submit`."
+        )
+        valid_tools_hint = (
+            '{"tool": "triage_service_logs"|"get_trace_callgraph_overview"|'
+            '"inspect_logs_and_traces"|"list_services"|"submit", "args": {...}}.'
+        )
+    else:
+        sys_prompt = DIAGNOSIS_SYSTEM_PROMPT
+        init_user = (
+            f"Incident case_id={blind_view.case_id} | system={blind_view.system_name} ({blind_view.dataset})\n"
+            f"candidate_services: {json.dumps(blind_view.candidate_services)}\n"
+            f"Available modalities: metrics=True, logs={blind_view.has_logs}, traces={blind_view.has_traces}.\n"
+            f"Diagnose the root-cause service in at most {int(max_steps)} tool steps and finish with `submit`."
+        )
+        valid_tools_hint = (
+            '{"tool": "inspect_logs_and_traces"|"get_metric_anomalies"|"list_services"|"submit", "args": {...}}.'
+        )
+
+    messages: list[dict[str, str]] = [
+        {"role": "system", "content": sys_prompt},
+        {"role": "user", "content": init_user},
+    ]
+
+    tot_prompt_tok = 0
+    tot_comp_tok = 0
+    tot_cortex_wall = 0.0
+    last_text = ""
+
+    for step in range(1, int(max_steps) + 1):
+        reply, p_tok, c_tok, dt = generator.generate_turn(messages)
+        tot_prompt_tok += int(p_tok)
+        tot_comp_tok += int(c_tok)
+        tot_cortex_wall += float(dt)
+        last_text = reply
+        messages.append({"role": "assistant", "content": reply})
+
+        t_name, t_args = _parse_tool_call(reply)
+        if t_name is None:
+            messages.append(
+                {
+                    "role": "user",
+                    "content": f"Invalid tool JSON. Reply with ONLY ONE JSON object: {valid_tools_hint}",
+                }
+            )
+            continue
+
+        try:
+            obs = toolkit.call(t_name, t_args)
+        except ToolError as exc:
+            obs = {"error": f"ToolError: {exc}"}
+            toolkit.calls.append({"seq": len(toolkit.calls) + 1, "tool": t_name, "args": t_args, "tool_error": True})
+
+        if toolkit.submission is not None:
+            break
+        remaining = int(max_steps) - step
+        obs_str = json.dumps(obs, sort_keys=True)
+        if len(obs_str) > max_tool_chars:
+            obs_str = obs_str[:max_tool_chars] + "...}"
+        nudge = (
+            " FINAL STEP NEXT: You MUST call `submit` on your next turn."
+            if remaining == 1
+            else f" ({remaining} tool steps remaining.)"
+        )
+        messages.append({"role": "user", "content": f"Tool `{t_name}` result:\n{obs_str}\n{nudge}"})
+
+    submitted_cleanly = toolkit.submission is not None
+    if not submitted_cleanly:
+        messages.append(
+            {
+                "role": "user",
+                "content": (
+                    "Step limit reached. Reply ONLY with a `submit` JSON call ranking up to 5 "
+                    f"services strictly from {json.dumps(blind_view.candidate_services)}:\n"
+                    '{"tool": "submit", "args": {"ranks": ["svc1", "svc2", "svc3", "svc4", "svc5"], "reasoning": "..."}}'
+                ),
+            }
+        )
+        reply, p_tok, c_tok, dt = generator.generate_turn(messages)
+        tot_prompt_tok += int(p_tok)
+        tot_comp_tok += int(c_tok)
+        tot_cortex_wall += float(dt)
+        last_text = reply
+        t_name, t_args = _parse_tool_call(reply)
+        if t_name == "submit":
+            toolkit.call("submit", t_args)
+            submitted_cleanly = toolkit.submission is not None
+
+    if toolkit.submission is not None and toolkit.submission.get("ranks"):
+        ranks = list(toolkit.submission["ranks"])
+        reasoning = str(toolkit.submission.get("reasoning", ""))
+    else:
+        ranks = _fallback_extract_ranks(last_text, blind_view.candidate_services)
+        reasoning = f"fallback_parse: {last_text[:200]}"
+
+    return {
+        "case_id": blind_view.case_id,
+        "arm_name": str(arm_name),
+        "mode": str(mode),
+        "ranks": ranks[:5],
+        "reasoning": reasoning,
+        "tool_calls": list(toolkit.calls),
+        "num_tool_calls": len(toolkit.calls),
+        "submitted_cleanly": bool(submitted_cleanly),
+        "touched_services": list(toolkit.touched_services),
+        "num_lazy_services_scanned": len(toolkit.touched_services),
+        "lazy_ear_prefill_tokens": int(toolkit.lazy_ear_prefill_tokens),
+        "lazy_ear_wall_seconds": round(float(toolkit.lazy_ear_wall_seconds), 5),
+        "cortex_input_tokens": int(tot_prompt_tok),
+        "cortex_output_tokens": int(tot_comp_tok),
+        "cortex_total_tokens": int(tot_prompt_tok + tot_comp_tok),
+        "cortex_wall_seconds": round(float(tot_cortex_wall), 4),
+        "plackett_luce_trajectories": {
+            svc: {"blocks": list(blks), "old_step_log_probs": list(lps)}
+            for svc, (blks, lps) in toolkit.plackett_luce_trajectories.items()
+        },
+    }
+
+
+def run_per_service_posthoc_forensics(
+    *,
+    answers: Sequence[CaseGroundTruth],
+    persvc_ears_by_id: Mapping[str, CachedPerServiceEarCase],
+    persvc_streams_by_id: Mapping[str, Mapping[str, str]],
+    persvc_spans_by_id: Mapping[str, Mapping[str, Sequence[StreamSpanMeta]]],
+    method_scores_by_case_svc: Mapping[str, Mapping[str, Mapping[str, Sequence[float]]]],
+    lazy_candidates_by_id: Mapping[str, Sequence[str]] | None = None,
+    ac1_by_method_and_case: Mapping[str, Mapping[str, bool]] | None = None,
+    keep_fraction: float = DEFAULT_KEEP_FRACTION,
+) -> dict[str, Any]:
+    """Read-only Table 3 Anti-UUID & Per-Service Sensory Forensics (`60` blind cases).
+
+    Evaluates EVERY method on the exact same per-service `W=64` block grid under TWO views:
+      1. `global_top10_from_persvc`: Exact `10%` cluster-wide block budget ranked across all
+         services using each method's strictly per-service isolated block scores (1:1 apples-to-apples
+         vs Exp 2.2 Table 3 `0.92x / 1.01x` overall, `0.74x` Train Ticket, `43.9%` pre-inject UUIDs!).
+      2. `per_service_10pct_quota`: Exact `K_s = max(1, ceil(0.10 * N_s))` selected within each
+         service independently, PLUS `within_rc_service` post-inject vs pre-inject UUID precision
+         inside the true root-cause service `s*` itself.
+    """
+    # Pre-classify every `(case_id, svc, b)` block strictly post-hoc
+    case_flat_blocks: dict[str, list[tuple[str, int, str, bool, bool]]] = {}
+    for gt in answers:
+        cid = gt.case_id
+        pe = persvc_ears_by_id[cid]
+        sp_map = persvc_spans_by_id[cid]
+        rows: list[tuple[str, int, str, bool, bool]] = []
+        for svc in sorted(pe.services.keys()):
+            se = pe.services[svc]
+            spans = sp_map.get(svc, [])
+            cats, is_rc, is_hi = classify_blocks_posthoc(
+                block_char_spans=se.block_char_spans,
+                span_metas=spans,
+                ground_truth=gt,
+            )
+            for b in range(se.num_blocks):
+                rows.append((svc, b, cats[b], is_rc[b], is_hi[b]))
+        case_flat_blocks[cid] = rows
+
+    def _eval_view(method_name: str, selection_mode: str) -> dict[str, Any]:
+        scores_by_case = method_scores_by_case_svc[method_name]
+        ac1_map = (ac1_by_method_and_case or {}).get(method_name, {})
+
+        def _summarize(sub_answers: Sequence[CaseGroundTruth]) -> dict[str, Any]:
+            n_cases_with_rc = 0
+            case_hit_rc = 0
+            tot_rc_blocks = 0
+            sel_rc_blocks = 0
+            tot_stream_blocks = 0
+            tot_sel_blocks = 0
+            per_case_rocs: list[float] = []
+
+            # Within-root-cause-service post-inject vs pre-inject UUID breakdown
+            rc_svc_sel_total = 0
+            rc_svc_sel_post = 0
+            rc_svc_sel_pre_uuid = 0
+            rc_svc_sel_prefix = 0
+
+            tax_all = {
+                "opening_prefix": 0,
+                "pre_inject_static": 0,
+                "pre_inject_high_entropy_uuid": 0,
+                "downstream_chatter": 0,
+                "true_root_cause": 0,
+                "total_selected": 0,
+            }
+            tax_missed = {
+                "opening_prefix": 0,
+                "pre_inject_static": 0,
+                "pre_inject_high_entropy_uuid": 0,
+                "downstream_chatter": 0,
+                "true_root_cause": 0,
+                "total_selected": 0,
+                "num_missed_cases": 0,
+            }
+
+            for gt in sub_answers:
+                cid = gt.case_id
+                rc_target = to_service(gt.root_cause_service)
+                flat = case_flat_blocks[cid]
+                n_total = len(flat)
+                if n_total == 0:
+                    continue
+                svc_score_map = scores_by_case.get(cid, {})
+                flat_scores = [
+                    float(svc_score_map.get(svc, [0.0] * (b + 1))[b]) for svc, b, _, _, _ in flat
+                ]
+
+                if selection_mode == "global_top10_from_persvc":
+                    k_tot = compute_keep_budget(n_total, keep_fraction=keep_fraction)
+                    if method_name == "arm_b_sre_regex_persvc":
+                        matching = [
+                            (flat_scores[i], i) for i in range(n_total) if flat_scores[i] > 0.0
+                        ]
+                        matching.sort(key=lambda pair: (-pair[0], -pair[1]))
+                        chosen_idx = {i for _, i in matching[:k_tot]}
+                    else:
+                        chosen_idx = set(select_top_k_deterministic(flat_scores, k_tot))
+                else:
+                    # Per-service K_s = max(1, ceil(0.10 * N_s)) quota
+                    chosen_idx = set()
+                    svc_indices: dict[str, list[int]] = {}
+                    for i, (svc, _b, _, _, _) in enumerate(flat):
+                        svc_indices.setdefault(svc, []).append(i)
+                    for svc, idxs in svc_indices.items():
+                        k_s = compute_keep_budget(len(idxs), keep_fraction=keep_fraction)
+                        if method_name == "arm_b_sre_regex_persvc":
+                            matching = [(flat_scores[i], i) for i in idxs if flat_scores[i] > 0.0]
+                            matching.sort(key=lambda pair: (-pair[0], -pair[1]))
+                            chosen_idx.update(i for _, i in matching[:k_s])
+                        else:
+                            local_sc = [flat_scores[i] for i in idxs]
+                            for loc in select_top_k_deterministic(local_sc, k_s):
+                                chosen_idx.add(idxs[loc])
+
+                n_rc = sum(1 for _, _, _, is_rc, _ in flat if is_rc)
+                n_rc_sel = sum(1 for i in chosen_idx if flat[i][3])
+                tot_stream_blocks += n_total
+                tot_sel_blocks += len(chosen_idx)
+                tot_rc_blocks += n_rc
+                sel_rc_blocks += n_rc_sel
+                if n_rc > 0:
+                    n_cases_with_rc += 1
+                    if n_rc_sel > 0:
+                        case_hit_rc += 1
+
+                if 0 < n_rc < n_total:
+                    y_true = [1 if row[3] else 0 for row in flat]
+                    per_case_rocs.append(float(compute_roc_auc(y_true, flat_scores)))
+
+                is_missed = (cid in ac1_map) and (not bool(ac1_map[cid]))
+                if is_missed:
+                    tax_missed["num_missed_cases"] += 1
+
+                for i in chosen_idx:
+                    svc, _b, cat, is_rc, is_hi = flat[i]
+                    tax_all[cat] += 1
+                    tax_all["total_selected"] += 1
+                    if is_hi:
+                        tax_all["pre_inject_high_entropy_uuid"] += 1
+                    if is_missed:
+                        tax_missed[cat] += 1
+                        tax_missed["total_selected"] += 1
+                        if is_hi:
+                            tax_missed["pre_inject_high_entropy_uuid"] += 1
+                    if svc == rc_target:
+                        rc_svc_sel_total += 1
+                        if is_rc:
+                            rc_svc_sel_post += 1
+                        if is_hi:
+                            rc_svc_sel_pre_uuid += 1
+                        if cat == "opening_prefix":
+                            rc_svc_sel_prefix += 1
+
+            rc_block_recall = (sel_rc_blocks / float(tot_rc_blocks)) if tot_rc_blocks > 0 else 0.0
+            case_rc_capture = (case_hit_rc / float(n_cases_with_rc)) if n_cases_with_rc > 0 else 0.0
+            base_rate = (tot_rc_blocks / float(tot_stream_blocks)) if tot_stream_blocks > 0 else 0.0
+            sel_rate = (sel_rc_blocks / float(tot_sel_blocks)) if tot_sel_blocks > 0 else 0.0
+            conc_lift = (sel_rate / base_rate) if base_rate > 1e-12 else 0.0
+            mean_roc = (sum(per_case_rocs) / float(len(per_case_rocs))) if per_case_rocs else 0.0
+
+            def _pct_tax(d: Mapping[str, int]) -> dict[str, Any]:
+                denom = float(max(1, d["total_selected"]))
+                res: dict[str, Any] = {
+                    "total_selected_blocks": int(d["total_selected"]),
+                    "opening_prefix_pct": round(100.0 * d["opening_prefix"] / denom, 2),
+                    "pre_inject_static_pct": round(100.0 * d["pre_inject_static"] / denom, 2),
+                    "pre_inject_high_entropy_uuid_pct": round(
+                        100.0 * d["pre_inject_high_entropy_uuid"] / denom, 2
+                    ),
+                    "downstream_chatter_pct": round(100.0 * d["downstream_chatter"] / denom, 2),
+                    "true_root_cause_pct": round(100.0 * d["true_root_cause"] / denom, 2),
+                }
+                if "num_missed_cases" in d:
+                    res["num_missed_cases"] = int(d["num_missed_cases"])
+                return res
+
+            return {
+                "num_cases": len(sub_answers),
+                "num_cases_with_rc_spans": int(n_cases_with_rc),
+                "case_rc_capture_rate": round(case_rc_capture, 4),
+                "rc_block_recall": round(rc_block_recall, 4),
+                "stream_rc_base_rate": round(base_rate, 4),
+                "selected_rc_precision": round(sel_rate, 4),
+                "signal_concentration_lift": round(conc_lift, 3),
+                "mean_block_roc_auc": round(mean_roc, 4),
+                "retention_fraction": round(
+                    (tot_sel_blocks / float(tot_stream_blocks)) if tot_stream_blocks > 0 else 0.0,
+                    4,
+                ),
+                "taxonomy_all": _pct_tax(tax_all),
+                "taxonomy_missed_ac1": _pct_tax(tax_missed),
+                "within_rc_service": {
+                    "selected_blocks": int(rc_svc_sel_total),
+                    "post_inject_rc_pct": round(
+                        100.0 * rc_svc_sel_post / float(max(1, rc_svc_sel_total)), 2
+                    ),
+                    "pre_inject_uuid_pct": round(
+                        100.0 * rc_svc_sel_pre_uuid / float(max(1, rc_svc_sel_total)), 2
+                    ),
+                    "opening_prefix_pct": round(
+                        100.0 * rc_svc_sel_prefix / float(max(1, rc_svc_sel_total)), 2
+                    ),
+                },
+            }
+
+        return {
+            "overall": _summarize(answers),
+            "by_suite": {
+                s: _summarize([g for g in answers if g.suite == s]) for s in ("RE2", "RE3")
+            },
+            "by_system": {
+                sy: _summarize([g for g in answers if g.system_short == sy]) for sy in ("OB", "SS", "TT")
+            },
+        }
+
+    lazy_m4_audit: dict[str, Any] = {}
+    if lazy_candidates_by_id is not None:
+        def _m4_cov(sub: Sequence[CaseGroundTruth]) -> dict[str, Any]:
+            hits = sum(
+                1
+                for g in sub
+                if to_service(g.root_cause_service) in set(lazy_candidates_by_id.get(g.case_id, ()))
+            )
+            return {
+                "n": len(sub),
+                "hits": int(hits),
+                "rc_in_m4_rate": round(hits / float(max(1, len(sub))), 4),
+            }
+
+        lazy_m4_audit = {
+            "overall": _m4_cov(answers),
+            "by_suite": {s: _m4_cov([g for g in answers if g.suite == s]) for s in ("RE2", "RE3")},
+            "by_system": {sy: _m4_cov([g for g in answers if g.system_short == sy]) for sy in ("OB", "SS", "TT")},
+        }
+
+    return {
+        "global_top10_from_persvc": {
+            m: _eval_view(m, "global_top10_from_persvc") for m in method_scores_by_case_svc
+        },
+        "per_service_10pct_quota": {
+            m: _eval_view(m, "per_service_10pct_quota") for m in method_scores_by_case_svc
+        },
+        "lazy_m4_candidate_audit": lazy_m4_audit,
+    }
+
+
 __all__ = [
     "BLIND_COUNT_PER_SUITE",
     "BlindCaseToolkit",
@@ -1895,33 +3227,48 @@ __all__ = [
     "CAL_COUNTS_PER_SUITE",
     "CaseGroundTruth",
     "CaseIndexRecord",
+    "DEFAULT_LAZY_TRIAGE_M",
     "DEFAULT_MAX_AGENT_STEPS",
     "DEFAULT_MAX_TOOL_CHARS",
     "DIAGNOSIS_SYSTEM_PROMPT",
+    "DIAGNOSIS_SYSTEM_PROMPT_LOGS_TRACES_ONLY",
     "DiagnosisGenerator",
     "FORBIDDEN_BLIND_KEYS",
     "HFBaseDiagnosisGenerator",
+    "LazyServiceScorerFn",
     "MemoizedDiagnosisGenerator",
     "MockDiagnosisGenerator",
+    "MockSurgicalDiagnosisGenerator",
     "RCAEVAL_HF_REPO_ID",
     "RCAEVAL_SUITES",
     "SRE_REGEX",
     "SRE_REGEX_PATTERN",
     "StreamSpanMeta",
+    "SurgicalBlindCaseToolkit",
+    "ToolError",
     "assert_blind_view_clean",
     "build_stratified_rcaeval_split",
     "classify_blocks_posthoc",
+    "compute_blind_log_burstiness",
     "compute_blind_metric_summary_from_columns",
+    "compute_blind_trace_callgraph_overview",
     "ensure_selected_cases_cached",
     "inspected_root_from_calls",
     "load_case_from_parquet",
     "load_rcaeval_cases_index",
     "make_anonymized_case_id",
     "normalize_service_ranks",
+    "parse_blind_stream_events",
+    "partition_blind_stream_by_service",
+    "partition_spans_by_service",
     "run_blind_diagnosis_case",
+    "run_per_service_posthoc_forensics",
     "run_posthoc_forensics",
+    "run_surgical_diagnosis_case",
     "score_blind_predictions",
+    "select_lazy_triage_candidates",
     "select_sre_regex_blocks",
     "serialize_blind_telemetry_stream",
     "to_service",
 ]
+

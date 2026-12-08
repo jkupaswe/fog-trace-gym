@@ -70,10 +70,12 @@ from a4_memory.provider_lock import (
 # Ordered GPU fallback lists with NO region pinning (zero region surcharge)
 STAGE2B2_GPU_FALLBACK: list[str] = ["A100-80GB", "RTX-PRO-6000", "H100"]
 P132_GPU_FALLBACK: list[str] = ["RTX-PRO-6000", "A100-80GB", "H100"]
+EXP22B_GPU_FALLBACK: list[str] = ["A100-80GB", "RTX-PRO-6000", "H100"]
 DEFAULT_P132_OUTPUT_SUBDIR = "stage2b2_p132_fog_rlvr"
 DEFAULT_EXP21_OUTPUT_SUBDIR = "stage2b2_exp21_asymmetric_ear"
 DEFAULT_EXP21B_OUTPUT_SUBDIR = "stage2b2_exp21b_foveal_cascade"
 DEFAULT_EXP22_OUTPUT_SUBDIR = "stage2b2_exp22_rcaeval_bitter_lesson"
+DEFAULT_EXP22B_OUTPUT_SUBDIR = "stage2b2_exp22b_rcaeval_surgical"
 DEFAULT_RCAEVAL_CACHE_SUBDIR = "datasets/rcaeval_cache"
 
 LOCAL_IMAGE_IGNORE: list[str] = [
@@ -1463,6 +1465,163 @@ def run_exp22_rcaeval_bitter_lesson_remote(
             print(f"[modal-exp22] Warning during final volume commit: {exc}", flush=True)
 
 
+@app.function(
+    image=exp22_image,
+    gpu=EXP22B_GPU_FALLBACK,
+    volumes={
+        HF_CACHE_MOUNT: hf_cache_vol,
+        RUNS_VOL_MOUNT: runs_vol,
+    },
+    timeout=14400,
+    retries=0,
+)
+def run_exp22b_rcaeval_surgical_remote(
+    *,
+    ear_model_id: str = "Qwen/Qwen3-0.6B",
+    cortex_model_id: str = "Qwen/Qwen3-4B",
+    output_subdir: str = DEFAULT_EXP22B_OUTPUT_SUBDIR,
+    dataset_cache_subdir: str = DEFAULT_RCAEVAL_CACHE_SUBDIR,
+    exp22_baseline_subdir: str = DEFAULT_EXP22_OUTPUT_SUBDIR,
+    rlvr_epochs: int = 4,
+    rlvr_group_size: int = 6,
+    rlvr_temperature: float = 0.20,
+    force_rerun: bool = False,
+    seed: int = 42,
+) -> dict[str, Any]:
+    """Run Greenfield Experiment 2.2b (Surgical Per-Service Hidden+Spectral Gate on RCAEval) on Modal GPU."""
+    import accelerate
+    import pyarrow
+    import torch
+    import transformers
+
+    cleaned_subdir = output_subdir.strip("/")
+    if cleaned_subdir in {
+        "stage2b2_unified",
+        "stage2b2_p132_fog_rlvr",
+        "stage2b2_exp21_asymmetric_ear",
+        "stage2b2_exp21b_foveal_cascade",
+        "stage2b2_exp22_rcaeval_bitter_lesson",
+    }:
+        raise ValueError(
+            f"Refusing to write Experiment 2.2b outputs into protected subdir '{cleaned_subdir}'."
+        )
+
+    t0 = time.perf_counter()
+    os.chdir(REMOTE_REPO_PATH)
+    if REMOTE_REPO_PATH not in sys.path:
+        sys.path.insert(0, REMOTE_REPO_PATH)
+
+    if not torch.cuda.is_available():
+        raise RuntimeError("CUDA is NOT available inside Modal GPU container!")
+
+    device_name = torch.cuda.get_device_name(0)
+    vram_gb = round(torch.cuda.get_device_properties(0).total_memory / (1024**3), 2)
+    contracts_out = _verify_contracts_in_container()
+    print(
+        f"[modal-exp22b] GPU={device_name} ({vram_gb} GB) | "
+        f"torch={torch.__version__} transformers={transformers.__version__} "
+        f"accelerate={accelerate.__version__} pyarrow={pyarrow.__version__} | {contracts_out}",
+        flush=True,
+    )
+
+    runs_vol.reload()
+    hf_cache_vol.reload()
+
+    vol_runs = Path(RUNS_VOL_MOUNT)
+    output_root = vol_runs / cleaned_subdir
+    output_root.mkdir(parents=True, exist_ok=True)
+    dataset_cache_dir = vol_runs / dataset_cache_subdir.strip("/")
+    dataset_cache_dir.mkdir(parents=True, exist_ok=True)
+    exp22_baseline_dir = vol_runs / exp22_baseline_subdir.strip("/")
+
+    from scripts.exp22b_rcaeval_surgical import run_exp22b_rcaeval_surgical
+
+    stop_hb = threading.Event()
+
+    def _heartbeat() -> None:
+        while not stop_hb.wait(60.0):
+            try:
+                smi = subprocess.check_output(
+                    [
+                        "nvidia-smi",
+                        "--query-gpu=utilization.gpu,memory.used,memory.total",
+                        "--format=csv,noheader",
+                    ],
+                    text=True,
+                ).strip()
+            except Exception as exc:
+                smi = f"smi_err={exc}"
+            print(
+                f"[modal-exp22b-heartbeat] elapsed={time.perf_counter() - t0:.0f}s | gpu={smi}",
+                flush=True,
+            )
+
+    hb_thread = threading.Thread(target=_heartbeat, daemon=True)
+    hb_thread.start()
+
+    def _on_phase_complete(phase_num: int, phase_dir: Path) -> None:
+        runs_vol.commit()
+        hf_cache_vol.commit()
+        print(
+            f"[modal-exp22b] Phase {phase_num} ({phase_dir.name}) committed to Modal volumes "
+            f"(elapsed={time.perf_counter() - t0:.1f}s).",
+            flush=True,
+        )
+
+    try:
+        summary = run_exp22b_rcaeval_surgical(
+            output_root=output_root,
+            dataset_cache_dir=dataset_cache_dir,
+            exp22_baseline_dir=exp22_baseline_dir if exp22_baseline_dir.is_dir() else None,
+            backend="hf",
+            ear_model_id=ear_model_id,
+            cortex_model_id=cortex_model_id,
+            rlvr_epochs=rlvr_epochs,
+            rlvr_group_size=rlvr_group_size,
+            rlvr_temperature=rlvr_temperature,
+            force_rerun=force_rerun,
+            seed=seed,
+            on_phase_complete=_on_phase_complete,
+        )
+        sb_m1 = summary["phase6"]["scoreboard_logs_traces_only"]
+        sb_m2 = summary["phase6"]["scoreboard_full_toolkit"]
+        metadata: dict[str, Any] = {
+            "experiment": "exp22b_rcaeval_surgical",
+            "provider": "modal",
+            "gpu_device": device_name,
+            "gpu_vram_gb": vram_gb,
+            "ear_model_id": ear_model_id,
+            "cortex_model_id": cortex_model_id,
+            "output_subdir": cleaned_subdir,
+            "dataset_cache_subdir": dataset_cache_subdir.strip("/"),
+            "exp22_baseline_subdir": exp22_baseline_subdir.strip("/"),
+            "arm_d2_best_epoch": int(summary["phase2"]["best_epoch"]),
+            "arm_d2_best_det_mrr5": float(summary["phase2"]["best_det_mrr5"]),
+            "mode1_overall_avg5": {arm: float(sb_m1[arm]["overall"]["Avg@5"]) for arm in sb_m1},
+            "mode2_overall_avg5": {arm: float(sb_m2[arm]["overall"]["Avg@5"]) for arm in sb_m2},
+            "elapsed_seconds": round(time.perf_counter() - t0, 2),
+            "contracts": contracts_out,
+        }
+        (output_root / "modal_exp22b_metadata.json").write_text(
+            json.dumps(metadata, sort_keys=True, indent=2) + "\n",
+            encoding="utf-8",
+        )
+        runs_vol.commit()
+        hf_cache_vol.commit()
+        return metadata
+    finally:
+        stop_hb.set()
+        hb_thread.join(timeout=5)
+        gc.collect()
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()
+        try:
+            runs_vol.commit()
+            hf_cache_vol.commit()
+        except Exception as exc:
+            print(f"[modal-exp22b] Warning during final volume commit: {exc}", flush=True)
+
+
 # ---------------------------------------------------------------------------
 # Local Helpers: Warm-Start Upload & Artifact Download
 # ---------------------------------------------------------------------------
@@ -1623,6 +1782,7 @@ def main(
     run_exp21_asymmetric_ear: bool = False,
     run_exp21b_foveal_cascade: bool = False,
     run_exp22_rcaeval_bitter_lesson: bool = False,
+    run_exp22b_rcaeval_surgical: bool = False,
     stages: str = "1,2,3",
     force_rerun: bool = False,
     skip_upload: bool = False,
@@ -1641,6 +1801,9 @@ def main(
     rlvr_group_size: int = 8,
     exp22_rlvr_epochs: int = 4,
     exp22_rlvr_group_size: int = 4,
+    exp22b_rlvr_epochs: int = 4,
+    exp22b_rlvr_group_size: int = 6,
+    exp22b_rlvr_temperature: float = 0.20,
     lambda_zoom: float = 0.25,
     t111b_slice_episodes: int = 12,
     skip_t111b: bool = False,
@@ -1654,22 +1817,78 @@ def main(
             run_exp21_asymmetric_ear,
             run_exp21b_foveal_cascade,
             run_exp22_rcaeval_bitter_lesson,
+            run_exp22b_rcaeval_surgical,
         )
     )
     if modes_selected > 1:
         raise ValueError(
             "Pass strictly ONE mode: --probe-only, --run-stage2b2, --run-p132-fog-rlvr, "
-            "--run-exp21-asymmetric-ear, --run-exp21b-foveal-cascade, or --run-exp22-rcaeval-bitter-lesson."
+            "--run-exp21-asymmetric-ear, --run-exp21b-foveal-cascade, "
+            "--run-exp22-rcaeval-bitter-lesson, or --run-exp22b-rcaeval-surgical."
         )
     if modes_selected == 0:
         raise ValueError(
             "Explicit mode required: pass --probe-only, --run-stage2b2, --run-p132-fog-rlvr, "
-            "--run-exp21-asymmetric-ear, --run-exp21b-foveal-cascade, or --run-exp22-rcaeval-bitter-lesson."
+            "--run-exp21-asymmetric-ear, --run-exp21b-foveal-cascade, "
+            "--run-exp22-rcaeval-bitter-lesson, or --run-exp22b-rcaeval-surgical."
         )
 
     if probe_only:
         info = probe_gpu.remote()
         print("MODAL_PROBE_OK:" + json.dumps(info, sort_keys=True), flush=True)
+        return
+
+    if run_exp22b_rcaeval_surgical:
+        resolved_subdir = output_subdir.strip() or DEFAULT_EXP22B_OUTPUT_SUBDIR
+        if resolved_subdir.strip("/") in {
+            "stage2b2_unified",
+            "stage2b2_p132_fog_rlvr",
+            "stage2b2_exp21_asymmetric_ear",
+            "stage2b2_exp21b_foveal_cascade",
+            "stage2b2_exp22_rcaeval_bitter_lesson",
+        }:
+            raise ValueError(
+                f"Refusing to overwrite protected subdir '{resolved_subdir}' in --run-exp22b-rcaeval-surgical mode."
+            )
+        ok, holder = ensure_provider_lock(
+            lock_file,
+            "modal",
+            metadata={
+                "app": APP_NAME,
+                "mode": "exp22b_rcaeval_surgical",
+                "output_subdir": resolved_subdir,
+                "ear_model_id": periph_model_id,
+                "cortex_model_id": model_id,
+            },
+        )
+        if not ok:
+            raise RuntimeError(
+                f"Refusing to start Modal Experiment 2.2b: provider lockfile {lock_file} is already held by "
+                f"{json.dumps(holder, sort_keys=True)}"
+            )
+        print(
+            f"[modal-arbiter] Lockfile acquired/verified for Modal Experiment 2.2b: {lock_file}",
+            flush=True,
+        )
+
+        summary = run_exp22b_rcaeval_surgical_remote.remote(
+            ear_model_id=periph_model_id,
+            cortex_model_id=model_id,
+            output_subdir=resolved_subdir,
+            dataset_cache_subdir=DEFAULT_RCAEVAL_CACHE_SUBDIR,
+            exp22_baseline_subdir=DEFAULT_EXP22_OUTPUT_SUBDIR,
+            rlvr_epochs=exp22b_rlvr_epochs,
+            rlvr_group_size=exp22b_rlvr_group_size,
+            rlvr_temperature=exp22b_rlvr_temperature,
+            force_rerun=force_rerun,
+        )
+        print("MODAL_EXP22B_SUMMARY:" + json.dumps(summary, sort_keys=True), flush=True)
+
+        if not skip_download:
+            download_stage2b2_artifacts(
+                output_subdir=resolved_subdir,
+                local_runs_dir=REPO_ROOT / "runs",
+            )
         return
 
     if run_exp22_rcaeval_bitter_lesson:

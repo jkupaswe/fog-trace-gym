@@ -1702,25 +1702,1289 @@ def compute_hidden_cosine_drift_scores(block_hidden_states: Any) -> list[float]:
         return scores
 
 
+# ---------------------------------------------------------------------------
+# Exp 2.2b: Isolated Per-Service 0.6B Hidden+Spectral Anti-UUID Gate
+# ---------------------------------------------------------------------------
+
+DEFAULT_PERSVC_EMA_ALPHA: float = 0.15
+DEFAULT_PERSVC_PROJ_DIM: int = 16
+DEFAULT_PERSVC_HIDDEN_CHANNELS: int = 24
+DEFAULT_PERSVC_KERNEL_SIZE: int = 5
+DEFAULT_PERSVC_DILATION2: int = 2
+
+
+def _sigmoid_scalar(x: float) -> float:
+    xc = max(-40.0, min(40.0, float(x)))
+    if xc >= 0.0:
+        return 1.0 / (1.0 + math.exp(-xc))
+    ex = math.exp(xc)
+    return ex / (1.0 + ex)
+
+
+def causal_welford_standardize(values: Sequence[float], eps: float = 1e-4) -> list[float]:
+    """Strictly causal online Welford running standardization over blocks `0..b`.
+
+    Guarantees `z[0] == 0.0` (zero cold-start spike) and exact `0.0` sensitivity to
+    any block `b' > b`.
+    """
+    out: list[float] = []
+    mean = 0.0
+    m2 = 0.0
+    eps_f = float(eps)
+    for idx, raw in enumerate(values):
+        x = float(raw) if math.isfinite(float(raw)) else 0.0
+        n = float(idx + 1)
+        delta = x - mean
+        mean += delta / n
+        delta2 = x - mean
+        m2 += delta * delta2
+        var = max(0.0, m2 / n)
+        z = (x - mean) / math.sqrt(var + eps_f)
+        if z > 10.0:
+            z = 10.0
+        elif z < -10.0:
+            z = -10.0
+        out.append(float(z))
+    return out
+
+
+def wiener_spectral_concentration(block_nlls: Sequence[float], eps: float = 1e-8) -> float:
+    """Intra-block Wiener spectral concentration `1 - exp(mean(log(P + eps))) / (mean(P) + eps)`.
+
+    Evaluated strictly over non-DC `rfft` bins `1..W//2` of zero-meaned `block_nlls`:
+      - Flat white-noise / random UUID NLLs have high Wiener flatness (`~1`) -> low concentration.
+      - Coherent / bursty structured NLL shocks concentrate energy in few bins -> high concentration.
+    """
+    n = len(block_nlls)
+    if n < 4:
+        return 0.0
+    eps_f = float(eps)
+    try:
+        import numpy as np  # type: ignore[import-not-found]
+
+        arr = np.asarray(block_nlls, dtype=np.float64)
+        arr = np.nan_to_num(arr, nan=0.0, posinf=0.0, neginf=0.0)
+        centered = arr - float(np.mean(arr))
+        spec = np.fft.rfft(centered)[1:]
+        if spec.size == 0:
+            return 0.0
+        power = (spec.real * spec.real) + (spec.imag * spec.imag)
+        mean_p = float(np.mean(power))
+        if mean_p <= 1e-15:
+            return 0.0
+        wiener_flat = math.exp(float(np.mean(np.log(power + eps_f)))) / (mean_p + eps_f)
+        return float(max(0.0, min(1.0, 1.0 - wiener_flat)))
+    except Exception:
+        vals = [float(v) if math.isfinite(float(v)) else 0.0 for v in block_nlls]
+        mu = sum(vals) / float(n)
+        centered = [v - mu for v in vals]
+        n_bins = n // 2
+        if n_bins <= 0:
+            return 0.0
+        two_pi_over_n = (2.0 * math.pi) / float(n)
+        powers: list[float] = []
+        for k in range(1, n_bins + 1):
+            re_v = 0.0
+            im_v = 0.0
+            step = two_pi_over_n * float(k)
+            for t, x in enumerate(centered):
+                ang = step * float(t)
+                re_v += x * math.cos(ang)
+                im_v -= x * math.sin(ang)
+            powers.append(re_v * re_v + im_v * im_v)
+        mean_p = sum(powers) / float(n_bins)
+        if mean_p <= 1e-15:
+            return 0.0
+        mean_log_p = sum(math.log(p + eps_f) for p in powers) / float(n_bins)
+        wiener_flat = math.exp(mean_log_p) / (mean_p + eps_f)
+        return float(max(0.0, min(1.0, 1.0 - wiener_flat)))
+
+
+def compute_causal_ema_hidden_features(
+    block_hidden_states: Any,
+    *,
+    alpha: float = DEFAULT_PERSVC_EMA_ALPHA,
+    eps: float = 1e-6,
+) -> tuple[list[float], Any]:
+    """Compute strictly causal per-service EMA hidden cosine drift and normalized residual `delta_h`.
+
+    At block `b == 0`, cold-start innovation is masked cleanly to `0.0` (`raw_cos[0] = 0.0`,
+    `delta_h[0] = zeros(d)`) and `ema_h` is initialized to `h[0]`.
+    For `b >= 1`, `raw_cos[b] = 1 - cos(h[b], ema_h_{<b})` and
+    `delta_h[b] = (h[b] - ema_h_{<b}) / (||h[b] - ema_h_{<b}||_2 + eps)`,
+    followed by causal EMA update `ema_h <- (1 - alpha) * ema_h + alpha * h[b]`.
+    """
+    a = max(1e-4, min(1.0, float(alpha)))
+    eps_f = float(eps)
+    try:
+        import numpy as np  # type: ignore[import-not-found]
+
+        h = np.asarray(block_hidden_states, dtype=np.float32)
+        if h.ndim != 2 or h.shape[0] == 0:
+            return [], np.zeros((0, 1), dtype=np.float16)
+        n_b, d = int(h.shape[0]), int(h.shape[1])
+        raw_cos = [0.0] * n_b
+        delta_h = np.zeros((n_b, d), dtype=np.float32)
+        ema = h[0].copy()
+        for b in range(1, n_b):
+            hb = h[b]
+            denom = float(np.linalg.norm(hb) * np.linalg.norm(ema))
+            cos_sim = float(np.dot(hb, ema) / denom) if denom > 1e-12 else 1.0
+            cos_sim = max(-1.0, min(1.0, cos_sim))
+            raw_cos[b] = float(1.0 - cos_sim)
+            diff = hb - ema
+            d_norm = float(np.linalg.norm(diff))
+            delta_h[b] = diff / (d_norm + eps_f)
+            ema = (1.0 - a) * ema + a * hb
+        return raw_cos, delta_h.astype(np.float16)
+    except Exception:
+        rows = [[float(v) for v in row] for row in block_hidden_states]
+        n_b = len(rows)
+        if n_b == 0:
+            return [], []
+        d = len(rows[0])
+        raw_cos = [0.0] * n_b
+        delta_h_py: list[list[float]] = [[0.0] * d]
+        ema = list(rows[0])
+        for b in range(1, n_b):
+            hb = rows[b]
+            dot = sum(hb[i] * ema[i] for i in range(d))
+            nh = math.sqrt(sum(v * v for v in hb))
+            ne = math.sqrt(sum(v * v for v in ema))
+            denom = nh * ne
+            cos_sim = (dot / denom) if denom > 1e-12 else 1.0
+            cos_sim = max(-1.0, min(1.0, cos_sim))
+            raw_cos[b] = float(1.0 - cos_sim)
+            diff = [hb[i] - ema[i] for i in range(d)]
+            d_norm = math.sqrt(sum(v * v for v in diff))
+            inv = 1.0 / (d_norm + eps_f)
+            delta_h_py.append([v * inv for v in diff])
+            ema = [(1.0 - a) * ema[i] + a * hb[i] for i in range(d)]
+        return raw_cos, delta_h_py
+
+
+def compute_arm_c2_scores(
+    z_nll_svc: Sequence[float],
+    z_struct_svc: Sequence[float],
+    z_cos_svc: Sequence[float],
+) -> list[float]:
+    """Zero-training Arm C2 per-service Hidden+Spectral anti-UUID physics score:
+
+    `score_c2[b] = z_cos_svc[b] + 0.5 * z_struct_svc[b] + 0.5 * max(0, z_nll_svc[b]) * sigmoid(z_struct_svc[b])`
+    """
+    n = min(len(z_nll_svc), len(z_struct_svc), len(z_cos_svc))
+    out: list[float] = []
+    for b in range(n):
+        zn = float(z_nll_svc[b])
+        zs = float(z_struct_svc[b])
+        zc = float(z_cos_svc[b])
+        val = zc + 0.5 * zs + 0.5 * max(0.0, zn) * _sigmoid_scalar(zs)
+        out.append(float(val))
+    return out
+
+
+def compute_mrr5_reward(
+    predicted_service_ranks: Sequence[str],
+    root_cause_service: str,
+) -> float:
+    """Dense verifiable `MRR@5` diagnosis outcome reward (`R5`: `1/rank` for rank `1..5`, else `0.0`)."""
+    target = str(root_cause_service).strip().lower().split("_")[0].replace("-db", "")
+    dedup: list[str] = []
+    for raw in predicted_service_ranks:
+        svc = str(raw).strip().lower().split("_")[0].replace("-db", "")
+        if svc and svc not in dedup:
+            dedup.append(svc)
+    if target not in dedup:
+        return 0.0
+    rank = dedup.index(target) + 1
+    return (1.0 / float(rank)) if rank <= 5 else 0.0
+
+
+@dataclass
+class CachedServiceEar:
+    """Isolated per-service `0.6B` block features (zero cross-service KV or baseline leakage)."""
+
+    service_name: str
+    num_tokens: int
+    block_size: int
+    num_blocks: int
+    prefill_tokens: int
+    ear_wall_seconds: float
+    block_token_spans: list[tuple[int, int]]
+    block_char_spans: list[tuple[int, int]]
+    block_mean_nlls: list[float]
+    raw_struct_scores: list[float]
+    raw_cos_scores: list[float]
+    z_nll_svc: list[float]
+    z_struct_svc: list[float]
+    z_cos_svc: list[float]
+    score_c2: list[float]
+    delta_h_svc: Any  # np.ndarray (B, d) fp16 or list[list[float]]
+    hidden_dim: int
+    hidden_layer_index: int = -1
+
+
+def build_cached_service_ear(
+    service_name: str,
+    ear_case: CachedEarCase,
+    *,
+    ema_alpha: float = DEFAULT_PERSVC_EMA_ALPHA,
+) -> CachedServiceEar:
+    """Extract strictly per-service causal `z_nll`, `z_struct`, `z_cos`, `score_c2`, and `delta_h`."""
+    raw_struct: list[float] = []
+    for t_s, t_e in ear_case.block_token_spans:
+        raw_struct.append(wiener_spectral_concentration(ear_case.token_nlls[t_s:t_e]))
+
+    raw_cos, delta_h = compute_causal_ema_hidden_features(
+        ear_case.block_hidden_states,
+        alpha=ema_alpha,
+    )
+    z_nll = causal_welford_standardize(ear_case.block_mean_nlls)
+    z_struct = causal_welford_standardize(raw_struct)
+    z_cos = causal_welford_standardize(raw_cos)
+    score_c2 = compute_arm_c2_scores(z_nll, z_struct, z_cos)
+
+    h_dim = 0
+    if hasattr(delta_h, "shape") and len(delta_h.shape) == 2:
+        h_dim = int(delta_h.shape[1])
+    elif isinstance(delta_h, list) and delta_h:
+        h_dim = len(delta_h[0])
+
+    return CachedServiceEar(
+        service_name=str(service_name),
+        num_tokens=int(ear_case.num_tokens),
+        block_size=int(ear_case.block_size),
+        num_blocks=int(ear_case.num_blocks),
+        prefill_tokens=int(ear_case.prefill_tokens),
+        ear_wall_seconds=float(ear_case.ear_wall_seconds),
+        block_token_spans=list(ear_case.block_token_spans),
+        block_char_spans=list(ear_case.block_char_spans),
+        block_mean_nlls=list(ear_case.block_mean_nlls),
+        raw_struct_scores=raw_struct,
+        raw_cos_scores=raw_cos,
+        z_nll_svc=z_nll,
+        z_struct_svc=z_struct,
+        z_cos_svc=z_cos,
+        score_c2=score_c2,
+        delta_h_svc=delta_h,
+        hidden_dim=int(h_dim),
+        hidden_layer_index=int(ear_case.hidden_layer_index),
+    )
+
+
+@dataclass
+class CachedPerServiceEarCase:
+    """All isolated per-service `0.6B` ear features for one case (cached for fast lazy lookup)."""
+
+    case_id: str
+    model_id: str
+    block_size: int
+    hidden_dim: int
+    services: dict[str, CachedServiceEar]
+    ear_peak_cuda_memory_mb: float = 0.0
+    ear_peak_cuda_reserved_mb: float = 0.0
+
+    def save(self, cache_dir: Path | str) -> Path:
+        out_dir = Path(cache_dir)
+        out_dir.mkdir(parents=True, exist_ok=True)
+        meta_path = out_dir / f"{self.case_id}.persvc.json"
+        npz_path = out_dir / f"{self.case_id}.delta_h.npz"
+
+        delta_format = "json"
+        npz_dict: dict[str, Any] = {}
+        try:
+            import numpy as np  # type: ignore[import-not-found]
+
+            for svc, se in self.services.items():
+                npz_dict[f"svc__{svc}"] = np.asarray(se.delta_h_svc, dtype=np.float16)
+            np.savez_compressed(npz_path, **npz_dict)
+            delta_format = "npz_fp16"
+        except Exception:
+            delta_format = "json"
+
+        svc_payload: dict[str, Any] = {}
+        for svc, se in sorted(self.services.items()):
+            entry: dict[str, Any] = {
+                "service_name": se.service_name,
+                "num_tokens": int(se.num_tokens),
+                "block_size": int(se.block_size),
+                "num_blocks": int(se.num_blocks),
+                "prefill_tokens": int(se.prefill_tokens),
+                "ear_wall_seconds": round(float(se.ear_wall_seconds), 5),
+                "block_token_spans": [[int(a), int(b)] for a, b in se.block_token_spans],
+                "block_char_spans": [[int(a), int(b)] for a, b in se.block_char_spans],
+                "block_mean_nlls": [float(v) for v in se.block_mean_nlls],
+                "raw_struct_scores": [float(v) for v in se.raw_struct_scores],
+                "raw_cos_scores": [float(v) for v in se.raw_cos_scores],
+                "z_nll_svc": [float(v) for v in se.z_nll_svc],
+                "z_struct_svc": [float(v) for v in se.z_struct_svc],
+                "z_cos_svc": [float(v) for v in se.z_cos_svc],
+                "score_c2": [float(v) for v in se.score_c2],
+                "hidden_dim": int(se.hidden_dim),
+                "hidden_layer_index": int(se.hidden_layer_index),
+            }
+            if delta_format == "json":
+                entry["delta_h_svc"] = [
+                    [round(float(v), 5) for v in row] for row in se.delta_h_svc
+                ]
+            svc_payload[svc] = entry
+
+        payload = {
+            "schema": "persvc_ear_cache_v1",
+            "case_id": self.case_id,
+            "model_id": self.model_id,
+            "block_size": int(self.block_size),
+            "hidden_dim": int(self.hidden_dim),
+            "delta_format": delta_format,
+            "ear_peak_cuda_memory_mb": round(float(self.ear_peak_cuda_memory_mb), 2),
+            "ear_peak_cuda_reserved_mb": round(float(self.ear_peak_cuda_reserved_mb), 2),
+            "services": svc_payload,
+        }
+        meta_path.write_text(json.dumps(payload, sort_keys=True), encoding="utf-8")
+        return meta_path
+
+    @classmethod
+    def load(cls, cache_dir: Path | str, case_id: str) -> CachedPerServiceEarCase:
+        base = Path(cache_dir)
+        meta_path = base / f"{case_id}.persvc.json"
+        data = json.loads(meta_path.read_text(encoding="utf-8"))
+        delta_format = str(data.get("delta_format", "json"))
+
+        npz_arrays: dict[str, Any] = {}
+        if delta_format == "npz_fp16":
+            import numpy as np  # type: ignore[import-not-found]
+
+            npz_path = base / f"{case_id}.delta_h.npz"
+            with np.load(npz_path) as npz:
+                for k in npz.files:
+                    npz_arrays[k] = npz[k].astype(np.float16)
+
+        services: dict[str, CachedServiceEar] = {}
+        for svc, entry in data["services"].items():
+            if delta_format == "npz_fp16":
+                dh = npz_arrays[f"svc__{svc}"]
+            else:
+                dh = [[float(v) for v in row] for row in entry.get("delta_h_svc", [])]
+            services[svc] = CachedServiceEar(
+                service_name=str(entry["service_name"]),
+                num_tokens=int(entry["num_tokens"]),
+                block_size=int(entry["block_size"]),
+                num_blocks=int(entry["num_blocks"]),
+                prefill_tokens=int(entry["prefill_tokens"]),
+                ear_wall_seconds=float(entry["ear_wall_seconds"]),
+                block_token_spans=[(int(a), int(b)) for a, b in entry["block_token_spans"]],
+                block_char_spans=[(int(a), int(b)) for a, b in entry["block_char_spans"]],
+                block_mean_nlls=[float(v) for v in entry["block_mean_nlls"]],
+                raw_struct_scores=[float(v) for v in entry["raw_struct_scores"]],
+                raw_cos_scores=[float(v) for v in entry["raw_cos_scores"]],
+                z_nll_svc=[float(v) for v in entry["z_nll_svc"]],
+                z_struct_svc=[float(v) for v in entry["z_struct_svc"]],
+                z_cos_svc=[float(v) for v in entry["z_cos_svc"]],
+                score_c2=[float(v) for v in entry["score_c2"]],
+                delta_h_svc=dh,
+                hidden_dim=int(entry.get("hidden_dim", data.get("hidden_dim", 0))),
+                hidden_layer_index=int(entry.get("hidden_layer_index", -1)),
+            )
+
+        return cls(
+            case_id=str(data["case_id"]),
+            model_id=str(data["model_id"]),
+            block_size=int(data["block_size"]),
+            hidden_dim=int(data.get("hidden_dim", 0)),
+            services=services,
+            ear_peak_cuda_memory_mb=float(data.get("ear_peak_cuda_memory_mb", 0.0)),
+            ear_peak_cuda_reserved_mb=float(data.get("ear_peak_cuda_reserved_mb", 0.0)),
+        )
+
+
+def _delta_h_as_rows(delta_h: Any) -> list[list[float]]:
+    if hasattr(delta_h, "tolist"):
+        return [[float(v) for v in row] for row in delta_h.tolist()]
+    return [[float(v) for v in row] for row in delta_h]
+
+
+class PerServiceHiddenSpectralGate:
+    """Learned Per-Service Residual+Spectral Anti-UUID Gate (`Arm D2`, `~18.8k` params at `d=1024`).
+
+    Architecture:
+      1. Low-rank hidden projection: `Linear(hidden_dim -> 16, bias=False)` over `delta_h_svc[b]`
+      2. Channel concat: `[proj_16, z_nll_svc, z_struct_svc, z_cos_svc]` (`19` channels)
+      3. Strictly causal 1D ConvNet:
+           `CausalConv1d(19 -> 24, k=5, d=1)` -> `GELU`
+           -> `CausalConv1d(24 -> 1, k=5, d=2)` (ZERO-INITIALIZED!)
+      4. Residual skip from `score_c2[b]` so `Epoch 0` starts BIT-IDENTICAL to `Arm C2`.
+    """
+
+    def __init__(
+        self,
+        *,
+        hidden_dim: int = 1024,
+        proj_dim: int = DEFAULT_PERSVC_PROJ_DIM,
+        hidden_channels: int = DEFAULT_PERSVC_HIDDEN_CHANNELS,
+        kernel_size: int = DEFAULT_PERSVC_KERNEL_SIZE,
+        dilation2: int = DEFAULT_PERSVC_DILATION2,
+        proj_w: list[list[float]],
+        conv1_w: list[list[list[float]]],
+        conv1_b: list[float],
+        conv2_w: list[list[list[float]]],
+        conv2_b: list[float],
+    ) -> None:
+        self.hidden_dim = int(hidden_dim)
+        self.proj_dim = int(proj_dim)
+        self.in_channels = self.proj_dim + 3
+        self.hidden_channels = int(hidden_channels)
+        self.kernel_size = int(kernel_size)
+        self.dilation2 = int(dilation2)
+
+        # Shapes:
+        #   proj_w:  (P, D)
+        #   conv1_w: (C, P+3, K), conv1_b: (C,)
+        #   conv2_w: (1, C, K),   conv2_b: (1,)
+        self.proj_w = [[float(v) for v in row] for row in proj_w]
+        self.conv1_w = [[[float(v) for v in k_row] for k_row in c_row] for c_row in conv1_w]
+        self.conv1_b = [float(v) for v in conv1_b]
+        self.conv2_w = [[[float(v) for v in k_row] for k_row in c_row] for c_row in conv2_w]
+        self.conv2_b = [float(v) for v in conv2_b]
+
+    @classmethod
+    def create_random(
+        cls,
+        *,
+        hidden_dim: int = 1024,
+        proj_dim: int = DEFAULT_PERSVC_PROJ_DIM,
+        hidden_channels: int = DEFAULT_PERSVC_HIDDEN_CHANNELS,
+        kernel_size: int = DEFAULT_PERSVC_KERNEL_SIZE,
+        dilation2: int = DEFAULT_PERSVC_DILATION2,
+        seed: int = 42,
+    ) -> PerServiceHiddenSpectralGate:
+        """Initialize with Kaiming `proj_w`/`conv1_w` and exact ZERO `conv2_w`/`conv2_b` (`Epoch 0 == Arm C2`)."""
+        rng = random.Random(int(seed))
+        d = int(hidden_dim)
+        p = int(proj_dim)
+        c = int(hidden_channels)
+        k = int(kernel_size)
+        in_c = p + 3
+
+        std_p = math.sqrt(1.0 / float(max(1, d)))
+        proj_w = [[rng.gauss(0.0, std_p) for _ in range(d)] for _ in range(p)]
+
+        std1 = math.sqrt(2.0 / float(in_c * k))
+        conv1_w = [
+            [[rng.gauss(0.0, std1) for _ in range(k)] for _ in range(in_c)]
+            for _ in range(c)
+        ]
+        conv1_b = [0.0] * c
+
+        # Strictly zero-initialized final conv layer -> Epoch 0 == Arm C2!
+        conv2_w = [[[0.0] * k for _ in range(c)]]
+        conv2_b = [0.0]
+
+        return cls(
+            hidden_dim=d,
+            proj_dim=p,
+            hidden_channels=c,
+            kernel_size=k,
+            dilation2=int(dilation2),
+            proj_w=proj_w,
+            conv1_w=conv1_w,
+            conv1_b=conv1_b,
+            conv2_w=conv2_w,
+            conv2_b=conv2_b,
+        )
+
+    @property
+    def num_parameters(self) -> int:
+        return (
+            (self.proj_dim * self.hidden_dim)
+            + (self.hidden_channels * self.in_channels * self.kernel_size + self.hidden_channels)
+            + (1 * self.hidden_channels * self.kernel_size + 1)
+        )
+
+    def clone(self) -> PerServiceHiddenSpectralGate:
+        return PerServiceHiddenSpectralGate.from_dict(self.to_dict())
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "schema": "persvc_hidden_spectral_gate_v1",
+            "hidden_dim": self.hidden_dim,
+            "proj_dim": self.proj_dim,
+            "hidden_channels": self.hidden_channels,
+            "kernel_size": self.kernel_size,
+            "dilation2": self.dilation2,
+            "num_parameters": self.num_parameters,
+            "proj_w": [[float(v) for v in row] for row in self.proj_w],
+            "conv1_w": [[[float(v) for v in k_row] for k_row in c_row] for c_row in self.conv1_w],
+            "conv1_b": [float(v) for v in self.conv1_b],
+            "conv2_w": [[[float(v) for v in k_row] for k_row in c_row] for c_row in self.conv2_w],
+            "conv2_b": [float(v) for v in self.conv2_b],
+        }
+
+    @classmethod
+    def from_dict(cls, data: Mapping[str, Any]) -> PerServiceHiddenSpectralGate:
+        return cls(
+            hidden_dim=int(data["hidden_dim"]),
+            proj_dim=int(data.get("proj_dim", DEFAULT_PERSVC_PROJ_DIM)),
+            hidden_channels=int(data.get("hidden_channels", DEFAULT_PERSVC_HIDDEN_CHANNELS)),
+            kernel_size=int(data.get("kernel_size", DEFAULT_PERSVC_KERNEL_SIZE)),
+            dilation2=int(data.get("dilation2", DEFAULT_PERSVC_DILATION2)),
+            proj_w=data["proj_w"],
+            conv1_w=data["conv1_w"],
+            conv1_b=data["conv1_b"],
+            conv2_w=data["conv2_w"],
+            conv2_b=data["conv2_b"],
+        )
+
+    def save_json(self, path: Path | str) -> Path:
+        out = Path(path)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(json.dumps(self.to_dict(), sort_keys=True) + "\n", encoding="utf-8")
+        return out
+
+    @classmethod
+    def load_json(cls, path: Path | str) -> PerServiceHiddenSpectralGate:
+        return cls.from_dict(json.loads(Path(path).read_text(encoding="utf-8")))
+
+    def zero_grads(self) -> dict[str, Any]:
+        return {
+            "proj_w": [[0.0] * self.hidden_dim for _ in range(self.proj_dim)],
+            "conv1_w": [
+                [[0.0] * self.kernel_size for _ in range(self.in_channels)]
+                for _ in range(self.hidden_channels)
+            ],
+            "conv1_b": [0.0] * self.hidden_channels,
+            "conv2_w": [[[0.0] * self.kernel_size for _ in range(self.hidden_channels)]],
+            "conv2_b": [0.0],
+        }
+
+    # --- Pure-Python Strictly Causal Forward & Exact Backward ---
+
+    def forward_service_python(
+        self,
+        svc_ear: CachedServiceEar,
+    ) -> tuple[list[float], dict[str, Any]]:
+        n_b = int(svc_ear.num_blocks)
+        if n_b == 0:
+            return [], {"n_b": 0}
+        dh = _delta_h_as_rows(svc_ear.delta_h_svc)
+        p = self.proj_dim
+        d = self.hidden_dim
+        c = self.hidden_channels
+        k = self.kernel_size
+        d2 = self.dilation2
+        in_c = self.in_channels
+
+        # x_in: (in_c, n_b)
+        x_in: list[list[float]] = [[0.0] * n_b for _ in range(in_c)]
+        for b in range(n_b):
+            row = dh[b]
+            for pi in range(p):
+                pw = self.proj_w[pi]
+                acc = 0.0
+                for di in range(d):
+                    acc += pw[di] * row[di]
+                x_in[pi][b] = acc
+            x_in[p][b] = float(svc_ear.z_nll_svc[b])
+            x_in[p + 1][b] = float(svc_ear.z_struct_svc[b])
+            x_in[p + 2][b] = float(svc_ear.z_cos_svc[b])
+
+        # Layer 1: CausalConv1d(in_c -> c, kernel_size=k, dilation=1) -> GELU
+        z1: list[list[float]] = [[0.0] * n_b for _ in range(c)]
+        h1: list[list[float]] = [[0.0] * n_b for _ in range(c)]
+        for oc in range(c):
+            w_oc = self.conv1_w[oc]
+            b_oc = self.conv1_b[oc]
+            z1_oc = z1[oc]
+            h1_oc = h1[oc]
+            for b in range(n_b):
+                acc = b_oc
+                for j in range(k):
+                    src = b - (k - 1 - j)
+                    if src >= 0:
+                        for ic in range(in_c):
+                            acc += w_oc[ic][j] * x_in[ic][src]
+                z1_oc[b] = acc
+                h1_oc[b] = _gelu_scalar(acc)
+
+        # Layer 2: CausalConv1d(c -> 1, kernel_size=k, dilation=d2) + score_c2 residual
+        w2 = self.conv2_w[0]
+        b2 = self.conv2_b[0]
+        logits: list[float] = [0.0] * n_b
+        for b in range(n_b):
+            acc = b2
+            for j in range(k):
+                src = b - (k - 1 - j) * d2
+                if src >= 0:
+                    for ic in range(c):
+                        acc += w2[ic][j] * h1[ic][src]
+            logits[b] = float(svc_ear.score_c2[b]) + acc
+
+        cache = {
+            "n_b": n_b,
+            "dh": dh,
+            "x_in": x_in,
+            "z1": z1,
+            "h1": h1,
+        }
+        return logits, cache
+
+    def backward_service_python(
+        self,
+        cache: Mapping[str, Any],
+        d_logits: Sequence[float],
+        grads: dict[str, Any],
+    ) -> None:
+        n_b = int(cache.get("n_b", 0))
+        if n_b == 0:
+            return
+        p = self.proj_dim
+        d = self.hidden_dim
+        c = self.hidden_channels
+        k = self.kernel_size
+        d2 = self.dilation2
+        in_c = self.in_channels
+
+        dh: list[list[float]] = cache["dh"]
+        x_in: list[list[float]] = cache["x_in"]
+        z1: list[list[float]] = cache["z1"]
+        h1: list[list[float]] = cache["h1"]
+
+        # Layer 2 backward
+        d_h1: list[list[float]] = [[0.0] * n_b for _ in range(c)]
+        w2 = self.conv2_w[0]
+        g_w2 = grads["conv2_w"][0]
+        for b in range(n_b):
+            db = float(d_logits[b])
+            if db == 0.0:
+                continue
+            grads["conv2_b"][0] += db
+            for j in range(k):
+                src = b - (k - 1 - j) * d2
+                if src >= 0:
+                    for ic in range(c):
+                        g_w2[ic][j] += db * h1[ic][src]
+                        d_h1[ic][src] += db * w2[ic][j]
+
+        # Layer 1 backward
+        d_proj: list[list[float]] = [[0.0] * p for _ in range(n_b)]
+        for oc in range(c):
+            w1_oc = self.conv1_w[oc]
+            g1_oc = grads["conv1_w"][oc]
+            for b in range(n_b):
+                dz1 = d_h1[oc][b] * _gelu_grad_scalar(z1[oc][b])
+                if dz1 == 0.0:
+                    continue
+                grads["conv1_b"][oc] += dz1
+                for j in range(k):
+                    src = b - (k - 1 - j)
+                    if src >= 0:
+                        for ic in range(in_c):
+                            g1_oc[ic][j] += dz1 * x_in[ic][src]
+                            if ic < p:
+                                d_proj[src][ic] += dz1 * w1_oc[ic][j]
+
+        # Linear projection backward
+        g_pw = grads["proj_w"]
+        for b in range(n_b):
+            row = dh[b]
+            dp_b = d_proj[b]
+            for pi in range(p):
+                g_val = dp_b[pi]
+                if g_val == 0.0:
+                    continue
+                g_row = g_pw[pi]
+                for di in range(d):
+                    g_row[di] += g_val * row[di]
+
+    # --- PyTorch Execution Helpers ---
+
+    def _to_torch_params(self, device: Any) -> dict[str, Any]:
+        import torch
+
+        return {
+            "proj_w": torch.tensor(self.proj_w, dtype=torch.float32, device=device, requires_grad=True),
+            "conv1_w": torch.tensor(self.conv1_w, dtype=torch.float32, device=device, requires_grad=True),
+            "conv1_b": torch.tensor(self.conv1_b, dtype=torch.float32, device=device, requires_grad=True),
+            "conv2_w": torch.tensor(self.conv2_w, dtype=torch.float32, device=device, requires_grad=True),
+            "conv2_b": torch.tensor(self.conv2_b, dtype=torch.float32, device=device, requires_grad=True),
+        }
+
+    def _load_from_torch_params(self, params: Mapping[str, Any]) -> None:
+        self.proj_w = params["proj_w"].detach().cpu().tolist()
+        self.conv1_w = params["conv1_w"].detach().cpu().tolist()
+        self.conv1_b = params["conv1_b"].detach().cpu().tolist()
+        self.conv2_w = params["conv2_w"].detach().cpu().tolist()
+        self.conv2_b = params["conv2_b"].detach().cpu().tolist()
+
+    @staticmethod
+    def _stage_service_tensors(svc_ear: CachedServiceEar, device: Any) -> dict[str, Any]:
+        import torch
+
+        dh = svc_ear.delta_h_svc
+        dh_t = torch.as_tensor(dh, dtype=torch.float32, device=device)
+        return {
+            "delta_h": dh_t,
+            "z_nll": torch.tensor(svc_ear.z_nll_svc, dtype=torch.float32, device=device),
+            "z_struct": torch.tensor(svc_ear.z_struct_svc, dtype=torch.float32, device=device),
+            "z_cos": torch.tensor(svc_ear.z_cos_svc, dtype=torch.float32, device=device),
+            "score_c2": torch.tensor(svc_ear.score_c2, dtype=torch.float32, device=device),
+        }
+
+    def forward_torch(
+        self,
+        staged: Mapping[str, Any],
+        params: Mapping[str, Any],
+    ) -> Any:
+        import torch
+        import torch.nn.functional as F
+
+        z_nll = staged["z_nll"]
+        n_b = int(z_nll.shape[0])
+        if n_b == 0:
+            return z_nll.new_zeros((0,))
+
+        proj = torch.matmul(staged["delta_h"], params["proj_w"].t())  # (B, P)
+        scalars = torch.stack([z_nll, staged["z_struct"], staged["z_cos"]], dim=-1)  # (B, 3)
+        x_in = torch.cat([proj, scalars], dim=-1).t().unsqueeze(0)  # (1, P+3, B)
+
+        pad1 = self.kernel_size - 1
+        h1 = F.gelu(
+            F.conv1d(F.pad(x_in, (pad1, 0)), params["conv1_w"], params["conv1_b"], dilation=1),
+            approximate="tanh",
+        )
+        pad2 = (self.kernel_size - 1) * self.dilation2
+        delta_s = F.conv1d(
+            F.pad(h1, (pad2, 0)),
+            params["conv2_w"],
+            params["conv2_b"],
+            dilation=self.dilation2,
+        ).view(n_b)
+        return staged["score_c2"] + delta_s
+
+    def score_service(
+        self,
+        svc_ear: CachedServiceEar,
+        *,
+        force_python: bool = False,
+    ) -> list[float]:
+        """Compute per-block `Arm D2` logits for one isolated `CachedServiceEar`."""
+        if svc_ear.num_blocks == 0:
+            return []
+        if not force_python:
+            try:
+                import torch
+
+                device = "cuda" if torch.cuda.is_available() else "cpu"
+                with torch.no_grad():
+                    params = self._to_torch_params(device)
+                    staged = self._stage_service_tensors(svc_ear, device)
+                    out = self.forward_torch(staged, params)
+                    return [float(v) for v in out.detach().cpu().tolist()]
+            except ImportError:
+                pass
+        logits, _ = self.forward_service_python(svc_ear)
+        return logits
+
+
+class PerServiceGateAdamW:
+    """Pure-Python AdamW optimizer for `PerServiceHiddenSpectralGate` (CPU fallback)."""
+
+    def __init__(
+        self,
+        gate: PerServiceHiddenSpectralGate,
+        *,
+        lr: float = 3e-3,
+        weight_decay: float = 1e-4,
+        beta1: float = 0.9,
+        beta2: float = 0.999,
+        eps: float = 1e-8,
+        max_grad_norm: float = 1.0,
+    ) -> None:
+        self._gate = gate
+        self._lr = float(lr)
+        self._wd = float(weight_decay)
+        self._b1 = float(beta1)
+        self._b2 = float(beta2)
+        self._eps = float(eps)
+        self._max_gn = float(max_grad_norm)
+        self._step = 0
+        self._m = gate.zero_grads()
+        self._v = gate.zero_grads()
+
+    @staticmethod
+    def _flatten_grads(g: Mapping[str, Any]) -> list[float]:
+        out: list[float] = []
+        for row in g["proj_w"]:
+            out.extend(row)
+        for oc in g["conv1_w"]:
+            for ic in oc:
+                out.extend(ic)
+        out.extend(g["conv1_b"])
+        for oc in g["conv2_w"]:
+            for ic in oc:
+                out.extend(ic)
+        out.extend(g["conv2_b"])
+        return out
+
+    def step(self, grads: Mapping[str, Any], *, lr_override: float | None = None) -> float:
+        flat = self._flatten_grads(grads)
+        gn = math.sqrt(sum(v * v for v in flat))
+        scale = (self._max_gn / gn) if (self._max_gn > 0.0 and gn > self._max_gn) else 1.0
+
+        self._step += 1
+        lr = self._lr if lr_override is None else float(lr_override)
+        bc1 = 1.0 - (self._b1 ** self._step)
+        bc2 = 1.0 - (self._b2 ** self._step)
+
+        def _upd(val: float, g_val: float, m_val: float, v_val: float, decay: bool) -> tuple[float, float, float]:
+            gs = g_val * scale
+            m_new = self._b1 * m_val + (1.0 - self._b1) * gs
+            v_new = self._b2 * v_val + (1.0 - self._b2) * gs * gs
+            m_hat = m_new / bc1
+            v_hat = v_new / bc2
+            new_val = val - lr * (m_hat / (math.sqrt(v_hat) + self._eps) + (self._wd * val if decay else 0.0))
+            return new_val, m_new, v_new
+
+        for pi in range(self._gate.proj_dim):
+            for di in range(self._gate.hidden_dim):
+                nv, nm, nvv = _upd(
+                    self._gate.proj_w[pi][di],
+                    grads["proj_w"][pi][di],
+                    self._m["proj_w"][pi][di],
+                    self._v["proj_w"][pi][di],
+                    True,
+                )
+                self._gate.proj_w[pi][di] = nv
+                self._m["proj_w"][pi][di] = nm
+                self._v["proj_w"][pi][di] = nvv
+
+        for oc in range(self._gate.hidden_channels):
+            for ic in range(self._gate.in_channels):
+                for j in range(self._gate.kernel_size):
+                    nv, nm, nvv = _upd(
+                        self._gate.conv1_w[oc][ic][j],
+                        grads["conv1_w"][oc][ic][j],
+                        self._m["conv1_w"][oc][ic][j],
+                        self._v["conv1_w"][oc][ic][j],
+                        True,
+                    )
+                    self._gate.conv1_w[oc][ic][j] = nv
+                    self._m["conv1_w"][oc][ic][j] = nm
+                    self._v["conv1_w"][oc][ic][j] = nvv
+            nv, nm, nvv = _upd(
+                self._gate.conv1_b[oc],
+                grads["conv1_b"][oc],
+                self._m["conv1_b"][oc],
+                self._v["conv1_b"][oc],
+                False,
+            )
+            self._gate.conv1_b[oc] = nv
+            self._m["conv1_b"][oc] = nm
+            self._v["conv1_b"][oc] = nvv
+
+        for ic in range(self._gate.hidden_channels):
+            for j in range(self._gate.kernel_size):
+                nv, nm, nvv = _upd(
+                    self._gate.conv2_w[0][ic][j],
+                    grads["conv2_w"][0][ic][j],
+                    self._m["conv2_w"][0][ic][j],
+                    self._v["conv2_w"][0][ic][j],
+                    True,
+                )
+                self._gate.conv2_w[0][ic][j] = nv
+                self._m["conv2_w"][0][ic][j] = nm
+                self._v["conv2_w"][0][ic][j] = nvv
+
+        nv, nm, nvv = _upd(
+            self._gate.conv2_b[0],
+            grads["conv2_b"][0],
+            self._m["conv2_b"][0],
+            self._v["conv2_b"][0],
+            False,
+        )
+        self._gate.conv2_b[0] = nv
+        self._m["conv2_b"][0] = nm
+        self._v["conv2_b"][0] = nvv
+        return float(gn)
+
+
+def verify_per_service_gate_strict_causality(
+    gate: PerServiceHiddenSpectralGate,
+    svc_ear: CachedServiceEar,
+    *,
+    perturb_start_block: int | None = None,
+    tol: float = 1e-6,
+    force_python: bool = False,
+) -> dict[str, Any]:
+    """Verify perturbing blocks `b >= b0` produces exact `0.0` change in `score_d2[0..b0-1]`."""
+    n_b = int(svc_ear.num_blocks)
+    if n_b < 2:
+        raise ValueError("Need at least 2 blocks to verify per-service gate causality.")
+    b0 = (n_b // 2) if perturb_start_block is None else int(perturb_start_block)
+    if not (1 <= b0 < n_b):
+        raise ValueError(f"Invalid perturb_start_block={b0} for num_blocks={n_b}")
+
+    orig_dh = _delta_h_as_rows(svc_ear.delta_h_svc)
+    z_nll_o = causal_welford_standardize(svc_ear.block_mean_nlls)
+    z_struct_o = causal_welford_standardize(svc_ear.raw_struct_scores)
+    z_cos_o = causal_welford_standardize(svc_ear.raw_cos_scores)
+    c2_o = compute_arm_c2_scores(z_nll_o, z_struct_o, z_cos_o)
+    orig_ear = CachedServiceEar(
+        service_name=svc_ear.service_name,
+        num_tokens=svc_ear.num_tokens,
+        block_size=svc_ear.block_size,
+        num_blocks=n_b,
+        prefill_tokens=svc_ear.prefill_tokens,
+        ear_wall_seconds=svc_ear.ear_wall_seconds,
+        block_token_spans=svc_ear.block_token_spans,
+        block_char_spans=svc_ear.block_char_spans,
+        block_mean_nlls=list(svc_ear.block_mean_nlls),
+        raw_struct_scores=list(svc_ear.raw_struct_scores),
+        raw_cos_scores=list(svc_ear.raw_cos_scores),
+        z_nll_svc=z_nll_o,
+        z_struct_svc=z_struct_o,
+        z_cos_svc=z_cos_o,
+        score_c2=c2_o,
+        delta_h_svc=orig_dh,
+        hidden_dim=svc_ear.hidden_dim,
+        hidden_layer_index=svc_ear.hidden_layer_index,
+    )
+    orig_logits = gate.score_service(orig_ear, force_python=force_python)
+
+    # Perturb raw features strictly for blocks >= b0 and recompute causal features
+    pert_mean_nlls = list(svc_ear.block_mean_nlls)
+    pert_raw_struct = list(svc_ear.raw_struct_scores)
+    pert_raw_cos = list(svc_ear.raw_cos_scores)
+    pert_dh = [list(row) for row in orig_dh]
+    for b in range(b0, n_b):
+        pert_mean_nlls[b] = float(pert_mean_nlls[b]) + 11.3
+        pert_raw_struct[b] = 0.99 if pert_raw_struct[b] < 0.5 else 0.01
+        pert_raw_cos[b] = float(pert_raw_cos[b]) + 0.85
+        pert_dh[b] = [-v + 0.25 for v in pert_dh[b]]
+
+    z_nll_p = causal_welford_standardize(pert_mean_nlls)
+    z_struct_p = causal_welford_standardize(pert_raw_struct)
+    z_cos_p = causal_welford_standardize(pert_raw_cos)
+    c2_p = compute_arm_c2_scores(z_nll_p, z_struct_p, z_cos_p)
+    pert_ear = CachedServiceEar(
+        service_name=svc_ear.service_name,
+        num_tokens=svc_ear.num_tokens,
+        block_size=svc_ear.block_size,
+        num_blocks=n_b,
+        prefill_tokens=svc_ear.prefill_tokens,
+        ear_wall_seconds=svc_ear.ear_wall_seconds,
+        block_token_spans=svc_ear.block_token_spans,
+        block_char_spans=svc_ear.block_char_spans,
+        block_mean_nlls=pert_mean_nlls,
+        raw_struct_scores=pert_raw_struct,
+        raw_cos_scores=pert_raw_cos,
+        z_nll_svc=z_nll_p,
+        z_struct_svc=z_struct_p,
+        z_cos_svc=z_cos_p,
+        score_c2=c2_p,
+        delta_h_svc=pert_dh,
+        hidden_dim=svc_ear.hidden_dim,
+        hidden_layer_index=svc_ear.hidden_layer_index,
+    )
+    pert_logits = gate.score_service(pert_ear, force_python=force_python)
+    max_diff = max(abs(orig_logits[b] - pert_logits[b]) for b in range(b0))
+    return {
+        "checked": True,
+        "perturb_start_block": int(b0),
+        "prefix_blocks_checked": int(b0),
+        "max_prefix_block_diff": float(max_diff),
+        "tolerance": float(tol),
+        "passed": bool(max_diff <= tol),
+    }
+
+
+@dataclass(frozen=True)
+class PerServicePlackettLuceRollout:
+    """Strictly outcome-only multi-service Plackett-Luce rollout (`R5`-safe: `MRR@5` ONLY)."""
+
+    case_id: str
+    # Tuple of `(service_name, selected_blocks, old_step_log_probs)` for touched services
+    service_trajectories: tuple[tuple[str, tuple[int, ...], tuple[float, ...]], ...]
+    reward: float
+    ac1: bool
+    ac3: bool
+    ac5: bool
+
+
+def per_service_plackett_luce_grpo_update(
+    gate: PerServiceHiddenSpectralGate,
+    case_persvc_ears: Mapping[str, CachedPerServiceEarCase],
+    groups: Sequence[Sequence[PerServicePlackettLuceRollout]],
+    *,
+    lr: float = 3e-3,
+    weight_decay: float = 1e-4,
+    temperature: float = 0.20,
+    clip_eps: float = 0.2,
+    beta_ent: float = 0.005,
+    ppo_epochs: int = 4,
+    python_optimizer: PerServiceGateAdamW | None = None,
+    force_python: bool = False,
+) -> dict[str, float]:
+    """Outcome-only per-service clipped GRPO over `MRR@5` (`R5`-safe: ZERO span/timestamp labels)."""
+    temp = max(1e-4, float(temperature))
+
+    # Measure epoch-level first-step entropy across all touched `(case, service)` pairs (even inactive groups)
+    all_touched_pairs: list[tuple[str, str]] = []
+    seen_pairs: set[tuple[str, str]] = set()
+    active_groups: list[tuple[list[float], Sequence[PerServicePlackettLuceRollout]]] = []
+
+    for grp in groups:
+        for ro in grp:
+            for svc, sel, _ in ro.service_trajectories:
+                if sel and (ro.case_id, svc) not in seen_pairs:
+                    seen_pairs.add((ro.case_id, svc))
+                    all_touched_pairs.append((ro.case_id, svc))
+        if len(grp) < 2:
+            continue
+        rewards = [float(r.reward) for r in grp]
+        mean_r = sum(rewards) / len(rewards)
+        var_r = sum((r - mean_r) ** 2 for r in rewards) / len(rewards)
+        std_r = math.sqrt(max(0.0, var_r))
+        if std_r < 1e-8:
+            continue
+        advs = [(r - mean_r) / (std_r + 1e-6) for r in rewards]
+        active_groups.append((advs, grp))
+
+    def _compute_all_ent0() -> float:
+        ents: list[float] = []
+        for cid, svc in all_touched_pairs:
+            se = case_persvc_ears[cid].services.get(svc)
+            if se is None or se.num_blocks == 0:
+                continue
+            z = gate.score_service(se, force_python=force_python)
+            scaled = [v / temp for v in z]
+            lse = _logsumexp_list(scaled)
+            probs = [math.exp(u - lse) for u in scaled]
+            ent = -sum(p * (u - lse) for p, u in zip(probs, scaled) if p > 0.0)
+            ents.append(ent)
+        return (sum(ents) / float(len(ents))) if ents else 0.0
+
+    if not active_groups:
+        return {
+            "active_groups": 0.0,
+            "mean_grad_norm": 0.0,
+            "mean_first_step_entropy": round(_compute_all_ent0(), 4),
+            "clip_fraction": 0.0,
+        }
+
+    n_active = len(active_groups)
+    n_ppo = max(1, int(ppo_epochs))
+
+    use_torch = False
+    if not force_python:
+        try:
+            import torch  # noqa: F401
+
+            use_torch = True
+        except ImportError:
+            use_torch = False
+
+    if use_torch:
+        import torch
+
+        device = "cuda" if torch.cuda.is_available() else "cpu"
+        params = gate._to_torch_params(device)
+        opt = torch.optim.AdamW(list(params.values()), lr=float(lr), weight_decay=float(weight_decay))
+
+        # Pre-stage tensors for all touched `(case_id, svc)` pairs in active_groups
+        staged_map: dict[tuple[str, str], dict[str, Any]] = {}
+        for _, grp in active_groups:
+            for ro in grp:
+                for svc, sel, _ in ro.service_trajectories:
+                    if not sel:
+                        continue
+                    key = (ro.case_id, svc)
+                    if key not in staged_map:
+                        se = case_persvc_ears[ro.case_id].services[svc]
+                        staged_map[key] = gate._stage_service_tensors(se, device)
+
+        tot_gn = 0.0
+        tot_ent = 0.0
+        ent_cnt = 0
+        tot_clipped = 0
+        tot_steps = 0
+
+        for _ in range(n_ppo):
+            opt.zero_grad()
+            logits_map: dict[tuple[str, str], Any] = {}
+            for key, staged in staged_map.items():
+                logits_map[key] = gate.forward_torch(staged, params)
+
+            loss_terms: list[Any] = []
+            for advs, grp in active_groups:
+                g_size = len(grp)
+                grp_seen_svcs: set[str] = set()
+                for adv, ro in zip(advs, grp):
+                    valid_trajs = [t for t in ro.service_trajectories if len(t[1]) > 0]
+                    if not valid_trajs:
+                        continue
+                    n_s = len(valid_trajs)
+                    for svc, sel, old_lps_seq in valid_trajs:
+                        blk_z = logits_map[(ro.case_id, svc)]
+                        if svc not in grp_seen_svcs:
+                            grp_seen_svcs.add(svc)
+                            p0 = torch.softmax(blk_z / temp, dim=-1)
+                            ent0 = -(p0 * torch.log(torch.clamp(p0, min=1e-12))).sum()
+                            tot_ent += float(ent0.detach().cpu().item())
+                            ent_cnt += 1
+                            if beta_ent > 0.0:
+                                loss_terms.append(
+                                    (-float(beta_ent) * ent0) / float(n_active * max(1, n_s))
+                                )
+
+                        new_lps = plackett_luce_log_prob_steps_torch(blk_z, sel, temperature=temp)
+                        old_lps = torch.tensor(list(old_lps_seq), dtype=torch.float32, device=device)
+                        ratios = torch.exp(torch.clamp(new_lps - old_lps, min=-20.0, max=20.0))
+                        surr1 = ratios * float(adv)
+                        surr2 = torch.clamp(ratios, 1.0 - clip_eps, 1.0 + clip_eps) * float(adv)
+                        pg_loss = -torch.minimum(surr1, surr2).mean()
+                        loss_terms.append(pg_loss / float(n_active * g_size * n_s))
+
+                        with torch.no_grad():
+                            clipped = (ratios > 1.0 + clip_eps) | (ratios < 1.0 - clip_eps)
+                            tot_clipped += int(clipped.sum().item())
+                            tot_steps += len(sel)
+
+            if loss_terms:
+                total_loss = torch.stack(loss_terms).sum()
+                total_loss.backward()
+                gn = float(torch.nn.utils.clip_grad_norm_(list(params.values()), max_norm=1.0).item())
+                opt.step()
+                tot_gn += gn
+
+        gate._load_from_torch_params(params)
+        return {
+            "active_groups": float(n_active),
+            "mean_grad_norm": float(tot_gn / n_ppo),
+            "mean_first_step_entropy": float(tot_ent / max(1, ent_cnt)),
+            "clip_fraction": float(tot_clipped / max(1, tot_steps)),
+        }
+
+    # --- Pure-Python Fallback (Exact Analytical Gradients) ---
+    opt_py = (
+        python_optimizer
+        if python_optimizer is not None
+        else PerServiceGateAdamW(gate, lr=lr, weight_decay=weight_decay, max_grad_norm=1.0)
+    )
+    tot_gn = 0.0
+    tot_ent = 0.0
+    ent_cnt = 0
+    tot_clipped = 0
+    tot_steps = 0
+
+    for _ in range(n_ppo):
+        grads = gate.zero_grads()
+        for advs, grp in active_groups:
+            g_size = len(grp)
+            # Forward unique touched services in this group once
+            fwd_cache: dict[str, tuple[list[float], dict[str, Any]]] = {}
+            d_blk_by_svc: dict[str, list[float]] = {}
+            grp_seen_svcs: set[str] = set()
+
+            for adv, ro in zip(advs, grp):
+                valid_trajs = [t for t in ro.service_trajectories if len(t[1]) > 0]
+                if not valid_trajs:
+                    continue
+                n_s = len(valid_trajs)
+                for svc, sel, old_lps_seq in valid_trajs:
+                    if svc not in fwd_cache:
+                        se = case_persvc_ears[ro.case_id].services[svc]
+                        blk_z, cache = gate.forward_service_python(se)
+                        fwd_cache[svc] = (blk_z, cache)
+                        d_blk_by_svc[svc] = [0.0] * len(blk_z)
+                    blk_z, _ = fwd_cache[svc]
+                    d_blk = d_blk_by_svc[svc]
+                    n_b = len(blk_z)
+
+                    if svc not in grp_seen_svcs:
+                        grp_seen_svcs.add(svc)
+                        scaled = [z / temp for z in blk_z]
+                        lse0 = _logsumexp_list(scaled)
+                        p0 = [math.exp(u - lse0) for u in scaled]
+                        log_p0 = [u - lse0 for u in scaled]
+                        ent0 = -sum(p * lp for p, lp in zip(p0, log_p0) if p > 0.0)
+                        tot_ent += ent0
+                        ent_cnt += 1
+                        if beta_ent > 0.0:
+                            coeff_e = float(beta_ent) / (float(n_active * max(1, n_s)) * temp)
+                            for i in range(n_b):
+                                d_blk[i] += coeff_e * p0[i] * (log_p0[i] + ent0)
+
+                    new_lps, step_probs = plackett_luce_log_prob_steps_python(
+                        blk_z, sel, temperature=temp
+                    )
+                    w_step = 1.0 / float(n_active * g_size * n_s * len(sel))
+                    for b_chosen, new_lp, old_lp, probs_j in zip(
+                        sel, new_lps, old_lps_seq, step_probs
+                    ):
+                        tot_steps += 1
+                        ratio = math.exp(max(-20.0, min(20.0, new_lp - float(old_lp))))
+                        unclipped = (
+                            (adv >= 0.0 and ratio <= 1.0 + clip_eps)
+                            or (adv < 0.0 and ratio >= 1.0 - clip_eps)
+                        )
+                        if not unclipped:
+                            tot_clipped += 1
+                            continue
+                        scale_j = (-w_step * ratio * float(adv)) / temp
+                        for m in range(n_b):
+                            if probs_j[m] != 0.0 or m == b_chosen:
+                                ind = 1.0 if m == b_chosen else 0.0
+                                d_blk[m] += scale_j * (ind - probs_j[m])
+
+            for svc, (_, cache) in fwd_cache.items():
+                gate.backward_service_python(cache, d_blk_by_svc[svc], grads)
+
+        gn = opt_py.step(grads, lr_override=lr)
+        tot_gn += gn
+
+    return {
+        "active_groups": float(n_active),
+        "mean_grad_norm": float(tot_gn / n_ppo),
+        "mean_first_step_entropy": float(tot_ent / max(1, ent_cnt)),
+        "clip_fraction": float(tot_clipped / max(1, tot_steps)),
+    }
+
+
 __all__ = [
     "CachedEarCase",
+    "CachedPerServiceEarCase",
+    "CachedServiceEar",
     "ConvGateAdamW",
     "DEFAULT_BLOCK_SIZE",
     "DEFAULT_DILATION_2",
     "DEFAULT_HIDDEN_CHANNELS",
     "DEFAULT_KEEP_FRACTION",
     "DEFAULT_KERNEL_SIZE",
+    "DEFAULT_PERSVC_DILATION2",
+    "DEFAULT_PERSVC_EMA_ALPHA",
+    "DEFAULT_PERSVC_HIDDEN_CHANNELS",
+    "DEFAULT_PERSVC_KERNEL_SIZE",
+    "DEFAULT_PERSVC_PROJ_DIM",
     "HFChunkedNLLHiddenScorer",
     "MockChunkedNLLHiddenScorer",
+    "PerServiceGateAdamW",
+    "PerServiceHiddenSpectralGate",
+    "PerServicePlackettLuceRollout",
     "PlackettLuceRollout",
     "RawNLLConvGate",
+    "build_cached_service_ear",
     "causal_standardize_1d",
     "causal_standardize_torch",
+    "causal_welford_standardize",
+    "compute_arm_c2_scores",
+    "compute_causal_ema_hidden_features",
     "compute_diagnosis_outcome_reward",
     "compute_hidden_cosine_drift_scores",
     "compute_keep_budget",
+    "compute_mrr5_reward",
     "merge_selected_block_indices",
     "partition_token_nlls_into_blocks",
+    "per_service_plackett_luce_grpo_update",
     "plackett_luce_grpo_update",
     "plackett_luce_log_prob_steps_python",
     "plackett_luce_log_prob_steps_torch",
@@ -1728,4 +2992,7 @@ __all__ = [
     "render_selected_blocks",
     "select_top_k_deterministic",
     "verify_conv_gate_strict_causality",
+    "verify_per_service_gate_strict_causality",
+    "wiener_spectral_concentration",
 ]
+
