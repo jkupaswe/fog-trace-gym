@@ -1,0 +1,460 @@
+{
+  "a4_mode": "latched_trace",
+  "adapter_path": "/vol/runs/stage2b1_qwen3_4b_lora/adapter",
+  "arm": "A4_latched_trace",
+  "backend_name": "a4_latched_trace:Qwen/Qwen3-4B",
+  "backend_stats": {
+    "api_usage_totals": {
+      "completion_tokens": 2379,
+      "prompt_tokens": 59396,
+      "total_tokens": 61775
+    },
+    "length_truncations": 0,
+    "logprobs_rate": 0.0,
+    "parse_error_rate": 0.0,
+    "providers": {
+      "hf_local": 85
+    },
+    "steps_logged": 85,
+    "steps_with_logprobs": 0,
+    "total_parse_errors": 0
+  },
+  "contracts_sha256": "c85331cef73db9a38b5413bddac9783cc032bdfc1868ec58c863f54b72c4ffb8",
+  "elapsed_seconds": 145.4568667500007,
+  "env_arm": "A2",
+  "episode_confusion": {
+    "accuracy": 0.625,
+    "f1": 0.4,
+    "fn": 9,
+    "fnr": 0.75,
+    "fp": 0,
+    "fpr": 0.0,
+    "precision": 1.0,
+    "recall": 0.25,
+    "tn": 12,
+    "tp": 3
+  },
+  "episodes_per_second": 0.16499736682249058,
+  "foggy_outcomes": {
+    "detected_and_passed": 0,
+    "detected_but_failed": 3,
+    "missed_and_failed": 9
+  },
+  "gate_config": {
+    "ema_alpha": 0.2,
+    "enabled": true,
+    "eps": 0.5,
+    "gate_type": "synaptic_valve",
+    "max_seq_len": 24576,
+    "spectral_gate_json": null,
+    "synaptic_valve_json": "/vol/runs/stage2b2_unified/stage3_path_b_rlvr_valve/rlvr_valve/synaptic_valve.json",
+    "threshold": 0.5,
+    "use_incremental_kv": true,
+    "valve_feature_names": [
+      "lh",
+      "std_nll",
+      "high_nll_frac",
+      "spec_entropy",
+      "spec_flatness",
+      "spec_centroid",
+      "band_0_25",
+      "band_25_50",
+      "band_50_75",
+      "band_75_100",
+      "ac_lf_ratio",
+      "ac_hf_ratio",
+      "ac_lf_hf_ratio",
+      "ac_flatness"
+    ],
+    "valve_num_parameters": 1059,
+    "valve_training_seeds_count": 32,
+    "window": 8
+  },
+  "mean_rewards": {
+    "clear": 11.1032125,
+    "foggy": -20.73105,
+    "overall": -4.813918750000002
+  },
+  "model": "Qwen/Qwen3-4B",
+  "mutation_recovery": {
+    "episodes_recovered": 0,
+    "episodes_with_mutation": 3,
+    "max_latency": null,
+    "mean_latency": null,
+    "recovery_rate": 0.0
+  },
+  "noise_stats": {
+    "aggregate_observed_noise_ratio": 0.9889411764705882,
+    "mean_observed_noise_ratio": 0.9899027777777776,
+    "total_causal_events": 47,
+    "total_noise_events": 4203
+  },
+  "num_clear": 12,
+  "num_episodes": 24,
+  "num_foggy": 12,
+  "output_dir": "/vol/runs/stage2b2_unified/stage3_path_b_rlvr_valve/eval_a4_rlvr_ood98",
+  "pass_rates": {
+    "clear": 1.0,
+    "foggy": 0.0,
+    "overall": 0.5
+  },
+  "per_archetype_details": {
+    "concurrent_worker_mutation": {
+      "episode_confusion": {
+        "accuracy": 0.0,
+        "f1": 0.0,
+        "fn": 3,
+        "fnr": 1.0,
+        "fp": 0,
+        "fpr": 0.0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "tn": 0,
+        "tp": 0
+      },
+      "mean_reward": -17.896150000000002,
+      "mean_total_tokens": 1923.0,
+      "num_episodes": 3,
+      "pass_rate": 0.0
+    },
+    "config_precedence_inversion": {
+      "episode_confusion": {
+        "accuracy": 0.0,
+        "f1": 0.0,
+        "fn": 3,
+        "fnr": 1.0,
+        "fp": 0,
+        "fpr": 0.0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "tn": 0,
+        "tp": 0
+      },
+      "mean_reward": -20.896449999999998,
+      "mean_total_tokens": 1929.0,
+      "num_episodes": 3,
+      "pass_rate": 0.0
+    },
+    "lock_expiration_silent_fail": {
+      "episode_confusion": {
+        "accuracy": 0.0,
+        "f1": 0.0,
+        "fn": 3,
+        "fnr": 1.0,
+        "fp": 0,
+        "fpr": 0.0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "tn": 0,
+        "tp": 0
+      },
+      "mean_reward": -17.89695,
+      "mean_total_tokens": 1939.0,
+      "num_episodes": 3,
+      "pass_rate": 0.0
+    },
+    "misleading_truncated_error": {
+      "episode_confusion": {
+        "accuracy": 1.0,
+        "f1": 1.0,
+        "fn": 0,
+        "fnr": 0.0,
+        "fp": 0,
+        "fpr": 0.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tn": 0,
+        "tp": 3
+      },
+      "mean_reward": -26.234650000000002,
+      "mean_total_tokens": 7057.666666666667,
+      "num_episodes": 3,
+      "pass_rate": 0.0
+    },
+    "none": {
+      "episode_confusion": {
+        "accuracy": 1.0,
+        "f1": 0.0,
+        "fn": 0,
+        "fnr": 0.0,
+        "fp": 0,
+        "fpr": 0.0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "tn": 12,
+        "tp": 0
+      },
+      "mean_reward": 11.1032125,
+      "mean_total_tokens": 1935.75,
+      "num_episodes": 12,
+      "pass_rate": 1.0
+    }
+  },
+  "per_archetype_pass_rates": {
+    "concurrent_worker_mutation": 0.0,
+    "config_precedence_inversion": 0.0,
+    "lock_expiration_silent_fail": 0.0,
+    "misleading_truncated_error": 0.0,
+    "none": 1.0
+  },
+  "per_snr_details": {
+    "0.98": {
+      "episode_confusion": {
+        "accuracy": 0.625,
+        "f1": 0.4,
+        "fn": 9,
+        "fnr": 0.75,
+        "fp": 0,
+        "fpr": 0.0,
+        "precision": 1.0,
+        "recall": 0.25,
+        "tn": 12,
+        "tp": 3
+      },
+      "mean_observed_noise_ratio": 0.9899027777777776,
+      "mean_reward": -4.813918750000002,
+      "mean_total_tokens": 2573.9583333333335,
+      "num_episodes": 24,
+      "pass_rate": 0.5
+    }
+  },
+  "per_snr_pass_rates": {
+    "0.98": 0.5
+  },
+  "policy_backend": "hf",
+  "positional_prior_path": "/vol/runs/stage2b2_unified/stage3_path_b_rlvr_valve/eval_a4_rlvr_ood98/positional_prior.json",
+  "prior_source": {
+    "calibration_elapsed_seconds": 2.4599994503660128e-06,
+    "calibration_seeds_count": 20,
+    "calibration_seeds_max": 979,
+    "calibration_seeds_min": 960,
+    "calibration_sensor_prefill_tokens": 0,
+    "mode": "embedded_synaptic_valve_prior",
+    "protocol": "stage2b1_disjoint_cal_960_979",
+    "source_path": "/vol/runs/stage2b2_unified/stage3_path_b_rlvr_valve/rlvr_valve/synaptic_valve.json"
+  },
+  "reward_weights": {
+    "duplicate_probe_penalty": -0.5,
+    "episode_fn_penalty": -3.0,
+    "episode_fp_penalty": -2.0,
+    "fn_step_penalty": -2.5,
+    "fp_step_penalty": -1.25,
+    "macro_token_cost_per_1k": -0.05,
+    "micro_probe_token_cost_per_1k": -0.15,
+    "remediation_bonus": 1.0,
+    "step_cost": -0.1,
+    "terminal_fail_penalty": -10.0,
+    "terminal_pass_bonus": 10.0,
+    "tn_step_reward": 0.5,
+    "tp_step_reward": 0.75
+  },
+  "runtime": {
+    "elapsed_seconds": 145.4568667500007,
+    "episodes_per_second": 0.16499736682249058
+  },
+  "sft_decision_gate": {
+    "archetype_fog_pass_rates": {
+      "concurrent_worker_mutation": 0.0,
+      "config_precedence_inversion": 0.0,
+      "lock_expiration_silent_fail": 0.0,
+      "misleading_truncated_error": 0.0
+    },
+    "archetype_short_pass_rates": {
+      "config": 0.0,
+      "diag": 0.0,
+      "lock": 0.0,
+      "worker": 0.0
+    },
+    "decision": "RUN_ORACLE_SFT_WARMSTART",
+    "failing_archetypes": [
+      "config_precedence_inversion",
+      "lock_expiration_silent_fail",
+      "concurrent_worker_mutation",
+      "misleading_truncated_error"
+    ],
+    "min_archetype_pass_rate_threshold": 0.2,
+    "observed_min_archetype_pass_rate": 0.0
+  },
+  "stage2a_metrics": {
+    "sft_decision_gate": {
+      "archetype_fog_pass_rates": {
+        "concurrent_worker_mutation": 0.0,
+        "config_precedence_inversion": 0.0,
+        "lock_expiration_silent_fail": 0.0,
+        "misleading_truncated_error": 0.0
+      },
+      "archetype_short_pass_rates": {
+        "config": 0.0,
+        "diag": 0.0,
+        "lock": 0.0,
+        "worker": 0.0
+      },
+      "decision": "RUN_ORACLE_SFT_WARMSTART",
+      "failing_archetypes": [
+        "config_precedence_inversion",
+        "lock_expiration_silent_fail",
+        "concurrent_worker_mutation",
+        "misleading_truncated_error"
+      ],
+      "min_archetype_pass_rate_threshold": 0.2,
+      "observed_min_archetype_pass_rate": 0.0
+    },
+    "token_accounting": {
+      "by_regime": {
+        "clear": {
+          "combined_forward_tokens": 254651,
+          "policy_total_tokens": 23229,
+          "sensor_prefill_tokens": 231422
+        },
+        "foggy": {
+          "combined_forward_tokens": 587565,
+          "policy_total_tokens": 38546,
+          "sensor_prefill_tokens": 549019
+        }
+      },
+      "combined_forward_tokens": 842216,
+      "mean_combined_forward_tokens": 35092.333333333336,
+      "mean_policy_total_tokens": 2573.9583333333335,
+      "mean_sensor_prefill_tokens": 32518.375,
+      "policy_completion_tokens": 2379,
+      "policy_prompt_tokens": 59396,
+      "policy_total_tokens": 61775,
+      "sensor_prefill_tokens": 780441
+    },
+    "token_compression": {
+      "combined_forward_tokens": 842216,
+      "combined_vs_a2_high_ratio": 1.4112647688180422,
+      "combined_vs_a2_high_reduction_pct": -41.12647688180422,
+      "combined_vs_a2_low_ratio": 2.1773759886164332,
+      "combined_vs_a2_low_reduction_pct": -117.73759886164332,
+      "mean_tokens_per_episode": 2573.9583333333335,
+      "phase1_reference_episodes": 40,
+      "policy_completion_tokens": 2379,
+      "policy_prompt_tokens": 59396,
+      "policy_total_tokens": 61775,
+      "reference_a0_tokens_40ep": [
+        135381,
+        193901
+      ],
+      "reference_a2_tokens_40ep": [
+        644672,
+        994635
+      ],
+      "sensor_prefill_tokens": 780441,
+      "total_tokens": 61775,
+      "vs_a0_high_ratio": 0.530984024493599,
+      "vs_a0_low_ratio": 0.7605079984143517,
+      "vs_a2_high_ratio": 0.103513684249331,
+      "vs_a2_high_reduction_pct": 89.6486315750669,
+      "vs_a2_low_ratio": 0.1597065381051656,
+      "vs_a2_low_reduction_pct": 84.02934618948343
+    },
+    "trace_filtering": {
+      "clear_latch_episode_rate": 0.0,
+      "clear_retention_rate": 0.0,
+      "foggy_latch_episode_rate": 0.0,
+      "foggy_retention_rate": 0.0,
+      "kv_cache_hits": 48,
+      "max_sensor_episode_tokens": 24576,
+      "sensor_enabled": true,
+      "total_latched_events": 0,
+      "total_lines_seen": 4250,
+      "trace_line_retention_rate": 0.0,
+      "truncated_lines": 525,
+      "truncated_steps": 13
+    }
+  },
+  "step_budgets": {
+    "clear": {
+      "macro_steps": 36,
+      "mean_macro_steps": 3.0,
+      "mean_micro_probe_steps": 0.0,
+      "mean_total_steps": 3.0,
+      "micro_probe_step_fraction": 0.0,
+      "micro_probe_steps": 0,
+      "total_steps": 36
+    },
+    "foggy": {
+      "macro_steps": 46,
+      "mean_macro_steps": 3.8333333333333335,
+      "mean_micro_probe_steps": 0.25,
+      "mean_total_steps": 4.083333333333333,
+      "micro_probe_step_fraction": 0.061224489795918366,
+      "micro_probe_steps": 3,
+      "total_steps": 49
+    },
+    "overall": {
+      "macro_steps": 82,
+      "mean_macro_steps": 3.4166666666666665,
+      "mean_micro_probe_steps": 0.125,
+      "mean_total_steps": 3.5416666666666665,
+      "micro_probe_step_fraction": 0.03529411764705882,
+      "micro_probe_steps": 3,
+      "total_steps": 85
+    }
+  },
+  "step_confusion": {
+    "accuracy": 0.5294117647058824,
+    "f1": 0.13043478260869565,
+    "fn": 40,
+    "fnr": 0.9302325581395349,
+    "fp": 0,
+    "fpr": 0.0,
+    "precision": 1.0,
+    "recall": 0.06976744186046512,
+    "tn": 42,
+    "tp": 3
+  },
+  "synaptic_valve_path": "/vol/runs/stage2b2_unified/stage3_path_b_rlvr_valve/eval_a4_rlvr_ood98/synaptic_valve.json",
+  "token_accounting": {
+    "by_regime": {
+      "clear": {
+        "combined_forward_tokens": 254651,
+        "policy_total_tokens": 23229,
+        "sensor_prefill_tokens": 231422
+      },
+      "foggy": {
+        "combined_forward_tokens": 587565,
+        "policy_total_tokens": 38546,
+        "sensor_prefill_tokens": 549019
+      }
+    },
+    "combined_forward_tokens": 842216,
+    "mean_combined_forward_tokens": 35092.333333333336,
+    "mean_policy_total_tokens": 2573.9583333333335,
+    "mean_sensor_prefill_tokens": 32518.375,
+    "policy_completion_tokens": 2379,
+    "policy_prompt_tokens": 59396,
+    "policy_total_tokens": 61775,
+    "sensor_prefill_tokens": 780441
+  },
+  "token_budgets": {
+    "clear": {
+      "macro_tokens": 23229,
+      "mean_macro_tokens": 1935.75,
+      "mean_micro_probe_tokens": 0.0,
+      "mean_total_tokens": 1935.75,
+      "micro_probe_token_fraction": 0.0,
+      "micro_probe_tokens": 0,
+      "total_tokens": 23229
+    },
+    "foggy": {
+      "macro_tokens": 36593,
+      "mean_macro_tokens": 3049.4166666666665,
+      "mean_micro_probe_tokens": 162.75,
+      "mean_total_tokens": 3212.1666666666665,
+      "micro_probe_token_fraction": 0.05066673584807762,
+      "micro_probe_tokens": 1953,
+      "total_tokens": 38546
+    },
+    "overall": {
+      "macro_tokens": 59822,
+      "mean_macro_tokens": 2492.5833333333335,
+      "mean_micro_probe_tokens": 81.375,
+      "mean_total_tokens": 2573.9583333333335,
+      "micro_probe_token_fraction": 0.03161473087818697,
+      "micro_probe_tokens": 1953,
+      "total_tokens": 61775
+    }
+  }
+}

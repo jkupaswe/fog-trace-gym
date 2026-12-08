@@ -53,7 +53,15 @@ EXPECTED_PARENT_LEVEL: dict[str, str | None] = {
     "PBI": "Feature",
     "Task": "PBI",
 }
-VALID_STATUSES: tuple[str, ...] = ("Done", "In Progress", "Queued", "Planned", "Blocked")
+ARCHIVED_FROZEN_STATUS: str = "Archived / Frozen (Falsified at Frontier Scale in Exp 2.3)"
+VALID_STATUSES: tuple[str, ...] = (
+    "Done",
+    "In Progress",
+    "Queued",
+    "Planned",
+    "Blocked",
+    ARCHIVED_FROZEN_STATUS,
+)
 VALID_PRIORITIES: tuple[str, ...] = ("P0", "P1", "P2", "P3")
 PRIORITY_RANK: dict[str, int] = {p: i for i, p in enumerate(VALID_PRIORITIES)}
 NEXT_STATUS_RANK: dict[str, int] = {"In Progress": 0, "Queued": 1}

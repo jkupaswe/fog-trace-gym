@@ -1,0 +1,12 @@
+{
+  "completed_at_utc": "2026-12-07T05:24:58.820756+00:00",
+  "contracts_sha256": "c85331cef73db9a38b5413bddac9783cc032bdfc1868ec58c863f54b72c4ffb8",
+  "elapsed_seconds": 4832.186848331001,
+  "required_files": [
+    "rlvr_valve/synaptic_valve.json",
+    "rlvr_valve/rlvr_train_metrics.json",
+    "eval_a4_rlvr_canonical/summary.json",
+    "eval_a4_rlvr_ood98/summary.json"
+  ],
+  "stage": "stage3_path_b_rlvr_valve"
+}

@@ -1,0 +1,17 @@
+{
+  "checked": true,
+  "full_prefill_tokens": 3554,
+  "kv_cache_crop_hits": 2,
+  "kv_cache_hits": 2,
+  "kv_hits_passed": true,
+  "kv_prefill_reduction_pct": 50.16882386043895,
+  "kv_prefill_tokens": 1771,
+  "lines_compared": 15,
+  "max_abs_mean_nll_diff": 0.02267792084023057,
+  "nll_parity_passed": true,
+  "passed": true,
+  "seed": 960,
+  "steps_checked": 3,
+  "steps_with_new_lines": 3,
+  "tolerance": 0.05
+}

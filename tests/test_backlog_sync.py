@@ -9,6 +9,7 @@ import shutil
 import pytest
 
 from scripts.backlog_sync import (
+    ARCHIVED_FROZEN_STATUS,
     DEFAULT_BACKLOG_CSV,
     REQUIRED_COLUMNS,
     claim_item,
@@ -24,34 +25,36 @@ from scripts.backlog_sync import (
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
 
-def test_repo_backlog_csv_validates_and_matches_audited_59_row_state() -> None:
-    """Repo `docs/backlog.csv` must preserve the audited 59-row (`28`-task) hierarchy and parent invariants."""
+def test_repo_backlog_csv_validates_and_matches_frozen_falsification_state() -> None:
+    """Repo `docs/backlog.csv` must validate cleanly in its frozen post-Exp-2.3 closeout state."""
     fieldnames, rows = load_backlog(DEFAULT_BACKLOG_CSV)
     assert tuple(fieldnames) == REQUIRED_COLUMNS
     assert validate_backlog(fieldnames, rows) == []
 
-    # Exact row and level breakdown (1 header + 59 rows = 60 lines)
-    assert len(rows) == 59
+    # 59 original rows + 8 completed Greenfield empirical records (E2: Exp 2.1 -> Exp 2.3) = 67 rows
+    assert len(rows) == 67
     level_counts = Counter(r["Level"] for r in rows)
-    assert level_counts == Counter({"Objective": 4, "Feature": 11, "PBI": 16, "Task": 28})
+    assert level_counts == Counter({"Objective": 5, "Feature": 12, "PBI": 17, "Task": 33})
 
     by_id = {r["ID"]: r for r in rows}
 
-    # Verify O1 hierarchy invariants (14 non-objective items, all P0)
+    # Verify O1 hierarchy invariants (14 non-objective items, all P0 & Done)
     o1_children = [r for r in rows if r["Objective"] == "O1" and r["Level"] != "Objective"]
     assert len(o1_children) == 14
-    assert all(r["Priority"] == "P0" for r in o1_children)
+    assert all(r["Priority"] == "P0" and r["Status"] == "Done" for r in o1_children)
+    assert by_id["O1"]["Status"] == "Done"
 
-    # Already-sealed O1 milestones stay Done; P1.3.2 & T1.1.1b are active or Done
-    for done_id in ("T1.1.1a", "F1.2", "P1.2.1", "T1.2.1a", "P1.3.1", "T1.3.1a"):
-        assert by_id[done_id]["Status"] == "Done"
-    assert by_id["O1"]["Status"] in ("In Progress", "Done")
-    assert by_id["T1.1.1b"]["Status"] in ("Queued", "In Progress", "Done")
-    assert by_id["P1.3.2"]["Status"] in ("Queued", "In Progress", "Done")
-    for tid in ("T1.3.2a", "T1.3.2b", "T1.3.2c"):
-        assert by_id[tid]["Parent_ID"] == "P1.3.2"
-        assert by_id[tid]["Priority"] == "P0"
-        assert by_id[tid]["Status"] in ("Queued", "In Progress", "Done")
+    # Verify E2 Greenfield Falsification Arc (Exp 2.1, 2.1b, 2.2, 2.2b, 2.3 all Done)
+    assert by_id["E2"]["Status"] == "Done"
+    for exp_id in ("Exp2.1", "Exp2.1b", "Exp2.2", "Exp2.2b", "Exp2.3"):
+        assert by_id[exp_id]["Status"] == "Done"
+        assert by_id[exp_id]["Objective"] == "E2"
+
+    # Verify all remaining forward context-eviction / organ rows (O2-O4) are Archived / Frozen
+    frozen_rows = [r for r in rows if r["Objective"] in ("O2", "O3", "O4")]
+    assert len(frozen_rows) == 44
+    assert all(r["Status"] == ARCHIVED_FROZEN_STATUS for r in frozen_rows)
+    assert get_next_tasks(rows) == []
 
     assert by_id["F4.1"]["Priority"] == "P1"
     assert by_id["F4.4"]["Priority"] == "P3"
@@ -85,13 +88,15 @@ def test_repo_backlog_csv_validates_and_matches_audited_59_row_state() -> None:
 
 
 def _make_o1_queued_copy(tmp_path: Path) -> Path:
-    """Create a deterministic copy of docs/backlog.csv with P1.3.2 & T1.1.1b reset to Queued."""
+    """Create a deterministic copy of docs/backlog.csv with P1.3.2, T1.1.1b & O2.F2.1 reset to Queued."""
     copy_csv = tmp_path / "backlog.csv"
     fieldnames, rows = load_backlog(DEFAULT_BACKLOG_CSV)
     for row in rows:
         if row["ID"] in ("O1", "F1.1", "P1.1.1", "F1.3"):
             row["Status"] = "In Progress"
         elif row["ID"] in ("T1.1.1b", "P1.3.2", "T1.3.2a", "T1.3.2b", "T1.3.2c"):
+            row["Status"] = "Queued"
+        elif row["ID"] in ("O2", "F2.1", "P2.1.1", "T2.1.1a"):
             row["Status"] = "Queued"
     save_backlog(rows, copy_csv, fieldnames=fieldnames)
     return copy_csv

@@ -1,0 +1,444 @@
+{
+  "a4_mode": "latched_trace",
+  "adapter_path": "/vol/runs/stage2b1_qwen3_4b_lora/adapter",
+  "arm": "A4_latched_trace",
+  "backend_name": "a4_latched_trace:Qwen/Qwen3-4B",
+  "backend_stats": {
+    "api_usage_totals": {
+      "completion_tokens": 2842,
+      "prompt_tokens": 68432,
+      "total_tokens": 71274
+    },
+    "length_truncations": 0,
+    "logprobs_rate": 0.0,
+    "parse_error_rate": 0.0,
+    "providers": {
+      "hf_local": 93
+    },
+    "steps_logged": 93,
+    "steps_with_logprobs": 0,
+    "total_parse_errors": 0
+  },
+  "contracts_sha256": "c85331cef73db9a38b5413bddac9783cc032bdfc1868ec58c863f54b72c4ffb8",
+  "elapsed_seconds": 502.24114538900005,
+  "env_arm": "A2",
+  "episode_confusion": {
+    "accuracy": 1.0,
+    "f1": 1.0,
+    "fn": 0,
+    "fnr": 0.0,
+    "fp": 0,
+    "fpr": 0.0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "tn": 12,
+    "tp": 12
+  },
+  "episodes_per_second": 0.04778581010405135,
+  "foggy_outcomes": {
+    "detected_and_passed": 12,
+    "detected_but_failed": 0,
+    "missed_and_failed": 0
+  },
+  "gate_config": {
+    "ema_alpha": 0.2,
+    "enabled": true,
+    "eps": 0.5,
+    "gate_type": "spectral",
+    "max_seq_len": 24576,
+    "spectral_feature_names": [
+      "lh",
+      "std_nll",
+      "high_nll_frac",
+      "spec_entropy",
+      "spec_flatness",
+      "spec_centroid",
+      "band_0_25",
+      "band_25_50",
+      "band_50_75",
+      "band_75_100"
+    ],
+    "spectral_gate_json": "/vol/runs/stage2b1_sft_data/spectral_gate.json",
+    "spectral_training_seeds_count": 160,
+    "synaptic_valve_json": null,
+    "threshold": 0.0,
+    "use_incremental_kv": true
+  },
+  "mean_rewards": {
+    "clear": 11.1017125,
+    "foggy": 12.9690875,
+    "overall": 12.035399999999997
+  },
+  "model": "Qwen/Qwen3-4B",
+  "mutation_recovery": {
+    "episodes_recovered": 3,
+    "episodes_with_mutation": 3,
+    "max_latency": 1,
+    "mean_latency": 1.0,
+    "recovery_rate": 1.0
+  },
+  "noise_stats": {
+    "aggregate_observed_noise_ratio": 0.9948387096774194,
+    "mean_observed_noise_ratio": 0.9956249999999999,
+    "total_causal_events": 24,
+    "total_noise_events": 4626
+  },
+  "num_clear": 12,
+  "num_episodes": 24,
+  "num_foggy": 12,
+  "output_dir": "/vol/runs/stage2b2_unified/stage1_kv_and_spectral_eval/eval_a4_spectral_ood98",
+  "pass_rates": {
+    "clear": 1.0,
+    "foggy": 1.0,
+    "overall": 1.0
+  },
+  "per_archetype_details": {
+    "concurrent_worker_mutation": {
+      "episode_confusion": {
+        "accuracy": 1.0,
+        "f1": 1.0,
+        "fn": 0,
+        "fnr": 0.0,
+        "fp": 0,
+        "fpr": 0.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tn": 0,
+        "tp": 3
+      },
+      "mean_reward": 12.9701,
+      "mean_total_tokens": 4178.0,
+      "num_episodes": 3,
+      "pass_rate": 1.0
+    },
+    "config_precedence_inversion": {
+      "episode_confusion": {
+        "accuracy": 1.0,
+        "f1": 1.0,
+        "fn": 0,
+        "fnr": 0.0,
+        "fp": 0,
+        "fpr": 0.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tn": 0,
+        "tp": 3
+      },
+      "mean_reward": 13.1548,
+      "mean_total_tokens": 4127.333333333333,
+      "num_episodes": 3,
+      "pass_rate": 1.0
+    },
+    "lock_expiration_silent_fail": {
+      "episode_confusion": {
+        "accuracy": 1.0,
+        "f1": 1.0,
+        "fn": 0,
+        "fnr": 0.0,
+        "fp": 0,
+        "fpr": 0.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tn": 0,
+        "tp": 3
+      },
+      "mean_reward": 12.620849999999999,
+      "mean_total_tokens": 3123.6666666666665,
+      "num_episodes": 3,
+      "pass_rate": 1.0
+    },
+    "misleading_truncated_error": {
+      "episode_confusion": {
+        "accuracy": 1.0,
+        "f1": 1.0,
+        "fn": 0,
+        "fnr": 0.0,
+        "fp": 0,
+        "fpr": 0.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tn": 0,
+        "tp": 3
+      },
+      "mean_reward": 13.1306,
+      "mean_total_tokens": 4466.0,
+      "num_episodes": 3,
+      "pass_rate": 1.0
+    },
+    "none": {
+      "episode_confusion": {
+        "accuracy": 1.0,
+        "f1": 0.0,
+        "fn": 0,
+        "fnr": 0.0,
+        "fp": 0,
+        "fpr": 0.0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "tn": 12,
+        "tp": 0
+      },
+      "mean_reward": 11.1017125,
+      "mean_total_tokens": 1965.75,
+      "num_episodes": 12,
+      "pass_rate": 1.0
+    }
+  },
+  "per_archetype_pass_rates": {
+    "concurrent_worker_mutation": 1.0,
+    "config_precedence_inversion": 1.0,
+    "lock_expiration_silent_fail": 1.0,
+    "misleading_truncated_error": 1.0,
+    "none": 1.0
+  },
+  "per_snr_details": {
+    "0.98": {
+      "episode_confusion": {
+        "accuracy": 1.0,
+        "f1": 1.0,
+        "fn": 0,
+        "fnr": 0.0,
+        "fp": 0,
+        "fpr": 0.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tn": 12,
+        "tp": 12
+      },
+      "mean_observed_noise_ratio": 0.9956249999999999,
+      "mean_reward": 12.035399999999997,
+      "mean_total_tokens": 2969.75,
+      "num_episodes": 24,
+      "pass_rate": 1.0
+    }
+  },
+  "per_snr_pass_rates": {
+    "0.98": 1.0
+  },
+  "policy_backend": "hf",
+  "positional_prior_path": "/vol/runs/stage2b2_unified/stage1_kv_and_spectral_eval/eval_a4_spectral_ood98/positional_prior.json",
+  "prior_source": {
+    "calibration_elapsed_seconds": 5.338000050869596e-06,
+    "calibration_seeds_count": 20,
+    "calibration_seeds_max": 979,
+    "calibration_seeds_min": 960,
+    "calibration_sensor_prefill_tokens": 0,
+    "mode": "embedded_spectral_gate_prior",
+    "protocol": "stage2b1_disjoint_cal_960_979",
+    "source_path": "/vol/runs/stage2b1_sft_data/spectral_gate.json"
+  },
+  "reward_weights": {
+    "duplicate_probe_penalty": -0.5,
+    "episode_fn_penalty": -3.0,
+    "episode_fp_penalty": -2.0,
+    "fn_step_penalty": -2.5,
+    "fp_step_penalty": -1.25,
+    "macro_token_cost_per_1k": -0.05,
+    "micro_probe_token_cost_per_1k": -0.15,
+    "remediation_bonus": 1.0,
+    "step_cost": -0.1,
+    "terminal_fail_penalty": -10.0,
+    "terminal_pass_bonus": 10.0,
+    "tn_step_reward": 0.5,
+    "tp_step_reward": 0.75
+  },
+  "runtime": {
+    "elapsed_seconds": 502.24114538900005,
+    "episodes_per_second": 0.04778581010405135
+  },
+  "sft_decision_gate": {
+    "archetype_fog_pass_rates": {
+      "concurrent_worker_mutation": 1.0,
+      "config_precedence_inversion": 1.0,
+      "lock_expiration_silent_fail": 1.0,
+      "misleading_truncated_error": 1.0
+    },
+    "archetype_short_pass_rates": {
+      "config": 1.0,
+      "diag": 1.0,
+      "lock": 1.0,
+      "worker": 1.0
+    },
+    "decision": "SKIP_SFT_GO_PURE_GRPO",
+    "failing_archetypes": [],
+    "min_archetype_pass_rate_threshold": 0.2,
+    "observed_min_archetype_pass_rate": 1.0
+  },
+  "spectral_gate_path": "/vol/runs/stage2b2_unified/stage1_kv_and_spectral_eval/eval_a4_spectral_ood98/spectral_gate.json",
+  "stage2a_metrics": {
+    "sft_decision_gate": {
+      "archetype_fog_pass_rates": {
+        "concurrent_worker_mutation": 1.0,
+        "config_precedence_inversion": 1.0,
+        "lock_expiration_silent_fail": 1.0,
+        "misleading_truncated_error": 1.0
+      },
+      "archetype_short_pass_rates": {
+        "config": 1.0,
+        "diag": 1.0,
+        "lock": 1.0,
+        "worker": 1.0
+      },
+      "decision": "SKIP_SFT_GO_PURE_GRPO",
+      "failing_archetypes": [],
+      "min_archetype_pass_rate_threshold": 0.2,
+      "observed_min_archetype_pass_rate": 1.0
+    },
+    "token_accounting": {
+      "by_regime": {
+        "clear": {
+          "combined_forward_tokens": 255011,
+          "policy_total_tokens": 23589,
+          "sensor_prefill_tokens": 231422
+        },
+        "foggy": {
+          "combined_forward_tokens": 793610,
+          "policy_total_tokens": 47685,
+          "sensor_prefill_tokens": 745925
+        }
+      },
+      "combined_forward_tokens": 1048621,
+      "mean_combined_forward_tokens": 43692.541666666664,
+      "mean_policy_total_tokens": 2969.75,
+      "mean_sensor_prefill_tokens": 40722.791666666664,
+      "policy_completion_tokens": 2842,
+      "policy_prompt_tokens": 68432,
+      "policy_total_tokens": 71274,
+      "sensor_prefill_tokens": 977347
+    },
+    "token_compression": {
+      "combined_forward_tokens": 1048621,
+      "combined_vs_a2_high_ratio": 1.7571286619379638,
+      "combined_vs_a2_high_reduction_pct": -75.71286619379637,
+      "combined_vs_a2_low_ratio": 2.710993600880241,
+      "combined_vs_a2_low_reduction_pct": -171.0993600880241,
+      "mean_tokens_per_episode": 2969.75,
+      "phase1_reference_episodes": 40,
+      "policy_completion_tokens": 2842,
+      "policy_prompt_tokens": 68432,
+      "policy_total_tokens": 71274,
+      "reference_a0_tokens_40ep": [
+        135381,
+        193901
+      ],
+      "reference_a2_tokens_40ep": [
+        644672,
+        994635
+      ],
+      "sensor_prefill_tokens": 977347,
+      "total_tokens": 71274,
+      "vs_a0_high_ratio": 0.612632219534711,
+      "vs_a0_low_ratio": 0.877449568255516,
+      "vs_a2_high_ratio": 0.11943074595203265,
+      "vs_a2_high_reduction_pct": 88.05692540479674,
+      "vs_a2_low_ratio": 0.18426424600416955,
+      "vs_a2_low_reduction_pct": 81.57357539958305
+    },
+    "trace_filtering": {
+      "clear_latch_episode_rate": 0.08333333333333333,
+      "clear_retention_rate": 0.0005555555555555556,
+      "foggy_latch_episode_rate": 1.0,
+      "foggy_retention_rate": 0.004912280701754386,
+      "kv_cache_hits": 48,
+      "max_sensor_episode_tokens": 24576,
+      "sensor_enabled": true,
+      "total_latched_events": 15,
+      "total_lines_seen": 4650,
+      "trace_line_retention_rate": 0.0032258064516129032,
+      "truncated_lines": 539,
+      "truncated_steps": 21
+    }
+  },
+  "step_budgets": {
+    "clear": {
+      "macro_steps": 36,
+      "mean_macro_steps": 3.0,
+      "mean_micro_probe_steps": 0.0,
+      "mean_total_steps": 3.0,
+      "micro_probe_step_fraction": 0.0,
+      "micro_probe_steps": 0,
+      "total_steps": 36
+    },
+    "foggy": {
+      "macro_steps": 39,
+      "mean_macro_steps": 3.25,
+      "mean_micro_probe_steps": 1.5,
+      "mean_total_steps": 4.75,
+      "micro_probe_step_fraction": 0.3157894736842105,
+      "micro_probe_steps": 18,
+      "total_steps": 57
+    },
+    "overall": {
+      "macro_steps": 75,
+      "mean_macro_steps": 3.125,
+      "mean_micro_probe_steps": 0.75,
+      "mean_total_steps": 3.875,
+      "micro_probe_step_fraction": 0.1935483870967742,
+      "micro_probe_steps": 18,
+      "total_steps": 93
+    }
+  },
+  "step_confusion": {
+    "accuracy": 1.0,
+    "f1": 1.0,
+    "fn": 0,
+    "fnr": 0.0,
+    "fp": 0,
+    "fpr": 0.0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "tn": 75,
+    "tp": 18
+  },
+  "token_accounting": {
+    "by_regime": {
+      "clear": {
+        "combined_forward_tokens": 255011,
+        "policy_total_tokens": 23589,
+        "sensor_prefill_tokens": 231422
+      },
+      "foggy": {
+        "combined_forward_tokens": 793610,
+        "policy_total_tokens": 47685,
+        "sensor_prefill_tokens": 745925
+      }
+    },
+    "combined_forward_tokens": 1048621,
+    "mean_combined_forward_tokens": 43692.541666666664,
+    "mean_policy_total_tokens": 2969.75,
+    "mean_sensor_prefill_tokens": 40722.791666666664,
+    "policy_completion_tokens": 2842,
+    "policy_prompt_tokens": 68432,
+    "policy_total_tokens": 71274,
+    "sensor_prefill_tokens": 977347
+  },
+  "token_budgets": {
+    "clear": {
+      "macro_tokens": 23589,
+      "mean_macro_tokens": 1965.75,
+      "mean_micro_probe_tokens": 0.0,
+      "mean_total_tokens": 1965.75,
+      "micro_probe_token_fraction": 0.0,
+      "micro_probe_tokens": 0,
+      "total_tokens": 23589
+    },
+    "foggy": {
+      "macro_tokens": 34818,
+      "mean_macro_tokens": 2901.5,
+      "mean_micro_probe_tokens": 1072.25,
+      "mean_total_tokens": 3973.75,
+      "micro_probe_token_fraction": 0.26983328090594527,
+      "micro_probe_tokens": 12867,
+      "total_tokens": 47685
+    },
+    "overall": {
+      "macro_tokens": 58407,
+      "mean_macro_tokens": 2433.625,
+      "mean_micro_probe_tokens": 536.125,
+      "mean_total_tokens": 2969.75,
+      "micro_probe_token_fraction": 0.18052866402895867,
+      "micro_probe_tokens": 12867,
+      "total_tokens": 71274
+    }
+  }
+}

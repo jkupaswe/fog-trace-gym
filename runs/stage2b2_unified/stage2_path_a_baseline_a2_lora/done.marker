@@ -1,0 +1,12 @@
+{
+  "completed_at_utc": "2026-12-07T04:04:25.997073+00:00",
+  "contracts_sha256": "c85331cef73db9a38b5413bddac9783cc032bdfc1868ec58c863f54b72c4ffb8",
+  "elapsed_seconds": 1261.043873254,
+  "required_files": [
+    "a2_sft_data/dataset_manifest.json",
+    "a2_lora/train_metrics.json",
+    "eval_a2_lora_canonical/summary.json",
+    "eval_a2_lora_ood98/summary.json"
+  ],
+  "stage": "stage2_path_a_baseline_a2_lora"
+}

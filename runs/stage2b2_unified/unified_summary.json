@@ -1,0 +1,16 @@
+{
+  "backend": "hf",
+  "contracts_sha256": "c85331cef73db9a38b5413bddac9783cc032bdfc1868ec58c863f54b72c4ffb8",
+  "model": "Qwen/Qwen3-4B",
+  "output_root": "/vol/runs/stage2b2_unified",
+  "stage_status": {
+    "stage1": "skipped_done_marker",
+    "stage2": "completed",
+    "stage3": "completed"
+  },
+  "stages_requested": [
+    1,
+    2,
+    3
+  ]
+}

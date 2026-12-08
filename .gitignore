@@ -13,7 +13,7 @@ build/
 .modal.toml
 scratch/
 
-# Large raw trajectories, binary archives, and temporary scratch runs
+# Large raw trajectories, API caches, binary archives, weights, and temporary runs
 runs/*/trajectories.jsonl
 runs/*.tar.gz
 runs/smoke_*
@@ -21,5 +21,47 @@ runs/verify_*
 runs/probe_*
 runs/colab_*
 runs/stage2a_*
-runs/stage2b*
 runs/a4_*
+runs/stage2b1_*
+runs/stage2b2_*/**
+
+# Whitelist ONLY lightweight clean summary JSONs/reports for zero-cost post-mortem audit
+!runs/stage2b2_unified/
+!runs/stage2b2_unified/unified_summary.json
+!runs/stage2b2_unified/stage1_kv_and_spectral_eval/
+!runs/stage2b2_unified/stage1_kv_and_spectral_eval/done.marker
+!runs/stage2b2_unified/stage1_kv_and_spectral_eval/kv_parity_report.json
+!runs/stage2b2_unified/stage1_kv_and_spectral_eval/eval_a4_spectral_canonical/
+!runs/stage2b2_unified/stage1_kv_and_spectral_eval/eval_a4_spectral_canonical/summary.json
+!runs/stage2b2_unified/stage1_kv_and_spectral_eval/eval_a4_spectral_ood98/
+!runs/stage2b2_unified/stage1_kv_and_spectral_eval/eval_a4_spectral_ood98/summary.json
+!runs/stage2b2_unified/stage2_path_a_baseline_a2_lora/
+!runs/stage2b2_unified/stage2_path_a_baseline_a2_lora/done.marker
+!runs/stage2b2_unified/stage2_path_a_baseline_a2_lora/eval_a2_lora_canonical/
+!runs/stage2b2_unified/stage2_path_a_baseline_a2_lora/eval_a2_lora_canonical/summary.json
+!runs/stage2b2_unified/stage2_path_a_baseline_a2_lora/eval_a2_lora_ood98/
+!runs/stage2b2_unified/stage2_path_a_baseline_a2_lora/eval_a2_lora_ood98/summary.json
+!runs/stage2b2_unified/stage3_path_b_rlvr_valve/
+!runs/stage2b2_unified/stage3_path_b_rlvr_valve/done.marker
+!runs/stage2b2_unified/stage3_path_b_rlvr_valve/eval_a4_rlvr_canonical/
+!runs/stage2b2_unified/stage3_path_b_rlvr_valve/eval_a4_rlvr_canonical/summary.json
+!runs/stage2b2_unified/stage3_path_b_rlvr_valve/eval_a4_rlvr_ood98/
+!runs/stage2b2_unified/stage3_path_b_rlvr_valve/eval_a4_rlvr_ood98/summary.json
+!runs/stage2b2_p132_fog_rlvr/
+!runs/stage2b2_p132_fog_rlvr/modal_p132_metadata.json
+!runs/stage2b2_p132_fog_rlvr/t111b_latency_vram_benchmark.json
+!runs/stage2b2_p132_fog_rlvr/eval_canon_p132/
+!runs/stage2b2_p132_fog_rlvr/eval_canon_p132/summary.json
+!runs/stage2b2_p132_fog_rlvr/eval_ood98_p132/
+!runs/stage2b2_p132_fog_rlvr/eval_ood98_p132/summary.json
+!runs/stage2b2_exp21_asymmetric_ear/
+!runs/stage2b2_exp21_asymmetric_ear/exp21_summary.json
+!runs/stage2b2_exp21b_foveal_cascade/
+!runs/stage2b2_exp21b_foveal_cascade/exp21b_summary.json
+!runs/stage2b2_exp22_rcaeval_bitter_lesson/
+!runs/stage2b2_exp22_rcaeval_bitter_lesson/exp22_summary.json
+!runs/stage2b2_exp22b_rcaeval_surgical/
+!runs/stage2b2_exp22b_rcaeval_surgical/exp22b_summary.json
+!runs/stage2b2_exp23_frontier_headroom/
+!runs/stage2b2_exp23_frontier_headroom/exp23_summary.json
+!runs/stage2b2_exp23_frontier_headroom/exp23_report.md
