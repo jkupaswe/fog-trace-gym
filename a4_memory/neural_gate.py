@@ -2044,14 +2044,20 @@ class CachedPerServiceEarCase:
         return meta_path
 
     @classmethod
-    def load(cls, cache_dir: Path | str, case_id: str) -> CachedPerServiceEarCase:
+    def load(
+        cls,
+        cache_dir: Path | str,
+        case_id: str,
+        *,
+        load_delta_h: bool = True,
+    ) -> CachedPerServiceEarCase:
         base = Path(cache_dir)
         meta_path = base / f"{case_id}.persvc.json"
         data = json.loads(meta_path.read_text(encoding="utf-8"))
         delta_format = str(data.get("delta_format", "json"))
 
         npz_arrays: dict[str, Any] = {}
-        if delta_format == "npz_fp16":
+        if load_delta_h and delta_format == "npz_fp16":
             import numpy as np  # type: ignore[import-not-found]
 
             npz_path = base / f"{case_id}.delta_h.npz"
@@ -2061,7 +2067,9 @@ class CachedPerServiceEarCase:
 
         services: dict[str, CachedServiceEar] = {}
         for svc, entry in data["services"].items():
-            if delta_format == "npz_fp16":
+            if not load_delta_h:
+                dh: Any = []
+            elif delta_format == "npz_fp16":
                 dh = npz_arrays[f"svc__{svc}"]
             else:
                 dh = [[float(v) for v in row] for row in entry.get("delta_h_svc", [])]
@@ -2095,6 +2103,109 @@ class CachedPerServiceEarCase:
             ear_peak_cuda_memory_mb=float(data.get("ear_peak_cuda_memory_mb", 0.0)),
             ear_peak_cuda_reserved_mb=float(data.get("ear_peak_cuda_reserved_mb", 0.0)),
         )
+
+
+def apply_burnin_damping(
+    scores: Sequence[float],
+    *,
+    burnin_blocks: int = 2,
+    burnin_penalty: float = 10.0,
+) -> list[float]:
+    """Strictly causal burn-in damping suppressing cold-start blocks `b < burnin_blocks`.
+
+    Because per-service Welford/EMA cold-start at `b in {0, 1}` produces an artificial
+    `z_cos[1] == +1.0` spike whenever `raw_cos[1] > 0`, subtracting `burnin_penalty`
+    strictly on indices `b < burnin_blocks` eliminates opening-prefix false positives
+    while preserving 100% strict causality (depends ONLY on `(b, scores[b])`) and relative
+    order on ultra-short streams (`num_blocks <= burnin_blocks`).
+    """
+    k = max(0, int(burnin_blocks))
+    pen = abs(float(burnin_penalty))
+    out: list[float] = []
+    for b, raw in enumerate(scores):
+        v = float(raw) if math.isfinite(float(raw)) else 0.0
+        if b < k:
+            out.append(min(v, 0.0) - pen)
+        else:
+            out.append(v)
+    return out
+
+
+def compute_service_anomaly_summary(
+    scores: Sequence[float],
+    *,
+    burnin_blocks: int = 2,
+    top_n: int = 3,
+) -> tuple[float, float]:
+    """Compute `(peak_score, top_n_mean_score)` strictly from post-burn-in blocks (`b >= burnin_blocks`).
+
+    Returns `(0.0, 0.0)` for services with `<= burnin_blocks` blocks (no post-burn-in baseline).
+    """
+    k = max(0, int(burnin_blocks))
+    post = [float(v) for v in scores[k:] if math.isfinite(float(v))]
+    if not post:
+        return 0.0, 0.0
+    ordered = sorted(post, reverse=True)
+    top_slice = ordered[: max(1, int(top_n))]
+    return float(ordered[0]), float(sum(top_slice) / float(len(top_slice)))
+
+
+def compute_service_intensity_vector(
+    persvc_ear: CachedPerServiceEarCase,
+    services: Sequence[str],
+    *,
+    burnin_blocks: int = 2,
+    top_n: int = 3,
+    parity: str | None = None,
+) -> list[float]:
+    """Observable per-service `0.6B` `score_c2` anomaly-intensity vector `v_k` (zero ground truth).
+
+    Each entry `v_k[s]` is `max(0.0, top3_mean(post_burnin(score_c2[s])))` over the fixed
+    service coordinate list `services`. Optional `parity` (`"even"` or `"odd"`) partitions
+    post-burn-in blocks for unsupervised within-window stationary noise calibration.
+    """
+    k = max(0, int(burnin_blocks))
+    vec: list[float] = []
+    for svc in services:
+        se = persvc_ear.services.get(svc)
+        if se is None or not se.score_c2:
+            vec.append(0.0)
+            continue
+        post = [float(v) for v in se.score_c2[k:] if math.isfinite(float(v))]
+        if parity == "even":
+            post = post[0::2] or post
+        elif parity == "odd":
+            post = post[1::2] or post
+        if not post:
+            vec.append(0.0)
+            continue
+        top_slice = sorted(post, reverse=True)[: max(1, int(top_n))]
+        vec.append(max(0.0, float(sum(top_slice) / float(len(top_slice)))))
+    return vec
+
+
+def compute_subspace_shift(
+    v_prev: Sequence[float],
+    v_curr: Sequence[float],
+) -> float:
+    """Unsupervised cross-window service-anomaly shift `shift_t = 1.0 - cos(v_curr, v_prev)` in `[0, 1]`."""
+    n = min(len(v_prev), len(v_curr))
+    if n == 0:
+        return 0.0
+    dot = 0.0
+    n1_sq = 0.0
+    n2_sq = 0.0
+    for i in range(n):
+        a = float(v_prev[i])
+        b = float(v_curr[i])
+        dot += a * b
+        n1_sq += a * a
+        n2_sq += b * b
+    denom = math.sqrt(n1_sq) * math.sqrt(n2_sq)
+    if denom <= 1e-12:
+        return 1.0 if (n1_sq > 1e-12 or n2_sq > 1e-12) else 0.0
+    cos_sim = max(-1.0, min(1.0, dot / denom))
+    return float(max(0.0, min(1.0, 1.0 - cos_sim)))
 
 
 def _delta_h_as_rows(delta_h: Any) -> list[list[float]]:
@@ -2972,6 +3083,7 @@ __all__ = [
     "PerServicePlackettLuceRollout",
     "PlackettLuceRollout",
     "RawNLLConvGate",
+    "apply_burnin_damping",
     "build_cached_service_ear",
     "causal_standardize_1d",
     "causal_standardize_torch",
@@ -2982,6 +3094,9 @@ __all__ = [
     "compute_hidden_cosine_drift_scores",
     "compute_keep_budget",
     "compute_mrr5_reward",
+    "compute_service_anomaly_summary",
+    "compute_service_intensity_vector",
+    "compute_subspace_shift",
     "merge_selected_block_indices",
     "partition_token_nlls_into_blocks",
     "per_service_plackett_luce_grpo_update",
