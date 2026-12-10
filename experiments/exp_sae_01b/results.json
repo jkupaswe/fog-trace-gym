@@ -1,0 +1,1243 @@
+{
+  "experiment": "Exp SAE-01b",
+  "option": "Option A \u2014 Un-strided Raw-Log Signal Audit -> Conditional Stationary Run",
+  "seed": 20261210,
+  "verdict": "NO_GO_RCAEVAL_SILENT_LOGS",
+  "stage_a_kill_gate_triggered": true,
+  "stage_a_min_qualifying_required": 12,
+  "stage_a_qualifying_count_clean": 7,
+  "stage_a_qualifying_count_error_bearing": 1,
+  "stage_b_executed": false,
+  "gpu_spend_usd": 0.0,
+  "active_verda_vms": 0,
+  "active_verda_volumes": 0,
+  "overall_summary": {
+    "scanned": 269,
+    "rc_zero_exported_logs": 32,
+    "ge_1400_pre_tokens": 230,
+    "clean_rc_lexical_novel": 41,
+    "clean_rc_error_bearing_novel": 21,
+    "clean_novel_and_ge_1400_pre": 35,
+    "qualifies_stage_b_clean": 7,
+    "qualifies_stage_b_error_bearing": 1,
+    "raw_unmasked_user_jwt_false_positives": 27,
+    "silent_rc_with_bystander_novel_error": 7
+  },
+  "by_system": {
+    "RE2-OB": {
+      "scanned": 90,
+      "rc_zero_exported_logs": 19,
+      "ge_1400_pre_tokens": 69,
+      "clean_rc_lexical_novel": 6,
+      "clean_rc_error_bearing_novel": 5,
+      "clean_novel_and_ge_1400_pre": 4,
+      "qualifies_stage_b_clean": 2,
+      "qualifies_stage_b_error_bearing": 1,
+      "raw_unmasked_user_jwt_false_positives": 0,
+      "silent_rc_with_bystander_novel_error": 5
+    },
+    "RE2-SS": {
+      "scanned": 90,
+      "rc_zero_exported_logs": 0,
+      "ge_1400_pre_tokens": 90,
+      "clean_rc_lexical_novel": 21,
+      "clean_rc_error_bearing_novel": 12,
+      "clean_novel_and_ge_1400_pre": 21,
+      "qualifies_stage_b_clean": 5,
+      "qualifies_stage_b_error_bearing": 0,
+      "raw_unmasked_user_jwt_false_positives": 25,
+      "silent_rc_with_bystander_novel_error": 0
+    },
+    "RE2-TT": {
+      "scanned": 89,
+      "rc_zero_exported_logs": 13,
+      "ge_1400_pre_tokens": 71,
+      "clean_rc_lexical_novel": 14,
+      "clean_rc_error_bearing_novel": 4,
+      "clean_novel_and_ge_1400_pre": 10,
+      "qualifies_stage_b_clean": 0,
+      "qualifies_stage_b_error_bearing": 0,
+      "raw_unmasked_user_jwt_false_positives": 2,
+      "silent_rc_with_bystander_novel_error": 2
+    }
+  },
+  "by_fault_type": {
+    "cpu": {
+      "scanned": 44,
+      "rc_zero_exported_logs": 6,
+      "ge_1400_pre_tokens": 38,
+      "clean_rc_lexical_novel": 2,
+      "clean_rc_error_bearing_novel": 1,
+      "clean_novel_and_ge_1400_pre": 2,
+      "qualifies_stage_b_clean": 0,
+      "qualifies_stage_b_error_bearing": 0,
+      "raw_unmasked_user_jwt_false_positives": 4,
+      "silent_rc_with_bystander_novel_error": 1
+    },
+    "mem": {
+      "scanned": 45,
+      "rc_zero_exported_logs": 4,
+      "ge_1400_pre_tokens": 39,
+      "clean_rc_lexical_novel": 4,
+      "clean_rc_error_bearing_novel": 1,
+      "clean_novel_and_ge_1400_pre": 3,
+      "qualifies_stage_b_clean": 0,
+      "qualifies_stage_b_error_bearing": 0,
+      "raw_unmasked_user_jwt_false_positives": 5,
+      "silent_rc_with_bystander_novel_error": 5
+    },
+    "disk": {
+      "scanned": 45,
+      "rc_zero_exported_logs": 6,
+      "ge_1400_pre_tokens": 39,
+      "clean_rc_lexical_novel": 5,
+      "clean_rc_error_bearing_novel": 2,
+      "clean_novel_and_ge_1400_pre": 5,
+      "qualifies_stage_b_clean": 2,
+      "qualifies_stage_b_error_bearing": 0,
+      "raw_unmasked_user_jwt_false_positives": 2,
+      "silent_rc_with_bystander_novel_error": 0
+    },
+    "delay": {
+      "scanned": 45,
+      "rc_zero_exported_logs": 6,
+      "ge_1400_pre_tokens": 37,
+      "clean_rc_lexical_novel": 11,
+      "clean_rc_error_bearing_novel": 0,
+      "clean_novel_and_ge_1400_pre": 9,
+      "qualifies_stage_b_clean": 2,
+      "qualifies_stage_b_error_bearing": 0,
+      "raw_unmasked_user_jwt_false_positives": 4,
+      "silent_rc_with_bystander_novel_error": 0
+    },
+    "loss": {
+      "scanned": 45,
+      "rc_zero_exported_logs": 4,
+      "ge_1400_pre_tokens": 38,
+      "clean_rc_lexical_novel": 19,
+      "clean_rc_error_bearing_novel": 17,
+      "clean_novel_and_ge_1400_pre": 16,
+      "qualifies_stage_b_clean": 3,
+      "qualifies_stage_b_error_bearing": 1,
+      "raw_unmasked_user_jwt_false_positives": 6,
+      "silent_rc_with_bystander_novel_error": 1
+    },
+    "socket": {
+      "scanned": 45,
+      "rc_zero_exported_logs": 6,
+      "ge_1400_pre_tokens": 39,
+      "clean_rc_lexical_novel": 0,
+      "clean_rc_error_bearing_novel": 0,
+      "clean_novel_and_ge_1400_pre": 0,
+      "qualifies_stage_b_clean": 0,
+      "qualifies_stage_b_error_bearing": 0,
+      "raw_unmasked_user_jwt_false_positives": 6,
+      "silent_rc_with_bystander_novel_error": 0
+    }
+  },
+  "qualifying_clean_cases": [
+    {
+      "raw_case_name": "re2ob_emailservice_loss_1",
+      "dataset": "RE2-OB",
+      "fault_type": "loss",
+      "root_cause_service": "emailservice",
+      "rc_pre_tokens": 6540,
+      "first_novel_post_tok_offset": 420,
+      "first_error_post_tok_offset": null,
+      "first_line_is_error_bearing": false,
+      "error_qualifies_in_450": false,
+      "novel_sample": {
+        "rel_ts_s": 57.0,
+        "container": "emailservice",
+        "new_words": [
+          "dummy",
+          "mode",
+          "service",
+          "starting",
+          "the"
+        ],
+        "is_error_bearing": false,
+        "skeleton": "starting the email service in dummy mode.",
+        "raw_message": "starting the email service in dummy mode."
+      }
+    },
+    {
+      "raw_case_name": "re2ob_emailservice_loss_3",
+      "dataset": "RE2-OB",
+      "fault_type": "loss",
+      "root_cause_service": "emailservice",
+      "rc_pre_tokens": 6780,
+      "first_novel_post_tok_offset": 100,
+      "first_error_post_tok_offset": 190,
+      "first_line_is_error_bearing": false,
+      "error_qualifies_in_450": true,
+      "novel_sample": {
+        "rel_ts_s": 26.0,
+        "container": "emailservice",
+        "new_words": [
+          "dummy",
+          "mode",
+          "service",
+          "starting",
+          "the"
+        ],
+        "is_error_bearing": false,
+        "skeleton": "starting the email service in dummy mode.",
+        "raw_message": "starting the email service in dummy mode."
+      }
+    },
+    {
+      "raw_case_name": "re2ss_carts_delay_1",
+      "dataset": "RE2-SS",
+      "fault_type": "delay",
+      "root_cause_service": "carts",
+      "rc_pre_tokens": 15768,
+      "first_novel_post_tok_offset": 0,
+      "first_error_post_tok_offset": null,
+      "first_line_is_error_bearing": false,
+      "error_qualifies_in_450": false,
+      "novel_sample": {
+        "rel_ts_s": 5.0,
+        "container": "carts-db",
+        "new_words": [
+          "accepted",
+          "connection",
+          "connectioncount",
+          "connectionid",
+          "listener",
+          "network",
+          "remote",
+          "uuid"
+        ],
+        "is_error_bearing": false,
+        "skeleton": "{\"t\":{\"$date\":\"<TS>\"},\"s\":\"I\", \"c\":\"NETWORK\", \"id\":<NUM>, \"ctx\":\"listener\",\"msg\":\"Connection accepted\",\"attr\":{\"remote\":\"<IP>\",\"uuid\":\"<HEX>\",\"connectionId\":<NUM>,\"connectionCount\":<NUM>}}",
+        "raw_message": "{\"t\":{\"$date\":\"2024-01-19T11:10:28.607+00:00\"},\"s\":\"I\",  \"c\":\"NETWORK\",  \"id\":22943,   \"ctx\":\"listener\",\"msg\":\"Connection accepted\",\"attr\":{\"remote\":\"127.0.0.6:44089\",\"uuid\":\"8c1a99d9-36c3-4316-be97-10a57a08b6a4\",\"connectionId\":19,\"connecti"
+      }
+    },
+    {
+      "raw_case_name": "re2ss_carts_delay_2",
+      "dataset": "RE2-SS",
+      "fault_type": "delay",
+      "root_cause_service": "carts",
+      "rc_pre_tokens": 16052,
+      "first_novel_post_tok_offset": 0,
+      "first_error_post_tok_offset": null,
+      "first_line_is_error_bearing": false,
+      "error_qualifies_in_450": false,
+      "novel_sample": {
+        "rel_ts_s": 8.0,
+        "container": "carts-db",
+        "new_words": [
+          "accepted",
+          "connection",
+          "connectioncount",
+          "connectionid",
+          "listener",
+          "network",
+          "remote",
+          "uuid"
+        ],
+        "is_error_bearing": false,
+        "skeleton": "{\"t\":{\"$date\":\"<TS>\"},\"s\":\"I\", \"c\":\"NETWORK\", \"id\":<NUM>, \"ctx\":\"listener\",\"msg\":\"Connection accepted\",\"attr\":{\"remote\":\"<IP>\",\"uuid\":\"<HEX>\",\"connectionId\":<NUM>,\"connectionCount\":<NUM>}}",
+        "raw_message": "{\"t\":{\"$date\":\"2024-01-20T04:32:12.226+00:00\"},\"s\":\"I\",  \"c\":\"NETWORK\",  \"id\":22943,   \"ctx\":\"listener\",\"msg\":\"Connection accepted\",\"attr\":{\"remote\":\"127.0.0.6:48565\",\"uuid\":\"597a2b05-c269-4f7e-93dc-381ecf00c99b\",\"connectionId\":7,\"connectio"
+      }
+    },
+    {
+      "raw_case_name": "re2ss_carts_disk_2",
+      "dataset": "RE2-SS",
+      "fault_type": "disk",
+      "root_cause_service": "carts",
+      "rc_pre_tokens": 15756,
+      "first_novel_post_tok_offset": 0,
+      "first_error_post_tok_offset": null,
+      "first_line_is_error_bearing": false,
+      "error_qualifies_in_450": false,
+      "novel_sample": {
+        "rel_ts_s": 2.0,
+        "container": "carts-db",
+        "new_words": [
+          "accepted",
+          "connection",
+          "connectioncount",
+          "connectionid",
+          "listener",
+          "network",
+          "remote",
+          "uuid"
+        ],
+        "is_error_bearing": false,
+        "skeleton": "{\"t\":{\"$date\":\"<TS>\"},\"s\":\"I\", \"c\":\"NETWORK\", \"id\":<NUM>, \"ctx\":\"listener\",\"msg\":\"Connection accepted\",\"attr\":{\"remote\":\"<IP>\",\"uuid\":\"<HEX>\",\"connectionId\":<NUM>,\"connectionCount\":<NUM>}}",
+        "raw_message": "{\"t\":{\"$date\":\"2024-01-19T16:55:26.223+00:00\"},\"s\":\"I\",  \"c\":\"NETWORK\",  \"id\":22943,   \"ctx\":\"listener\",\"msg\":\"Connection accepted\",\"attr\":{\"remote\":\"127.0.0.6:35927\",\"uuid\":\"c3e4da22-2c44-46a6-bb92-b2ac6c8b37bd\",\"connectionId\":5,\"connectio"
+      }
+    },
+    {
+      "raw_case_name": "re2ss_carts_loss_2",
+      "dataset": "RE2-SS",
+      "fault_type": "loss",
+      "root_cause_service": "carts",
+      "rc_pre_tokens": 16012,
+      "first_novel_post_tok_offset": 0,
+      "first_error_post_tok_offset": null,
+      "first_line_is_error_bearing": false,
+      "error_qualifies_in_450": false,
+      "novel_sample": {
+        "rel_ts_s": 2.0,
+        "container": "carts-db",
+        "new_words": [
+          "accepted",
+          "connection",
+          "connectioncount",
+          "connectionid",
+          "listener",
+          "network",
+          "remote",
+          "uuid"
+        ],
+        "is_error_bearing": false,
+        "skeleton": "{\"t\":{\"$date\":\"<TS>\"},\"s\":\"I\", \"c\":\"NETWORK\", \"id\":<NUM>, \"ctx\":\"listener\",\"msg\":\"Connection accepted\",\"attr\":{\"remote\":\"<IP>\",\"uuid\":\"<HEX>\",\"connectionId\":<NUM>,\"connectionCount\":<NUM>}}",
+        "raw_message": "{\"t\":{\"$date\":\"2024-01-20T05:31:14.996+00:00\"},\"s\":\"I\",  \"c\":\"NETWORK\",  \"id\":22943,   \"ctx\":\"listener\",\"msg\":\"Connection accepted\",\"attr\":{\"remote\":\"127.0.0.6:51047\",\"uuid\":\"184b8141-a17d-41e7-9112-3fad9e4fe692\",\"connectionId\":5,\"connectio"
+      }
+    },
+    {
+      "raw_case_name": "re2ss_orders_disk_2",
+      "dataset": "RE2-SS",
+      "fault_type": "disk",
+      "root_cause_service": "orders",
+      "rc_pre_tokens": 60871,
+      "first_novel_post_tok_offset": 231,
+      "first_error_post_tok_offset": 615,
+      "first_line_is_error_bearing": false,
+      "error_qualifies_in_450": false,
+      "novel_sample": {
+        "rel_ts_s": 2.0,
+        "container": "orders-db",
+        "new_words": [
+          "connection",
+          "connections",
+          "end",
+          "now",
+          "open"
+        ],
+        "is_error_bearing": false,
+        "skeleton": "<TS> I - [conn3] end connection <IP> (<NUM> connections now open)",
+        "raw_message": "2024-01-21T07:51:22.165+0000 I -        [conn3] end connection 127.0.0.6:59793 (6 connections now open)"
+      }
+    }
+  ],
+  "delayed_error_bearing_cases": [
+    {
+      "raw_case_name": "re2ob_checkoutservice_loss_1",
+      "dataset": "RE2-OB",
+      "fault_type": "loss",
+      "root_cause_service": "checkoutservice",
+      "rc_pre_tokens": 13122,
+      "first_error_post_tok_offset": 1016,
+      "error_sample": {
+        "rel_ts_s": 44.0,
+        "container": "checkoutservice",
+        "new_words": [
+          "code",
+          "context",
+          "deadline",
+          "desc",
+          "error",
+          "exceeded",
+          "export",
+          "request",
+          "rpc",
+          "timeout"
+        ],
+        "is_error_bearing": true,
+        "skeleton": "<NUM>/<NUM>/<NUM> <TS> traces export: context deadline exceeded: rpc error: code = Unavailable desc = upstream request timeout",
+        "raw_message": "2024/01/16 03:38:29 traces export: context deadline exceeded: rpc error: code = Unavailable desc = upstream request timeout"
+      }
+    },
+    {
+      "raw_case_name": "re2ob_productcatalogservice_loss_1",
+      "dataset": "RE2-OB",
+      "fault_type": "loss",
+      "root_cause_service": "productcatalogservice",
+      "rc_pre_tokens": 0,
+      "first_error_post_tok_offset": 0,
+      "error_sample": {
+        "rel_ts_s": 17.0,
+        "container": "productcatalogservice",
+        "new_words": [
+          "code",
+          "context",
+          "deadline",
+          "deadlineexceeded",
+          "desc",
+          "error",
+          "exceeded",
+          "export",
+          "rpc",
+          "traces"
+        ],
+        "is_error_bearing": true,
+        "skeleton": "<NUM>/<NUM>/<NUM> <TS> traces export: context deadline exceeded: rpc error: code = DeadlineExceeded desc = context deadline exceeded",
+        "raw_message": "2024/01/15 18:20:47 traces export: context deadline exceeded: rpc error: code = DeadlineExceeded desc = context deadline exceeded"
+      }
+    },
+    {
+      "raw_case_name": "re2ob_productcatalogservice_loss_2",
+      "dataset": "RE2-OB",
+      "fault_type": "loss",
+      "root_cause_service": "productcatalogservice",
+      "rc_pre_tokens": 0,
+      "first_error_post_tok_offset": 0,
+      "error_sample": {
+        "rel_ts_s": 13.0,
+        "container": "productcatalogservice",
+        "new_words": [
+          "code",
+          "context",
+          "deadline",
+          "deadlineexceeded",
+          "desc",
+          "error",
+          "exceeded",
+          "export",
+          "rpc",
+          "traces"
+        ],
+        "is_error_bearing": true,
+        "skeleton": "<NUM>/<NUM>/<NUM> <TS> traces export: context deadline exceeded: rpc error: code = DeadlineExceeded desc = context deadline exceeded",
+        "raw_message": "2024/01/17 19:18:47 traces export: context deadline exceeded: rpc error: code = DeadlineExceeded desc = context deadline exceeded"
+      }
+    },
+    {
+      "raw_case_name": "re2ob_recommendationservice_loss_1",
+      "dataset": "RE2-OB",
+      "fault_type": "loss",
+      "root_cause_service": "recommendationservice",
+      "rc_pre_tokens": 19148,
+      "first_error_post_tok_offset": 10976,
+      "error_sample": {
+        "rel_ts_s": 36.0,
+        "container": "recommendationservice",
+        "new_words": [
+          "collector",
+          "deadline_exceeded",
+          "encountered",
+          "error",
+          "exporting",
+          "jaeger",
+          "retrying",
+          "statuscode",
+          "telemetry",
+          "traces"
+        ],
+        "is_error_bearing": true,
+        "skeleton": "Transient error StatusCode.DEADLINE_EXCEEDED encountered while exporting traces to jaeger-collector.telemetry:<NUM>, retrying in <NUM>s.",
+        "raw_message": "Transient error StatusCode.DEADLINE_EXCEEDED encountered while exporting traces to jaeger-collector.telemetry:4317, retrying in 1s."
+      }
+    },
+    {
+      "raw_case_name": "re2ss_catalogue_loss_1",
+      "dataset": "RE2-SS",
+      "fault_type": "loss",
+      "root_cause_service": "catalogue",
+      "rc_pre_tokens": 28254,
+      "first_error_post_tok_offset": 5193,
+      "error_sample": {
+        "rel_ts_s": 25.0,
+        "container": "catalogue",
+        "new_words": [
+          "exit",
+          "main",
+          "terminated"
+        ],
+        "is_error_bearing": true,
+        "skeleton": "ts=<TS> caller=main.go:<NUM> exit=terminated",
+        "raw_message": "ts=2024-01-18T18:25:37Z caller=main.go:158 exit=terminated"
+      }
+    },
+    {
+      "raw_case_name": "re2ss_catalogue_loss_3",
+      "dataset": "RE2-SS",
+      "fault_type": "loss",
+      "root_cause_service": "catalogue",
+      "rc_pre_tokens": 28152,
+      "first_error_post_tok_offset": 12216,
+      "error_sample": {
+        "rel_ts_s": 58.0,
+        "container": "catalogue",
+        "new_words": [
+          "exit",
+          "main",
+          "terminated"
+        ],
+        "is_error_bearing": true,
+        "skeleton": "ts=<TS> caller=main.go:<NUM> exit=terminated",
+        "raw_message": "ts=2024-01-20T01:36:59Z caller=main.go:158 exit=terminated"
+      }
+    },
+    {
+      "raw_case_name": "re2ss_orders_disk_1",
+      "dataset": "RE2-SS",
+      "fault_type": "disk",
+      "root_cause_service": "orders",
+      "rc_pre_tokens": 61026,
+      "first_error_post_tok_offset": 1042,
+      "error_sample": {
+        "rel_ts_s": 2.0,
+        "container": "orders",
+        "new_words": [
+          "killed"
+        ],
+        "is_error_bearing": true,
+        "skeleton": "Killed",
+        "raw_message": "Killed"
+      }
+    },
+    {
+      "raw_case_name": "re2ss_orders_disk_2",
+      "dataset": "RE2-SS",
+      "fault_type": "disk",
+      "root_cause_service": "orders",
+      "rc_pre_tokens": 60871,
+      "first_error_post_tok_offset": 615,
+      "error_sample": {
+        "rel_ts_s": 2.0,
+        "container": "orders-db",
+        "new_words": [
+          "connection",
+          "connections",
+          "end",
+          "now",
+          "open"
+        ],
+        "is_error_bearing": false,
+        "skeleton": "<TS> I - [conn3] end connection <IP> (<NUM> connections now open)",
+        "raw_message": "2024-01-21T07:51:22.165+0000 I -        [conn3] end connection 127.0.0.6:59793 (6 connections now open)"
+      }
+    },
+    {
+      "raw_case_name": "re2ss_orders_loss_1",
+      "dataset": "RE2-SS",
+      "fault_type": "loss",
+      "root_cause_service": "orders",
+      "rc_pre_tokens": 60853,
+      "first_error_post_tok_offset": 14163,
+      "error_sample": {
+        "rel_ts_s": 40.0,
+        "container": "orders",
+        "new_words": [
+          "cause",
+          "context",
+          "create",
+          "dispatcherservlet",
+          "due",
+          "error",
+          "exception",
+          "failed",
+          "for",
+          "from"
+        ],
+        "is_error_bearing": true,
+        "skeleton": "<TS> ERROR [orders,,,] <NUM> --- [p-nio-<NUM>-exec-<NUM>] o.a.c.c.C.[.[.[/].[dispatcherServlet] : Servlet.service() for servlet [dispatcherServlet] in context with path [] threw exception [Request processing failed; nest",
+        "raw_message": "2024-01-18 19:44:10.142 ERROR [orders,,,] 7 --- [p-nio-80-exec-3] o.a.c.c.C.[.[.[/].[dispatcherServlet]    : Servlet.service() for servlet [dispatcherServlet] in context with path [] threw exception [Request processing failed; nested except"
+      }
+    },
+    {
+      "raw_case_name": "re2ss_orders_loss_2",
+      "dataset": "RE2-SS",
+      "fault_type": "loss",
+      "root_cause_service": "orders",
+      "rc_pre_tokens": 60851,
+      "first_error_post_tok_offset": 4686,
+      "error_sample": {
+        "rel_ts_s": 13.0,
+        "container": "orders",
+        "new_words": [
+          "cause",
+          "context",
+          "create",
+          "dispatcherservlet",
+          "due",
+          "error",
+          "exception",
+          "failed",
+          "for",
+          "from"
+        ],
+        "is_error_bearing": true,
+        "skeleton": "<TS> ERROR [orders,,,] <NUM> --- [p-nio-<NUM>-exec-<NUM>] o.a.c.c.C.[.[.[/].[dispatcherServlet] : Servlet.service() for servlet [dispatcherServlet] in context with path [] threw exception [Request processing failed; nest",
+        "raw_message": "2024-01-20 10:36:31.968 ERROR [orders,,,] 7 --- [p-nio-80-exec-7] o.a.c.c.C.[.[.[/].[dispatcherServlet]    : Servlet.service() for servlet [dispatcherServlet] in context with path [] threw exception [Request processing failed; nested except"
+      }
+    },
+    {
+      "raw_case_name": "re2ss_orders_loss_3",
+      "dataset": "RE2-SS",
+      "fault_type": "loss",
+      "root_cause_service": "orders",
+      "rc_pre_tokens": 60842,
+      "first_error_post_tok_offset": 3227,
+      "error_sample": {
+        "rel_ts_s": 7.0,
+        "container": "orders",
+        "new_words": [
+          "cause",
+          "context",
+          "create",
+          "dispatcherservlet",
+          "due",
+          "error",
+          "exception",
+          "failed",
+          "for",
+          "from"
+        ],
+        "is_error_bearing": true,
+        "skeleton": "<TS> ERROR [orders,,,] <NUM> --- [p-nio-<NUM>-exec-<NUM>] o.a.c.c.C.[.[.[/].[dispatcherServlet] : Servlet.service() for servlet [dispatcherServlet] in context with path [] threw exception [Request processing failed; nest",
+        "raw_message": "2024-01-20 11:02:59.293 ERROR [orders,,,] 7 --- [p-nio-80-exec-7] o.a.c.c.C.[.[.[/].[dispatcherServlet]    : Servlet.service() for servlet [dispatcherServlet] in context with path [] threw exception [Request processing failed; nested except"
+      }
+    },
+    {
+      "raw_case_name": "re2ss_payment_loss_1",
+      "dataset": "RE2-SS",
+      "fault_type": "loss",
+      "root_cause_service": "payment",
+      "rc_pre_tokens": 16181,
+      "first_error_post_tok_offset": 1156,
+      "error_sample": {
+        "rel_ts_s": 16.0,
+        "container": "payment",
+        "new_words": [
+          "exit",
+          "main",
+          "terminated"
+        ],
+        "is_error_bearing": true,
+        "skeleton": "ts=<TS> caller=main.go:<NUM> exit=terminated",
+        "raw_message": "ts=2024-01-18T21:02:50Z caller=main.go:92 exit=terminated"
+      }
+    },
+    {
+      "raw_case_name": "re2ss_payment_loss_2",
+      "dataset": "RE2-SS",
+      "fault_type": "loss",
+      "root_cause_service": "payment",
+      "rc_pre_tokens": 16246,
+      "first_error_post_tok_offset": 3614,
+      "error_sample": {
+        "rel_ts_s": 56.0,
+        "container": "payment",
+        "new_words": [
+          "exit",
+          "main",
+          "terminated"
+        ],
+        "is_error_bearing": true,
+        "skeleton": "ts=<TS> caller=main.go:<NUM> exit=terminated",
+        "raw_message": "ts=2024-01-20T17:08:14Z caller=main.go:92 exit=terminated"
+      }
+    },
+    {
+      "raw_case_name": "re2ss_user_loss_1",
+      "dataset": "RE2-SS",
+      "fault_type": "loss",
+      "root_cause_service": "user",
+      "rc_pre_tokens": 29074,
+      "first_error_post_tok_offset": 20610,
+      "error_sample": {
+        "rel_ts_s": 30.0,
+        "container": "user",
+        "new_words": [
+          "exit",
+          "main",
+          "terminated"
+        ],
+        "is_error_bearing": true,
+        "skeleton": "ts=<TS> caller=main.go:<NUM> exit=terminated",
+        "raw_message": "ts=2024-01-18T22:21:29.519762785Z caller=main.go:166 exit=terminated"
+      }
+    },
+    {
+      "raw_case_name": "re2ss_user_loss_2",
+      "dataset": "RE2-SS",
+      "fault_type": "loss",
+      "root_cause_service": "user",
+      "rc_pre_tokens": 28629,
+      "first_error_post_tok_offset": 34290,
+      "error_sample": {
+        "rel_ts_s": 44.0,
+        "container": "user",
+        "new_words": [
+          "exit",
+          "main",
+          "terminated"
+        ],
+        "is_error_bearing": true,
+        "skeleton": "ts=<TS> caller=main.go:<NUM> exit=terminated",
+        "raw_message": "ts=2024-01-21T00:04:23.281582677Z caller=main.go:166 exit=terminated"
+      }
+    },
+    {
+      "raw_case_name": "re2ss_user_loss_3",
+      "dataset": "RE2-SS",
+      "fault_type": "loss",
+      "root_cause_service": "user",
+      "rc_pre_tokens": 28796,
+      "first_error_post_tok_offset": 25886,
+      "error_sample": {
+        "rel_ts_s": 33.0,
+        "container": "user",
+        "new_words": [
+          "err",
+          "read",
+          "server",
+          "tcp",
+          "timeout"
+        ],
+        "is_error_bearing": true,
+        "skeleton": "ts=<TS> caller=server.go:<NUM> err=\"read tcp <IP>-><IP>: i/o timeout",
+        "raw_message": "ts=2024-01-21T00:30:23.012227708Z caller=server.go:110 err=\"read tcp 10.104.1.86:57474->10.108.14.33:27017: i/o timeout"
+      }
+    },
+    {
+      "raw_case_name": "re2tt_ts-route-service_cpu_1",
+      "dataset": "RE2-TT",
+      "fault_type": "cpu",
+      "root_cause_service": "ts-route-service",
+      "rc_pre_tokens": 32282,
+      "first_error_post_tok_offset": 88286,
+      "error_sample": {
+        "rel_ts_s": 57.0,
+        "container": "ts-route-service",
+        "new_words": [
+          "all",
+          "closed",
+          "connection",
+          "connectionid",
+          "connections",
+          "driver",
+          "exception",
+          "got",
+          "localvalue",
+          "mongo"
+        ],
+        "is_error_bearing": true,
+        "skeleton": "<TS> WARN <NUM> --- [o-<NUM>-exec-<NUM>] org.mongodb.driver.connection : Got socket exception on connection [connectionId{localValue:<NUM>, serverValue:<NUM>}] to ts-route-mongo:<NUM>. All connections to ts-route-mongo:<",
+        "raw_message": "2024-01-22 15:42:54.479  WARN 1 --- [o-11178-exec-11] org.mongodb.driver.connection            : Got socket exception on connection [connectionId{localValue:5, serverValue:4}] to ts-route-mongo:27017. All connections to ts-route-mongo:27017"
+      }
+    },
+    {
+      "raw_case_name": "re2tt_ts-route-service_mem_1",
+      "dataset": "RE2-TT",
+      "fault_type": "mem",
+      "root_cause_service": "ts-route-service",
+      "rc_pre_tokens": 32254,
+      "first_error_post_tok_offset": 9441,
+      "error_sample": {
+        "rel_ts_s": 8.0,
+        "container": "ts-route-service",
+        "new_words": [
+          "all",
+          "closed",
+          "connection",
+          "connectionid",
+          "connections",
+          "driver",
+          "exception",
+          "got",
+          "localvalue",
+          "mongo"
+        ],
+        "is_error_bearing": true,
+        "skeleton": "<TS> WARN <NUM> --- [io-<NUM>-exec-<NUM>] org.mongodb.driver.connection : Got socket exception on connection [connectionId{localValue:<NUM>, serverValue:<NUM>}] to ts-route-mongo:<NUM>. All connections to ts-route-mongo:",
+        "raw_message": "2024-01-25 10:46:18.129  WARN 1 --- [io-11178-exec-7] org.mongodb.driver.connection            : Got socket exception on connection [connectionId{localValue:7, serverValue:10}] to ts-route-mongo:27017. All connections to ts-route-mongo:2701"
+      }
+    },
+    {
+      "raw_case_name": "re2tt_ts-train-service_loss_1",
+      "dataset": "RE2-TT",
+      "fault_type": "loss",
+      "root_cause_service": "ts-train-service",
+      "rc_pre_tokens": 0,
+      "first_error_post_tok_offset": 0,
+      "error_sample": {
+        "rel_ts_s": 14.0,
+        "container": "ts-train-service",
+        "new_words": [
+          "all",
+          "closed",
+          "connection",
+          "connectionid",
+          "connections",
+          "driver",
+          "exception",
+          "exec",
+          "got",
+          "localvalue"
+        ],
+        "is_error_bearing": true,
+        "skeleton": "<TS> WARN <NUM> --- [io-<NUM>-exec-<NUM>] org.mongodb.driver.connection : Got socket exception on connection [connectionId{localValue:<NUM>, serverValue:<NUM>}] to ts-train-mongo:<NUM>. All connections to ts-train-mongo:",
+        "raw_message": "2024-02-20 17:03:57.267  WARN 1 --- [io-14567-exec-9] org.mongodb.driver.connection            : Got socket exception on connection [connectionId{localValue:2, serverValue:5}] to ts-train-mongo:27017. All connections to ts-train-mongo:27017"
+      }
+    },
+    {
+      "raw_case_name": "re2tt_ts-travel-service_loss_3",
+      "dataset": "RE2-TT",
+      "fault_type": "loss",
+      "root_cause_service": "ts-travel-service",
+      "rc_pre_tokens": 38259,
+      "first_error_post_tok_offset": 49798,
+      "error_sample": {
+        "rel_ts_s": 18.0,
+        "container": "ts-travel-service",
+        "new_words": [
+          "api",
+          "cause",
+          "client",
+          "context",
+          "dispatcherservlet",
+          "error",
+          "exception",
+          "failed",
+          "http",
+          "java"
+        ],
+        "is_error_bearing": true,
+        "skeleton": "<TS> ERROR <NUM> --- [io-<NUM>-exec-<NUM>] o.a.c.c.C.[.[.[/].[dispatcherServlet] : Servlet.service() for servlet [dispatcherServlet] in context with path [] threw exception [Request processing failed; nested exception is",
+        "raw_message": "2024-02-20 19:09:18.314 ERROR 1 --- [io-12346-exec-3] o.a.c.c.C.[.[.[/].[dispatcherServlet]    : Servlet.service() for servlet [dispatcherServlet] in context with path [] threw exception [Request processing failed; nested exception is org.s"
+      }
+    }
+  ],
+  "decoded_examples": [
+    {
+      "title": "Example 1 \u2014 Completely Silent RC Logs (`cpu` fault, 0 novel skeletons)",
+      "raw_case_name": "re2ob_checkoutservice_cpu_3",
+      "dataset": "RE2-OB",
+      "root_cause_service": "checkoutservice",
+      "fault_type": "cpu",
+      "n_rc_pre_300_lines": 378,
+      "n_rc_onset_60_lines": 75,
+      "rc_pre_tail350_tokens": 13030,
+      "clean_has_rc_lexical_novel": false,
+      "clean_first_novel_post_tok_offset": null,
+      "clean_first_error_post_tok_offset": null,
+      "clean_qualifies_stage_b": false,
+      "sample_pre_rc_lines": [
+        "checkoutservice [PlaceOrder] user_id=\"9aa00767-22fc-44cf-9aac-284695d6cfcc\" user_currency=\"EUR",
+        "checkoutservice payment went through (transaction_id: a22978c2-1ba7-44ac-a934-398794d1bc6a)",
+        "checkoutservice order confirmation email sent to \"someone@example.com"
+      ],
+      "sample_post_rc_lines": [
+        "checkoutservice [PlaceOrder] user_id=\"d89dff6b-eaef-4c17-91ad-92de609fdde5\" user_currency=\"EUR",
+        "checkoutservice payment went through (transaction_id: 2751339e-1f57-44ad-af53-114cfea8aec4)",
+        "checkoutservice order confirmation email sent to \"someone@example.com"
+      ],
+      "clean_novel_samples": [],
+      "raw_unmasked_novel_samples": [],
+      "bystander_novel_error_containers": [],
+      "bystander_novel_error_samples": []
+    },
+    {
+      "title": "Example 2 \u2014 Silent RC Logs While Upstream Bystander Container Emits Novel Fault/Error Skeleton",
+      "raw_case_name": "re2ob_currencyservice_mem_2",
+      "dataset": "RE2-OB",
+      "root_cause_service": "currencyservice",
+      "fault_type": "mem",
+      "n_rc_pre_300_lines": 11801,
+      "n_rc_onset_60_lines": 2140,
+      "rc_pre_tail350_tokens": 2897,
+      "clean_has_rc_lexical_novel": false,
+      "clean_first_novel_post_tok_offset": null,
+      "clean_first_error_post_tok_offset": null,
+      "clean_qualifies_stage_b": false,
+      "sample_pre_rc_lines": [
+        "currencyservice conversion request successful",
+        "currencyservice Getting supported currencies...",
+        "currencyservice conversion request successful"
+      ],
+      "sample_post_rc_lines": [
+        "currencyservice Getting supported currencies...",
+        "currencyservice conversion request successful",
+        "currencyservice Getting supported currencies..."
+      ],
+      "clean_novel_samples": [],
+      "raw_unmasked_novel_samples": [],
+      "bystander_novel_error_containers": [
+        "frontend"
+      ],
+      "bystander_novel_error_samples": [
+        {
+          "rel_ts_s": 42.0,
+          "container": "frontend",
+          "new_words": [
+            "ads",
+            "failed",
+            "retrieve"
+          ],
+          "raw_message": "failed to retrieve ads"
+        }
+      ]
+    },
+    {
+      "title": "Example 3 \u2014 Synthetic Load-Generator Random Username Artifact (`orders` / `user`, masked by `<USER>`)",
+      "raw_case_name": "re2ss_orders_cpu_1",
+      "dataset": "RE2-SS",
+      "root_cause_service": "orders",
+      "fault_type": "cpu",
+      "n_rc_pre_300_lines": 620,
+      "n_rc_onset_60_lines": 110,
+      "rc_pre_tail350_tokens": 60756,
+      "clean_has_rc_lexical_novel": false,
+      "clean_first_novel_post_tok_offset": null,
+      "clean_first_error_post_tok_offset": null,
+      "clean_qualifies_stage_b": false,
+      "sample_pre_rc_lines": [
+        "orders 2024-01-18 19:17:04.302  INFO [orders,177293853da2e9520ce612c27cf14f59,9c0a1f57878fdcce,false] 7 --- [p-nio-80-exec-8] w.w.s.o.controllers.OrdersController     : Received payment response: PaymentResponse{authoris",
+        "orders 2024-01-18 19:17:07.573  INFO [orders,94556fa7279fb62f52df398bca689025,e574ed6f8011da26,false] 7 --- [-nio-80-exec-10] w.w.s.o.controllers.OrdersController     : Sending payment request: PaymentRequest{address=Add",
+        "orders 2024-01-18 19:17:07.578  INFO [orders,94556fa7279fb62f52df398bca689025,e574ed6f8011da26,false] 7 --- [-nio-80-exec-10] w.w.s.o.controllers.OrdersController     : Received payment response: PaymentResponse{authoris"
+      ],
+      "sample_post_rc_lines": [
+        "orders 2024-01-18 19:17:10.708  INFO [orders,0650a35c9a49cd5689185a7c57ce9f46,11afb08ca65f4ab8,false] 7 --- [p-nio-80-exec-6] w.w.s.o.controllers.OrdersController     : Sending payment request: PaymentRequest{address=Add",
+        "orders 2024-01-18 19:17:10.712  INFO [orders,0650a35c9a49cd5689185a7c57ce9f46,11afb08ca65f4ab8,false] 7 --- [p-nio-80-exec-6] w.w.s.o.controllers.OrdersController     : Received payment response: PaymentResponse{authoris",
+        "orders 2024-01-18 19:17:10.804  INFO [orders,d04a1bc3215389f346b1ec9fb6ff3bee,87b98321fedb3376,false] 7 --- [-nio-80-exec-11] w.w.s.o.controllers.OrdersController     : Sending payment request: PaymentRequest{address=Add"
+      ],
+      "clean_novel_samples": [],
+      "raw_unmasked_novel_samples": [
+        {
+          "rel_ts_s": 0.0,
+          "container": "orders",
+          "new_words": [
+            "vukaieece"
+          ],
+          "skeleton": "<TS> INFO [orders,<HEX>,<HEX>,false] <NUM> --- [p-nio-<NUM>-exec-<NUM>] w.w.s.o.controllers.OrdersController : Sending payment request: PaymentRequest{address=Address{id=null, number='<NUM>', street='<NUM>', city='<NUM>', country='<NUM>', p",
+          "raw_message": "2024-01-18 19:17:10.708  INFO [orders,0650a35c9a49cd5689185a7c57ce9f46,11afb08ca65f4ab8,false] 7 --- [p-nio-80-exec-6] w.w.s.o.controllers.OrdersController     : Sending payment request: PaymentRequest{address=Address{id=null, number='123',"
+        },
+        {
+          "rel_ts_s": 0.0,
+          "container": "orders",
+          "new_words": [
+            "aybts"
+          ],
+          "skeleton": "<TS> INFO [orders,<HEX>,<HEX>,false] <NUM> --- [-nio-<NUM>-exec-<NUM>] w.w.s.o.controllers.OrdersController : Sending payment request: PaymentRequest{address=Address{id=null, number='<NUM>', street='<NUM>', city='<NUM>', country='<NUM>', po",
+          "raw_message": "2024-01-18 19:17:10.804  INFO [orders,d04a1bc3215389f346b1ec9fb6ff3bee,87b98321fedb3376,false] 7 --- [-nio-80-exec-11] w.w.s.o.controllers.OrdersController     : Sending payment request: PaymentRequest{address=Address{id=null, number='123',"
+        },
+        {
+          "rel_ts_s": 0.0,
+          "container": "orders",
+          "new_words": [
+            "orpfvclgbnc"
+          ],
+          "skeleton": "<TS> INFO [orders,<HEX>,<HEX>,false] <NUM> --- [p-nio-<NUM>-exec-<NUM>] w.w.s.o.controllers.OrdersController : Sending payment request: PaymentRequest{address=Address{id=null, number='<NUM>', street='<NUM>', city='<NUM>', country='<NUM>', p",
+          "raw_message": "2024-01-18 19:17:11.112  INFO [orders,d57c4282cc40fd83d861d59e1dce2ed0,c1bc64f822663012,false] 7 --- [p-nio-80-exec-2] w.w.s.o.controllers.OrdersController     : Sending payment request: PaymentRequest{address=Address{id=null, number='123',"
+        }
+      ],
+      "bystander_novel_error_containers": [],
+      "bystander_novel_error_samples": []
+    },
+    {
+      "title": "Example 4 \u2014 Synthetic HMAC-SHA256 JWT Signature Artifact (`ts-auth-service`, masked by `<JWT>`)",
+      "raw_case_name": "re2tt_ts-auth-service_socket_1",
+      "dataset": "RE2-TT",
+      "root_cause_service": "ts-auth-service",
+      "fault_type": "socket",
+      "n_rc_pre_300_lines": 1632,
+      "n_rc_onset_60_lines": 284,
+      "rc_pre_tail350_tokens": 39298,
+      "clean_has_rc_lexical_novel": false,
+      "clean_first_novel_post_tok_offset": null,
+      "clean_first_error_post_tok_offset": null,
+      "clean_qualifies_stage_b": false,
+      "sample_pre_rc_lines": [
+        "ts-auth-service 2024-01-23 03:45:06.926  INFO 1 --- [io-12340-exec-7] auth.security.UserDetailsServiceImpl     : UsernamePasswordAuthenticationToken  username :fdse_microservice",
+        "ts-auth-service 2024-01-23 03:45:07.083  INFO 1 --- [io-12340-exec-7] auth.service.impl.TokenServiceImpl       : eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJmZHNlX21pY3Jvc2VydmljZSIsInJvbGVzIjpbIlJPTEVfVVNFUiJdLCJpZCI6IjRkMmE0NmM3LT",
+        "ts-auth-service 2024-01-23 03:45:07.083  INFO 1 --- [io-12340-exec-7] auth.service.impl.TokenServiceImpl       : 4d2a46c7-71cb-4cf1-b5bb-b68406d9da6f   USER ID"
+      ],
+      "sample_post_rc_lines": [
+        "ts-auth-service 2024-01-23 03:45:08.009  INFO 1 --- [io-12340-exec-3] auth.service.impl.TokenServiceImpl       : LOGIN USER :fdse_microservice __ 111111 __ null",
+        "ts-auth-service 2024-01-23 03:45:08.009  INFO 1 --- [io-12340-exec-3] auth.security.UserDetailsServiceImpl     : UsernamePasswordAuthenticationToken  username :fdse_microservice",
+        "ts-auth-service 2024-01-23 03:45:08.167  INFO 1 --- [io-12340-exec-3] auth.service.impl.TokenServiceImpl       : eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJmZHNlX21pY3Jvc2VydmljZSIsInJvbGVzIjpbIlJPTEVfVVNFUiJdLCJpZCI6IjRkMmE0NmM3LT"
+      ],
+      "clean_novel_samples": [],
+      "raw_unmasked_novel_samples": [
+        {
+          "rel_ts_s": 0.0,
+          "container": "ts-auth-service",
+          "new_words": [
+            "zpbbbdtysfd_e"
+          ],
+          "skeleton": "<TS> INFO <NUM> --- [io-<NUM>-exec-<NUM>] auth.service.impl.TokenServiceImpl : eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJmZHNlX21pY3Jvc2VydmljZSIsInJvbGVzIjpbIlJPTEVfVVNFUiJdLCJpZCI6IjRkMmE0NmM3LTcxY2ItNGNmMS1iNWJiLWI2ODQwNmQ5ZGE2ZiIsImlhdCI6MTcwNTk4",
+          "raw_message": "2024-01-23 03:45:08.167  INFO 1 --- [io-12340-exec-3] auth.service.impl.TokenServiceImpl       : eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJmZHNlX21pY3Jvc2VydmljZSIsInJvbGVzIjpbIlJPTEVfVVNFUiJdLCJpZCI6IjRkMmE0NmM3LTcxY2ItNGNmMS1iNWJiLWI2ODQwNmQ5ZGE2Zi"
+        },
+        {
+          "rel_ts_s": 1.0,
+          "container": "ts-auth-service",
+          "new_words": [
+            "zpbbbdtysfd_e"
+          ],
+          "skeleton": "<TS> INFO <NUM> --- [io-<NUM>-exec-<NUM>] auth.service.impl.TokenServiceImpl : eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJmZHNlX21pY3Jvc2VydmljZSIsInJvbGVzIjpbIlJPTEVfVVNFUiJdLCJpZCI6IjRkMmE0NmM3LTcxY2ItNGNmMS1iNWJiLWI2ODQwNmQ5ZGE2ZiIsImlhdCI6MTcwNTk4",
+          "raw_message": "2024-01-23 03:45:08.575  INFO 1 --- [io-12340-exec-5] auth.service.impl.TokenServiceImpl       : eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJmZHNlX21pY3Jvc2VydmljZSIsInJvbGVzIjpbIlJPTEVfVVNFUiJdLCJpZCI6IjRkMmE0NmM3LTcxY2ItNGNmMS1iNWJiLWI2ODQwNmQ5ZGE2Zi"
+        },
+        {
+          "rel_ts_s": 3.0,
+          "container": "ts-auth-service",
+          "new_words": [
+            "o_vr"
+          ],
+          "skeleton": "<TS> INFO <NUM> --- [io-<NUM>-exec-<NUM>] auth.service.impl.TokenServiceImpl : eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJmZHNlX21pY3Jvc2VydmljZSIsInJvbGVzIjpbIlJPTEVfVVNFUiJdLCJpZCI6IjRkMmE0NmM3LTcxY2ItNGNmMS1iNWJiLWI2ODQwNmQ5ZGE2ZiIsImlhdCI6MTcwNTk4",
+          "raw_message": "2024-01-23 03:45:10.652  INFO 1 --- [io-12340-exec-8] auth.service.impl.TokenServiceImpl       : eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJmZHNlX21pY3Jvc2VydmljZSIsInJvbGVzIjpbIlJPTEVfVVNFUiJdLCJpZCI6IjRkMmE0NmM3LTcxY2ItNGNmMS1iNWJiLWI2ODQwNmQ5ZGE2Zi"
+        }
+      ],
+      "bystander_novel_error_containers": [],
+      "bystander_novel_error_samples": []
+    },
+    {
+      "title": "Example 5 \u2014 Genuine RC Error Onset (`loss` / `disk`), Delayed >3,200 Tokens Past `t_inject`",
+      "raw_case_name": "re2ss_orders_loss_3",
+      "dataset": "RE2-SS",
+      "root_cause_service": "orders",
+      "fault_type": "loss",
+      "n_rc_pre_300_lines": 610,
+      "n_rc_onset_60_lines": 704,
+      "rc_pre_tail350_tokens": 60842,
+      "clean_has_rc_lexical_novel": true,
+      "clean_first_novel_post_tok_offset": 3227,
+      "clean_first_error_post_tok_offset": 3227,
+      "clean_qualifies_stage_b": false,
+      "sample_pre_rc_lines": [
+        "orders 2024-01-20 11:02:48.861  INFO [orders,7f52ec9580bb50e24f266af3db2e354c,84c468d823f5d905,false] 7 --- [p-nio-80-exec-9] w.w.s.o.controllers.OrdersController     : Received payment response: PaymentResponse{authoris",
+        "orders 2024-01-20 11:02:50.407  INFO [orders,da53679324d312d3b8bc3a532c327d2c,b42868fcc48c7692,true] 7 --- [-nio-80-exec-10] w.w.s.o.controllers.OrdersController     : Sending payment request: PaymentRequest{address=Addr",
+        "orders 2024-01-20 11:02:50.412  INFO [orders,da53679324d312d3b8bc3a532c327d2c,b42868fcc48c7692,true] 7 --- [-nio-80-exec-10] w.w.s.o.controllers.OrdersController     : Received payment response: PaymentResponse{authorise"
+      ],
+      "sample_post_rc_lines": [
+        "orders 2024-01-20 11:02:52.211  INFO [orders,79dd121a3f6589a801f77af36faf07bf,9f8f139c8c25820b,false] 7 --- [p-nio-80-exec-5] w.w.s.o.controllers.OrdersController     : Sending payment request: PaymentRequest{address=Add",
+        "orders 2024-01-20 11:02:52.217  INFO [orders,79dd121a3f6589a801f77af36faf07bf,9f8f139c8c25820b,false] 7 --- [p-nio-80-exec-5] w.w.s.o.controllers.OrdersController     : Received payment response: PaymentResponse{authoris",
+        "orders 2024-01-20 11:02:52.971  INFO [orders,9ee4e632cf976bc6c245b1f7a3fa4416,551144a96f6b4ea0,false] 7 --- [p-nio-80-exec-4] w.w.s.o.controllers.OrdersController     : Sending payment request: PaymentRequest{address=Add"
+      ],
+      "clean_novel_samples": [
+        {
+          "rel_ts_s": 7.0,
+          "container": "orders",
+          "new_words": [
+            "cause",
+            "context",
+            "create",
+            "dispatcherservlet",
+            "due",
+            "error",
+            "exception",
+            "failed",
+            "for",
+            "from"
+          ],
+          "is_error_bearing": true,
+          "skeleton": "<TS> ERROR [orders,,,] <NUM> --- [p-nio-<NUM>-exec-<NUM>] o.a.c.c.C.[.[.[/].[dispatcherServlet] : Servlet.service() for servlet [dispatcherServlet] in context with path [] threw exception [Request processing failed; nest",
+          "raw_message": "2024-01-20 11:02:59.293 ERROR [orders,,,] 7 --- [p-nio-80-exec-7] o.a.c.c.C.[.[.[/].[dispatcherServlet]    : Servlet.service() for servlet [dispatcherServlet] in context with path [] threw exception [Request processing failed; nested except"
+        },
+        {
+          "rel_ts_s": 7.0,
+          "container": "orders",
+          "new_words": [
+            "concurrent",
+            "java",
+            "timeoutexception",
+            "util"
+          ],
+          "is_error_bearing": false,
+          "skeleton": "java.util.concurrent.TimeoutException: null",
+          "raw_message": "java.util.concurrent.TimeoutException: null"
+        },
+        {
+          "rel_ts_s": 7.0,
+          "container": "orders",
+          "new_words": [
+            "concurrent",
+            "futuretask",
+            "get",
+            "java",
+            "util"
+          ],
+          "is_error_bearing": false,
+          "skeleton": "at java.util.concurrent.FutureTask.get(FutureTask.java:<NUM>) ~[na:<NUM>.0_131]",
+          "raw_message": "\tat java.util.concurrent.FutureTask.get(FutureTask.java:205) ~[na:1.8.0_131]"
+        }
+      ],
+      "raw_unmasked_novel_samples": [
+        {
+          "rel_ts_s": 0.0,
+          "container": "orders",
+          "new_words": [
+            "xbtphxkv"
+          ],
+          "skeleton": "<TS> INFO [orders,<HEX>,<HEX>,false] <NUM> --- [p-nio-<NUM>-exec-<NUM>] w.w.s.o.controllers.OrdersController : Sending payment request: PaymentRequest{address=Address{id=null, number='<NUM>', street='<NUM>', city='<NUM>', country='<NUM>', p",
+          "raw_message": "2024-01-20 11:02:52.211  INFO [orders,79dd121a3f6589a801f77af36faf07bf,9f8f139c8c25820b,false] 7 --- [p-nio-80-exec-5] w.w.s.o.controllers.OrdersController     : Sending payment request: PaymentRequest{address=Address{id=null, number='123',"
+        },
+        {
+          "rel_ts_s": 1.0,
+          "container": "orders",
+          "new_words": [
+            "jsznmul"
+          ],
+          "skeleton": "<TS> INFO [orders,<HEX>,<HEX>,false] <NUM> --- [p-nio-<NUM>-exec-<NUM>] w.w.s.o.controllers.OrdersController : Sending payment request: PaymentRequest{address=Address{id=null, number='<NUM>', street='<NUM>', city='<NUM>', country='<NUM>', p",
+          "raw_message": "2024-01-20 11:02:52.971  INFO [orders,9ee4e632cf976bc6c245b1f7a3fa4416,551144a96f6b4ea0,false] 7 --- [p-nio-80-exec-4] w.w.s.o.controllers.OrdersController     : Sending payment request: PaymentRequest{address=Address{id=null, number='123',"
+        },
+        {
+          "rel_ts_s": 2.0,
+          "container": "orders",
+          "new_words": [
+            "cbfpvrv"
+          ],
+          "skeleton": "<TS> INFO [orders,<HEX>,<HEX>,false] <NUM> --- [p-nio-<NUM>-exec-<NUM>] w.w.s.o.controllers.OrdersController : Sending payment request: PaymentRequest{address=Address{id=null, number='<NUM>', street='<NUM>', city='<NUM>', country='<NUM>', p",
+          "raw_message": "2024-01-20 11:02:53.703  INFO [orders,205c744fee7fe26c9484f3ca58cd6366,dbe69cad70f6fe3e,false] 7 --- [p-nio-80-exec-8] w.w.s.o.controllers.OrdersController     : Sending payment request: PaymentRequest{address=Address{id=null, number='123',"
+        }
+      ],
+      "bystander_novel_error_containers": [
+        "front-end"
+      ],
+      "bystander_novel_error_samples": [
+        {
+          "rel_ts_s": 7.0,
+          "container": "front-end",
+          "new_words": [
+            "create",
+            "due",
+            "error",
+            "exception",
+            "illegalstateexception",
+            "internal",
+            "java",
+            "lang",
+            "message",
+            "timestamp"
+          ],
+          "raw_message": "Order response: {\"statusCode\":500,\"body\":{\"timestamp\":1705748579305,\"status\":500,\"error\":\"Internal Server Error\",\"exception\":\"java.lang.IllegalStateException\",\"message\":\"Unable to create order due to unspecified IO error.\",\"path\":"
+        }
+      ]
+    },
+    {
+      "title": "Example 6 \u2014 Qualifying Clean-Skeleton Case (`carts-db` Routine MongoDB `INFO` Connection Log, Not Fault Text)",
+      "raw_case_name": "re2ss_carts_delay_1",
+      "dataset": "RE2-SS",
+      "root_cause_service": "carts",
+      "fault_type": "delay",
+      "n_rc_pre_300_lines": 235,
+      "n_rc_onset_60_lines": 34,
+      "rc_pre_tail350_tokens": 15768,
+      "clean_has_rc_lexical_novel": true,
+      "clean_first_novel_post_tok_offset": 0,
+      "clean_first_error_post_tok_offset": null,
+      "clean_qualifies_stage_b": true,
+      "sample_pre_rc_lines": [
+        "carts \tat zipkin.reporter.AsyncReporter$Builder.lambda$build$0(AsyncReporter.java:153) [zipkin-reporter-0.6.9.jar!/:na]",
+        "carts \tat zipkin.reporter.AsyncReporter$Builder$$Lambda$1.run(Unknown Source) [zipkin-reporter-0.6.9.jar!/:na]",
+        "carts \tat java.lang.Thread.run(Thread.java:750) [na:1.8.0_372]"
+      ],
+      "sample_post_rc_lines": [
+        "carts-db {\"t\":{\"$date\":\"2024-01-19T11:10:28.607+00:00\"},\"s\":\"I\",  \"c\":\"NETWORK\",  \"id\":22943,   \"ctx\":\"listener\",\"msg\":\"Connection accepted\",\"attr\":{\"remote\":\"127.0.0.6:44089\",\"uuid\":\"8c1a99d9-36c3-4316-be97-10a57a08b6a4",
+        "carts-db {\"t\":{\"$date\":\"2024-01-19T11:10:28.889+00:00\"},\"s\":\"I\",  \"c\":\"NETWORK\",  \"id\":22943,   \"ctx\":\"listener\",\"msg\":\"Connection accepted\",\"attr\":{\"remote\":\"127.0.0.6:55849\",\"uuid\":\"0420d8c3-f49b-4842-a204-9db5ccd62451",
+        "carts-db {\"t\":{\"$date\":\"2024-01-19T11:10:29.112+00:00\"},\"s\":\"I\",  \"c\":\"NETWORK\",  \"id\":22943,   \"ctx\":\"listener\",\"msg\":\"Connection accepted\",\"attr\":{\"remote\":\"127.0.0.6:58731\",\"uuid\":\"88ef2492-9577-4261-af28-f5eed0d5f49e"
+      ],
+      "clean_novel_samples": [
+        {
+          "rel_ts_s": 5.0,
+          "container": "carts-db",
+          "new_words": [
+            "accepted",
+            "connection",
+            "connectioncount",
+            "connectionid",
+            "listener",
+            "network",
+            "remote",
+            "uuid"
+          ],
+          "is_error_bearing": false,
+          "skeleton": "{\"t\":{\"$date\":\"<TS>\"},\"s\":\"I\", \"c\":\"NETWORK\", \"id\":<NUM>, \"ctx\":\"listener\",\"msg\":\"Connection accepted\",\"attr\":{\"remote\":\"<IP>\",\"uuid\":\"<HEX>\",\"connectionId\":<NUM>,\"connectionCount\":<NUM>}}",
+          "raw_message": "{\"t\":{\"$date\":\"2024-01-19T11:10:28.607+00:00\"},\"s\":\"I\",  \"c\":\"NETWORK\",  \"id\":22943,   \"ctx\":\"listener\",\"msg\":\"Connection accepted\",\"attr\":{\"remote\":\"127.0.0.6:44089\",\"uuid\":\"8c1a99d9-36c3-4316-be97-10a57a08b6a4\",\"connectionId\":19,\"connecti"
+        },
+        {
+          "rel_ts_s": 5.0,
+          "container": "carts-db",
+          "new_words": [
+            "accepted",
+            "connection",
+            "connectioncount",
+            "connectionid",
+            "listener",
+            "network",
+            "remote",
+            "uuid"
+          ],
+          "is_error_bearing": false,
+          "skeleton": "{\"t\":{\"$date\":\"<TS>\"},\"s\":\"I\", \"c\":\"NETWORK\", \"id\":<NUM>, \"ctx\":\"listener\",\"msg\":\"Connection accepted\",\"attr\":{\"remote\":\"<IP>\",\"uuid\":\"<HEX>\",\"connectionId\":<NUM>,\"connectionCount\":<NUM>}}",
+          "raw_message": "{\"t\":{\"$date\":\"2024-01-19T11:10:28.889+00:00\"},\"s\":\"I\",  \"c\":\"NETWORK\",  \"id\":22943,   \"ctx\":\"listener\",\"msg\":\"Connection accepted\",\"attr\":{\"remote\":\"127.0.0.6:55849\",\"uuid\":\"0420d8c3-f49b-4842-a204-9db5ccd62451\",\"connectionId\":20,\"connecti"
+        },
+        {
+          "rel_ts_s": 5.0,
+          "container": "carts-db",
+          "new_words": [
+            "accepted",
+            "connection",
+            "connectioncount",
+            "connectionid",
+            "listener",
+            "network",
+            "remote",
+            "uuid"
+          ],
+          "is_error_bearing": false,
+          "skeleton": "{\"t\":{\"$date\":\"<TS>\"},\"s\":\"I\", \"c\":\"NETWORK\", \"id\":<NUM>, \"ctx\":\"listener\",\"msg\":\"Connection accepted\",\"attr\":{\"remote\":\"<IP>\",\"uuid\":\"<HEX>\",\"connectionId\":<NUM>,\"connectionCount\":<NUM>}}",
+          "raw_message": "{\"t\":{\"$date\":\"2024-01-19T11:10:29.112+00:00\"},\"s\":\"I\",  \"c\":\"NETWORK\",  \"id\":22943,   \"ctx\":\"listener\",\"msg\":\"Connection accepted\",\"attr\":{\"remote\":\"127.0.0.6:58731\",\"uuid\":\"88ef2492-9577-4261-af28-f5eed0d5f49e\",\"connectionId\":21,\"connecti"
+        }
+      ],
+      "raw_unmasked_novel_samples": [
+        {
+          "rel_ts_s": 5.0,
+          "container": "carts-db",
+          "new_words": [
+            "accepted",
+            "connection",
+            "connectioncount",
+            "connectionid",
+            "listener",
+            "network",
+            "remote",
+            "uuid"
+          ],
+          "skeleton": "{\"t\":{\"$date\":\"<TS>\"},\"s\":\"I\", \"c\":\"NETWORK\", \"id\":<NUM>, \"ctx\":\"listener\",\"msg\":\"Connection accepted\",\"attr\":{\"remote\":\"<IP>\",\"uuid\":\"<HEX>\",\"connectionId\":<NUM>,\"connectionCount\":<NUM>}}",
+          "raw_message": "{\"t\":{\"$date\":\"2024-01-19T11:10:28.607+00:00\"},\"s\":\"I\",  \"c\":\"NETWORK\",  \"id\":22943,   \"ctx\":\"listener\",\"msg\":\"Connection accepted\",\"attr\":{\"remote\":\"127.0.0.6:44089\",\"uuid\":\"8c1a99d9-36c3-4316-be97-10a57a08b6a4\",\"connectionId\":19,\"connecti"
+        },
+        {
+          "rel_ts_s": 5.0,
+          "container": "carts-db",
+          "new_words": [
+            "accepted",
+            "connection",
+            "connectioncount",
+            "connectionid",
+            "listener",
+            "network",
+            "remote",
+            "uuid"
+          ],
+          "skeleton": "{\"t\":{\"$date\":\"<TS>\"},\"s\":\"I\", \"c\":\"NETWORK\", \"id\":<NUM>, \"ctx\":\"listener\",\"msg\":\"Connection accepted\",\"attr\":{\"remote\":\"<IP>\",\"uuid\":\"<HEX>\",\"connectionId\":<NUM>,\"connectionCount\":<NUM>}}",
+          "raw_message": "{\"t\":{\"$date\":\"2024-01-19T11:10:28.889+00:00\"},\"s\":\"I\",  \"c\":\"NETWORK\",  \"id\":22943,   \"ctx\":\"listener\",\"msg\":\"Connection accepted\",\"attr\":{\"remote\":\"127.0.0.6:55849\",\"uuid\":\"0420d8c3-f49b-4842-a204-9db5ccd62451\",\"connectionId\":20,\"connecti"
+        },
+        {
+          "rel_ts_s": 5.0,
+          "container": "carts-db",
+          "new_words": [
+            "accepted",
+            "connection",
+            "connectioncount",
+            "connectionid",
+            "listener",
+            "network",
+            "remote",
+            "uuid"
+          ],
+          "skeleton": "{\"t\":{\"$date\":\"<TS>\"},\"s\":\"I\", \"c\":\"NETWORK\", \"id\":<NUM>, \"ctx\":\"listener\",\"msg\":\"Connection accepted\",\"attr\":{\"remote\":\"<IP>\",\"uuid\":\"<HEX>\",\"connectionId\":<NUM>,\"connectionCount\":<NUM>}}",
+          "raw_message": "{\"t\":{\"$date\":\"2024-01-19T11:10:29.112+00:00\"},\"s\":\"I\",  \"c\":\"NETWORK\",  \"id\":22943,   \"ctx\":\"listener\",\"msg\":\"Connection accepted\",\"attr\":{\"remote\":\"127.0.0.6:58731\",\"uuid\":\"88ef2492-9577-4261-af28-f5eed0d5f49e\",\"connectionId\":21,\"connecti"
+        }
+      ],
+      "bystander_novel_error_containers": [],
+      "bystander_novel_error_samples": []
+    }
+  ]
+}

@@ -1,0 +1,6502 @@
+{
+  "experiment": "Exp SAE-03",
+  "dataset": "NJU-LINK/CodeTraceBench (verified)",
+  "seed": 20261210,
+  "n_cohort_a_pairs": 60,
+  "n_cohort_b_pairs": 60,
+  "n_unique_sequences": 240,
+  "device": {
+    "type": "cuda",
+    "gpu_name": "NVIDIA A100-SXM4-80GB",
+    "total_vram_gb": 79.25
+  },
+  "scale_specs": [
+    {
+      "scale": "2B",
+      "model_id": "google/gemma-2-2b",
+      "sae_release": "gemma-scope-2b-pt-res-canonical",
+      "sae_id": "layer_12/width_16k/canonical",
+      "layer_idx": 12
+    },
+    {
+      "scale": "9B",
+      "model_id": "google/gemma-2-9b",
+      "sae_release": "gemma-scope-9b-pt-res-canonical",
+      "sae_id": "layer_20/width_16k/canonical",
+      "layer_idx": 20
+    }
+  ],
+  "scale_timings": {
+    "2B": {
+      "load_sec": 63.95,
+      "eval_sec": 44.39,
+      "total_scale_sec": 108.34,
+      "peak_vram_gb": 7.6
+    },
+    "9B": {
+      "load_sec": 188.85,
+      "eval_sec": 122.92,
+      "total_scale_sec": 311.78,
+      "peak_vram_gb": 20.11
+    }
+  },
+  "total_wall_sec": 422.57,
+  "primary_verdict": "NO_GO_SAE_GPS_FALSIFIED",
+  "verdict_mean": {
+    "agg_mode": "mean",
+    "primary_verdict": "NO_GO_SAE_GPS_FALSIFIED",
+    "GO_SAE_DERAILMENT_GPS": false,
+    "GO_SAE_STAGNATION_GPS": false,
+    "NO_GO_SAE_GPS_FALSIFIED": true,
+    "cohort_a_derailment": {
+      "2B": {
+        "baseline_ceiling_auroc": 0.574444,
+        "baseline_ceiling_win_rate": 0.608333,
+        "baselines": {
+          "+B_lex_roll": {
+            "pooled_auroc": 0.574444,
+            "pairwise_win_rate": 0.608333
+          },
+          "+B_ngram_rep": {
+            "pooled_auroc": 0.479306,
+            "pairwise_win_rate": 0.475
+          },
+          "+B0": {
+            "pooled_auroc": 0.489444,
+            "pairwise_win_rate": 0.533333
+          },
+          "+B1_roll": {
+            "pooled_auroc": 0.520556,
+            "pairwise_win_rate": 0.5
+          }
+        },
+        "sae_candidates": {
+          "+S1_roll": {
+            "pooled_auroc": 0.506528,
+            "pairwise_win_rate": 0.5,
+            "lift_over_all4_baselines_auroc": -0.067916,
+            "lift_over_all4_baselines_win_rate": -0.108333,
+            "passes": false
+          },
+          "+S1_roll_l1": {
+            "pooled_auroc": 0.493889,
+            "pairwise_win_rate": 0.466667,
+            "lift_over_all4_baselines_auroc": -0.080555,
+            "lift_over_all4_baselines_win_rate": -0.141666,
+            "passes": false
+          },
+          "+D_err": {
+            "pooled_auroc": 0.437222,
+            "pairwise_win_rate": 0.433333,
+            "lift_over_all4_baselines_auroc": -0.137222,
+            "lift_over_all4_baselines_win_rate": -0.175,
+            "passes": false
+          }
+        },
+        "GO_SAE_DERAILMENT_GPS": false
+      },
+      "9B": {
+        "baseline_ceiling_auroc": 0.574444,
+        "baseline_ceiling_win_rate": 0.608333,
+        "baselines": {
+          "+B_lex_roll": {
+            "pooled_auroc": 0.574444,
+            "pairwise_win_rate": 0.608333
+          },
+          "+B_ngram_rep": {
+            "pooled_auroc": 0.479306,
+            "pairwise_win_rate": 0.475
+          },
+          "+B0": {
+            "pooled_auroc": 0.496667,
+            "pairwise_win_rate": 0.516667
+          },
+          "+B1_roll": {
+            "pooled_auroc": 0.509444,
+            "pairwise_win_rate": 0.5
+          }
+        },
+        "sae_candidates": {
+          "+S1_roll": {
+            "pooled_auroc": 0.506389,
+            "pairwise_win_rate": 0.466667,
+            "lift_over_all4_baselines_auroc": -0.068055,
+            "lift_over_all4_baselines_win_rate": -0.141666,
+            "passes": false
+          },
+          "+S1_roll_l1": {
+            "pooled_auroc": 0.492778,
+            "pairwise_win_rate": 0.466667,
+            "lift_over_all4_baselines_auroc": -0.081666,
+            "lift_over_all4_baselines_win_rate": -0.141666,
+            "passes": false
+          },
+          "+D_err": {
+            "pooled_auroc": 0.493056,
+            "pairwise_win_rate": 0.516667,
+            "lift_over_all4_baselines_auroc": -0.081388,
+            "lift_over_all4_baselines_win_rate": -0.091666,
+            "passes": false
+          }
+        },
+        "GO_SAE_DERAILMENT_GPS": false
+      }
+    },
+    "cohort_b_stagnation": {
+      "2B": {
+        "baseline_ceiling_auroc": 0.551667,
+        "baseline_ceiling_win_rate": 0.55,
+        "baselines": {
+          "-B_lex_roll": {
+            "directed_auroc": 0.519306,
+            "raw_plus_auroc": 0.480694,
+            "directed_win_rate": 0.541667
+          },
+          "+B_ngram_rep": {
+            "directed_auroc": 0.497639,
+            "raw_plus_auroc": 0.497639,
+            "directed_win_rate": 0.508333
+          },
+          "-B0": {
+            "directed_auroc": 0.3975,
+            "raw_plus_auroc": 0.6025,
+            "directed_win_rate": 0.366667
+          },
+          "-B1_roll": {
+            "directed_auroc": 0.551667,
+            "raw_plus_auroc": 0.448333,
+            "directed_win_rate": 0.55
+          }
+        },
+        "sae_candidates": {
+          "-S1_roll": {
+            "directed_auroc": 0.493194,
+            "raw_plus_auroc": 0.506806,
+            "directed_win_rate": 0.45,
+            "lift_over_all4_baselines_auroc": -0.058473,
+            "lift_over_all4_baselines_win_rate": -0.1,
+            "passes": false
+          },
+          "-S1_roll_l1": {
+            "directed_auroc": 0.487222,
+            "raw_plus_auroc": 0.512778,
+            "directed_win_rate": 0.466667,
+            "lift_over_all4_baselines_auroc": -0.064445,
+            "lift_over_all4_baselines_win_rate": -0.083333,
+            "passes": false
+          }
+        },
+        "GO_SAE_STAGNATION_GPS": false
+      },
+      "9B": {
+        "baseline_ceiling_auroc": 0.55,
+        "baseline_ceiling_win_rate": 0.541667,
+        "baselines": {
+          "-B_lex_roll": {
+            "directed_auroc": 0.519306,
+            "raw_plus_auroc": 0.480694,
+            "directed_win_rate": 0.541667
+          },
+          "+B_ngram_rep": {
+            "directed_auroc": 0.497639,
+            "raw_plus_auroc": 0.497639,
+            "directed_win_rate": 0.508333
+          },
+          "-B0": {
+            "directed_auroc": 0.405,
+            "raw_plus_auroc": 0.595,
+            "directed_win_rate": 0.383333
+          },
+          "-B1_roll": {
+            "directed_auroc": 0.55,
+            "raw_plus_auroc": 0.45,
+            "directed_win_rate": 0.533333
+          }
+        },
+        "sae_candidates": {
+          "-S1_roll": {
+            "directed_auroc": 0.494444,
+            "raw_plus_auroc": 0.505556,
+            "directed_win_rate": 0.466667,
+            "lift_over_all4_baselines_auroc": -0.055556,
+            "lift_over_all4_baselines_win_rate": -0.075,
+            "passes": false
+          },
+          "-S1_roll_l1": {
+            "directed_auroc": 0.495833,
+            "raw_plus_auroc": 0.504167,
+            "directed_win_rate": 0.466667,
+            "lift_over_all4_baselines_auroc": -0.054167,
+            "lift_over_all4_baselines_win_rate": -0.075,
+            "passes": false
+          }
+        },
+        "GO_SAE_STAGNATION_GPS": false
+      }
+    }
+  },
+  "verdict_max": {
+    "agg_mode": "max",
+    "primary_verdict": "NO_GO_SAE_GPS_FALSIFIED",
+    "GO_SAE_DERAILMENT_GPS": false,
+    "GO_SAE_STAGNATION_GPS": false,
+    "NO_GO_SAE_GPS_FALSIFIED": true,
+    "cohort_a_derailment": {
+      "2B": {
+        "baseline_ceiling_auroc": 0.525139,
+        "baseline_ceiling_win_rate": 0.566667,
+        "baselines": {
+          "+B_lex_roll": {
+            "pooled_auroc": 0.525139,
+            "pairwise_win_rate": 0.525
+          },
+          "+B_ngram_rep": {
+            "pooled_auroc": 0.473056,
+            "pairwise_win_rate": 0.483333
+          },
+          "+B0": {
+            "pooled_auroc": 0.473889,
+            "pairwise_win_rate": 0.566667
+          },
+          "+B1_roll": {
+            "pooled_auroc": 0.498889,
+            "pairwise_win_rate": 0.5
+          }
+        },
+        "sae_candidates": {
+          "+S1_roll": {
+            "pooled_auroc": 0.476389,
+            "pairwise_win_rate": 0.516667,
+            "lift_over_all4_baselines_auroc": -0.04875,
+            "lift_over_all4_baselines_win_rate": -0.05,
+            "passes": false
+          },
+          "+S1_roll_l1": {
+            "pooled_auroc": 0.473333,
+            "pairwise_win_rate": 0.516667,
+            "lift_over_all4_baselines_auroc": -0.051806,
+            "lift_over_all4_baselines_win_rate": -0.05,
+            "passes": false
+          },
+          "+D_err": {
+            "pooled_auroc": 0.414444,
+            "pairwise_win_rate": 0.45,
+            "lift_over_all4_baselines_auroc": -0.110695,
+            "lift_over_all4_baselines_win_rate": -0.116667,
+            "passes": false
+          }
+        },
+        "GO_SAE_DERAILMENT_GPS": false
+      },
+      "9B": {
+        "baseline_ceiling_auroc": 0.525139,
+        "baseline_ceiling_win_rate": 0.525,
+        "baselines": {
+          "+B_lex_roll": {
+            "pooled_auroc": 0.525139,
+            "pairwise_win_rate": 0.525
+          },
+          "+B_ngram_rep": {
+            "pooled_auroc": 0.473056,
+            "pairwise_win_rate": 0.483333
+          },
+          "+B0": {
+            "pooled_auroc": 0.491944,
+            "pairwise_win_rate": 0.483333
+          },
+          "+B1_roll": {
+            "pooled_auroc": 0.493333,
+            "pairwise_win_rate": 0.5
+          }
+        },
+        "sae_candidates": {
+          "+S1_roll": {
+            "pooled_auroc": 0.477083,
+            "pairwise_win_rate": 0.458333,
+            "lift_over_all4_baselines_auroc": -0.048056,
+            "lift_over_all4_baselines_win_rate": -0.066667,
+            "passes": false
+          },
+          "+S1_roll_l1": {
+            "pooled_auroc": 0.472778,
+            "pairwise_win_rate": 0.483333,
+            "lift_over_all4_baselines_auroc": -0.052361,
+            "lift_over_all4_baselines_win_rate": -0.041667,
+            "passes": false
+          },
+          "+D_err": {
+            "pooled_auroc": 0.548333,
+            "pairwise_win_rate": 0.6,
+            "lift_over_all4_baselines_auroc": 0.023194,
+            "lift_over_all4_baselines_win_rate": 0.075,
+            "passes": false
+          }
+        },
+        "GO_SAE_DERAILMENT_GPS": false
+      }
+    },
+    "cohort_b_stagnation": {
+      "2B": {
+        "baseline_ceiling_auroc": 0.500139,
+        "baseline_ceiling_win_rate": 0.516667,
+        "baselines": {
+          "-B_lex_roll": {
+            "directed_auroc": 0.500139,
+            "raw_plus_auroc": 0.499861,
+            "directed_win_rate": 0.5
+          },
+          "+B_ngram_rep": {
+            "directed_auroc": 0.490139,
+            "raw_plus_auroc": 0.490139,
+            "directed_win_rate": 0.516667
+          },
+          "-B0": {
+            "directed_auroc": 0.466667,
+            "raw_plus_auroc": 0.533333,
+            "directed_win_rate": 0.416667
+          },
+          "-B1_roll": {
+            "directed_auroc": 0.493333,
+            "raw_plus_auroc": 0.506667,
+            "directed_win_rate": 0.483333
+          }
+        },
+        "sae_candidates": {
+          "-S1_roll": {
+            "directed_auroc": 0.497639,
+            "raw_plus_auroc": 0.502361,
+            "directed_win_rate": 0.483333,
+            "lift_over_all4_baselines_auroc": -0.0025,
+            "lift_over_all4_baselines_win_rate": -0.033334,
+            "passes": false
+          },
+          "-S1_roll_l1": {
+            "directed_auroc": 0.488889,
+            "raw_plus_auroc": 0.511111,
+            "directed_win_rate": 0.433333,
+            "lift_over_all4_baselines_auroc": -0.01125,
+            "lift_over_all4_baselines_win_rate": -0.083334,
+            "passes": false
+          }
+        },
+        "GO_SAE_STAGNATION_GPS": false
+      },
+      "9B": {
+        "baseline_ceiling_auroc": 0.533889,
+        "baseline_ceiling_win_rate": 0.516667,
+        "baselines": {
+          "-B_lex_roll": {
+            "directed_auroc": 0.500139,
+            "raw_plus_auroc": 0.499861,
+            "directed_win_rate": 0.5
+          },
+          "+B_ngram_rep": {
+            "directed_auroc": 0.490139,
+            "raw_plus_auroc": 0.490139,
+            "directed_win_rate": 0.516667
+          },
+          "-B0": {
+            "directed_auroc": 0.457778,
+            "raw_plus_auroc": 0.542222,
+            "directed_win_rate": 0.383333
+          },
+          "-B1_roll": {
+            "directed_auroc": 0.533889,
+            "raw_plus_auroc": 0.466111,
+            "directed_win_rate": 0.45
+          }
+        },
+        "sae_candidates": {
+          "-S1_roll": {
+            "directed_auroc": 0.495833,
+            "raw_plus_auroc": 0.504167,
+            "directed_win_rate": 0.458333,
+            "lift_over_all4_baselines_auroc": -0.038056,
+            "lift_over_all4_baselines_win_rate": -0.058334,
+            "passes": false
+          },
+          "-S1_roll_l1": {
+            "directed_auroc": 0.483333,
+            "raw_plus_auroc": 0.516667,
+            "directed_win_rate": 0.45,
+            "lift_over_all4_baselines_auroc": -0.050556,
+            "lift_over_all4_baselines_win_rate": -0.066667,
+            "passes": false
+          }
+        },
+        "GO_SAE_STAGNATION_GPS": false
+      }
+    }
+  },
+  "cohort_a_derailment_mean": {
+    "2B": {
+      "Odom_EvalStart": {
+        "direction": "+score",
+        "directed": {
+          "n_pairs": 60,
+          "pairwise_win_rate": {
+            "mean": 0.5,
+            "ci95_low": 0.5,
+            "ci95_high": 0.5
+          },
+          "pooled_auroc": {
+            "mean": 0.5,
+            "ci95_low": 0.5,
+            "ci95_high": 0.5
+          },
+          "pooled_pr_auc": {
+            "mean": 0.5,
+            "ci95_low": 0.5,
+            "ci95_high": 0.5
+          },
+          "fail_mean": 994.516667,
+          "pass_mean": 994.516667
+        },
+        "raw_plus_auroc": 0.5,
+        "raw_plus_win_rate": 0.5,
+        "by_benchmark": {}
+      },
+      "Odom_EvalEnd": {
+        "direction": "+score",
+        "directed": {
+          "n_pairs": 60,
+          "pairwise_win_rate": {
+            "mean": 0.5,
+            "ci95_low": 0.5,
+            "ci95_high": 0.5
+          },
+          "pooled_auroc": {
+            "mean": 0.5,
+            "ci95_low": 0.5,
+            "ci95_high": 0.5
+          },
+          "pooled_pr_auc": {
+            "mean": 0.5,
+            "ci95_low": 0.5,
+            "ci95_high": 0.5
+          },
+          "fail_mean": 1024.0,
+          "pass_mean": 1024.0
+        },
+        "raw_plus_auroc": 0.5,
+        "raw_plus_win_rate": 0.5,
+        "by_benchmark": {}
+      },
+      "Odom_1024": {
+        "direction": "+score",
+        "directed": {
+          "n_pairs": 60,
+          "pairwise_win_rate": {
+            "mean": 0.5,
+            "ci95_low": 0.5,
+            "ci95_high": 0.5
+          },
+          "pooled_auroc": {
+            "mean": 0.5,
+            "ci95_low": 0.5,
+            "ci95_high": 0.5
+          },
+          "pooled_pr_auc": {
+            "mean": 0.5,
+            "ci95_low": 0.5,
+            "ci95_high": 0.5
+          },
+          "fail_mean": 0.0,
+          "pass_mean": 0.0
+        },
+        "raw_plus_auroc": 0.5,
+        "raw_plus_win_rate": 0.5,
+        "by_benchmark": {}
+      },
+      "Odom_WinCount": {
+        "direction": "+score",
+        "directed": {
+          "n_pairs": 60,
+          "pairwise_win_rate": {
+            "mean": 0.5,
+            "ci95_low": 0.5,
+            "ci95_high": 0.5
+          },
+          "pooled_auroc": {
+            "mean": 0.5,
+            "ci95_low": 0.5,
+            "ci95_high": 0.5
+          },
+          "pooled_pr_auc": {
+            "mean": 0.5,
+            "ci95_low": 0.5,
+            "ci95_high": 0.5
+          },
+          "fail_mean": 29.483333,
+          "pass_mean": 29.483333
+        },
+        "raw_plus_auroc": 0.5,
+        "raw_plus_win_rate": 0.5,
+        "by_benchmark": {}
+      },
+      "Odom_StepIdx": {
+        "direction": "+score",
+        "directed": {
+          "n_pairs": 60,
+          "pairwise_win_rate": {
+            "mean": 0.483333,
+            "ci95_low": 0.399792,
+            "ci95_high": 0.583333
+          },
+          "pooled_auroc": {
+            "mean": 0.497361,
+            "ci95_low": 0.487774,
+            "ci95_high": 0.506392
+          },
+          "pooled_pr_auc": {
+            "mean": 0.501806,
+            "ci95_low": 0.498286,
+            "ci95_high": 0.515771
+          },
+          "fail_mean": 26.383333,
+          "pass_mean": 26.383333
+        },
+        "raw_plus_auroc": 0.497361,
+        "raw_plus_win_rate": 0.483333,
+        "by_benchmark": {}
+      },
+      "B_err_kw": {
+        "direction": "+score",
+        "directed": {
+          "n_pairs": 60,
+          "pairwise_win_rate": {
+            "mean": 0.5,
+            "ci95_low": 0.466667,
+            "ci95_high": 0.533333
+          },
+          "pooled_auroc": {
+            "mean": 0.499583,
+            "ci95_low": 0.466667,
+            "ci95_high": 0.532639
+          },
+          "pooled_pr_auc": {
+            "mean": 0.497222,
+            "ci95_low": 0.492222,
+            "ci95_high": 0.525
+          },
+          "fail_mean": 0.003125,
+          "pass_mean": 0.007812
+        },
+        "raw_plus_auroc": 0.499583,
+        "raw_plus_win_rate": 0.5,
+        "raw_fail_mean": 0.003125,
+        "raw_pass_mean": 0.007812,
+        "by_benchmark": {
+          "SWE-bench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.483333,
+              "ci95_low": 0.433333,
+              "ci95_high": 0.533333
+            },
+            "pooled_auroc": {
+              "mean": 0.482222,
+              "ci95_low": 0.433333,
+              "ci95_high": 0.533333
+            },
+            "pooled_pr_auc": {
+              "mean": 0.494444,
+              "ci95_low": 0.488889,
+              "ci95_high": 0.533333
+            },
+            "fail_mean": 0.001042,
+            "pass_mean": 0.015625
+          },
+          "TerminalBench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.516667,
+              "ci95_low": 0.5,
+              "ci95_high": 0.55
+            },
+            "pooled_auroc": {
+              "mean": 0.516667,
+              "ci95_low": 0.5,
+              "ci95_high": 0.55
+            },
+            "pooled_pr_auc": {
+              "mean": 0.516667,
+              "ci95_low": 0.5,
+              "ci95_high": 0.55
+            },
+            "fail_mean": 0.005208,
+            "pass_mean": 0.0
+          }
+        }
+      },
+      "B_lex_roll": {
+        "direction": "+score",
+        "directed": {
+          "n_pairs": 60,
+          "pairwise_win_rate": {
+            "mean": 0.608333,
+            "ci95_low": 0.491458,
+            "ci95_high": 0.725208
+          },
+          "pooled_auroc": {
+            "mean": 0.574444,
+            "ci95_low": 0.486087,
+            "ci95_high": 0.670837
+          },
+          "pooled_pr_auc": {
+            "mean": 0.539819,
+            "ci95_low": 0.484786,
+            "ci95_high": 0.637789
+          },
+          "fail_mean": 0.723552,
+          "pass_mean": 0.660332
+        },
+        "raw_plus_auroc": 0.574444,
+        "raw_plus_win_rate": 0.608333,
+        "raw_fail_mean": 0.723552,
+        "raw_pass_mean": 0.660332,
+        "by_benchmark": {
+          "SWE-bench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.683333,
+              "ci95_low": 0.516667,
+              "ci95_high": 0.833333
+            },
+            "pooled_auroc": {
+              "mean": 0.606667,
+              "ci95_low": 0.483292,
+              "ci95_high": 0.731153
+            },
+            "pooled_pr_auc": {
+              "mean": 0.55162,
+              "ci95_low": 0.484543,
+              "ci95_high": 0.68429
+            },
+            "fail_mean": 0.859069,
+            "pass_mean": 0.714398
+          },
+          "TerminalBench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.533333,
+              "ci95_low": 0.333333,
+              "ci95_high": 0.7
+            },
+            "pooled_auroc": {
+              "mean": 0.503333,
+              "ci95_low": 0.344444,
+              "ci95_high": 0.658917
+            },
+            "pooled_pr_auc": {
+              "mean": 0.540576,
+              "ci95_low": 0.439688,
+              "ci95_high": 0.721067
+            },
+            "fail_mean": 0.588035,
+            "pass_mean": 0.606266
+          }
+        }
+      },
+      "B_ngram_rep": {
+        "direction": "+score",
+        "directed": {
+          "n_pairs": 60,
+          "pairwise_win_rate": {
+            "mean": 0.475,
+            "ci95_low": 0.366667,
+            "ci95_high": 0.583333
+          },
+          "pooled_auroc": {
+            "mean": 0.479306,
+            "ci95_low": 0.38208,
+            "ci95_high": 0.574729
+          },
+          "pooled_pr_auc": {
+            "mean": 0.481992,
+            "ci95_low": 0.439048,
+            "ci95_high": 0.564164
+          },
+          "fail_mean": 0.13157,
+          "pass_mean": 0.163112
+        },
+        "raw_plus_auroc": 0.479306,
+        "raw_plus_win_rate": 0.475,
+        "raw_fail_mean": 0.13157,
+        "raw_pass_mean": 0.163112,
+        "by_benchmark": {
+          "SWE-bench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.5,
+              "ci95_low": 0.35,
+              "ci95_high": 0.65
+            },
+            "pooled_auroc": {
+              "mean": 0.504444,
+              "ci95_low": 0.394931,
+              "ci95_high": 0.621694
+            },
+            "pooled_pr_auc": {
+              "mean": 0.473768,
+              "ci95_low": 0.436138,
+              "ci95_high": 0.570069
+            },
+            "fail_mean": 0.108453,
+            "pass_mean": 0.171576
+          },
+          "TerminalBench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.45,
+              "ci95_low": 0.283333,
+              "ci95_high": 0.616667
+            },
+            "pooled_auroc": {
+              "mean": 0.463889,
+              "ci95_low": 0.308833,
+              "ci95_high": 0.625583
+            },
+            "pooled_pr_auc": {
+              "mean": 0.53881,
+              "ci95_low": 0.45093,
+              "ci95_high": 0.688804
+            },
+            "fail_mean": 0.154687,
+            "pass_mean": 0.154648
+          }
+        }
+      },
+      "B0": {
+        "direction": "+score",
+        "directed": {
+          "n_pairs": 60,
+          "pairwise_win_rate": {
+            "mean": 0.533333,
+            "ci95_low": 0.416667,
+            "ci95_high": 0.666667
+          },
+          "pooled_auroc": {
+            "mean": 0.489444,
+            "ci95_low": 0.384715,
+            "ci95_high": 0.601694
+          },
+          "pooled_pr_auc": {
+            "mean": 0.526488,
+            "ci95_low": 0.453397,
+            "ci95_high": 0.642043
+          },
+          "fail_mean": 8.334614,
+          "pass_mean": 8.235067
+        },
+        "raw_plus_auroc": 0.489444,
+        "raw_plus_win_rate": 0.533333,
+        "raw_fail_mean": 8.334614,
+        "raw_pass_mean": 8.235067,
+        "by_benchmark": {
+          "SWE-bench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.566667,
+              "ci95_low": 0.4,
+              "ci95_high": 0.733333
+            },
+            "pooled_auroc": {
+              "mean": 0.531111,
+              "ci95_low": 0.372194,
+              "ci95_high": 0.693389
+            },
+            "pooled_pr_auc": {
+              "mean": 0.555876,
+              "ci95_low": 0.451545,
+              "ci95_high": 0.731067
+            },
+            "fail_mean": 9.511256,
+            "pass_mean": 8.831288
+          },
+          "TerminalBench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.5,
+              "ci95_low": 0.3,
+              "ci95_high": 0.666667
+            },
+            "pooled_auroc": {
+              "mean": 0.448889,
+              "ci95_low": 0.2955,
+              "ci95_high": 0.593361
+            },
+            "pooled_pr_auc": {
+              "mean": 0.532484,
+              "ci95_low": 0.432388,
+              "ci95_high": 0.681688
+            },
+            "fail_mean": 7.157972,
+            "pass_mean": 7.638847
+          }
+        }
+      },
+      "B1_roll": {
+        "direction": "+score",
+        "directed": {
+          "n_pairs": 60,
+          "pairwise_win_rate": {
+            "mean": 0.5,
+            "ci95_low": 0.366667,
+            "ci95_high": 0.633333
+          },
+          "pooled_auroc": {
+            "mean": 0.520556,
+            "ci95_low": 0.426653,
+            "ci95_high": 0.617792
+          },
+          "pooled_pr_auc": {
+            "mean": 0.505502,
+            "ci95_low": 0.447355,
+            "ci95_high": 0.608965
+          },
+          "fail_mean": 0.485173,
+          "pass_mean": 0.483238
+        },
+        "raw_plus_auroc": 0.520556,
+        "raw_plus_win_rate": 0.5,
+        "raw_fail_mean": 0.485173,
+        "raw_pass_mean": 0.483238,
+        "by_benchmark": {
+          "SWE-bench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.433333,
+              "ci95_low": 0.266667,
+              "ci95_high": 0.6
+            },
+            "pooled_auroc": {
+              "mean": 0.51,
+              "ci95_low": 0.365556,
+              "ci95_high": 0.638889
+            },
+            "pooled_pr_auc": {
+              "mean": 0.515851,
+              "ci95_low": 0.435331,
+              "ci95_high": 0.644337
+            },
+            "fail_mean": 0.502192,
+            "pass_mean": 0.50251
+          },
+          "TerminalBench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.566667,
+              "ci95_low": 0.4,
+              "ci95_high": 0.733333
+            },
+            "pooled_auroc": {
+              "mean": 0.532222,
+              "ci95_low": 0.388889,
+              "ci95_high": 0.68225
+            },
+            "pooled_pr_auc": {
+              "mean": 0.520015,
+              "ci95_low": 0.44117,
+              "ci95_high": 0.675846
+            },
+            "fail_mean": 0.468154,
+            "pass_mean": 0.463966
+          }
+        }
+      },
+      "S1_roll": {
+        "direction": "+score",
+        "directed": {
+          "n_pairs": 60,
+          "pairwise_win_rate": {
+            "mean": 0.5,
+            "ci95_low": 0.383333,
+            "ci95_high": 0.633333
+          },
+          "pooled_auroc": {
+            "mean": 0.506528,
+            "ci95_low": 0.409719,
+            "ci95_high": 0.609729
+          },
+          "pooled_pr_auc": {
+            "mean": 0.530439,
+            "ci95_low": 0.459052,
+            "ci95_high": 0.629549
+          },
+          "fail_mean": 77.709889,
+          "pass_mean": 75.879005
+        },
+        "raw_plus_auroc": 0.506528,
+        "raw_plus_win_rate": 0.5,
+        "raw_fail_mean": 77.709889,
+        "raw_pass_mean": 75.879005,
+        "by_benchmark": {
+          "SWE-bench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.5,
+              "ci95_low": 0.3,
+              "ci95_high": 0.6675
+            },
+            "pooled_auroc": {
+              "mean": 0.489444,
+              "ci95_low": 0.355514,
+              "ci95_high": 0.611694
+            },
+            "pooled_pr_auc": {
+              "mean": 0.531258,
+              "ci95_low": 0.441627,
+              "ci95_high": 0.673532
+            },
+            "fail_mean": 74.32739,
+            "pass_mean": 73.293335
+          },
+          "TerminalBench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.5,
+              "ci95_low": 0.333333,
+              "ci95_high": 0.666667
+            },
+            "pooled_auroc": {
+              "mean": 0.513333,
+              "ci95_low": 0.356667,
+              "ci95_high": 0.671167
+            },
+            "pooled_pr_auc": {
+              "mean": 0.554875,
+              "ci95_low": 0.445889,
+              "ci95_high": 0.69848
+            },
+            "fail_mean": 81.092389,
+            "pass_mean": 78.464676
+          }
+        }
+      },
+      "S1_roll_l1": {
+        "direction": "+score",
+        "directed": {
+          "n_pairs": 60,
+          "pairwise_win_rate": {
+            "mean": 0.466667,
+            "ci95_low": 0.35,
+            "ci95_high": 0.6
+          },
+          "pooled_auroc": {
+            "mean": 0.493889,
+            "ci95_low": 0.396354,
+            "ci95_high": 0.597257
+          },
+          "pooled_pr_auc": {
+            "mean": 0.523016,
+            "ci95_low": 0.453162,
+            "ci95_high": 0.620007
+          },
+          "fail_mean": 3.023311,
+          "pass_mean": 3.004036
+        },
+        "raw_plus_auroc": 0.493889,
+        "raw_plus_win_rate": 0.466667,
+        "raw_fail_mean": 3.023311,
+        "raw_pass_mean": 3.004036,
+        "by_benchmark": {
+          "SWE-bench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.466667,
+              "ci95_low": 0.266667,
+              "ci95_high": 0.666667
+            },
+            "pooled_auroc": {
+              "mean": 0.492222,
+              "ci95_low": 0.35325,
+              "ci95_high": 0.622306
+            },
+            "pooled_pr_auc": {
+              "mean": 0.531157,
+              "ci95_low": 0.444146,
+              "ci95_high": 0.67308
+            },
+            "fail_mean": 2.943389,
+            "pass_mean": 2.887062
+          },
+          "TerminalBench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.466667,
+              "ci95_low": 0.3,
+              "ci95_high": 0.633333
+            },
+            "pooled_auroc": {
+              "mean": 0.485556,
+              "ci95_low": 0.338889,
+              "ci95_high": 0.635583
+            },
+            "pooled_pr_auc": {
+              "mean": 0.542557,
+              "ci95_low": 0.439247,
+              "ci95_high": 0.680453
+            },
+            "fail_mean": 3.103233,
+            "pass_mean": 3.12101
+          }
+        }
+      },
+      "S2_roll": {
+        "direction": "+score",
+        "directed": {
+          "n_pairs": 60,
+          "pairwise_win_rate": {
+            "mean": 0.533333,
+            "ci95_low": 0.41625,
+            "ci95_high": 0.666667
+          },
+          "pooled_auroc": {
+            "mean": 0.521389,
+            "ci95_low": 0.424674,
+            "ci95_high": 0.629472
+          },
+          "pooled_pr_auc": {
+            "mean": 0.555979,
+            "ci95_low": 0.479033,
+            "ci95_high": 0.655019
+          },
+          "fail_mean": 36.144681,
+          "pass_mean": 34.136415
+        },
+        "raw_plus_auroc": 0.521389,
+        "raw_plus_win_rate": 0.533333,
+        "raw_fail_mean": 36.144681,
+        "raw_pass_mean": 34.136415,
+        "by_benchmark": {
+          "SWE-bench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.566667,
+              "ci95_low": 0.4,
+              "ci95_high": 0.733333
+            },
+            "pooled_auroc": {
+              "mean": 0.535556,
+              "ci95_low": 0.395556,
+              "ci95_high": 0.66
+            },
+            "pooled_pr_auc": {
+              "mean": 0.572448,
+              "ci95_low": 0.481512,
+              "ci95_high": 0.711249
+            },
+            "fail_mean": 36.235351,
+            "pass_mean": 33.463925
+          },
+          "TerminalBench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.5,
+              "ci95_low": 0.333333,
+              "ci95_high": 0.666667
+            },
+            "pooled_auroc": {
+              "mean": 0.506667,
+              "ci95_low": 0.347778,
+              "ci95_high": 0.658917
+            },
+            "pooled_pr_auc": {
+              "mean": 0.571125,
+              "ci95_low": 0.456278,
+              "ci95_high": 0.706006
+            },
+            "fail_mean": 36.054011,
+            "pass_mean": 34.808905
+          }
+        }
+      },
+      "D_err": {
+        "direction": "+score",
+        "directed": {
+          "n_pairs": 60,
+          "pairwise_win_rate": {
+            "mean": 0.433333,
+            "ci95_low": 0.3,
+            "ci95_high": 0.55
+          },
+          "pooled_auroc": {
+            "mean": 0.437222,
+            "ci95_low": 0.37025,
+            "ci95_high": 0.499167
+          },
+          "pooled_pr_auc": {
+            "mean": 0.464026,
+            "ci95_low": 0.424629,
+            "ci95_high": 0.540023
+          },
+          "fail_mean": 0.444579,
+          "pass_mean": 0.450055
+        },
+        "raw_plus_auroc": 0.437222,
+        "raw_plus_win_rate": 0.433333,
+        "raw_fail_mean": 0.444579,
+        "raw_pass_mean": 0.450055,
+        "by_benchmark": {
+          "SWE-bench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.433333,
+              "ci95_low": 0.266667,
+              "ci95_high": 0.633333
+            },
+            "pooled_auroc": {
+              "mean": 0.403333,
+              "ci95_low": 0.302194,
+              "ci95_high": 0.522278
+            },
+            "pooled_pr_auc": {
+              "mean": 0.46158,
+              "ci95_low": 0.405275,
+              "ci95_high": 0.583828
+            },
+            "fail_mean": 0.454881,
+            "pass_mean": 0.460636
+          },
+          "TerminalBench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.433333,
+              "ci95_low": 0.266667,
+              "ci95_high": 0.6
+            },
+            "pooled_auroc": {
+              "mean": 0.441111,
+              "ci95_low": 0.336639,
+              "ci95_high": 0.543333
+            },
+            "pooled_pr_auc": {
+              "mean": 0.470787,
+              "ci95_low": 0.422807,
+              "ci95_high": 0.604347
+            },
+            "fail_mean": 0.434276,
+            "pass_mean": 0.439475
+          }
+        }
+      }
+    },
+    "9B": {
+      "Odom_EvalStart": {
+        "direction": "+score",
+        "directed": {
+          "n_pairs": 60,
+          "pairwise_win_rate": {
+            "mean": 0.5,
+            "ci95_low": 0.5,
+            "ci95_high": 0.5
+          },
+          "pooled_auroc": {
+            "mean": 0.5,
+            "ci95_low": 0.5,
+            "ci95_high": 0.5
+          },
+          "pooled_pr_auc": {
+            "mean": 0.5,
+            "ci95_low": 0.5,
+            "ci95_high": 0.5
+          },
+          "fail_mean": 994.516667,
+          "pass_mean": 994.516667
+        },
+        "raw_plus_auroc": 0.5,
+        "raw_plus_win_rate": 0.5,
+        "by_benchmark": {}
+      },
+      "Odom_EvalEnd": {
+        "direction": "+score",
+        "directed": {
+          "n_pairs": 60,
+          "pairwise_win_rate": {
+            "mean": 0.5,
+            "ci95_low": 0.5,
+            "ci95_high": 0.5
+          },
+          "pooled_auroc": {
+            "mean": 0.5,
+            "ci95_low": 0.5,
+            "ci95_high": 0.5
+          },
+          "pooled_pr_auc": {
+            "mean": 0.5,
+            "ci95_low": 0.5,
+            "ci95_high": 0.5
+          },
+          "fail_mean": 1024.0,
+          "pass_mean": 1024.0
+        },
+        "raw_plus_auroc": 0.5,
+        "raw_plus_win_rate": 0.5,
+        "by_benchmark": {}
+      },
+      "Odom_1024": {
+        "direction": "+score",
+        "directed": {
+          "n_pairs": 60,
+          "pairwise_win_rate": {
+            "mean": 0.5,
+            "ci95_low": 0.5,
+            "ci95_high": 0.5
+          },
+          "pooled_auroc": {
+            "mean": 0.5,
+            "ci95_low": 0.5,
+            "ci95_high": 0.5
+          },
+          "pooled_pr_auc": {
+            "mean": 0.5,
+            "ci95_low": 0.5,
+            "ci95_high": 0.5
+          },
+          "fail_mean": 0.0,
+          "pass_mean": 0.0
+        },
+        "raw_plus_auroc": 0.5,
+        "raw_plus_win_rate": 0.5,
+        "by_benchmark": {}
+      },
+      "Odom_WinCount": {
+        "direction": "+score",
+        "directed": {
+          "n_pairs": 60,
+          "pairwise_win_rate": {
+            "mean": 0.5,
+            "ci95_low": 0.5,
+            "ci95_high": 0.5
+          },
+          "pooled_auroc": {
+            "mean": 0.5,
+            "ci95_low": 0.5,
+            "ci95_high": 0.5
+          },
+          "pooled_pr_auc": {
+            "mean": 0.5,
+            "ci95_low": 0.5,
+            "ci95_high": 0.5
+          },
+          "fail_mean": 29.483333,
+          "pass_mean": 29.483333
+        },
+        "raw_plus_auroc": 0.5,
+        "raw_plus_win_rate": 0.5,
+        "by_benchmark": {}
+      },
+      "Odom_StepIdx": {
+        "direction": "+score",
+        "directed": {
+          "n_pairs": 60,
+          "pairwise_win_rate": {
+            "mean": 0.483333,
+            "ci95_low": 0.399792,
+            "ci95_high": 0.583333
+          },
+          "pooled_auroc": {
+            "mean": 0.497361,
+            "ci95_low": 0.487774,
+            "ci95_high": 0.506392
+          },
+          "pooled_pr_auc": {
+            "mean": 0.501806,
+            "ci95_low": 0.498286,
+            "ci95_high": 0.515771
+          },
+          "fail_mean": 26.383333,
+          "pass_mean": 26.383333
+        },
+        "raw_plus_auroc": 0.497361,
+        "raw_plus_win_rate": 0.483333,
+        "by_benchmark": {}
+      },
+      "B_err_kw": {
+        "direction": "+score",
+        "directed": {
+          "n_pairs": 60,
+          "pairwise_win_rate": {
+            "mean": 0.5,
+            "ci95_low": 0.466667,
+            "ci95_high": 0.533333
+          },
+          "pooled_auroc": {
+            "mean": 0.499583,
+            "ci95_low": 0.466667,
+            "ci95_high": 0.532639
+          },
+          "pooled_pr_auc": {
+            "mean": 0.497222,
+            "ci95_low": 0.492222,
+            "ci95_high": 0.525
+          },
+          "fail_mean": 0.003125,
+          "pass_mean": 0.007812
+        },
+        "raw_plus_auroc": 0.499583,
+        "raw_plus_win_rate": 0.5,
+        "raw_fail_mean": 0.003125,
+        "raw_pass_mean": 0.007812,
+        "by_benchmark": {
+          "SWE-bench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.483333,
+              "ci95_low": 0.433333,
+              "ci95_high": 0.533333
+            },
+            "pooled_auroc": {
+              "mean": 0.482222,
+              "ci95_low": 0.433333,
+              "ci95_high": 0.533333
+            },
+            "pooled_pr_auc": {
+              "mean": 0.494444,
+              "ci95_low": 0.488889,
+              "ci95_high": 0.533333
+            },
+            "fail_mean": 0.001042,
+            "pass_mean": 0.015625
+          },
+          "TerminalBench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.516667,
+              "ci95_low": 0.5,
+              "ci95_high": 0.55
+            },
+            "pooled_auroc": {
+              "mean": 0.516667,
+              "ci95_low": 0.5,
+              "ci95_high": 0.55
+            },
+            "pooled_pr_auc": {
+              "mean": 0.516667,
+              "ci95_low": 0.5,
+              "ci95_high": 0.55
+            },
+            "fail_mean": 0.005208,
+            "pass_mean": 0.0
+          }
+        }
+      },
+      "B_lex_roll": {
+        "direction": "+score",
+        "directed": {
+          "n_pairs": 60,
+          "pairwise_win_rate": {
+            "mean": 0.608333,
+            "ci95_low": 0.491458,
+            "ci95_high": 0.725208
+          },
+          "pooled_auroc": {
+            "mean": 0.574444,
+            "ci95_low": 0.486087,
+            "ci95_high": 0.670837
+          },
+          "pooled_pr_auc": {
+            "mean": 0.539819,
+            "ci95_low": 0.484786,
+            "ci95_high": 0.637789
+          },
+          "fail_mean": 0.723552,
+          "pass_mean": 0.660332
+        },
+        "raw_plus_auroc": 0.574444,
+        "raw_plus_win_rate": 0.608333,
+        "raw_fail_mean": 0.723552,
+        "raw_pass_mean": 0.660332,
+        "by_benchmark": {
+          "SWE-bench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.683333,
+              "ci95_low": 0.516667,
+              "ci95_high": 0.833333
+            },
+            "pooled_auroc": {
+              "mean": 0.606667,
+              "ci95_low": 0.483292,
+              "ci95_high": 0.731153
+            },
+            "pooled_pr_auc": {
+              "mean": 0.55162,
+              "ci95_low": 0.484543,
+              "ci95_high": 0.68429
+            },
+            "fail_mean": 0.859069,
+            "pass_mean": 0.714398
+          },
+          "TerminalBench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.533333,
+              "ci95_low": 0.333333,
+              "ci95_high": 0.7
+            },
+            "pooled_auroc": {
+              "mean": 0.503333,
+              "ci95_low": 0.344444,
+              "ci95_high": 0.658917
+            },
+            "pooled_pr_auc": {
+              "mean": 0.540576,
+              "ci95_low": 0.439688,
+              "ci95_high": 0.721067
+            },
+            "fail_mean": 0.588035,
+            "pass_mean": 0.606266
+          }
+        }
+      },
+      "B_ngram_rep": {
+        "direction": "+score",
+        "directed": {
+          "n_pairs": 60,
+          "pairwise_win_rate": {
+            "mean": 0.475,
+            "ci95_low": 0.366667,
+            "ci95_high": 0.583333
+          },
+          "pooled_auroc": {
+            "mean": 0.479306,
+            "ci95_low": 0.38208,
+            "ci95_high": 0.574729
+          },
+          "pooled_pr_auc": {
+            "mean": 0.481992,
+            "ci95_low": 0.439048,
+            "ci95_high": 0.564164
+          },
+          "fail_mean": 0.13157,
+          "pass_mean": 0.163112
+        },
+        "raw_plus_auroc": 0.479306,
+        "raw_plus_win_rate": 0.475,
+        "raw_fail_mean": 0.13157,
+        "raw_pass_mean": 0.163112,
+        "by_benchmark": {
+          "SWE-bench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.5,
+              "ci95_low": 0.35,
+              "ci95_high": 0.65
+            },
+            "pooled_auroc": {
+              "mean": 0.504444,
+              "ci95_low": 0.394931,
+              "ci95_high": 0.621694
+            },
+            "pooled_pr_auc": {
+              "mean": 0.473768,
+              "ci95_low": 0.436138,
+              "ci95_high": 0.570069
+            },
+            "fail_mean": 0.108453,
+            "pass_mean": 0.171576
+          },
+          "TerminalBench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.45,
+              "ci95_low": 0.283333,
+              "ci95_high": 0.616667
+            },
+            "pooled_auroc": {
+              "mean": 0.463889,
+              "ci95_low": 0.308833,
+              "ci95_high": 0.625583
+            },
+            "pooled_pr_auc": {
+              "mean": 0.53881,
+              "ci95_low": 0.45093,
+              "ci95_high": 0.688804
+            },
+            "fail_mean": 0.154687,
+            "pass_mean": 0.154648
+          }
+        }
+      },
+      "B0": {
+        "direction": "+score",
+        "directed": {
+          "n_pairs": 60,
+          "pairwise_win_rate": {
+            "mean": 0.516667,
+            "ci95_low": 0.4,
+            "ci95_high": 0.65
+          },
+          "pooled_auroc": {
+            "mean": 0.496667,
+            "ci95_low": 0.388854,
+            "ci95_high": 0.611715
+          },
+          "pooled_pr_auc": {
+            "mean": 0.56004,
+            "ci95_low": 0.476112,
+            "ci95_high": 0.658489
+          },
+          "fail_mean": 8.154316,
+          "pass_mean": 7.783335
+        },
+        "raw_plus_auroc": 0.496667,
+        "raw_plus_win_rate": 0.516667,
+        "raw_fail_mean": 8.154316,
+        "raw_pass_mean": 7.783335,
+        "by_benchmark": {
+          "SWE-bench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.533333,
+              "ci95_low": 0.366667,
+              "ci95_high": 0.7
+            },
+            "pooled_auroc": {
+              "mean": 0.553333,
+              "ci95_low": 0.385556,
+              "ci95_high": 0.717778
+            },
+            "pooled_pr_auc": {
+              "mean": 0.617785,
+              "ci95_low": 0.492698,
+              "ci95_high": 0.760695
+            },
+            "fail_mean": 9.578152,
+            "pass_mean": 8.330771
+          },
+          "TerminalBench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.5,
+              "ci95_low": 0.3,
+              "ci95_high": 0.666667
+            },
+            "pooled_auroc": {
+              "mean": 0.434444,
+              "ci95_low": 0.282194,
+              "ci95_high": 0.590056
+            },
+            "pooled_pr_auc": {
+              "mean": 0.508722,
+              "ci95_low": 0.412412,
+              "ci95_high": 0.672391
+            },
+            "fail_mean": 6.730481,
+            "pass_mean": 7.235899
+          }
+        }
+      },
+      "B1_roll": {
+        "direction": "+score",
+        "directed": {
+          "n_pairs": 60,
+          "pairwise_win_rate": {
+            "mean": 0.5,
+            "ci95_low": 0.366667,
+            "ci95_high": 0.633333
+          },
+          "pooled_auroc": {
+            "mean": 0.509444,
+            "ci95_low": 0.423597,
+            "ci95_high": 0.604472
+          },
+          "pooled_pr_auc": {
+            "mean": 0.543412,
+            "ci95_low": 0.472672,
+            "ci95_high": 0.62451
+          },
+          "fail_mean": 0.374664,
+          "pass_mean": 0.371179
+        },
+        "raw_plus_auroc": 0.509444,
+        "raw_plus_win_rate": 0.5,
+        "raw_fail_mean": 0.374664,
+        "raw_pass_mean": 0.371179,
+        "by_benchmark": {
+          "SWE-bench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.6,
+              "ci95_low": 0.433333,
+              "ci95_high": 0.766667
+            },
+            "pooled_auroc": {
+              "mean": 0.536667,
+              "ci95_low": 0.414417,
+              "ci95_high": 0.656667
+            },
+            "pooled_pr_auc": {
+              "mean": 0.59258,
+              "ci95_low": 0.494163,
+              "ci95_high": 0.697733
+            },
+            "fail_mean": 0.402744,
+            "pass_mean": 0.394012
+          },
+          "TerminalBench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.4,
+              "ci95_low": 0.233333,
+              "ci95_high": 0.6
+            },
+            "pooled_auroc": {
+              "mean": 0.493333,
+              "ci95_low": 0.336667,
+              "ci95_high": 0.66
+            },
+            "pooled_pr_auc": {
+              "mean": 0.515621,
+              "ci95_low": 0.425402,
+              "ci95_high": 0.679674
+            },
+            "fail_mean": 0.346584,
+            "pass_mean": 0.348347
+          }
+        }
+      },
+      "S1_roll": {
+        "direction": "+score",
+        "directed": {
+          "n_pairs": 60,
+          "pairwise_win_rate": {
+            "mean": 0.466667,
+            "ci95_low": 0.35,
+            "ci95_high": 0.583333
+          },
+          "pooled_auroc": {
+            "mean": 0.506389,
+            "ci95_low": 0.403306,
+            "ci95_high": 0.609451
+          },
+          "pooled_pr_auc": {
+            "mean": 0.51989,
+            "ci95_low": 0.450392,
+            "ci95_high": 0.630346
+          },
+          "fail_mean": 67.529698,
+          "pass_mean": 66.150474
+        },
+        "raw_plus_auroc": 0.506389,
+        "raw_plus_win_rate": 0.466667,
+        "raw_fail_mean": 67.529698,
+        "raw_pass_mean": 66.150474,
+        "by_benchmark": {
+          "SWE-bench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.4,
+              "ci95_low": 0.233333,
+              "ci95_high": 0.566667
+            },
+            "pooled_auroc": {
+              "mean": 0.471111,
+              "ci95_low": 0.334417,
+              "ci95_high": 0.589222
+            },
+            "pooled_pr_auc": {
+              "mean": 0.489708,
+              "ci95_low": 0.421512,
+              "ci95_high": 0.630055
+            },
+            "fail_mean": 64.222638,
+            "pass_mean": 65.400586
+          },
+          "TerminalBench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.533333,
+              "ci95_low": 0.333333,
+              "ci95_high": 0.7
+            },
+            "pooled_auroc": {
+              "mean": 0.522222,
+              "ci95_low": 0.362167,
+              "ci95_high": 0.677806
+            },
+            "pooled_pr_auc": {
+              "mean": 0.543411,
+              "ci95_low": 0.439775,
+              "ci95_high": 0.715307
+            },
+            "fail_mean": 70.836758,
+            "pass_mean": 66.900363
+          }
+        }
+      },
+      "S1_roll_l1": {
+        "direction": "+score",
+        "directed": {
+          "n_pairs": 60,
+          "pairwise_win_rate": {
+            "mean": 0.466667,
+            "ci95_low": 0.35,
+            "ci95_high": 0.583333
+          },
+          "pooled_auroc": {
+            "mean": 0.492778,
+            "ci95_low": 0.391646,
+            "ci95_high": 0.601125
+          },
+          "pooled_pr_auc": {
+            "mean": 0.512049,
+            "ci95_low": 0.446618,
+            "ci95_high": 0.61991
+          },
+          "fail_mean": 2.50108,
+          "pass_mean": 2.477617
+        },
+        "raw_plus_auroc": 0.492778,
+        "raw_plus_win_rate": 0.466667,
+        "raw_fail_mean": 2.50108,
+        "raw_pass_mean": 2.477617,
+        "by_benchmark": {
+          "SWE-bench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.433333,
+              "ci95_low": 0.266667,
+              "ci95_high": 0.6
+            },
+            "pooled_auroc": {
+              "mean": 0.49,
+              "ci95_low": 0.347778,
+              "ci95_high": 0.62
+            },
+            "pooled_pr_auc": {
+              "mean": 0.513165,
+              "ci95_low": 0.434515,
+              "ci95_high": 0.655093
+            },
+            "fail_mean": 2.446368,
+            "pass_mean": 2.429176
+          },
+          "TerminalBench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.5,
+              "ci95_low": 0.3325,
+              "ci95_high": 0.6675
+            },
+            "pooled_auroc": {
+              "mean": 0.483333,
+              "ci95_low": 0.33,
+              "ci95_high": 0.643361
+            },
+            "pooled_pr_auc": {
+              "mean": 0.51547,
+              "ci95_low": 0.423265,
+              "ci95_high": 0.67756
+            },
+            "fail_mean": 2.555792,
+            "pass_mean": 2.526058
+          }
+        }
+      },
+      "S2_roll": {
+        "direction": "+score",
+        "directed": {
+          "n_pairs": 60,
+          "pairwise_win_rate": {
+            "mean": 0.483333,
+            "ci95_low": 0.366667,
+            "ci95_high": 0.600417
+          },
+          "pooled_auroc": {
+            "mean": 0.498056,
+            "ci95_low": 0.40749,
+            "ci95_high": 0.595854
+          },
+          "pooled_pr_auc": {
+            "mean": 0.537258,
+            "ci95_low": 0.463622,
+            "ci95_high": 0.629944
+          },
+          "fail_mean": 29.997028,
+          "pass_mean": 29.479413
+        },
+        "raw_plus_auroc": 0.498056,
+        "raw_plus_win_rate": 0.483333,
+        "raw_fail_mean": 29.997028,
+        "raw_pass_mean": 29.479413,
+        "by_benchmark": {
+          "SWE-bench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.466667,
+              "ci95_low": 0.3,
+              "ci95_high": 0.633333
+            },
+            "pooled_auroc": {
+              "mean": 0.496667,
+              "ci95_low": 0.369972,
+              "ci95_high": 0.604444
+            },
+            "pooled_pr_auc": {
+              "mean": 0.508946,
+              "ci95_low": 0.443949,
+              "ci95_high": 0.645225
+            },
+            "fail_mean": 30.012827,
+            "pass_mean": 29.350277
+          },
+          "TerminalBench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.5,
+              "ci95_low": 0.3,
+              "ci95_high": 0.666667
+            },
+            "pooled_auroc": {
+              "mean": 0.492222,
+              "ci95_low": 0.336639,
+              "ci95_high": 0.651681
+            },
+            "pooled_pr_auc": {
+              "mean": 0.567254,
+              "ci95_low": 0.451038,
+              "ci95_high": 0.70326
+            },
+            "fail_mean": 29.981229,
+            "pass_mean": 29.608549
+          }
+        }
+      },
+      "D_err": {
+        "direction": "+score",
+        "directed": {
+          "n_pairs": 60,
+          "pairwise_win_rate": {
+            "mean": 0.516667,
+            "ci95_low": 0.383333,
+            "ci95_high": 0.63375
+          },
+          "pooled_auroc": {
+            "mean": 0.493056,
+            "ci95_low": 0.415278,
+            "ci95_high": 0.57
+          },
+          "pooled_pr_auc": {
+            "mean": 0.504089,
+            "ci95_low": 0.456317,
+            "ci95_high": 0.592457
+          },
+          "fail_mean": 0.461637,
+          "pass_mean": 0.462587
+        },
+        "raw_plus_auroc": 0.493056,
+        "raw_plus_win_rate": 0.516667,
+        "raw_fail_mean": 0.461637,
+        "raw_pass_mean": 0.462587,
+        "by_benchmark": {
+          "SWE-bench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.566667,
+              "ci95_low": 0.4,
+              "ci95_high": 0.733333
+            },
+            "pooled_auroc": {
+              "mean": 0.536667,
+              "ci95_low": 0.426639,
+              "ci95_high": 0.646722
+            },
+            "pooled_pr_auc": {
+              "mean": 0.535562,
+              "ci95_low": 0.464062,
+              "ci95_high": 0.680188
+            },
+            "fail_mean": 0.474726,
+            "pass_mean": 0.473286
+          },
+          "TerminalBench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.466667,
+              "ci95_low": 0.266667,
+              "ci95_high": 0.633333
+            },
+            "pooled_auroc": {
+              "mean": 0.466667,
+              "ci95_low": 0.32775,
+              "ci95_high": 0.62
+            },
+            "pooled_pr_auc": {
+              "mean": 0.485411,
+              "ci95_low": 0.418672,
+              "ci95_high": 0.631839
+            },
+            "fail_mean": 0.448548,
+            "pass_mean": 0.451888
+          }
+        }
+      }
+    }
+  },
+  "cohort_b_stagnation_mean": {
+    "2B": {
+      "Odom_EvalStart": {
+        "direction": "+score",
+        "directed": {
+          "n_pairs": 60,
+          "pairwise_win_rate": {
+            "mean": 0.5,
+            "ci95_low": 0.5,
+            "ci95_high": 0.5
+          },
+          "pooled_auroc": {
+            "mean": 0.5,
+            "ci95_low": 0.5,
+            "ci95_high": 0.5
+          },
+          "pooled_pr_auc": {
+            "mean": 0.5,
+            "ci95_low": 0.5,
+            "ci95_high": 0.5
+          },
+          "fail_mean": 994.833333,
+          "pass_mean": 994.833333
+        },
+        "raw_plus_auroc": 0.5,
+        "raw_plus_win_rate": 0.5,
+        "by_benchmark": {}
+      },
+      "Odom_EvalEnd": {
+        "direction": "+score",
+        "directed": {
+          "n_pairs": 60,
+          "pairwise_win_rate": {
+            "mean": 0.5,
+            "ci95_low": 0.5,
+            "ci95_high": 0.5
+          },
+          "pooled_auroc": {
+            "mean": 0.5,
+            "ci95_low": 0.5,
+            "ci95_high": 0.5
+          },
+          "pooled_pr_auc": {
+            "mean": 0.5,
+            "ci95_low": 0.5,
+            "ci95_high": 0.5
+          },
+          "fail_mean": 1024.0,
+          "pass_mean": 1024.0
+        },
+        "raw_plus_auroc": 0.5,
+        "raw_plus_win_rate": 0.5,
+        "by_benchmark": {}
+      },
+      "Odom_1024": {
+        "direction": "+score",
+        "directed": {
+          "n_pairs": 60,
+          "pairwise_win_rate": {
+            "mean": 0.5,
+            "ci95_low": 0.5,
+            "ci95_high": 0.5
+          },
+          "pooled_auroc": {
+            "mean": 0.5,
+            "ci95_low": 0.5,
+            "ci95_high": 0.5
+          },
+          "pooled_pr_auc": {
+            "mean": 0.5,
+            "ci95_low": 0.5,
+            "ci95_high": 0.5
+          },
+          "fail_mean": 0.0,
+          "pass_mean": 0.0
+        },
+        "raw_plus_auroc": 0.5,
+        "raw_plus_win_rate": 0.5,
+        "by_benchmark": {}
+      },
+      "Odom_WinCount": {
+        "direction": "+score",
+        "directed": {
+          "n_pairs": 60,
+          "pairwise_win_rate": {
+            "mean": 0.5,
+            "ci95_low": 0.5,
+            "ci95_high": 0.5
+          },
+          "pooled_auroc": {
+            "mean": 0.5,
+            "ci95_low": 0.5,
+            "ci95_high": 0.5
+          },
+          "pooled_pr_auc": {
+            "mean": 0.5,
+            "ci95_low": 0.5,
+            "ci95_high": 0.5
+          },
+          "fail_mean": 29.166667,
+          "pass_mean": 29.166667
+        },
+        "raw_plus_auroc": 0.5,
+        "raw_plus_win_rate": 0.5,
+        "by_benchmark": {}
+      },
+      "Odom_StepIdx": {
+        "direction": "+score",
+        "directed": {
+          "n_pairs": 60,
+          "pairwise_win_rate": {
+            "mean": 0.5,
+            "ci95_low": 0.433333,
+            "ci95_high": 0.566667
+          },
+          "pooled_auroc": {
+            "mean": 0.500417,
+            "ci95_low": 0.494722,
+            "ci95_high": 0.507087
+          },
+          "pooled_pr_auc": {
+            "mean": 0.512202,
+            "ci95_low": 0.500259,
+            "ci95_high": 0.534883
+          },
+          "fail_mean": 33.216667,
+          "pass_mean": 33.216667
+        },
+        "raw_plus_auroc": 0.500417,
+        "raw_plus_win_rate": 0.5,
+        "by_benchmark": {}
+      },
+      "B_err_kw": {
+        "direction": "+score",
+        "directed": {
+          "n_pairs": 60,
+          "pairwise_win_rate": {
+            "mean": 0.483333,
+            "ci95_low": 0.45,
+            "ci95_high": 0.516667
+          },
+          "pooled_auroc": {
+            "mean": 0.482917,
+            "ci95_low": 0.45,
+            "ci95_high": 0.51625
+          },
+          "pooled_pr_auc": {
+            "mean": 0.495833,
+            "ci95_low": 0.492857,
+            "ci95_high": 0.5125
+          },
+          "fail_mean": 0.001563,
+          "pass_mean": 0.010417
+        },
+        "raw_plus_auroc": 0.482917,
+        "raw_plus_win_rate": 0.483333,
+        "raw_fail_mean": 0.001563,
+        "raw_pass_mean": 0.010417,
+        "by_benchmark": {
+          "SWE-bench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.483333,
+              "ci95_low": 0.45,
+              "ci95_high": 0.5
+            },
+            "pooled_auroc": {
+              "mean": 0.483333,
+              "ci95_low": 0.45,
+              "ci95_high": 0.5
+            },
+            "pooled_pr_auc": {
+              "mean": 0.5,
+              "ci95_low": 0.5,
+              "ci95_high": 0.5
+            },
+            "fail_mean": 0.0,
+            "pass_mean": 0.005208
+          },
+          "TerminalBench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.483333,
+              "ci95_low": 0.433333,
+              "ci95_high": 0.533333
+            },
+            "pooled_auroc": {
+              "mean": 0.482222,
+              "ci95_low": 0.430556,
+              "ci95_high": 0.533333
+            },
+            "pooled_pr_auc": {
+              "mean": 0.494444,
+              "ci95_low": 0.488889,
+              "ci95_high": 0.533333
+            },
+            "fail_mean": 0.003125,
+            "pass_mean": 0.015625
+          }
+        }
+      },
+      "B_lex_roll": {
+        "direction": "-score",
+        "directed": {
+          "n_pairs": 60,
+          "pairwise_win_rate": {
+            "mean": 0.541667,
+            "ci95_low": 0.416667,
+            "ci95_high": 0.666667
+          },
+          "pooled_auroc": {
+            "mean": 0.519306,
+            "ci95_low": 0.418326,
+            "ci95_high": 0.620142
+          },
+          "pooled_pr_auc": {
+            "mean": 0.537467,
+            "ci95_low": 0.463991,
+            "ci95_high": 0.640502
+          },
+          "fail_mean": -0.654529,
+          "pass_mean": -0.672197
+        },
+        "raw_plus_auroc": 0.480694,
+        "raw_plus_win_rate": 0.458333,
+        "raw_fail_mean": 0.654529,
+        "raw_pass_mean": 0.672197,
+        "by_benchmark": {
+          "SWE-bench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.65,
+              "ci95_low": 0.483333,
+              "ci95_high": 0.8
+            },
+            "pooled_auroc": {
+              "mean": 0.585556,
+              "ci95_low": 0.448819,
+              "ci95_high": 0.723347
+            },
+            "pooled_pr_auc": {
+              "mean": 0.595891,
+              "ci95_low": 0.500683,
+              "ci95_high": 0.732315
+            },
+            "fail_mean": -0.668257,
+            "pass_mean": -0.730279
+          },
+          "TerminalBench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.433333,
+              "ci95_low": 0.233333,
+              "ci95_high": 0.600833
+            },
+            "pooled_auroc": {
+              "mean": 0.451111,
+              "ci95_low": 0.284444,
+              "ci95_high": 0.598889
+            },
+            "pooled_pr_auc": {
+              "mean": 0.502513,
+              "ci95_low": 0.413064,
+              "ci95_high": 0.656441
+            },
+            "fail_mean": -0.640801,
+            "pass_mean": -0.614115
+          }
+        }
+      },
+      "B_ngram_rep": {
+        "direction": "+score",
+        "directed": {
+          "n_pairs": 60,
+          "pairwise_win_rate": {
+            "mean": 0.508333,
+            "ci95_low": 0.391667,
+            "ci95_high": 0.625
+          },
+          "pooled_auroc": {
+            "mean": 0.497639,
+            "ci95_low": 0.398184,
+            "ci95_high": 0.591295
+          },
+          "pooled_pr_auc": {
+            "mean": 0.533802,
+            "ci95_low": 0.476789,
+            "ci95_high": 0.620519
+          },
+          "fail_mean": 0.1911,
+          "pass_mean": 0.180507
+        },
+        "raw_plus_auroc": 0.497639,
+        "raw_plus_win_rate": 0.508333,
+        "raw_fail_mean": 0.1911,
+        "raw_pass_mean": 0.180507,
+        "by_benchmark": {
+          "SWE-bench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.5,
+              "ci95_low": 0.333333,
+              "ci95_high": 0.65
+            },
+            "pooled_auroc": {
+              "mean": 0.569444,
+              "ci95_low": 0.430528,
+              "ci95_high": 0.701681
+            },
+            "pooled_pr_auc": {
+              "mean": 0.581938,
+              "ci95_low": 0.505956,
+              "ci95_high": 0.709435
+            },
+            "fail_mean": 0.244468,
+            "pass_mean": 0.195337
+          },
+          "TerminalBench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.516667,
+              "ci95_low": 0.35,
+              "ci95_high": 0.667083
+            },
+            "pooled_auroc": {
+              "mean": 0.436667,
+              "ci95_low": 0.308278,
+              "ci95_high": 0.579458
+            },
+            "pooled_pr_auc": {
+              "mean": 0.502945,
+              "ci95_low": 0.425995,
+              "ci95_high": 0.633718
+            },
+            "fail_mean": 0.137731,
+            "pass_mean": 0.165676
+          }
+        }
+      },
+      "B0": {
+        "direction": "-score",
+        "directed": {
+          "n_pairs": 60,
+          "pairwise_win_rate": {
+            "mean": 0.366667,
+            "ci95_low": 0.25,
+            "ci95_high": 0.483333
+          },
+          "pooled_auroc": {
+            "mean": 0.3975,
+            "ci95_low": 0.299444,
+            "ci95_high": 0.497569
+          },
+          "pooled_pr_auc": {
+            "mean": 0.430247,
+            "ci95_low": 0.393579,
+            "ci95_high": 0.506309
+          },
+          "fail_mean": -7.390457,
+          "pass_mean": -6.401597
+        },
+        "raw_plus_auroc": 0.6025,
+        "raw_plus_win_rate": 0.633333,
+        "raw_fail_mean": 7.390457,
+        "raw_pass_mean": 6.401597,
+        "by_benchmark": {
+          "SWE-bench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.433333,
+              "ci95_low": 0.266667,
+              "ci95_high": 0.6
+            },
+            "pooled_auroc": {
+              "mean": 0.428889,
+              "ci95_low": 0.275556,
+              "ci95_high": 0.570028
+            },
+            "pooled_pr_auc": {
+              "mean": 0.447084,
+              "ci95_low": 0.392532,
+              "ci95_high": 0.560701
+            },
+            "fail_mean": -7.772393,
+            "pass_mean": -6.844848
+          },
+          "TerminalBench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.3,
+              "ci95_low": 0.165833,
+              "ci95_high": 0.466667
+            },
+            "pooled_auroc": {
+              "mean": 0.375556,
+              "ci95_low": 0.24,
+              "ci95_high": 0.511139
+            },
+            "pooled_pr_auc": {
+              "mean": 0.422898,
+              "ci95_low": 0.382486,
+              "ci95_high": 0.518605
+            },
+            "fail_mean": -7.008521,
+            "pass_mean": -5.958345
+          }
+        }
+      },
+      "B1_roll": {
+        "direction": "-score",
+        "directed": {
+          "n_pairs": 60,
+          "pairwise_win_rate": {
+            "mean": 0.55,
+            "ci95_low": 0.432917,
+            "ci95_high": 0.683333
+          },
+          "pooled_auroc": {
+            "mean": 0.551667,
+            "ci95_low": 0.453319,
+            "ci95_high": 0.652278
+          },
+          "pooled_pr_auc": {
+            "mean": 0.532257,
+            "ci95_low": 0.465165,
+            "ci95_high": 0.635539
+          },
+          "fail_mean": -0.469921,
+          "pass_mean": -0.480315
+        },
+        "raw_plus_auroc": 0.448333,
+        "raw_plus_win_rate": 0.45,
+        "raw_fail_mean": 0.469921,
+        "raw_pass_mean": 0.480315,
+        "by_benchmark": {
+          "SWE-bench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.6,
+              "ci95_low": 0.4325,
+              "ci95_high": 0.766667
+            },
+            "pooled_auroc": {
+              "mean": 0.636667,
+              "ci95_low": 0.482222,
+              "ci95_high": 0.780028
+            },
+            "pooled_pr_auc": {
+              "mean": 0.638146,
+              "ci95_low": 0.515763,
+              "ci95_high": 0.790684
+            },
+            "fail_mean": -0.480168,
+            "pass_mean": -0.507623
+          },
+          "TerminalBench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.5,
+              "ci95_low": 0.333333,
+              "ci95_high": 0.7
+            },
+            "pooled_auroc": {
+              "mean": 0.468889,
+              "ci95_low": 0.334444,
+              "ci95_high": 0.606694
+            },
+            "pooled_pr_auc": {
+              "mean": 0.486061,
+              "ci95_low": 0.419437,
+              "ci95_high": 0.634113
+            },
+            "fail_mean": -0.459674,
+            "pass_mean": -0.453007
+          }
+        }
+      },
+      "S1_roll": {
+        "direction": "-score",
+        "directed": {
+          "n_pairs": 60,
+          "pairwise_win_rate": {
+            "mean": 0.45,
+            "ci95_low": 0.333333,
+            "ci95_high": 0.583333
+          },
+          "pooled_auroc": {
+            "mean": 0.493194,
+            "ci95_low": 0.391247,
+            "ci95_high": 0.588354
+          },
+          "pooled_pr_auc": {
+            "mean": 0.504751,
+            "ci95_low": 0.44713,
+            "ci95_high": 0.607702
+          },
+          "fail_mean": -73.887418,
+          "pass_mean": -72.626218
+        },
+        "raw_plus_auroc": 0.506806,
+        "raw_plus_win_rate": 0.55,
+        "raw_fail_mean": 73.887418,
+        "raw_pass_mean": 72.626218,
+        "by_benchmark": {
+          "SWE-bench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.366667,
+              "ci95_low": 0.2,
+              "ci95_high": 0.533333
+            },
+            "pooled_auroc": {
+              "mean": 0.524444,
+              "ci95_low": 0.383333,
+              "ci95_high": 0.642278
+            },
+            "pooled_pr_auc": {
+              "mean": 0.534935,
+              "ci95_low": 0.459414,
+              "ci95_high": 0.67648
+            },
+            "fail_mean": -69.903039,
+            "pass_mean": -70.198731
+          },
+          "TerminalBench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.533333,
+              "ci95_low": 0.366667,
+              "ci95_high": 0.7
+            },
+            "pooled_auroc": {
+              "mean": 0.47,
+              "ci95_low": 0.311083,
+              "ci95_high": 0.616722
+            },
+            "pooled_pr_auc": {
+              "mean": 0.499982,
+              "ci95_low": 0.414715,
+              "ci95_high": 0.650197
+            },
+            "fail_mean": -77.871798,
+            "pass_mean": -75.053704
+          }
+        }
+      },
+      "S1_roll_l1": {
+        "direction": "-score",
+        "directed": {
+          "n_pairs": 60,
+          "pairwise_win_rate": {
+            "mean": 0.466667,
+            "ci95_low": 0.333333,
+            "ci95_high": 0.6
+          },
+          "pooled_auroc": {
+            "mean": 0.487222,
+            "ci95_low": 0.386389,
+            "ci95_high": 0.586431
+          },
+          "pooled_pr_auc": {
+            "mean": 0.50114,
+            "ci95_low": 0.446671,
+            "ci95_high": 0.59549
+          },
+          "fail_mean": -2.858461,
+          "pass_mean": -2.799519
+        },
+        "raw_plus_auroc": 0.512778,
+        "raw_plus_win_rate": 0.533333,
+        "raw_fail_mean": 2.858461,
+        "raw_pass_mean": 2.799519,
+        "by_benchmark": {
+          "SWE-bench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.433333,
+              "ci95_low": 0.266667,
+              "ci95_high": 0.6
+            },
+            "pooled_auroc": {
+              "mean": 0.52,
+              "ci95_low": 0.376639,
+              "ci95_high": 0.644472
+            },
+            "pooled_pr_auc": {
+              "mean": 0.527881,
+              "ci95_low": 0.457691,
+              "ci95_high": 0.666523
+            },
+            "fail_mean": -2.628747,
+            "pass_mean": -2.711958
+          },
+          "TerminalBench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.5,
+              "ci95_low": 0.333333,
+              "ci95_high": 0.666667
+            },
+            "pooled_auroc": {
+              "mean": 0.457778,
+              "ci95_low": 0.298889,
+              "ci95_high": 0.607806
+            },
+            "pooled_pr_auc": {
+              "mean": 0.48503,
+              "ci95_low": 0.410819,
+              "ci95_high": 0.627784
+            },
+            "fail_mean": -3.088175,
+            "pass_mean": -2.887081
+          }
+        }
+      },
+      "S2_roll": {
+        "direction": "-score",
+        "directed": {
+          "n_pairs": 60,
+          "pairwise_win_rate": {
+            "mean": 0.533333,
+            "ci95_low": 0.416667,
+            "ci95_high": 0.666667
+          },
+          "pooled_auroc": {
+            "mean": 0.553333,
+            "ci95_low": 0.454667,
+            "ci95_high": 0.650569
+          },
+          "pooled_pr_auc": {
+            "mean": 0.553461,
+            "ci95_low": 0.493782,
+            "ci95_high": 0.656525
+          },
+          "fail_mean": -31.187372,
+          "pass_mean": -34.473282
+        },
+        "raw_plus_auroc": 0.446667,
+        "raw_plus_win_rate": 0.466667,
+        "raw_fail_mean": 31.187372,
+        "raw_pass_mean": 34.473282,
+        "by_benchmark": {
+          "SWE-bench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.533333,
+              "ci95_low": 0.365833,
+              "ci95_high": 0.7
+            },
+            "pooled_auroc": {
+              "mean": 0.578889,
+              "ci95_low": 0.445528,
+              "ci95_high": 0.702222
+            },
+            "pooled_pr_auc": {
+              "mean": 0.572766,
+              "ci95_low": 0.495474,
+              "ci95_high": 0.706266
+            },
+            "fail_mean": -28.570461,
+            "pass_mean": -34.22087
+          },
+          "TerminalBench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.533333,
+              "ci95_low": 0.366667,
+              "ci95_high": 0.7
+            },
+            "pooled_auroc": {
+              "mean": 0.52,
+              "ci95_low": 0.364417,
+              "ci95_high": 0.667806
+            },
+            "pooled_pr_auc": {
+              "mean": 0.545152,
+              "ci95_low": 0.441344,
+              "ci95_high": 0.695207
+            },
+            "fail_mean": -33.804282,
+            "pass_mean": -34.725694
+          }
+        }
+      },
+      "D_err": {
+        "direction": "-score",
+        "directed": {
+          "n_pairs": 60,
+          "pairwise_win_rate": {
+            "mean": 0.566667,
+            "ci95_low": 0.433333,
+            "ci95_high": 0.7
+          },
+          "pooled_auroc": {
+            "mean": 0.577222,
+            "ci95_low": 0.47666,
+            "ci95_high": 0.669458
+          },
+          "pooled_pr_auc": {
+            "mean": 0.619592,
+            "ci95_low": 0.530378,
+            "ci95_high": 0.71528
+          },
+          "fail_mean": -0.446677,
+          "pass_mean": -0.453148
+        },
+        "raw_plus_auroc": 0.422778,
+        "raw_plus_win_rate": 0.433333,
+        "raw_fail_mean": 0.446677,
+        "raw_pass_mean": 0.453148,
+        "by_benchmark": {
+          "SWE-bench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.533333,
+              "ci95_low": 0.366667,
+              "ci95_high": 0.7
+            },
+            "pooled_auroc": {
+              "mean": 0.572222,
+              "ci95_low": 0.437778,
+              "ci95_high": 0.703361
+            },
+            "pooled_pr_auc": {
+              "mean": 0.627148,
+              "ci95_low": 0.517282,
+              "ci95_high": 0.757045
+            },
+            "fail_mean": -0.456807,
+            "pass_mean": -0.463923
+          },
+          "TerminalBench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.6,
+              "ci95_low": 0.433333,
+              "ci95_high": 0.766667
+            },
+            "pooled_auroc": {
+              "mean": 0.577778,
+              "ci95_low": 0.427778,
+              "ci95_high": 0.730028
+            },
+            "pooled_pr_auc": {
+              "mean": 0.632207,
+              "ci95_low": 0.503625,
+              "ci95_high": 0.775593
+            },
+            "fail_mean": -0.436548,
+            "pass_mean": -0.442374
+          }
+        }
+      }
+    },
+    "9B": {
+      "Odom_EvalStart": {
+        "direction": "+score",
+        "directed": {
+          "n_pairs": 60,
+          "pairwise_win_rate": {
+            "mean": 0.5,
+            "ci95_low": 0.5,
+            "ci95_high": 0.5
+          },
+          "pooled_auroc": {
+            "mean": 0.5,
+            "ci95_low": 0.5,
+            "ci95_high": 0.5
+          },
+          "pooled_pr_auc": {
+            "mean": 0.5,
+            "ci95_low": 0.5,
+            "ci95_high": 0.5
+          },
+          "fail_mean": 994.833333,
+          "pass_mean": 994.833333
+        },
+        "raw_plus_auroc": 0.5,
+        "raw_plus_win_rate": 0.5,
+        "by_benchmark": {}
+      },
+      "Odom_EvalEnd": {
+        "direction": "+score",
+        "directed": {
+          "n_pairs": 60,
+          "pairwise_win_rate": {
+            "mean": 0.5,
+            "ci95_low": 0.5,
+            "ci95_high": 0.5
+          },
+          "pooled_auroc": {
+            "mean": 0.5,
+            "ci95_low": 0.5,
+            "ci95_high": 0.5
+          },
+          "pooled_pr_auc": {
+            "mean": 0.5,
+            "ci95_low": 0.5,
+            "ci95_high": 0.5
+          },
+          "fail_mean": 1024.0,
+          "pass_mean": 1024.0
+        },
+        "raw_plus_auroc": 0.5,
+        "raw_plus_win_rate": 0.5,
+        "by_benchmark": {}
+      },
+      "Odom_1024": {
+        "direction": "+score",
+        "directed": {
+          "n_pairs": 60,
+          "pairwise_win_rate": {
+            "mean": 0.5,
+            "ci95_low": 0.5,
+            "ci95_high": 0.5
+          },
+          "pooled_auroc": {
+            "mean": 0.5,
+            "ci95_low": 0.5,
+            "ci95_high": 0.5
+          },
+          "pooled_pr_auc": {
+            "mean": 0.5,
+            "ci95_low": 0.5,
+            "ci95_high": 0.5
+          },
+          "fail_mean": 0.0,
+          "pass_mean": 0.0
+        },
+        "raw_plus_auroc": 0.5,
+        "raw_plus_win_rate": 0.5,
+        "by_benchmark": {}
+      },
+      "Odom_WinCount": {
+        "direction": "+score",
+        "directed": {
+          "n_pairs": 60,
+          "pairwise_win_rate": {
+            "mean": 0.5,
+            "ci95_low": 0.5,
+            "ci95_high": 0.5
+          },
+          "pooled_auroc": {
+            "mean": 0.5,
+            "ci95_low": 0.5,
+            "ci95_high": 0.5
+          },
+          "pooled_pr_auc": {
+            "mean": 0.5,
+            "ci95_low": 0.5,
+            "ci95_high": 0.5
+          },
+          "fail_mean": 29.166667,
+          "pass_mean": 29.166667
+        },
+        "raw_plus_auroc": 0.5,
+        "raw_plus_win_rate": 0.5,
+        "by_benchmark": {}
+      },
+      "Odom_StepIdx": {
+        "direction": "+score",
+        "directed": {
+          "n_pairs": 60,
+          "pairwise_win_rate": {
+            "mean": 0.5,
+            "ci95_low": 0.433333,
+            "ci95_high": 0.566667
+          },
+          "pooled_auroc": {
+            "mean": 0.500417,
+            "ci95_low": 0.494722,
+            "ci95_high": 0.507087
+          },
+          "pooled_pr_auc": {
+            "mean": 0.512202,
+            "ci95_low": 0.500259,
+            "ci95_high": 0.534883
+          },
+          "fail_mean": 33.216667,
+          "pass_mean": 33.216667
+        },
+        "raw_plus_auroc": 0.500417,
+        "raw_plus_win_rate": 0.5,
+        "by_benchmark": {}
+      },
+      "B_err_kw": {
+        "direction": "+score",
+        "directed": {
+          "n_pairs": 60,
+          "pairwise_win_rate": {
+            "mean": 0.483333,
+            "ci95_low": 0.45,
+            "ci95_high": 0.516667
+          },
+          "pooled_auroc": {
+            "mean": 0.482917,
+            "ci95_low": 0.45,
+            "ci95_high": 0.51625
+          },
+          "pooled_pr_auc": {
+            "mean": 0.495833,
+            "ci95_low": 0.492857,
+            "ci95_high": 0.5125
+          },
+          "fail_mean": 0.001563,
+          "pass_mean": 0.010417
+        },
+        "raw_plus_auroc": 0.482917,
+        "raw_plus_win_rate": 0.483333,
+        "raw_fail_mean": 0.001563,
+        "raw_pass_mean": 0.010417,
+        "by_benchmark": {
+          "SWE-bench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.483333,
+              "ci95_low": 0.45,
+              "ci95_high": 0.5
+            },
+            "pooled_auroc": {
+              "mean": 0.483333,
+              "ci95_low": 0.45,
+              "ci95_high": 0.5
+            },
+            "pooled_pr_auc": {
+              "mean": 0.5,
+              "ci95_low": 0.5,
+              "ci95_high": 0.5
+            },
+            "fail_mean": 0.0,
+            "pass_mean": 0.005208
+          },
+          "TerminalBench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.483333,
+              "ci95_low": 0.433333,
+              "ci95_high": 0.533333
+            },
+            "pooled_auroc": {
+              "mean": 0.482222,
+              "ci95_low": 0.430556,
+              "ci95_high": 0.533333
+            },
+            "pooled_pr_auc": {
+              "mean": 0.494444,
+              "ci95_low": 0.488889,
+              "ci95_high": 0.533333
+            },
+            "fail_mean": 0.003125,
+            "pass_mean": 0.015625
+          }
+        }
+      },
+      "B_lex_roll": {
+        "direction": "-score",
+        "directed": {
+          "n_pairs": 60,
+          "pairwise_win_rate": {
+            "mean": 0.541667,
+            "ci95_low": 0.416667,
+            "ci95_high": 0.666667
+          },
+          "pooled_auroc": {
+            "mean": 0.519306,
+            "ci95_low": 0.418326,
+            "ci95_high": 0.620142
+          },
+          "pooled_pr_auc": {
+            "mean": 0.537467,
+            "ci95_low": 0.463991,
+            "ci95_high": 0.640502
+          },
+          "fail_mean": -0.654529,
+          "pass_mean": -0.672197
+        },
+        "raw_plus_auroc": 0.480694,
+        "raw_plus_win_rate": 0.458333,
+        "raw_fail_mean": 0.654529,
+        "raw_pass_mean": 0.672197,
+        "by_benchmark": {
+          "SWE-bench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.65,
+              "ci95_low": 0.483333,
+              "ci95_high": 0.8
+            },
+            "pooled_auroc": {
+              "mean": 0.585556,
+              "ci95_low": 0.448819,
+              "ci95_high": 0.723347
+            },
+            "pooled_pr_auc": {
+              "mean": 0.595891,
+              "ci95_low": 0.500683,
+              "ci95_high": 0.732315
+            },
+            "fail_mean": -0.668257,
+            "pass_mean": -0.730279
+          },
+          "TerminalBench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.433333,
+              "ci95_low": 0.233333,
+              "ci95_high": 0.600833
+            },
+            "pooled_auroc": {
+              "mean": 0.451111,
+              "ci95_low": 0.284444,
+              "ci95_high": 0.598889
+            },
+            "pooled_pr_auc": {
+              "mean": 0.502513,
+              "ci95_low": 0.413064,
+              "ci95_high": 0.656441
+            },
+            "fail_mean": -0.640801,
+            "pass_mean": -0.614115
+          }
+        }
+      },
+      "B_ngram_rep": {
+        "direction": "+score",
+        "directed": {
+          "n_pairs": 60,
+          "pairwise_win_rate": {
+            "mean": 0.508333,
+            "ci95_low": 0.391667,
+            "ci95_high": 0.625
+          },
+          "pooled_auroc": {
+            "mean": 0.497639,
+            "ci95_low": 0.398184,
+            "ci95_high": 0.591295
+          },
+          "pooled_pr_auc": {
+            "mean": 0.533802,
+            "ci95_low": 0.476789,
+            "ci95_high": 0.620519
+          },
+          "fail_mean": 0.1911,
+          "pass_mean": 0.180507
+        },
+        "raw_plus_auroc": 0.497639,
+        "raw_plus_win_rate": 0.508333,
+        "raw_fail_mean": 0.1911,
+        "raw_pass_mean": 0.180507,
+        "by_benchmark": {
+          "SWE-bench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.5,
+              "ci95_low": 0.333333,
+              "ci95_high": 0.65
+            },
+            "pooled_auroc": {
+              "mean": 0.569444,
+              "ci95_low": 0.430528,
+              "ci95_high": 0.701681
+            },
+            "pooled_pr_auc": {
+              "mean": 0.581938,
+              "ci95_low": 0.505956,
+              "ci95_high": 0.709435
+            },
+            "fail_mean": 0.244468,
+            "pass_mean": 0.195337
+          },
+          "TerminalBench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.516667,
+              "ci95_low": 0.35,
+              "ci95_high": 0.667083
+            },
+            "pooled_auroc": {
+              "mean": 0.436667,
+              "ci95_low": 0.308278,
+              "ci95_high": 0.579458
+            },
+            "pooled_pr_auc": {
+              "mean": 0.502945,
+              "ci95_low": 0.425995,
+              "ci95_high": 0.633718
+            },
+            "fail_mean": 0.137731,
+            "pass_mean": 0.165676
+          }
+        }
+      },
+      "B0": {
+        "direction": "-score",
+        "directed": {
+          "n_pairs": 60,
+          "pairwise_win_rate": {
+            "mean": 0.383333,
+            "ci95_low": 0.266667,
+            "ci95_high": 0.5
+          },
+          "pooled_auroc": {
+            "mean": 0.405,
+            "ci95_low": 0.308583,
+            "ci95_high": 0.502833
+          },
+          "pooled_pr_auc": {
+            "mean": 0.45016,
+            "ci95_low": 0.398053,
+            "ci95_high": 0.532169
+          },
+          "fail_mean": -7.029937,
+          "pass_mean": -6.061708
+        },
+        "raw_plus_auroc": 0.595,
+        "raw_plus_win_rate": 0.616667,
+        "raw_fail_mean": 7.029937,
+        "raw_pass_mean": 6.061708,
+        "by_benchmark": {
+          "SWE-bench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.4,
+              "ci95_low": 0.233333,
+              "ci95_high": 0.566667
+            },
+            "pooled_auroc": {
+              "mean": 0.424444,
+              "ci95_low": 0.271111,
+              "ci95_high": 0.565583
+            },
+            "pooled_pr_auc": {
+              "mean": 0.471308,
+              "ci95_low": 0.397213,
+              "ci95_high": 0.588349
+            },
+            "fail_mean": -7.500396,
+            "pass_mean": -6.502404
+          },
+          "TerminalBench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.366667,
+              "ci95_low": 0.2,
+              "ci95_high": 0.533333
+            },
+            "pooled_auroc": {
+              "mean": 0.4,
+              "ci95_low": 0.27,
+              "ci95_high": 0.541194
+            },
+            "pooled_pr_auc": {
+              "mean": 0.44487,
+              "ci95_low": 0.398059,
+              "ci95_high": 0.558009
+            },
+            "fail_mean": -6.559479,
+            "pass_mean": -5.621012
+          }
+        }
+      },
+      "B1_roll": {
+        "direction": "-score",
+        "directed": {
+          "n_pairs": 60,
+          "pairwise_win_rate": {
+            "mean": 0.533333,
+            "ci95_low": 0.4,
+            "ci95_high": 0.65
+          },
+          "pooled_auroc": {
+            "mean": 0.55,
+            "ci95_low": 0.447458,
+            "ci95_high": 0.646431
+          },
+          "pooled_pr_auc": {
+            "mean": 0.547582,
+            "ci95_low": 0.480093,
+            "ci95_high": 0.651092
+          },
+          "fail_mean": -0.365083,
+          "pass_mean": -0.372964
+        },
+        "raw_plus_auroc": 0.45,
+        "raw_plus_win_rate": 0.466667,
+        "raw_fail_mean": 0.365083,
+        "raw_pass_mean": 0.372964,
+        "by_benchmark": {
+          "SWE-bench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.7,
+              "ci95_low": 0.533333,
+              "ci95_high": 0.834167
+            },
+            "pooled_auroc": {
+              "mean": 0.687778,
+              "ci95_low": 0.547778,
+              "ci95_high": 0.823333
+            },
+            "pooled_pr_auc": {
+              "mean": 0.755154,
+              "ci95_low": 0.644132,
+              "ci95_high": 0.862939
+            },
+            "fail_mean": -0.376177,
+            "pass_mean": -0.407901
+          },
+          "TerminalBench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.366667,
+              "ci95_low": 0.2,
+              "ci95_high": 0.533333
+            },
+            "pooled_auroc": {
+              "mean": 0.436667,
+              "ci95_low": 0.278861,
+              "ci95_high": 0.587833
+            },
+            "pooled_pr_auc": {
+              "mean": 0.489947,
+              "ci95_low": 0.41298,
+              "ci95_high": 0.63567
+            },
+            "fail_mean": -0.35399,
+            "pass_mean": -0.338027
+          }
+        }
+      },
+      "S1_roll": {
+        "direction": "-score",
+        "directed": {
+          "n_pairs": 60,
+          "pairwise_win_rate": {
+            "mean": 0.466667,
+            "ci95_low": 0.333333,
+            "ci95_high": 0.6
+          },
+          "pooled_auroc": {
+            "mean": 0.494444,
+            "ci95_low": 0.394708,
+            "ci95_high": 0.589743
+          },
+          "pooled_pr_auc": {
+            "mean": 0.500616,
+            "ci95_low": 0.444892,
+            "ci95_high": 0.597266
+          },
+          "fail_mean": -64.631607,
+          "pass_mean": -63.883724
+        },
+        "raw_plus_auroc": 0.505556,
+        "raw_plus_win_rate": 0.533333,
+        "raw_fail_mean": 64.631607,
+        "raw_pass_mean": 63.883724,
+        "by_benchmark": {
+          "SWE-bench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.466667,
+              "ci95_low": 0.266667,
+              "ci95_high": 0.633333
+            },
+            "pooled_auroc": {
+              "mean": 0.526667,
+              "ci95_low": 0.399889,
+              "ci95_high": 0.648889
+            },
+            "pooled_pr_auc": {
+              "mean": 0.521802,
+              "ci95_low": 0.455895,
+              "ci95_high": 0.652172
+            },
+            "fail_mean": -62.22282,
+            "pass_mean": -63.295535
+          },
+          "TerminalBench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.466667,
+              "ci95_low": 0.3,
+              "ci95_high": 0.633333
+            },
+            "pooled_auroc": {
+              "mean": 0.462222,
+              "ci95_low": 0.304333,
+              "ci95_high": 0.608944
+            },
+            "pooled_pr_auc": {
+              "mean": 0.502074,
+              "ci95_low": 0.415861,
+              "ci95_high": 0.664175
+            },
+            "fail_mean": -67.040394,
+            "pass_mean": -64.471914
+          }
+        }
+      },
+      "S1_roll_l1": {
+        "direction": "-score",
+        "directed": {
+          "n_pairs": 60,
+          "pairwise_win_rate": {
+            "mean": 0.466667,
+            "ci95_low": 0.333333,
+            "ci95_high": 0.6
+          },
+          "pooled_auroc": {
+            "mean": 0.495833,
+            "ci95_low": 0.391361,
+            "ci95_high": 0.596111
+          },
+          "pooled_pr_auc": {
+            "mean": 0.50235,
+            "ci95_low": 0.442871,
+            "ci95_high": 0.601891
+          },
+          "fail_mean": -2.353888,
+          "pass_mean": -2.323902
+        },
+        "raw_plus_auroc": 0.504167,
+        "raw_plus_win_rate": 0.533333,
+        "raw_fail_mean": 2.353888,
+        "raw_pass_mean": 2.323902,
+        "by_benchmark": {
+          "SWE-bench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.466667,
+              "ci95_low": 0.266667,
+              "ci95_high": 0.633333
+            },
+            "pooled_auroc": {
+              "mean": 0.528889,
+              "ci95_low": 0.391111,
+              "ci95_high": 0.650028
+            },
+            "pooled_pr_auc": {
+              "mean": 0.524098,
+              "ci95_low": 0.453937,
+              "ci95_high": 0.660324
+            },
+            "fail_mean": -2.206459,
+            "pass_mean": -2.315116
+          },
+          "TerminalBench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.466667,
+              "ci95_low": 0.3,
+              "ci95_high": 0.633333
+            },
+            "pooled_auroc": {
+              "mean": 0.457778,
+              "ci95_low": 0.302194,
+              "ci95_high": 0.60225
+            },
+            "pooled_pr_auc": {
+              "mean": 0.498413,
+              "ci95_low": 0.413322,
+              "ci95_high": 0.658616
+            },
+            "fail_mean": -2.501317,
+            "pass_mean": -2.332689
+          }
+        }
+      },
+      "S2_roll": {
+        "direction": "-score",
+        "directed": {
+          "n_pairs": 60,
+          "pairwise_win_rate": {
+            "mean": 0.533333,
+            "ci95_low": 0.416667,
+            "ci95_high": 0.65
+          },
+          "pooled_auroc": {
+            "mean": 0.536389,
+            "ci95_low": 0.437469,
+            "ci95_high": 0.633111
+          },
+          "pooled_pr_auc": {
+            "mean": 0.541381,
+            "ci95_low": 0.478626,
+            "ci95_high": 0.647721
+          },
+          "fail_mean": -26.97714,
+          "pass_mean": -29.139421
+        },
+        "raw_plus_auroc": 0.463611,
+        "raw_plus_win_rate": 0.466667,
+        "raw_fail_mean": 26.97714,
+        "raw_pass_mean": 29.139421,
+        "by_benchmark": {
+          "SWE-bench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.466667,
+              "ci95_low": 0.266667,
+              "ci95_high": 0.633333
+            },
+            "pooled_auroc": {
+              "mean": 0.573889,
+              "ci95_low": 0.433333,
+              "ci95_high": 0.7
+            },
+            "pooled_pr_auc": {
+              "mean": 0.560147,
+              "ci95_low": 0.484258,
+              "ci95_high": 0.690242
+            },
+            "fail_mean": -24.9956,
+            "pass_mean": -29.561635
+          },
+          "TerminalBench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.6,
+              "ci95_low": 0.4325,
+              "ci95_high": 0.766667
+            },
+            "pooled_auroc": {
+              "mean": 0.489444,
+              "ci95_low": 0.336556,
+              "ci95_high": 0.635569
+            },
+            "pooled_pr_auc": {
+              "mean": 0.535874,
+              "ci95_low": 0.43263,
+              "ci95_high": 0.679922
+            },
+            "fail_mean": -28.958681,
+            "pass_mean": -28.717207
+          }
+        }
+      },
+      "D_err": {
+        "direction": "-score",
+        "directed": {
+          "n_pairs": 60,
+          "pairwise_win_rate": {
+            "mean": 0.583333,
+            "ci95_low": 0.45,
+            "ci95_high": 0.7
+          },
+          "pooled_auroc": {
+            "mean": 0.609722,
+            "ci95_low": 0.506875,
+            "ci95_high": 0.707528
+          },
+          "pooled_pr_auc": {
+            "mean": 0.618395,
+            "ci95_low": 0.529558,
+            "ci95_high": 0.732629
+          },
+          "fail_mean": -0.460022,
+          "pass_mean": -0.468991
+        },
+        "raw_plus_auroc": 0.390278,
+        "raw_plus_win_rate": 0.416667,
+        "raw_fail_mean": 0.460022,
+        "raw_pass_mean": 0.468991,
+        "by_benchmark": {
+          "SWE-bench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.566667,
+              "ci95_low": 0.366667,
+              "ci95_high": 0.733333
+            },
+            "pooled_auroc": {
+              "mean": 0.663333,
+              "ci95_low": 0.512194,
+              "ci95_high": 0.803361
+            },
+            "pooled_pr_auc": {
+              "mean": 0.698858,
+              "ci95_low": 0.581418,
+              "ci95_high": 0.820203
+            },
+            "fail_mean": -0.465077,
+            "pass_mean": -0.47991
+          },
+          "TerminalBench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.6,
+              "ci95_low": 0.433333,
+              "ci95_high": 0.766667
+            },
+            "pooled_auroc": {
+              "mean": 0.561111,
+              "ci95_low": 0.412139,
+              "ci95_high": 0.714472
+            },
+            "pooled_pr_auc": {
+              "mean": 0.587813,
+              "ci95_low": 0.48302,
+              "ci95_high": 0.752954
+            },
+            "fail_mean": -0.454968,
+            "pass_mean": -0.458071
+          }
+        }
+      }
+    }
+  },
+  "cohort_a_derailment_max": {
+    "2B": {
+      "Odom_EvalStart": {
+        "direction": "+score",
+        "directed": {
+          "n_pairs": 60,
+          "pairwise_win_rate": {
+            "mean": 0.5,
+            "ci95_low": 0.5,
+            "ci95_high": 0.5
+          },
+          "pooled_auroc": {
+            "mean": 0.5,
+            "ci95_low": 0.5,
+            "ci95_high": 0.5
+          },
+          "pooled_pr_auc": {
+            "mean": 0.5,
+            "ci95_low": 0.5,
+            "ci95_high": 0.5
+          },
+          "fail_mean": 994.516667,
+          "pass_mean": 994.516667
+        },
+        "raw_plus_auroc": 0.5,
+        "raw_plus_win_rate": 0.5,
+        "by_benchmark": {}
+      },
+      "Odom_EvalEnd": {
+        "direction": "+score",
+        "directed": {
+          "n_pairs": 60,
+          "pairwise_win_rate": {
+            "mean": 0.5,
+            "ci95_low": 0.5,
+            "ci95_high": 0.5
+          },
+          "pooled_auroc": {
+            "mean": 0.5,
+            "ci95_low": 0.5,
+            "ci95_high": 0.5
+          },
+          "pooled_pr_auc": {
+            "mean": 0.5,
+            "ci95_low": 0.5,
+            "ci95_high": 0.5
+          },
+          "fail_mean": 1024.0,
+          "pass_mean": 1024.0
+        },
+        "raw_plus_auroc": 0.5,
+        "raw_plus_win_rate": 0.5,
+        "by_benchmark": {}
+      },
+      "Odom_1024": {
+        "direction": "+score",
+        "directed": {
+          "n_pairs": 60,
+          "pairwise_win_rate": {
+            "mean": 0.5,
+            "ci95_low": 0.5,
+            "ci95_high": 0.5
+          },
+          "pooled_auroc": {
+            "mean": 0.5,
+            "ci95_low": 0.5,
+            "ci95_high": 0.5
+          },
+          "pooled_pr_auc": {
+            "mean": 0.5,
+            "ci95_low": 0.5,
+            "ci95_high": 0.5
+          },
+          "fail_mean": 0.0,
+          "pass_mean": 0.0
+        },
+        "raw_plus_auroc": 0.5,
+        "raw_plus_win_rate": 0.5,
+        "by_benchmark": {}
+      },
+      "Odom_WinCount": {
+        "direction": "+score",
+        "directed": {
+          "n_pairs": 60,
+          "pairwise_win_rate": {
+            "mean": 0.5,
+            "ci95_low": 0.5,
+            "ci95_high": 0.5
+          },
+          "pooled_auroc": {
+            "mean": 0.5,
+            "ci95_low": 0.5,
+            "ci95_high": 0.5
+          },
+          "pooled_pr_auc": {
+            "mean": 0.5,
+            "ci95_low": 0.5,
+            "ci95_high": 0.5
+          },
+          "fail_mean": 29.483333,
+          "pass_mean": 29.483333
+        },
+        "raw_plus_auroc": 0.5,
+        "raw_plus_win_rate": 0.5,
+        "by_benchmark": {}
+      },
+      "Odom_StepIdx": {
+        "direction": "+score",
+        "directed": {
+          "n_pairs": 60,
+          "pairwise_win_rate": {
+            "mean": 0.483333,
+            "ci95_low": 0.399792,
+            "ci95_high": 0.583333
+          },
+          "pooled_auroc": {
+            "mean": 0.497361,
+            "ci95_low": 0.487774,
+            "ci95_high": 0.506392
+          },
+          "pooled_pr_auc": {
+            "mean": 0.501806,
+            "ci95_low": 0.498286,
+            "ci95_high": 0.515771
+          },
+          "fail_mean": 26.383333,
+          "pass_mean": 26.383333
+        },
+        "raw_plus_auroc": 0.497361,
+        "raw_plus_win_rate": 0.483333,
+        "by_benchmark": {}
+      },
+      "B_err_kw": {
+        "direction": "+score",
+        "directed": {
+          "n_pairs": 60,
+          "pairwise_win_rate": {
+            "mean": 0.5,
+            "ci95_low": 0.466667,
+            "ci95_high": 0.533333
+          },
+          "pooled_auroc": {
+            "mean": 0.5,
+            "ci95_low": 0.466667,
+            "ci95_high": 0.533333
+          },
+          "pooled_pr_auc": {
+            "mean": 0.5,
+            "ci95_low": 0.494444,
+            "ci95_high": 0.527778
+          },
+          "fail_mean": 0.033333,
+          "pass_mean": 0.033333
+        },
+        "raw_plus_auroc": 0.5,
+        "raw_plus_win_rate": 0.5,
+        "raw_fail_mean": 0.033333,
+        "raw_pass_mean": 0.033333,
+        "by_benchmark": {
+          "SWE-bench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.483333,
+              "ci95_low": 0.433333,
+              "ci95_high": 0.533333
+            },
+            "pooled_auroc": {
+              "mean": 0.483333,
+              "ci95_low": 0.433333,
+              "ci95_high": 0.533333
+            },
+            "pooled_pr_auc": {
+              "mean": 0.494444,
+              "ci95_low": 0.488889,
+              "ci95_high": 0.533333
+            },
+            "fail_mean": 0.033333,
+            "pass_mean": 0.066667
+          },
+          "TerminalBench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.516667,
+              "ci95_low": 0.5,
+              "ci95_high": 0.55
+            },
+            "pooled_auroc": {
+              "mean": 0.516667,
+              "ci95_low": 0.5,
+              "ci95_high": 0.55
+            },
+            "pooled_pr_auc": {
+              "mean": 0.516667,
+              "ci95_low": 0.5,
+              "ci95_high": 0.55
+            },
+            "fail_mean": 0.033333,
+            "pass_mean": 0.0
+          }
+        }
+      },
+      "B_lex_roll": {
+        "direction": "+score",
+        "directed": {
+          "n_pairs": 60,
+          "pairwise_win_rate": {
+            "mean": 0.525,
+            "ci95_low": 0.491667,
+            "ci95_high": 0.558333
+          },
+          "pooled_auroc": {
+            "mean": 0.525139,
+            "ci95_low": 0.491667,
+            "ci95_high": 0.559174
+          },
+          "pooled_pr_auc": {
+            "mean": 0.512967,
+            "ci95_low": 0.495869,
+            "ci95_high": 0.531717
+          },
+          "fail_mean": 0.994444,
+          "pass_mean": 0.973611
+        },
+        "raw_plus_auroc": 0.525139,
+        "raw_plus_win_rate": 0.525,
+        "raw_fail_mean": 0.994444,
+        "raw_pass_mean": 0.973611,
+        "by_benchmark": {
+          "SWE-bench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.533333,
+              "ci95_low": 0.5,
+              "ci95_high": 0.583333
+            },
+            "pooled_auroc": {
+              "mean": 0.533333,
+              "ci95_low": 0.5,
+              "ci95_high": 0.583333
+            },
+            "pooled_pr_auc": {
+              "mean": 0.517241,
+              "ci95_low": 0.5,
+              "ci95_high": 0.545455
+            },
+            "fail_mean": 1.0,
+            "pass_mean": 0.966667
+          },
+          "TerminalBench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.516667,
+              "ci95_low": 0.466667,
+              "ci95_high": 0.583333
+            },
+            "pooled_auroc": {
+              "mean": 0.516111,
+              "ci95_low": 0.466667,
+              "ci95_high": 0.582236
+            },
+            "pooled_pr_auc": {
+              "mean": 0.50848,
+              "ci95_low": 0.483908,
+              "ci95_high": 0.545455
+            },
+            "fail_mean": 0.988889,
+            "pass_mean": 0.980556
+          }
+        }
+      },
+      "B_ngram_rep": {
+        "direction": "+score",
+        "directed": {
+          "n_pairs": 60,
+          "pairwise_win_rate": {
+            "mean": 0.483333,
+            "ci95_low": 0.391667,
+            "ci95_high": 0.575
+          },
+          "pooled_auroc": {
+            "mean": 0.473056,
+            "ci95_low": 0.380958,
+            "ci95_high": 0.566403
+          },
+          "pooled_pr_auc": {
+            "mean": 0.478975,
+            "ci95_low": 0.438709,
+            "ci95_high": 0.533692
+          },
+          "fail_mean": 0.455556,
+          "pass_mean": 0.505556
+        },
+        "raw_plus_auroc": 0.473056,
+        "raw_plus_win_rate": 0.483333,
+        "raw_fail_mean": 0.455556,
+        "raw_pass_mean": 0.505556,
+        "by_benchmark": {
+          "SWE-bench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.55,
+              "ci95_low": 0.416667,
+              "ci95_high": 0.683333
+            },
+            "pooled_auroc": {
+              "mean": 0.524444,
+              "ci95_low": 0.415,
+              "ci95_high": 0.640569
+            },
+            "pooled_pr_auc": {
+              "mean": 0.502408,
+              "ci95_low": 0.45175,
+              "ci95_high": 0.586235
+            },
+            "fail_mean": 0.4,
+            "pass_mean": 0.388889
+          },
+          "TerminalBench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.416667,
+              "ci95_low": 0.266667,
+              "ci95_high": 0.566667
+            },
+            "pooled_auroc": {
+              "mean": 0.428889,
+              "ci95_low": 0.289972,
+              "ci95_high": 0.573333
+            },
+            "pooled_pr_auc": {
+              "mean": 0.466416,
+              "ci95_low": 0.42255,
+              "ci95_high": 0.547515
+            },
+            "fail_mean": 0.511111,
+            "pass_mean": 0.622222
+          }
+        }
+      },
+      "B0": {
+        "direction": "+score",
+        "directed": {
+          "n_pairs": 60,
+          "pairwise_win_rate": {
+            "mean": 0.566667,
+            "ci95_low": 0.433333,
+            "ci95_high": 0.68375
+          },
+          "pooled_auroc": {
+            "mean": 0.473889,
+            "ci95_low": 0.369701,
+            "ci95_high": 0.588347
+          },
+          "pooled_pr_auc": {
+            "mean": 0.456429,
+            "ci95_low": 0.411307,
+            "ci95_high": 0.541619
+          },
+          "fail_mean": 16.345546,
+          "pass_mean": 17.297768
+        },
+        "raw_plus_auroc": 0.473889,
+        "raw_plus_win_rate": 0.566667,
+        "raw_fail_mean": 16.345546,
+        "raw_pass_mean": 17.297768,
+        "by_benchmark": {
+          "SWE-bench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.6,
+              "ci95_low": 0.433333,
+              "ci95_high": 0.766667
+            },
+            "pooled_auroc": {
+              "mean": 0.51,
+              "ci95_low": 0.335528,
+              "ci95_high": 0.677778
+            },
+            "pooled_pr_auc": {
+              "mean": 0.476308,
+              "ci95_low": 0.407145,
+              "ci95_high": 0.618948
+            },
+            "fail_mean": 18.578099,
+            "pass_mean": 18.14481
+          },
+          "TerminalBench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.533333,
+              "ci95_low": 0.333333,
+              "ci95_high": 0.7
+            },
+            "pooled_auroc": {
+              "mean": 0.425556,
+              "ci95_low": 0.28,
+              "ci95_high": 0.575556
+            },
+            "pooled_pr_auc": {
+              "mean": 0.448115,
+              "ci95_low": 0.392991,
+              "ci95_high": 0.573909
+            },
+            "fail_mean": 14.112994,
+            "pass_mean": 16.450725
+          }
+        }
+      },
+      "B1_roll": {
+        "direction": "+score",
+        "directed": {
+          "n_pairs": 60,
+          "pairwise_win_rate": {
+            "mean": 0.5,
+            "ci95_low": 0.366667,
+            "ci95_high": 0.633333
+          },
+          "pooled_auroc": {
+            "mean": 0.498889,
+            "ci95_low": 0.397743,
+            "ci95_high": 0.590889
+          },
+          "pooled_pr_auc": {
+            "mean": 0.561457,
+            "ci95_low": 0.47498,
+            "ci95_high": 0.653203
+          },
+          "fail_mean": 0.570043,
+          "pass_mean": 0.565308
+        },
+        "raw_plus_auroc": 0.498889,
+        "raw_plus_win_rate": 0.5,
+        "raw_fail_mean": 0.570043,
+        "raw_pass_mean": 0.565308,
+        "by_benchmark": {
+          "SWE-bench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.466667,
+              "ci95_low": 0.3,
+              "ci95_high": 0.666667
+            },
+            "pooled_auroc": {
+              "mean": 0.511111,
+              "ci95_low": 0.384417,
+              "ci95_high": 0.636694
+            },
+            "pooled_pr_auc": {
+              "mean": 0.578644,
+              "ci95_low": 0.481805,
+              "ci95_high": 0.691312
+            },
+            "fail_mean": 0.587133,
+            "pass_mean": 0.579854
+          },
+          "TerminalBench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.533333,
+              "ci95_low": 0.333333,
+              "ci95_high": 0.700833
+            },
+            "pooled_auroc": {
+              "mean": 0.475556,
+              "ci95_low": 0.335556,
+              "ci95_high": 0.62225
+            },
+            "pooled_pr_auc": {
+              "mean": 0.555968,
+              "ci95_low": 0.441679,
+              "ci95_high": 0.697274
+            },
+            "fail_mean": 0.552952,
+            "pass_mean": 0.550762
+          }
+        }
+      },
+      "S1_roll": {
+        "direction": "+score",
+        "directed": {
+          "n_pairs": 60,
+          "pairwise_win_rate": {
+            "mean": 0.516667,
+            "ci95_low": 0.4,
+            "ci95_high": 0.63375
+          },
+          "pooled_auroc": {
+            "mean": 0.476389,
+            "ci95_low": 0.383469,
+            "ci95_high": 0.574212
+          },
+          "pooled_pr_auc": {
+            "mean": 0.52202,
+            "ci95_low": 0.455637,
+            "ci95_high": 0.621006
+          },
+          "fail_mean": 121.266667,
+          "pass_mean": 121.533333
+        },
+        "raw_plus_auroc": 0.476389,
+        "raw_plus_win_rate": 0.516667,
+        "raw_fail_mean": 121.266667,
+        "raw_pass_mean": 121.533333,
+        "by_benchmark": {
+          "SWE-bench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.533333,
+              "ci95_low": 0.366667,
+              "ci95_high": 0.7
+            },
+            "pooled_auroc": {
+              "mean": 0.444444,
+              "ci95_low": 0.297764,
+              "ci95_high": 0.583903
+            },
+            "pooled_pr_auc": {
+              "mean": 0.52136,
+              "ci95_low": 0.421568,
+              "ci95_high": 0.651731
+            },
+            "fail_mean": 118.766667,
+            "pass_mean": 120.966667
+          },
+          "TerminalBench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.5,
+              "ci95_low": 0.3,
+              "ci95_high": 0.666667
+            },
+            "pooled_auroc": {
+              "mean": 0.505,
+              "ci95_low": 0.351667,
+              "ci95_high": 0.651736
+            },
+            "pooled_pr_auc": {
+              "mean": 0.550234,
+              "ci95_low": 0.4424,
+              "ci95_high": 0.693358
+            },
+            "fail_mean": 123.766667,
+            "pass_mean": 122.1
+          }
+        }
+      },
+      "S1_roll_l1": {
+        "direction": "+score",
+        "directed": {
+          "n_pairs": 60,
+          "pairwise_win_rate": {
+            "mean": 0.516667,
+            "ci95_low": 0.4,
+            "ci95_high": 0.65
+          },
+          "pooled_auroc": {
+            "mean": 0.473333,
+            "ci95_low": 0.375549,
+            "ci95_high": 0.580014
+          },
+          "pooled_pr_auc": {
+            "mean": 0.507109,
+            "ci95_low": 0.443694,
+            "ci95_high": 0.614481
+          },
+          "fail_mean": 4.706777,
+          "pass_mean": 4.778071
+        },
+        "raw_plus_auroc": 0.473333,
+        "raw_plus_win_rate": 0.516667,
+        "raw_fail_mean": 4.706777,
+        "raw_pass_mean": 4.778071,
+        "by_benchmark": {
+          "SWE-bench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.566667,
+              "ci95_low": 0.366667,
+              "ci95_high": 0.733333
+            },
+            "pooled_auroc": {
+              "mean": 0.481111,
+              "ci95_low": 0.331,
+              "ci95_high": 0.6245
+            },
+            "pooled_pr_auc": {
+              "mean": 0.533355,
+              "ci95_low": 0.437124,
+              "ci95_high": 0.686083
+            },
+            "fail_mean": 4.673572,
+            "pass_mean": 4.624049
+          },
+          "TerminalBench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.466667,
+              "ci95_low": 0.3,
+              "ci95_high": 0.633333
+            },
+            "pooled_auroc": {
+              "mean": 0.465556,
+              "ci95_low": 0.314444,
+              "ci95_high": 0.605583
+            },
+            "pooled_pr_auc": {
+              "mean": 0.511808,
+              "ci95_low": 0.423702,
+              "ci95_high": 0.660978
+            },
+            "fail_mean": 4.739982,
+            "pass_mean": 4.932092
+          }
+        }
+      },
+      "S2_roll": {
+        "direction": "+score",
+        "directed": {
+          "n_pairs": 60,
+          "pairwise_win_rate": {
+            "mean": 0.483333,
+            "ci95_low": 0.366667,
+            "ci95_high": 0.616667
+          },
+          "pooled_auroc": {
+            "mean": 0.459167,
+            "ci95_low": 0.353035,
+            "ci95_high": 0.572535
+          },
+          "pooled_pr_auc": {
+            "mean": 0.501141,
+            "ci95_low": 0.437345,
+            "ci95_high": 0.608244
+          },
+          "fail_mean": 75.1,
+          "pass_mean": 76.633333
+        },
+        "raw_plus_auroc": 0.459167,
+        "raw_plus_win_rate": 0.483333,
+        "raw_fail_mean": 75.1,
+        "raw_pass_mean": 76.633333,
+        "by_benchmark": {
+          "SWE-bench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.533333,
+              "ci95_low": 0.333333,
+              "ci95_high": 0.7
+            },
+            "pooled_auroc": {
+              "mean": 0.48,
+              "ci95_low": 0.316069,
+              "ci95_high": 0.630069
+            },
+            "pooled_pr_auc": {
+              "mean": 0.530957,
+              "ci95_low": 0.439217,
+              "ci95_high": 0.686316
+            },
+            "fail_mean": 76.333333,
+            "pass_mean": 76.6
+          },
+          "TerminalBench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.433333,
+              "ci95_low": 0.266667,
+              "ci95_high": 0.6
+            },
+            "pooled_auroc": {
+              "mean": 0.436111,
+              "ci95_low": 0.286667,
+              "ci95_high": 0.593903
+            },
+            "pooled_pr_auc": {
+              "mean": 0.49732,
+              "ci95_low": 0.418828,
+              "ci95_high": 0.64053
+            },
+            "fail_mean": 73.866667,
+            "pass_mean": 76.666667
+          }
+        }
+      },
+      "D_err": {
+        "direction": "+score",
+        "directed": {
+          "n_pairs": 60,
+          "pairwise_win_rate": {
+            "mean": 0.45,
+            "ci95_low": 0.333333,
+            "ci95_high": 0.566667
+          },
+          "pooled_auroc": {
+            "mean": 0.414444,
+            "ci95_low": 0.323882,
+            "ci95_high": 0.500569
+          },
+          "pooled_pr_auc": {
+            "mean": 0.447234,
+            "ci95_low": 0.404599,
+            "ci95_high": 0.527227
+          },
+          "fail_mean": 0.489111,
+          "pass_mean": 0.499398
+        },
+        "raw_plus_auroc": 0.414444,
+        "raw_plus_win_rate": 0.45,
+        "raw_fail_mean": 0.489111,
+        "raw_pass_mean": 0.499398,
+        "by_benchmark": {
+          "SWE-bench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.366667,
+              "ci95_low": 0.2,
+              "ci95_high": 0.533333
+            },
+            "pooled_auroc": {
+              "mean": 0.298889,
+              "ci95_low": 0.194417,
+              "ci95_high": 0.413361
+            },
+            "pooled_pr_auc": {
+              "mean": 0.418568,
+              "ci95_low": 0.369019,
+              "ci95_high": 0.540153
+            },
+            "fail_mean": 0.488838,
+            "pass_mean": 0.509426
+          },
+          "TerminalBench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.533333,
+              "ci95_low": 0.366667,
+              "ci95_high": 0.7
+            },
+            "pooled_auroc": {
+              "mean": 0.535556,
+              "ci95_low": 0.413333,
+              "ci95_high": 0.660056
+            },
+            "pooled_pr_auc": {
+              "mean": 0.505283,
+              "ci95_low": 0.44577,
+              "ci95_high": 0.653783
+            },
+            "fail_mean": 0.489383,
+            "pass_mean": 0.489369
+          }
+        }
+      }
+    },
+    "9B": {
+      "Odom_EvalStart": {
+        "direction": "+score",
+        "directed": {
+          "n_pairs": 60,
+          "pairwise_win_rate": {
+            "mean": 0.5,
+            "ci95_low": 0.5,
+            "ci95_high": 0.5
+          },
+          "pooled_auroc": {
+            "mean": 0.5,
+            "ci95_low": 0.5,
+            "ci95_high": 0.5
+          },
+          "pooled_pr_auc": {
+            "mean": 0.5,
+            "ci95_low": 0.5,
+            "ci95_high": 0.5
+          },
+          "fail_mean": 994.516667,
+          "pass_mean": 994.516667
+        },
+        "raw_plus_auroc": 0.5,
+        "raw_plus_win_rate": 0.5,
+        "by_benchmark": {}
+      },
+      "Odom_EvalEnd": {
+        "direction": "+score",
+        "directed": {
+          "n_pairs": 60,
+          "pairwise_win_rate": {
+            "mean": 0.5,
+            "ci95_low": 0.5,
+            "ci95_high": 0.5
+          },
+          "pooled_auroc": {
+            "mean": 0.5,
+            "ci95_low": 0.5,
+            "ci95_high": 0.5
+          },
+          "pooled_pr_auc": {
+            "mean": 0.5,
+            "ci95_low": 0.5,
+            "ci95_high": 0.5
+          },
+          "fail_mean": 1024.0,
+          "pass_mean": 1024.0
+        },
+        "raw_plus_auroc": 0.5,
+        "raw_plus_win_rate": 0.5,
+        "by_benchmark": {}
+      },
+      "Odom_1024": {
+        "direction": "+score",
+        "directed": {
+          "n_pairs": 60,
+          "pairwise_win_rate": {
+            "mean": 0.5,
+            "ci95_low": 0.5,
+            "ci95_high": 0.5
+          },
+          "pooled_auroc": {
+            "mean": 0.5,
+            "ci95_low": 0.5,
+            "ci95_high": 0.5
+          },
+          "pooled_pr_auc": {
+            "mean": 0.5,
+            "ci95_low": 0.5,
+            "ci95_high": 0.5
+          },
+          "fail_mean": 0.0,
+          "pass_mean": 0.0
+        },
+        "raw_plus_auroc": 0.5,
+        "raw_plus_win_rate": 0.5,
+        "by_benchmark": {}
+      },
+      "Odom_WinCount": {
+        "direction": "+score",
+        "directed": {
+          "n_pairs": 60,
+          "pairwise_win_rate": {
+            "mean": 0.5,
+            "ci95_low": 0.5,
+            "ci95_high": 0.5
+          },
+          "pooled_auroc": {
+            "mean": 0.5,
+            "ci95_low": 0.5,
+            "ci95_high": 0.5
+          },
+          "pooled_pr_auc": {
+            "mean": 0.5,
+            "ci95_low": 0.5,
+            "ci95_high": 0.5
+          },
+          "fail_mean": 29.483333,
+          "pass_mean": 29.483333
+        },
+        "raw_plus_auroc": 0.5,
+        "raw_plus_win_rate": 0.5,
+        "by_benchmark": {}
+      },
+      "Odom_StepIdx": {
+        "direction": "+score",
+        "directed": {
+          "n_pairs": 60,
+          "pairwise_win_rate": {
+            "mean": 0.483333,
+            "ci95_low": 0.399792,
+            "ci95_high": 0.583333
+          },
+          "pooled_auroc": {
+            "mean": 0.497361,
+            "ci95_low": 0.487774,
+            "ci95_high": 0.506392
+          },
+          "pooled_pr_auc": {
+            "mean": 0.501806,
+            "ci95_low": 0.498286,
+            "ci95_high": 0.515771
+          },
+          "fail_mean": 26.383333,
+          "pass_mean": 26.383333
+        },
+        "raw_plus_auroc": 0.497361,
+        "raw_plus_win_rate": 0.483333,
+        "by_benchmark": {}
+      },
+      "B_err_kw": {
+        "direction": "+score",
+        "directed": {
+          "n_pairs": 60,
+          "pairwise_win_rate": {
+            "mean": 0.5,
+            "ci95_low": 0.466667,
+            "ci95_high": 0.533333
+          },
+          "pooled_auroc": {
+            "mean": 0.5,
+            "ci95_low": 0.466667,
+            "ci95_high": 0.533333
+          },
+          "pooled_pr_auc": {
+            "mean": 0.5,
+            "ci95_low": 0.494444,
+            "ci95_high": 0.527778
+          },
+          "fail_mean": 0.033333,
+          "pass_mean": 0.033333
+        },
+        "raw_plus_auroc": 0.5,
+        "raw_plus_win_rate": 0.5,
+        "raw_fail_mean": 0.033333,
+        "raw_pass_mean": 0.033333,
+        "by_benchmark": {
+          "SWE-bench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.483333,
+              "ci95_low": 0.433333,
+              "ci95_high": 0.533333
+            },
+            "pooled_auroc": {
+              "mean": 0.483333,
+              "ci95_low": 0.433333,
+              "ci95_high": 0.533333
+            },
+            "pooled_pr_auc": {
+              "mean": 0.494444,
+              "ci95_low": 0.488889,
+              "ci95_high": 0.533333
+            },
+            "fail_mean": 0.033333,
+            "pass_mean": 0.066667
+          },
+          "TerminalBench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.516667,
+              "ci95_low": 0.5,
+              "ci95_high": 0.55
+            },
+            "pooled_auroc": {
+              "mean": 0.516667,
+              "ci95_low": 0.5,
+              "ci95_high": 0.55
+            },
+            "pooled_pr_auc": {
+              "mean": 0.516667,
+              "ci95_low": 0.5,
+              "ci95_high": 0.55
+            },
+            "fail_mean": 0.033333,
+            "pass_mean": 0.0
+          }
+        }
+      },
+      "B_lex_roll": {
+        "direction": "+score",
+        "directed": {
+          "n_pairs": 60,
+          "pairwise_win_rate": {
+            "mean": 0.525,
+            "ci95_low": 0.491667,
+            "ci95_high": 0.558333
+          },
+          "pooled_auroc": {
+            "mean": 0.525139,
+            "ci95_low": 0.491667,
+            "ci95_high": 0.559174
+          },
+          "pooled_pr_auc": {
+            "mean": 0.512967,
+            "ci95_low": 0.495869,
+            "ci95_high": 0.531717
+          },
+          "fail_mean": 0.994444,
+          "pass_mean": 0.973611
+        },
+        "raw_plus_auroc": 0.525139,
+        "raw_plus_win_rate": 0.525,
+        "raw_fail_mean": 0.994444,
+        "raw_pass_mean": 0.973611,
+        "by_benchmark": {
+          "SWE-bench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.533333,
+              "ci95_low": 0.5,
+              "ci95_high": 0.583333
+            },
+            "pooled_auroc": {
+              "mean": 0.533333,
+              "ci95_low": 0.5,
+              "ci95_high": 0.583333
+            },
+            "pooled_pr_auc": {
+              "mean": 0.517241,
+              "ci95_low": 0.5,
+              "ci95_high": 0.545455
+            },
+            "fail_mean": 1.0,
+            "pass_mean": 0.966667
+          },
+          "TerminalBench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.516667,
+              "ci95_low": 0.466667,
+              "ci95_high": 0.583333
+            },
+            "pooled_auroc": {
+              "mean": 0.516111,
+              "ci95_low": 0.466667,
+              "ci95_high": 0.582236
+            },
+            "pooled_pr_auc": {
+              "mean": 0.50848,
+              "ci95_low": 0.483908,
+              "ci95_high": 0.545455
+            },
+            "fail_mean": 0.988889,
+            "pass_mean": 0.980556
+          }
+        }
+      },
+      "B_ngram_rep": {
+        "direction": "+score",
+        "directed": {
+          "n_pairs": 60,
+          "pairwise_win_rate": {
+            "mean": 0.483333,
+            "ci95_low": 0.391667,
+            "ci95_high": 0.575
+          },
+          "pooled_auroc": {
+            "mean": 0.473056,
+            "ci95_low": 0.380958,
+            "ci95_high": 0.566403
+          },
+          "pooled_pr_auc": {
+            "mean": 0.478975,
+            "ci95_low": 0.438709,
+            "ci95_high": 0.533692
+          },
+          "fail_mean": 0.455556,
+          "pass_mean": 0.505556
+        },
+        "raw_plus_auroc": 0.473056,
+        "raw_plus_win_rate": 0.483333,
+        "raw_fail_mean": 0.455556,
+        "raw_pass_mean": 0.505556,
+        "by_benchmark": {
+          "SWE-bench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.55,
+              "ci95_low": 0.416667,
+              "ci95_high": 0.683333
+            },
+            "pooled_auroc": {
+              "mean": 0.524444,
+              "ci95_low": 0.415,
+              "ci95_high": 0.640569
+            },
+            "pooled_pr_auc": {
+              "mean": 0.502408,
+              "ci95_low": 0.45175,
+              "ci95_high": 0.586235
+            },
+            "fail_mean": 0.4,
+            "pass_mean": 0.388889
+          },
+          "TerminalBench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.416667,
+              "ci95_low": 0.266667,
+              "ci95_high": 0.566667
+            },
+            "pooled_auroc": {
+              "mean": 0.428889,
+              "ci95_low": 0.289972,
+              "ci95_high": 0.573333
+            },
+            "pooled_pr_auc": {
+              "mean": 0.466416,
+              "ci95_low": 0.42255,
+              "ci95_high": 0.547515
+            },
+            "fail_mean": 0.511111,
+            "pass_mean": 0.622222
+          }
+        }
+      },
+      "B0": {
+        "direction": "+score",
+        "directed": {
+          "n_pairs": 60,
+          "pairwise_win_rate": {
+            "mean": 0.483333,
+            "ci95_low": 0.366667,
+            "ci95_high": 0.616667
+          },
+          "pooled_auroc": {
+            "mean": 0.491944,
+            "ci95_low": 0.387215,
+            "ci95_high": 0.598618
+          },
+          "pooled_pr_auc": {
+            "mean": 0.467219,
+            "ci95_low": 0.422283,
+            "ci95_high": 0.555647
+          },
+          "fail_mean": 17.837375,
+          "pass_mean": 18.508164
+        },
+        "raw_plus_auroc": 0.491944,
+        "raw_plus_win_rate": 0.483333,
+        "raw_fail_mean": 17.837375,
+        "raw_pass_mean": 18.508164,
+        "by_benchmark": {
+          "SWE-bench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.533333,
+              "ci95_low": 0.366667,
+              "ci95_high": 0.7
+            },
+            "pooled_auroc": {
+              "mean": 0.543333,
+              "ci95_low": 0.372194,
+              "ci95_high": 0.711139
+            },
+            "pooled_pr_auc": {
+              "mean": 0.511451,
+              "ci95_low": 0.424657,
+              "ci95_high": 0.655536
+            },
+            "fail_mean": 20.948359,
+            "pass_mean": 18.969254
+          },
+          "TerminalBench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.433333,
+              "ci95_low": 0.266667,
+              "ci95_high": 0.6
+            },
+            "pooled_auroc": {
+              "mean": 0.425556,
+              "ci95_low": 0.285556,
+              "ci95_high": 0.574444
+            },
+            "pooled_pr_auc": {
+              "mean": 0.44653,
+              "ci95_low": 0.394291,
+              "ci95_high": 0.565515
+            },
+            "fail_mean": 14.726391,
+            "pass_mean": 18.047074
+          }
+        }
+      },
+      "B1_roll": {
+        "direction": "+score",
+        "directed": {
+          "n_pairs": 60,
+          "pairwise_win_rate": {
+            "mean": 0.5,
+            "ci95_low": 0.366667,
+            "ci95_high": 0.633333
+          },
+          "pooled_auroc": {
+            "mean": 0.493333,
+            "ci95_low": 0.401104,
+            "ci95_high": 0.590292
+          },
+          "pooled_pr_auc": {
+            "mean": 0.535388,
+            "ci95_low": 0.468242,
+            "ci95_high": 0.613715
+          },
+          "fail_mean": 0.449941,
+          "pass_mean": 0.444534
+        },
+        "raw_plus_auroc": 0.493333,
+        "raw_plus_win_rate": 0.5,
+        "raw_fail_mean": 0.449941,
+        "raw_pass_mean": 0.444534,
+        "by_benchmark": {
+          "SWE-bench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.6,
+              "ci95_low": 0.433333,
+              "ci95_high": 0.766667
+            },
+            "pooled_auroc": {
+              "mean": 0.513333,
+              "ci95_low": 0.372194,
+              "ci95_high": 0.644472
+            },
+            "pooled_pr_auc": {
+              "mean": 0.575115,
+              "ci95_low": 0.482699,
+              "ci95_high": 0.692846
+            },
+            "fail_mean": 0.485102,
+            "pass_mean": 0.472159
+          },
+          "TerminalBench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.4,
+              "ci95_low": 0.233333,
+              "ci95_high": 0.6
+            },
+            "pooled_auroc": {
+              "mean": 0.474444,
+              "ci95_low": 0.325528,
+              "ci95_high": 0.637833
+            },
+            "pooled_pr_auc": {
+              "mean": 0.513818,
+              "ci95_low": 0.422415,
+              "ci95_high": 0.650765
+            },
+            "fail_mean": 0.41478,
+            "pass_mean": 0.416909
+          }
+        }
+      },
+      "S1_roll": {
+        "direction": "+score",
+        "directed": {
+          "n_pairs": 60,
+          "pairwise_win_rate": {
+            "mean": 0.458333,
+            "ci95_low": 0.341667,
+            "ci95_high": 0.583333
+          },
+          "pooled_auroc": {
+            "mean": 0.477083,
+            "ci95_low": 0.379486,
+            "ci95_high": 0.573931
+          },
+          "pooled_pr_auc": {
+            "mean": 0.493873,
+            "ci95_low": 0.43636,
+            "ci95_high": 0.595879
+          },
+          "fail_mean": 100.316667,
+          "pass_mean": 102.3
+        },
+        "raw_plus_auroc": 0.477083,
+        "raw_plus_win_rate": 0.458333,
+        "raw_fail_mean": 100.316667,
+        "raw_pass_mean": 102.3,
+        "by_benchmark": {
+          "SWE-bench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.383333,
+              "ci95_low": 0.216667,
+              "ci95_high": 0.55
+            },
+            "pooled_auroc": {
+              "mean": 0.418889,
+              "ci95_low": 0.299986,
+              "ci95_high": 0.531153
+            },
+            "pooled_pr_auc": {
+              "mean": 0.457195,
+              "ci95_low": 0.404923,
+              "ci95_high": 0.586995
+            },
+            "fail_mean": 95.0,
+            "pass_mean": 103.133333
+          },
+          "TerminalBench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.533333,
+              "ci95_low": 0.333333,
+              "ci95_high": 0.7
+            },
+            "pooled_auroc": {
+              "mean": 0.511111,
+              "ci95_low": 0.360514,
+              "ci95_high": 0.661111
+            },
+            "pooled_pr_auc": {
+              "mean": 0.531974,
+              "ci95_low": 0.437233,
+              "ci95_high": 0.691825
+            },
+            "fail_mean": 105.633333,
+            "pass_mean": 101.466667
+          }
+        }
+      },
+      "S1_roll_l1": {
+        "direction": "+score",
+        "directed": {
+          "n_pairs": 60,
+          "pairwise_win_rate": {
+            "mean": 0.483333,
+            "ci95_low": 0.366667,
+            "ci95_high": 0.616667
+          },
+          "pooled_auroc": {
+            "mean": 0.472778,
+            "ci95_low": 0.377188,
+            "ci95_high": 0.579167
+          },
+          "pooled_pr_auc": {
+            "mean": 0.5001,
+            "ci95_low": 0.439099,
+            "ci95_high": 0.602717
+          },
+          "fail_mean": 3.761422,
+          "pass_mean": 3.821319
+        },
+        "raw_plus_auroc": 0.472778,
+        "raw_plus_win_rate": 0.483333,
+        "raw_fail_mean": 3.761422,
+        "raw_pass_mean": 3.821319,
+        "by_benchmark": {
+          "SWE-bench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.433333,
+              "ci95_low": 0.233333,
+              "ci95_high": 0.6
+            },
+            "pooled_auroc": {
+              "mean": 0.438889,
+              "ci95_low": 0.291083,
+              "ci95_high": 0.587778
+            },
+            "pooled_pr_auc": {
+              "mean": 0.467872,
+              "ci95_low": 0.401167,
+              "ci95_high": 0.61943
+            },
+            "fail_mean": 3.678606,
+            "pass_mean": 3.804161
+          },
+          "TerminalBench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.533333,
+              "ci95_low": 0.333333,
+              "ci95_high": 0.733333
+            },
+            "pooled_auroc": {
+              "mean": 0.493333,
+              "ci95_low": 0.342194,
+              "ci95_high": 0.640111
+            },
+            "pooled_pr_auc": {
+              "mean": 0.531622,
+              "ci95_low": 0.440126,
+              "ci95_high": 0.692039
+            },
+            "fail_mean": 3.844238,
+            "pass_mean": 3.838477
+          }
+        }
+      },
+      "S2_roll": {
+        "direction": "+score",
+        "directed": {
+          "n_pairs": 60,
+          "pairwise_win_rate": {
+            "mean": 0.45,
+            "ci95_low": 0.333333,
+            "ci95_high": 0.575
+          },
+          "pooled_auroc": {
+            "mean": 0.4475,
+            "ci95_low": 0.352764,
+            "ci95_high": 0.554444
+          },
+          "pooled_pr_auc": {
+            "mean": 0.479161,
+            "ci95_low": 0.425134,
+            "ci95_high": 0.581809
+          },
+          "fail_mean": 60.183333,
+          "pass_mean": 63.233333
+        },
+        "raw_plus_auroc": 0.4475,
+        "raw_plus_win_rate": 0.45,
+        "raw_fail_mean": 60.183333,
+        "raw_pass_mean": 63.233333,
+        "by_benchmark": {
+          "SWE-bench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.483333,
+              "ci95_low": 0.3,
+              "ci95_high": 0.65
+            },
+            "pooled_auroc": {
+              "mean": 0.442778,
+              "ci95_low": 0.294431,
+              "ci95_high": 0.573333
+            },
+            "pooled_pr_auc": {
+              "mean": 0.488807,
+              "ci95_low": 0.410751,
+              "ci95_high": 0.627819
+            },
+            "fail_mean": 61.8,
+            "pass_mean": 63.333333
+          },
+          "TerminalBench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.416667,
+              "ci95_low": 0.233333,
+              "ci95_high": 0.583333
+            },
+            "pooled_auroc": {
+              "mean": 0.443889,
+              "ci95_low": 0.297722,
+              "ci95_high": 0.586681
+            },
+            "pooled_pr_auc": {
+              "mean": 0.483029,
+              "ci95_low": 0.408316,
+              "ci95_high": 0.628848
+            },
+            "fail_mean": 58.566667,
+            "pass_mean": 63.133333
+          }
+        }
+      },
+      "D_err": {
+        "direction": "+score",
+        "directed": {
+          "n_pairs": 60,
+          "pairwise_win_rate": {
+            "mean": 0.6,
+            "ci95_low": 0.483333,
+            "ci95_high": 0.716667
+          },
+          "pooled_auroc": {
+            "mean": 0.548333,
+            "ci95_low": 0.464382,
+            "ci95_high": 0.636111
+          },
+          "pooled_pr_auc": {
+            "mean": 0.51532,
+            "ci95_low": 0.469514,
+            "ci95_high": 0.606601
+          },
+          "fail_mean": 0.502979,
+          "pass_mean": 0.501177
+        },
+        "raw_plus_auroc": 0.548333,
+        "raw_plus_win_rate": 0.6,
+        "raw_fail_mean": 0.502979,
+        "raw_pass_mean": 0.501177,
+        "by_benchmark": {
+          "SWE-bench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.533333,
+              "ci95_low": 0.366667,
+              "ci95_high": 0.7
+            },
+            "pooled_auroc": {
+              "mean": 0.52,
+              "ci95_low": 0.396639,
+              "ci95_high": 0.657833
+            },
+            "pooled_pr_auc": {
+              "mean": 0.493831,
+              "ci95_low": 0.439803,
+              "ci95_high": 0.620363
+            },
+            "fail_mean": 0.511101,
+            "pass_mean": 0.513125
+          },
+          "TerminalBench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.666667,
+              "ci95_low": 0.5,
+              "ci95_high": 0.833333
+            },
+            "pooled_auroc": {
+              "mean": 0.572222,
+              "ci95_low": 0.444417,
+              "ci95_high": 0.707833
+            },
+            "pooled_pr_auc": {
+              "mean": 0.603426,
+              "ci95_low": 0.499724,
+              "ci95_high": 0.731967
+            },
+            "fail_mean": 0.494857,
+            "pass_mean": 0.489229
+          }
+        }
+      }
+    }
+  },
+  "cohort_b_stagnation_max": {
+    "2B": {
+      "Odom_EvalStart": {
+        "direction": "+score",
+        "directed": {
+          "n_pairs": 60,
+          "pairwise_win_rate": {
+            "mean": 0.5,
+            "ci95_low": 0.5,
+            "ci95_high": 0.5
+          },
+          "pooled_auroc": {
+            "mean": 0.5,
+            "ci95_low": 0.5,
+            "ci95_high": 0.5
+          },
+          "pooled_pr_auc": {
+            "mean": 0.5,
+            "ci95_low": 0.5,
+            "ci95_high": 0.5
+          },
+          "fail_mean": 994.833333,
+          "pass_mean": 994.833333
+        },
+        "raw_plus_auroc": 0.5,
+        "raw_plus_win_rate": 0.5,
+        "by_benchmark": {}
+      },
+      "Odom_EvalEnd": {
+        "direction": "+score",
+        "directed": {
+          "n_pairs": 60,
+          "pairwise_win_rate": {
+            "mean": 0.5,
+            "ci95_low": 0.5,
+            "ci95_high": 0.5
+          },
+          "pooled_auroc": {
+            "mean": 0.5,
+            "ci95_low": 0.5,
+            "ci95_high": 0.5
+          },
+          "pooled_pr_auc": {
+            "mean": 0.5,
+            "ci95_low": 0.5,
+            "ci95_high": 0.5
+          },
+          "fail_mean": 1024.0,
+          "pass_mean": 1024.0
+        },
+        "raw_plus_auroc": 0.5,
+        "raw_plus_win_rate": 0.5,
+        "by_benchmark": {}
+      },
+      "Odom_1024": {
+        "direction": "+score",
+        "directed": {
+          "n_pairs": 60,
+          "pairwise_win_rate": {
+            "mean": 0.5,
+            "ci95_low": 0.5,
+            "ci95_high": 0.5
+          },
+          "pooled_auroc": {
+            "mean": 0.5,
+            "ci95_low": 0.5,
+            "ci95_high": 0.5
+          },
+          "pooled_pr_auc": {
+            "mean": 0.5,
+            "ci95_low": 0.5,
+            "ci95_high": 0.5
+          },
+          "fail_mean": 0.0,
+          "pass_mean": 0.0
+        },
+        "raw_plus_auroc": 0.5,
+        "raw_plus_win_rate": 0.5,
+        "by_benchmark": {}
+      },
+      "Odom_WinCount": {
+        "direction": "+score",
+        "directed": {
+          "n_pairs": 60,
+          "pairwise_win_rate": {
+            "mean": 0.5,
+            "ci95_low": 0.5,
+            "ci95_high": 0.5
+          },
+          "pooled_auroc": {
+            "mean": 0.5,
+            "ci95_low": 0.5,
+            "ci95_high": 0.5
+          },
+          "pooled_pr_auc": {
+            "mean": 0.5,
+            "ci95_low": 0.5,
+            "ci95_high": 0.5
+          },
+          "fail_mean": 29.166667,
+          "pass_mean": 29.166667
+        },
+        "raw_plus_auroc": 0.5,
+        "raw_plus_win_rate": 0.5,
+        "by_benchmark": {}
+      },
+      "Odom_StepIdx": {
+        "direction": "+score",
+        "directed": {
+          "n_pairs": 60,
+          "pairwise_win_rate": {
+            "mean": 0.5,
+            "ci95_low": 0.433333,
+            "ci95_high": 0.566667
+          },
+          "pooled_auroc": {
+            "mean": 0.500417,
+            "ci95_low": 0.494722,
+            "ci95_high": 0.507087
+          },
+          "pooled_pr_auc": {
+            "mean": 0.512202,
+            "ci95_low": 0.500259,
+            "ci95_high": 0.534883
+          },
+          "fail_mean": 33.216667,
+          "pass_mean": 33.216667
+        },
+        "raw_plus_auroc": 0.500417,
+        "raw_plus_win_rate": 0.5,
+        "by_benchmark": {}
+      },
+      "B_err_kw": {
+        "direction": "+score",
+        "directed": {
+          "n_pairs": 60,
+          "pairwise_win_rate": {
+            "mean": 0.483333,
+            "ci95_low": 0.45,
+            "ci95_high": 0.516667
+          },
+          "pooled_auroc": {
+            "mean": 0.483333,
+            "ci95_low": 0.45,
+            "ci95_high": 0.516667
+          },
+          "pooled_pr_auc": {
+            "mean": 0.495833,
+            "ci95_low": 0.492857,
+            "ci95_high": 0.5125
+          },
+          "fail_mean": 0.016667,
+          "pass_mean": 0.05
+        },
+        "raw_plus_auroc": 0.483333,
+        "raw_plus_win_rate": 0.483333,
+        "raw_fail_mean": 0.016667,
+        "raw_pass_mean": 0.05,
+        "by_benchmark": {
+          "SWE-bench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.483333,
+              "ci95_low": 0.45,
+              "ci95_high": 0.5
+            },
+            "pooled_auroc": {
+              "mean": 0.483333,
+              "ci95_low": 0.45,
+              "ci95_high": 0.5
+            },
+            "pooled_pr_auc": {
+              "mean": 0.5,
+              "ci95_low": 0.5,
+              "ci95_high": 0.5
+            },
+            "fail_mean": 0.0,
+            "pass_mean": 0.033333
+          },
+          "TerminalBench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.483333,
+              "ci95_low": 0.433333,
+              "ci95_high": 0.533333
+            },
+            "pooled_auroc": {
+              "mean": 0.483333,
+              "ci95_low": 0.433333,
+              "ci95_high": 0.533333
+            },
+            "pooled_pr_auc": {
+              "mean": 0.494444,
+              "ci95_low": 0.488889,
+              "ci95_high": 0.533333
+            },
+            "fail_mean": 0.033333,
+            "pass_mean": 0.066667
+          }
+        }
+      },
+      "B_lex_roll": {
+        "direction": "-score",
+        "directed": {
+          "n_pairs": 60,
+          "pairwise_win_rate": {
+            "mean": 0.5,
+            "ci95_low": 0.475,
+            "ci95_high": 0.525
+          },
+          "pooled_auroc": {
+            "mean": 0.500139,
+            "ci95_low": 0.475,
+            "ci95_high": 0.525
+          },
+          "pooled_pr_auc": {
+            "mean": 0.508333,
+            "ci95_low": 0.5,
+            "ci95_high": 0.525
+          },
+          "fail_mean": -0.994444,
+          "pass_mean": -0.995833
+        },
+        "raw_plus_auroc": 0.499861,
+        "raw_plus_win_rate": 0.5,
+        "raw_fail_mean": 0.994444,
+        "raw_pass_mean": 0.995833,
+        "by_benchmark": {
+          "SWE-bench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.5,
+              "ci95_low": 0.5,
+              "ci95_high": 0.5
+            },
+            "pooled_auroc": {
+              "mean": 0.5,
+              "ci95_low": 0.5,
+              "ci95_high": 0.5
+            },
+            "pooled_pr_auc": {
+              "mean": 0.5,
+              "ci95_low": 0.5,
+              "ci95_high": 0.5
+            },
+            "fail_mean": -1.0,
+            "pass_mean": -1.0
+          },
+          "TerminalBench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.5,
+              "ci95_low": 0.45,
+              "ci95_high": 0.55
+            },
+            "pooled_auroc": {
+              "mean": 0.500556,
+              "ci95_low": 0.452222,
+              "ci95_high": 0.55
+            },
+            "pooled_pr_auc": {
+              "mean": 0.516667,
+              "ci95_low": 0.5,
+              "ci95_high": 0.55
+            },
+            "fail_mean": -0.988889,
+            "pass_mean": -0.991667
+          }
+        }
+      },
+      "B_ngram_rep": {
+        "direction": "+score",
+        "directed": {
+          "n_pairs": 60,
+          "pairwise_win_rate": {
+            "mean": 0.516667,
+            "ci95_low": 0.416667,
+            "ci95_high": 0.616667
+          },
+          "pooled_auroc": {
+            "mean": 0.490139,
+            "ci95_low": 0.394719,
+            "ci95_high": 0.5825
+          },
+          "pooled_pr_auc": {
+            "mean": 0.489589,
+            "ci95_low": 0.444978,
+            "ci95_high": 0.551165
+          },
+          "fail_mean": 0.583333,
+          "pass_mean": 0.588889
+        },
+        "raw_plus_auroc": 0.490139,
+        "raw_plus_win_rate": 0.516667,
+        "raw_fail_mean": 0.583333,
+        "raw_pass_mean": 0.588889,
+        "by_benchmark": {
+          "SWE-bench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.533333,
+              "ci95_low": 0.4,
+              "ci95_high": 0.666667
+            },
+            "pooled_auroc": {
+              "mean": 0.536111,
+              "ci95_low": 0.403319,
+              "ci95_high": 0.662222
+            },
+            "pooled_pr_auc": {
+              "mean": 0.502867,
+              "ci95_low": 0.441997,
+              "ci95_high": 0.593943
+            },
+            "fail_mean": 0.522222,
+            "pass_mean": 0.455556
+          },
+          "TerminalBench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.5,
+              "ci95_low": 0.366667,
+              "ci95_high": 0.633333
+            },
+            "pooled_auroc": {
+              "mean": 0.462222,
+              "ci95_low": 0.337208,
+              "ci95_high": 0.601681
+            },
+            "pooled_pr_auc": {
+              "mean": 0.488075,
+              "ci95_low": 0.433954,
+              "ci95_high": 0.572734
+            },
+            "fail_mean": 0.644444,
+            "pass_mean": 0.722222
+          }
+        }
+      },
+      "B0": {
+        "direction": "-score",
+        "directed": {
+          "n_pairs": 60,
+          "pairwise_win_rate": {
+            "mean": 0.416667,
+            "ci95_low": 0.3,
+            "ci95_high": 0.533333
+          },
+          "pooled_auroc": {
+            "mean": 0.466667,
+            "ci95_low": 0.371931,
+            "ci95_high": 0.562778
+          },
+          "pooled_pr_auc": {
+            "mean": 0.459195,
+            "ci95_low": 0.418566,
+            "ci95_high": 0.541848
+          },
+          "fail_mean": -14.41229,
+          "pass_mean": -13.820507
+        },
+        "raw_plus_auroc": 0.533333,
+        "raw_plus_win_rate": 0.583333,
+        "raw_fail_mean": 14.41229,
+        "raw_pass_mean": 13.820507,
+        "by_benchmark": {
+          "SWE-bench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.5,
+              "ci95_low": 0.333333,
+              "ci95_high": 0.666667
+            },
+            "pooled_auroc": {
+              "mean": 0.491111,
+              "ci95_low": 0.338861,
+              "ci95_high": 0.634444
+            },
+            "pooled_pr_auc": {
+              "mean": 0.487673,
+              "ci95_low": 0.418584,
+              "ci95_high": 0.624399
+            },
+            "fail_mean": -15.41757,
+            "pass_mean": -15.23584
+          },
+          "TerminalBench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.333333,
+              "ci95_low": 0.166667,
+              "ci95_high": 0.5
+            },
+            "pooled_auroc": {
+              "mean": 0.413333,
+              "ci95_low": 0.267778,
+              "ci95_high": 0.560028
+            },
+            "pooled_pr_auc": {
+              "mean": 0.431629,
+              "ci95_low": 0.384676,
+              "ci95_high": 0.537371
+            },
+            "fail_mean": -13.407011,
+            "pass_mean": -12.405174
+          }
+        }
+      },
+      "B1_roll": {
+        "direction": "-score",
+        "directed": {
+          "n_pairs": 60,
+          "pairwise_win_rate": {
+            "mean": 0.483333,
+            "ci95_low": 0.35,
+            "ci95_high": 0.616667
+          },
+          "pooled_auroc": {
+            "mean": 0.493333,
+            "ci95_low": 0.398493,
+            "ci95_high": 0.590014
+          },
+          "pooled_pr_auc": {
+            "mean": 0.526795,
+            "ci95_low": 0.454802,
+            "ci95_high": 0.628705
+          },
+          "fail_mean": -0.567272,
+          "pass_mean": -0.566207
+        },
+        "raw_plus_auroc": 0.506667,
+        "raw_plus_win_rate": 0.516667,
+        "raw_fail_mean": 0.567272,
+        "raw_pass_mean": 0.566207,
+        "by_benchmark": {
+          "SWE-bench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.566667,
+              "ci95_low": 0.4,
+              "ci95_high": 0.733333
+            },
+            "pooled_auroc": {
+              "mean": 0.586667,
+              "ci95_low": 0.446611,
+              "ci95_high": 0.728889
+            },
+            "pooled_pr_auc": {
+              "mean": 0.561653,
+              "ci95_low": 0.479552,
+              "ci95_high": 0.716846
+            },
+            "fail_mean": -0.566575,
+            "pass_mean": -0.587747
+          },
+          "TerminalBench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.4,
+              "ci95_low": 0.233333,
+              "ci95_high": 0.566667
+            },
+            "pooled_auroc": {
+              "mean": 0.385556,
+              "ci95_low": 0.251056,
+              "ci95_high": 0.532278
+            },
+            "pooled_pr_auc": {
+              "mean": 0.497461,
+              "ci95_low": 0.402577,
+              "ci95_high": 0.629927
+            },
+            "fail_mean": -0.567969,
+            "pass_mean": -0.544666
+          }
+        }
+      },
+      "S1_roll": {
+        "direction": "-score",
+        "directed": {
+          "n_pairs": 60,
+          "pairwise_win_rate": {
+            "mean": 0.483333,
+            "ci95_low": 0.35,
+            "ci95_high": 0.616667
+          },
+          "pooled_auroc": {
+            "mean": 0.497639,
+            "ci95_low": 0.398455,
+            "ci95_high": 0.591587
+          },
+          "pooled_pr_auc": {
+            "mean": 0.506223,
+            "ci95_low": 0.448309,
+            "ci95_high": 0.607201
+          },
+          "fail_mean": -116.25,
+          "pass_mean": -115.6
+        },
+        "raw_plus_auroc": 0.502361,
+        "raw_plus_win_rate": 0.516667,
+        "raw_fail_mean": 116.25,
+        "raw_pass_mean": 115.6,
+        "by_benchmark": {
+          "SWE-bench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.4,
+              "ci95_low": 0.233333,
+              "ci95_high": 0.566667
+            },
+            "pooled_auroc": {
+              "mean": 0.486667,
+              "ci95_low": 0.363292,
+              "ci95_high": 0.599472
+            },
+            "pooled_pr_auc": {
+              "mean": 0.51778,
+              "ci95_low": 0.455115,
+              "ci95_high": 0.641415
+            },
+            "fail_mean": -111.133333,
+            "pass_mean": -110.3
+          },
+          "TerminalBench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.566667,
+              "ci95_low": 0.4,
+              "ci95_high": 0.733333
+            },
+            "pooled_auroc": {
+              "mean": 0.512778,
+              "ci95_low": 0.344444,
+              "ci95_high": 0.664458
+            },
+            "pooled_pr_auc": {
+              "mean": 0.503389,
+              "ci95_low": 0.423247,
+              "ci95_high": 0.655836
+            },
+            "fail_mean": -121.366667,
+            "pass_mean": -120.9
+          }
+        }
+      },
+      "S1_roll_l1": {
+        "direction": "-score",
+        "directed": {
+          "n_pairs": 60,
+          "pairwise_win_rate": {
+            "mean": 0.433333,
+            "ci95_low": 0.3,
+            "ci95_high": 0.566667
+          },
+          "pooled_auroc": {
+            "mean": 0.488889,
+            "ci95_low": 0.390278,
+            "ci95_high": 0.58584
+          },
+          "pooled_pr_auc": {
+            "mean": 0.499787,
+            "ci95_low": 0.448247,
+            "ci95_high": 0.593484
+          },
+          "fail_mean": -4.627738,
+          "pass_mean": -4.575332
+        },
+        "raw_plus_auroc": 0.511111,
+        "raw_plus_win_rate": 0.566667,
+        "raw_fail_mean": 4.627738,
+        "raw_pass_mean": 4.575332,
+        "by_benchmark": {
+          "SWE-bench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.4,
+              "ci95_low": 0.233333,
+              "ci95_high": 0.566667
+            },
+            "pooled_auroc": {
+              "mean": 0.506667,
+              "ci95_low": 0.376667,
+              "ci95_high": 0.621139
+            },
+            "pooled_pr_auc": {
+              "mean": 0.523309,
+              "ci95_low": 0.456837,
+              "ci95_high": 0.651207
+            },
+            "fail_mean": -4.257598,
+            "pass_mean": -4.30038
+          },
+          "TerminalBench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.466667,
+              "ci95_low": 0.3,
+              "ci95_high": 0.633333
+            },
+            "pooled_auroc": {
+              "mean": 0.487778,
+              "ci95_low": 0.324417,
+              "ci95_high": 0.642278
+            },
+            "pooled_pr_auc": {
+              "mean": 0.495404,
+              "ci95_low": 0.407186,
+              "ci95_high": 0.645275
+            },
+            "fail_mean": -4.997877,
+            "pass_mean": -4.850283
+          }
+        }
+      },
+      "S2_roll": {
+        "direction": "-score",
+        "directed": {
+          "n_pairs": 60,
+          "pairwise_win_rate": {
+            "mean": 0.583333,
+            "ci95_low": 0.466667,
+            "ci95_high": 0.708333
+          },
+          "pooled_auroc": {
+            "mean": 0.597083,
+            "ci95_low": 0.506927,
+            "ci95_high": 0.681122
+          },
+          "pooled_pr_auc": {
+            "mean": 0.578235,
+            "ci95_low": 0.516085,
+            "ci95_high": 0.678597
+          },
+          "fail_mean": -69.166667,
+          "pass_mean": -79.483333
+        },
+        "raw_plus_auroc": 0.402917,
+        "raw_plus_win_rate": 0.416667,
+        "raw_fail_mean": 69.166667,
+        "raw_pass_mean": 79.483333,
+        "by_benchmark": {
+          "SWE-bench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.55,
+              "ci95_low": 0.366667,
+              "ci95_high": 0.7
+            },
+            "pooled_auroc": {
+              "mean": 0.601111,
+              "ci95_low": 0.462153,
+              "ci95_high": 0.712819
+            },
+            "pooled_pr_auc": {
+              "mean": 0.593131,
+              "ci95_low": 0.506161,
+              "ci95_high": 0.720246
+            },
+            "fail_mean": -65.566667,
+            "pass_mean": -78.7
+          },
+          "TerminalBench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.616667,
+              "ci95_low": 0.433333,
+              "ci95_high": 0.783333
+            },
+            "pooled_auroc": {
+              "mean": 0.587222,
+              "ci95_low": 0.447597,
+              "ci95_high": 0.725611
+            },
+            "pooled_pr_auc": {
+              "mean": 0.575018,
+              "ci95_low": 0.479643,
+              "ci95_high": 0.728776
+            },
+            "fail_mean": -72.766667,
+            "pass_mean": -80.266667
+          }
+        }
+      },
+      "D_err": {
+        "direction": "-score",
+        "directed": {
+          "n_pairs": 60,
+          "pairwise_win_rate": {
+            "mean": 0.583333,
+            "ci95_low": 0.45,
+            "ci95_high": 0.7
+          },
+          "pooled_auroc": {
+            "mean": 0.529167,
+            "ci95_low": 0.416938,
+            "ci95_high": 0.643083
+          },
+          "pooled_pr_auc": {
+            "mean": 0.535964,
+            "ci95_low": 0.453014,
+            "ci95_high": 0.655443
+          },
+          "fail_mean": -0.498767,
+          "pass_mean": -0.502431
+        },
+        "raw_plus_auroc": 0.470833,
+        "raw_plus_win_rate": 0.416667,
+        "raw_fail_mean": 0.498767,
+        "raw_pass_mean": 0.502431,
+        "by_benchmark": {
+          "SWE-bench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.6,
+              "ci95_low": 0.433333,
+              "ci95_high": 0.766667
+            },
+            "pooled_auroc": {
+              "mean": 0.558889,
+              "ci95_low": 0.389972,
+              "ci95_high": 0.71225
+            },
+            "pooled_pr_auc": {
+              "mean": 0.539838,
+              "ci95_low": 0.440394,
+              "ci95_high": 0.710485
+            },
+            "fail_mean": -0.502154,
+            "pass_mean": -0.509279
+          },
+          "TerminalBench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.566667,
+              "ci95_low": 0.4,
+              "ci95_high": 0.766667
+            },
+            "pooled_auroc": {
+              "mean": 0.516667,
+              "ci95_low": 0.355528,
+              "ci95_high": 0.687833
+            },
+            "pooled_pr_auc": {
+              "mean": 0.564605,
+              "ci95_low": 0.452667,
+              "ci95_high": 0.731548
+            },
+            "fail_mean": -0.495381,
+            "pass_mean": -0.495583
+          }
+        }
+      }
+    },
+    "9B": {
+      "Odom_EvalStart": {
+        "direction": "+score",
+        "directed": {
+          "n_pairs": 60,
+          "pairwise_win_rate": {
+            "mean": 0.5,
+            "ci95_low": 0.5,
+            "ci95_high": 0.5
+          },
+          "pooled_auroc": {
+            "mean": 0.5,
+            "ci95_low": 0.5,
+            "ci95_high": 0.5
+          },
+          "pooled_pr_auc": {
+            "mean": 0.5,
+            "ci95_low": 0.5,
+            "ci95_high": 0.5
+          },
+          "fail_mean": 994.833333,
+          "pass_mean": 994.833333
+        },
+        "raw_plus_auroc": 0.5,
+        "raw_plus_win_rate": 0.5,
+        "by_benchmark": {}
+      },
+      "Odom_EvalEnd": {
+        "direction": "+score",
+        "directed": {
+          "n_pairs": 60,
+          "pairwise_win_rate": {
+            "mean": 0.5,
+            "ci95_low": 0.5,
+            "ci95_high": 0.5
+          },
+          "pooled_auroc": {
+            "mean": 0.5,
+            "ci95_low": 0.5,
+            "ci95_high": 0.5
+          },
+          "pooled_pr_auc": {
+            "mean": 0.5,
+            "ci95_low": 0.5,
+            "ci95_high": 0.5
+          },
+          "fail_mean": 1024.0,
+          "pass_mean": 1024.0
+        },
+        "raw_plus_auroc": 0.5,
+        "raw_plus_win_rate": 0.5,
+        "by_benchmark": {}
+      },
+      "Odom_1024": {
+        "direction": "+score",
+        "directed": {
+          "n_pairs": 60,
+          "pairwise_win_rate": {
+            "mean": 0.5,
+            "ci95_low": 0.5,
+            "ci95_high": 0.5
+          },
+          "pooled_auroc": {
+            "mean": 0.5,
+            "ci95_low": 0.5,
+            "ci95_high": 0.5
+          },
+          "pooled_pr_auc": {
+            "mean": 0.5,
+            "ci95_low": 0.5,
+            "ci95_high": 0.5
+          },
+          "fail_mean": 0.0,
+          "pass_mean": 0.0
+        },
+        "raw_plus_auroc": 0.5,
+        "raw_plus_win_rate": 0.5,
+        "by_benchmark": {}
+      },
+      "Odom_WinCount": {
+        "direction": "+score",
+        "directed": {
+          "n_pairs": 60,
+          "pairwise_win_rate": {
+            "mean": 0.5,
+            "ci95_low": 0.5,
+            "ci95_high": 0.5
+          },
+          "pooled_auroc": {
+            "mean": 0.5,
+            "ci95_low": 0.5,
+            "ci95_high": 0.5
+          },
+          "pooled_pr_auc": {
+            "mean": 0.5,
+            "ci95_low": 0.5,
+            "ci95_high": 0.5
+          },
+          "fail_mean": 29.166667,
+          "pass_mean": 29.166667
+        },
+        "raw_plus_auroc": 0.5,
+        "raw_plus_win_rate": 0.5,
+        "by_benchmark": {}
+      },
+      "Odom_StepIdx": {
+        "direction": "+score",
+        "directed": {
+          "n_pairs": 60,
+          "pairwise_win_rate": {
+            "mean": 0.5,
+            "ci95_low": 0.433333,
+            "ci95_high": 0.566667
+          },
+          "pooled_auroc": {
+            "mean": 0.500417,
+            "ci95_low": 0.494722,
+            "ci95_high": 0.507087
+          },
+          "pooled_pr_auc": {
+            "mean": 0.512202,
+            "ci95_low": 0.500259,
+            "ci95_high": 0.534883
+          },
+          "fail_mean": 33.216667,
+          "pass_mean": 33.216667
+        },
+        "raw_plus_auroc": 0.500417,
+        "raw_plus_win_rate": 0.5,
+        "by_benchmark": {}
+      },
+      "B_err_kw": {
+        "direction": "+score",
+        "directed": {
+          "n_pairs": 60,
+          "pairwise_win_rate": {
+            "mean": 0.483333,
+            "ci95_low": 0.45,
+            "ci95_high": 0.516667
+          },
+          "pooled_auroc": {
+            "mean": 0.483333,
+            "ci95_low": 0.45,
+            "ci95_high": 0.516667
+          },
+          "pooled_pr_auc": {
+            "mean": 0.495833,
+            "ci95_low": 0.492857,
+            "ci95_high": 0.5125
+          },
+          "fail_mean": 0.016667,
+          "pass_mean": 0.05
+        },
+        "raw_plus_auroc": 0.483333,
+        "raw_plus_win_rate": 0.483333,
+        "raw_fail_mean": 0.016667,
+        "raw_pass_mean": 0.05,
+        "by_benchmark": {
+          "SWE-bench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.483333,
+              "ci95_low": 0.45,
+              "ci95_high": 0.5
+            },
+            "pooled_auroc": {
+              "mean": 0.483333,
+              "ci95_low": 0.45,
+              "ci95_high": 0.5
+            },
+            "pooled_pr_auc": {
+              "mean": 0.5,
+              "ci95_low": 0.5,
+              "ci95_high": 0.5
+            },
+            "fail_mean": 0.0,
+            "pass_mean": 0.033333
+          },
+          "TerminalBench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.483333,
+              "ci95_low": 0.433333,
+              "ci95_high": 0.533333
+            },
+            "pooled_auroc": {
+              "mean": 0.483333,
+              "ci95_low": 0.433333,
+              "ci95_high": 0.533333
+            },
+            "pooled_pr_auc": {
+              "mean": 0.494444,
+              "ci95_low": 0.488889,
+              "ci95_high": 0.533333
+            },
+            "fail_mean": 0.033333,
+            "pass_mean": 0.066667
+          }
+        }
+      },
+      "B_lex_roll": {
+        "direction": "-score",
+        "directed": {
+          "n_pairs": 60,
+          "pairwise_win_rate": {
+            "mean": 0.5,
+            "ci95_low": 0.475,
+            "ci95_high": 0.525
+          },
+          "pooled_auroc": {
+            "mean": 0.500139,
+            "ci95_low": 0.475,
+            "ci95_high": 0.525
+          },
+          "pooled_pr_auc": {
+            "mean": 0.508333,
+            "ci95_low": 0.5,
+            "ci95_high": 0.525
+          },
+          "fail_mean": -0.994444,
+          "pass_mean": -0.995833
+        },
+        "raw_plus_auroc": 0.499861,
+        "raw_plus_win_rate": 0.5,
+        "raw_fail_mean": 0.994444,
+        "raw_pass_mean": 0.995833,
+        "by_benchmark": {
+          "SWE-bench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.5,
+              "ci95_low": 0.5,
+              "ci95_high": 0.5
+            },
+            "pooled_auroc": {
+              "mean": 0.5,
+              "ci95_low": 0.5,
+              "ci95_high": 0.5
+            },
+            "pooled_pr_auc": {
+              "mean": 0.5,
+              "ci95_low": 0.5,
+              "ci95_high": 0.5
+            },
+            "fail_mean": -1.0,
+            "pass_mean": -1.0
+          },
+          "TerminalBench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.5,
+              "ci95_low": 0.45,
+              "ci95_high": 0.55
+            },
+            "pooled_auroc": {
+              "mean": 0.500556,
+              "ci95_low": 0.452222,
+              "ci95_high": 0.55
+            },
+            "pooled_pr_auc": {
+              "mean": 0.516667,
+              "ci95_low": 0.5,
+              "ci95_high": 0.55
+            },
+            "fail_mean": -0.988889,
+            "pass_mean": -0.991667
+          }
+        }
+      },
+      "B_ngram_rep": {
+        "direction": "+score",
+        "directed": {
+          "n_pairs": 60,
+          "pairwise_win_rate": {
+            "mean": 0.516667,
+            "ci95_low": 0.416667,
+            "ci95_high": 0.616667
+          },
+          "pooled_auroc": {
+            "mean": 0.490139,
+            "ci95_low": 0.394719,
+            "ci95_high": 0.5825
+          },
+          "pooled_pr_auc": {
+            "mean": 0.489589,
+            "ci95_low": 0.444978,
+            "ci95_high": 0.551165
+          },
+          "fail_mean": 0.583333,
+          "pass_mean": 0.588889
+        },
+        "raw_plus_auroc": 0.490139,
+        "raw_plus_win_rate": 0.516667,
+        "raw_fail_mean": 0.583333,
+        "raw_pass_mean": 0.588889,
+        "by_benchmark": {
+          "SWE-bench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.533333,
+              "ci95_low": 0.4,
+              "ci95_high": 0.666667
+            },
+            "pooled_auroc": {
+              "mean": 0.536111,
+              "ci95_low": 0.403319,
+              "ci95_high": 0.662222
+            },
+            "pooled_pr_auc": {
+              "mean": 0.502867,
+              "ci95_low": 0.441997,
+              "ci95_high": 0.593943
+            },
+            "fail_mean": 0.522222,
+            "pass_mean": 0.455556
+          },
+          "TerminalBench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.5,
+              "ci95_low": 0.366667,
+              "ci95_high": 0.633333
+            },
+            "pooled_auroc": {
+              "mean": 0.462222,
+              "ci95_low": 0.337208,
+              "ci95_high": 0.601681
+            },
+            "pooled_pr_auc": {
+              "mean": 0.488075,
+              "ci95_low": 0.433954,
+              "ci95_high": 0.572734
+            },
+            "fail_mean": 0.644444,
+            "pass_mean": 0.722222
+          }
+        }
+      },
+      "B0": {
+        "direction": "-score",
+        "directed": {
+          "n_pairs": 60,
+          "pairwise_win_rate": {
+            "mean": 0.383333,
+            "ci95_low": 0.266667,
+            "ci95_high": 0.516667
+          },
+          "pooled_auroc": {
+            "mean": 0.457778,
+            "ci95_low": 0.359438,
+            "ci95_high": 0.558618
+          },
+          "pooled_pr_auc": {
+            "mean": 0.476767,
+            "ci95_low": 0.422661,
+            "ci95_high": 0.566828
+          },
+          "fail_mean": -15.35884,
+          "pass_mean": -14.398361
+        },
+        "raw_plus_auroc": 0.542222,
+        "raw_plus_win_rate": 0.616667,
+        "raw_fail_mean": 15.35884,
+        "raw_pass_mean": 14.398361,
+        "by_benchmark": {
+          "SWE-bench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.433333,
+              "ci95_low": 0.266667,
+              "ci95_high": 0.6
+            },
+            "pooled_auroc": {
+              "mean": 0.445556,
+              "ci95_low": 0.302222,
+              "ci95_high": 0.578889
+            },
+            "pooled_pr_auc": {
+              "mean": 0.489969,
+              "ci95_low": 0.410689,
+              "ci95_high": 0.606009
+            },
+            "fail_mean": -16.904336,
+            "pass_mean": -15.197339
+          },
+          "TerminalBench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.333333,
+              "ci95_low": 0.199167,
+              "ci95_high": 0.5
+            },
+            "pooled_auroc": {
+              "mean": 0.445556,
+              "ci95_low": 0.294417,
+              "ci95_high": 0.583361
+            },
+            "pooled_pr_auc": {
+              "mean": 0.466639,
+              "ci95_low": 0.404322,
+              "ci95_high": 0.599331
+            },
+            "fail_mean": -13.813345,
+            "pass_mean": -13.599382
+          }
+        }
+      },
+      "B1_roll": {
+        "direction": "-score",
+        "directed": {
+          "n_pairs": 60,
+          "pairwise_win_rate": {
+            "mean": 0.45,
+            "ci95_low": 0.316667,
+            "ci95_high": 0.583333
+          },
+          "pooled_auroc": {
+            "mean": 0.533889,
+            "ci95_low": 0.432222,
+            "ci95_high": 0.622028
+          },
+          "pooled_pr_auc": {
+            "mean": 0.565312,
+            "ci95_low": 0.48074,
+            "ci95_high": 0.669275
+          },
+          "fail_mean": -0.440545,
+          "pass_mean": -0.448442
+        },
+        "raw_plus_auroc": 0.466111,
+        "raw_plus_win_rate": 0.55,
+        "raw_fail_mean": 0.440545,
+        "raw_pass_mean": 0.448442,
+        "by_benchmark": {
+          "SWE-bench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.533333,
+              "ci95_low": 0.333333,
+              "ci95_high": 0.733333
+            },
+            "pooled_auroc": {
+              "mean": 0.617778,
+              "ci95_low": 0.483306,
+              "ci95_high": 0.736667
+            },
+            "pooled_pr_auc": {
+              "mean": 0.6606,
+              "ci95_low": 0.545949,
+              "ci95_high": 0.785133
+            },
+            "fail_mean": -0.454306,
+            "pass_mean": -0.479694
+          },
+          "TerminalBench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.366667,
+              "ci95_low": 0.2,
+              "ci95_high": 0.533333
+            },
+            "pooled_auroc": {
+              "mean": 0.465556,
+              "ci95_low": 0.319972,
+              "ci95_high": 0.606667
+            },
+            "pooled_pr_auc": {
+              "mean": 0.555273,
+              "ci95_low": 0.438733,
+              "ci95_high": 0.699043
+            },
+            "fail_mean": -0.426784,
+            "pass_mean": -0.41719
+          }
+        }
+      },
+      "S1_roll": {
+        "direction": "-score",
+        "directed": {
+          "n_pairs": 60,
+          "pairwise_win_rate": {
+            "mean": 0.458333,
+            "ci95_low": 0.341458,
+            "ci95_high": 0.583333
+          },
+          "pooled_auroc": {
+            "mean": 0.495833,
+            "ci95_low": 0.395413,
+            "ci95_high": 0.591281
+          },
+          "pooled_pr_auc": {
+            "mean": 0.505291,
+            "ci95_low": 0.449292,
+            "ci95_high": 0.604485
+          },
+          "fail_mean": -100.966667,
+          "pass_mean": -99.916667
+        },
+        "raw_plus_auroc": 0.504167,
+        "raw_plus_win_rate": 0.541667,
+        "raw_fail_mean": 100.966667,
+        "raw_pass_mean": 99.916667,
+        "by_benchmark": {
+          "SWE-bench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.416667,
+              "ci95_low": 0.25,
+              "ci95_high": 0.583333
+            },
+            "pooled_auroc": {
+              "mean": 0.488889,
+              "ci95_low": 0.360556,
+              "ci95_high": 0.611694
+            },
+            "pooled_pr_auc": {
+              "mean": 0.5005,
+              "ci95_low": 0.437955,
+              "ci95_high": 0.619006
+            },
+            "fail_mean": -97.566667,
+            "pass_mean": -95.966667
+          },
+          "TerminalBench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.5,
+              "ci95_low": 0.3,
+              "ci95_high": 0.7
+            },
+            "pooled_auroc": {
+              "mean": 0.498333,
+              "ci95_low": 0.333306,
+              "ci95_high": 0.646722
+            },
+            "pooled_pr_auc": {
+              "mean": 0.519894,
+              "ci95_low": 0.42914,
+              "ci95_high": 0.681381
+            },
+            "fail_mean": -104.366667,
+            "pass_mean": -103.866667
+          }
+        }
+      },
+      "S1_roll_l1": {
+        "direction": "-score",
+        "directed": {
+          "n_pairs": 60,
+          "pairwise_win_rate": {
+            "mean": 0.45,
+            "ci95_low": 0.316667,
+            "ci95_high": 0.583333
+          },
+          "pooled_auroc": {
+            "mean": 0.483333,
+            "ci95_low": 0.38,
+            "ci95_high": 0.585028
+          },
+          "pooled_pr_auc": {
+            "mean": 0.487831,
+            "ci95_low": 0.43444,
+            "ci95_high": 0.579805
+          },
+          "fail_mean": -3.721196,
+          "pass_mean": -3.630625
+        },
+        "raw_plus_auroc": 0.516667,
+        "raw_plus_win_rate": 0.55,
+        "raw_fail_mean": 3.721196,
+        "raw_pass_mean": 3.630625,
+        "by_benchmark": {
+          "SWE-bench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.466667,
+              "ci95_low": 0.266667,
+              "ci95_high": 0.633333
+            },
+            "pooled_auroc": {
+              "mean": 0.513333,
+              "ci95_low": 0.384417,
+              "ci95_high": 0.637833
+            },
+            "pooled_pr_auc": {
+              "mean": 0.514024,
+              "ci95_low": 0.450436,
+              "ci95_high": 0.638176
+            },
+            "fail_mean": -3.499818,
+            "pass_mean": -3.559079
+          },
+          "TerminalBench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.433333,
+              "ci95_low": 0.266667,
+              "ci95_high": 0.6
+            },
+            "pooled_auroc": {
+              "mean": 0.452222,
+              "ci95_low": 0.29775,
+              "ci95_high": 0.604444
+            },
+            "pooled_pr_auc": {
+              "mean": 0.468186,
+              "ci95_low": 0.400779,
+              "ci95_high": 0.601809
+            },
+            "fail_mean": -3.942574,
+            "pass_mean": -3.702171
+          }
+        }
+      },
+      "S2_roll": {
+        "direction": "-score",
+        "directed": {
+          "n_pairs": 60,
+          "pairwise_win_rate": {
+            "mean": 0.533333,
+            "ci95_low": 0.4,
+            "ci95_high": 0.65
+          },
+          "pooled_auroc": {
+            "mean": 0.548194,
+            "ci95_low": 0.453708,
+            "ci95_high": 0.642378
+          },
+          "pooled_pr_auc": {
+            "mean": 0.536961,
+            "ci95_low": 0.47794,
+            "ci95_high": 0.633288
+          },
+          "fail_mean": -59.4,
+          "pass_mean": -62.816667
+        },
+        "raw_plus_auroc": 0.451806,
+        "raw_plus_win_rate": 0.466667,
+        "raw_fail_mean": 59.4,
+        "raw_pass_mean": 62.816667,
+        "by_benchmark": {
+          "SWE-bench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.466667,
+              "ci95_low": 0.299583,
+              "ci95_high": 0.616667
+            },
+            "pooled_auroc": {
+              "mean": 0.556111,
+              "ci95_low": 0.418889,
+              "ci95_high": 0.668944
+            },
+            "pooled_pr_auc": {
+              "mean": 0.546438,
+              "ci95_low": 0.471897,
+              "ci95_high": 0.662271
+            },
+            "fail_mean": -56.6,
+            "pass_mean": -62.066667
+          },
+          "TerminalBench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.6,
+              "ci95_low": 0.433333,
+              "ci95_high": 0.766667
+            },
+            "pooled_auroc": {
+              "mean": 0.547222,
+              "ci95_low": 0.404417,
+              "ci95_high": 0.682806
+            },
+            "pooled_pr_auc": {
+              "mean": 0.542484,
+              "ci95_low": 0.459105,
+              "ci95_high": 0.680603
+            },
+            "fail_mean": -62.2,
+            "pass_mean": -63.566667
+          }
+        }
+      },
+      "D_err": {
+        "direction": "-score",
+        "directed": {
+          "n_pairs": 60,
+          "pairwise_win_rate": {
+            "mean": 0.566667,
+            "ci95_low": 0.433333,
+            "ci95_high": 0.683333
+          },
+          "pooled_auroc": {
+            "mean": 0.563056,
+            "ci95_low": 0.438056,
+            "ci95_high": 0.678063
+          },
+          "pooled_pr_auc": {
+            "mean": 0.540065,
+            "ci95_low": 0.465375,
+            "ci95_high": 0.660643
+          },
+          "fail_mean": -0.505019,
+          "pass_mean": -0.511616
+        },
+        "raw_plus_auroc": 0.436944,
+        "raw_plus_win_rate": 0.433333,
+        "raw_fail_mean": 0.505019,
+        "raw_pass_mean": 0.511616,
+        "by_benchmark": {
+          "SWE-bench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.6,
+              "ci95_low": 0.433333,
+              "ci95_high": 0.766667
+            },
+            "pooled_auroc": {
+              "mean": 0.567778,
+              "ci95_low": 0.412167,
+              "ci95_high": 0.731167
+            },
+            "pooled_pr_auc": {
+              "mean": 0.553339,
+              "ci95_low": 0.458533,
+              "ci95_high": 0.736453
+            },
+            "fail_mean": -0.507367,
+            "pass_mean": -0.516821
+          },
+          "TerminalBench": {
+            "n_pairs": 30,
+            "pairwise_win_rate": {
+              "mean": 0.533333,
+              "ci95_low": 0.366667,
+              "ci95_high": 0.733333
+            },
+            "pooled_auroc": {
+              "mean": 0.572222,
+              "ci95_low": 0.412194,
+              "ci95_high": 0.734472
+            },
+            "pooled_pr_auc": {
+              "mean": 0.546163,
+              "ci95_low": 0.453085,
+              "ci95_high": 0.718741
+            },
+            "fail_mean": -0.502672,
+            "pass_mean": -0.50641
+          }
+        }
+      }
+    }
+  },
+  "verda_execution": {
+    "mcp_server": {
+      "name": "verda-cloud",
+      "version": "1.11.0"
+    },
+    "ssh_key_id": "353850e7-1858-4801-8db6-97105aa363f7",
+    "vm": {
+      "vm_id": "1f77cecf-0851-40cf-b502-ab83d8550a16",
+      "hostname": "exp-sae-03-1796922688",
+      "instance_type": "1A100.22V",
+      "spot": true,
+      "location": "FIN-01",
+      "image": "24.04.cuda12.9",
+      "os_volume_size_gb": 100,
+      "estimated_hourly_usd": 1.3194,
+      "ip": "135.181.63.156"
+    },
+    "balance_before_usd": 19.22166,
+    "balance_after_usd": 18.7862,
+    "metered_balance_delta_usd": 0.4355,
+    "vm_wall_runtime_sec": 542.99,
+    "vm_wall_runtime_min": 9.05,
+    "computed_prorated_cost_usd": 0.199,
+    "teardown": {
+      "deleted_vm_ids": [
+        "1f77cecf-0851-40cf-b502-ab83d8550a16"
+      ],
+      "post_teardown_active_vms": 0,
+      "post_teardown_volumes": 0,
+      "post_teardown_running_costs": {
+        "instances": [],
+        "total_hourly": 0
+      },
+      "balance_after": {
+        "amount": 18.7862,
+        "currency": "usd"
+      }
+    }
+  }
+}

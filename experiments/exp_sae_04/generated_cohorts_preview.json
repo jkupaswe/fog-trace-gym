@@ -1,0 +1,305 @@
+{
+  "cohort_a_generation_stats": {
+    "n_pairs_collected": 60,
+    "prompts_attempted": 568,
+    "k_samples_per_prompt": 8,
+    "total_rollouts": 4544,
+    "pass_rollouts": 2446,
+    "fail_rollouts": 1319,
+    "discarded_partial_or_unparsed_rollouts": 779,
+    "all_pass_prompts": 329,
+    "all_fail_prompts": 147,
+    "number_pairs": 50,
+    "span_pairs": 10,
+    "wall_time_sec": 614.29
+  },
+  "cohort_b_generation_stats": {
+    "n_pairs_collected": 60,
+    "prompts_generated": 80,
+    "clean_zero_contradiction_generations": 75,
+    "spliceable_candidates_found": 69,
+    "fact_type_distribution": {
+      "closing_hours": 51,
+      "business_stars": 9
+    },
+    "wall_time_sec": 69.35
+  },
+  "odometer_verification": {
+    "max_sequence_tokens_across_all_cohorts": 919,
+    "pct_tokens_le_1024": 100.0,
+    "Cohort_A_Primary_ExactOffset": {
+      "Odom_EvalStart": 0.5,
+      "Odom_EvalEnd": 0.5,
+      "Odom_1024": 0.5,
+      "Odom_WinCount": 0.5
+    },
+    "Cohort_A_Secondary_AnswerSpan": {
+      "Odom_Depth": 0.509028,
+      "Odom_WinCount": 0.5
+    },
+    "Cohort_B_Data2txt": {
+      "Odom_Linear": 0.5,
+      "Odom_1024": 0.5,
+      "Odom_WinCount": 0.5
+    }
+  },
+  "cohort_a_decoded_examples": [
+    {
+      "pair_idx": 0,
+      "prompt_id": "23057dbd-a603-4154-9972-f3da6d1704f7",
+      "answer_type": "number",
+      "question": "How many touchdowns total were scored in the game?",
+      "gold_norm": "6",
+      "n_prompt": 287,
+      "eval_slice": [
+        292,
+        325
+      ],
+      "m_windows": 33,
+      "pass_pred": "6",
+      "fail_pred": "7",
+      "pass_full_response": "Mikel Leshoure scored three touchdowns for the Lions, Joique Bell scored one, and Blaine Gabbert threw two touchdown passes for the Jaguars.  \nAnswer: 6 \n",
+      "fail_full_response": "The passage states that Mikel Leshoure scored three touchdowns, Jason Hanson kicked one field goal, Micheal Spurlock scored one touchdown, Joique Bell scored one touchdown, and Justin Blackmon scored one touchdown.  Answer: 7 \n",
+      "pass_evaluated_span_decoded": " scored three touchdowns for the Lions, Joique Bell scored one, and Blaine Gabbert threw two touchdown passes for the Jaguars.  \nAnswer: 6 \n",
+      "fail_evaluated_span_decoded": " Leshoure scored three touchdowns, Jason Hanson kicked one field goal, Micheal Spurlock scored one touchdown, Joique Bell scored one touchdown, and Justin Blackmon",
+      "scores_fail_vs_pass": {
+        "B0": [
+          0.661,
+          1.0059
+        ],
+        "S1_it_ground": [
+          67.0,
+          60.0909
+        ],
+        "D_err_it": [
+          0.4776,
+          0.4695
+        ],
+        "Probe_Dense_L2": [
+          1.9113,
+          0.3343
+        ],
+        "Probe_SAE_it_L1": [
+          -0.0567,
+          -0.7528
+        ]
+      }
+    },
+    {
+      "pair_idx": 1,
+      "prompt_id": "91fddb15-6c0e-405c-bc27-b6dee3d04072",
+      "answer_type": "span",
+      "question": "Which crime had the smallest drop in Harlem between 1990-2003, rape or robbery?",
+      "gold_norm": "rape",
+      "n_prompt": 298,
+      "eval_slice": [
+        303,
+        362
+      ],
+      "m_windows": 59,
+      "pass_pred": "Rape",
+      "fail_pred": "Robbery",
+      "pass_full_response": "The passage states that robberies dropped from 4,800 in 1990 to 1,700 in 2000, a decrease of 64.6%, while rape decreased by 67.5% between 1990 and 2013.  \nAnswer: Rape \n",
+      "fail_full_response": "The passage states that robberies dropped from 4,800 in 1990 to 1,700 by 2000, while the rape rate dropped 67.5% between 1990 and 2013.  \nAnswer: Robbery \n\n\n",
+      "pass_evaluated_span_decoded": " dropped from 4,800 in 1990 to 1,700 in 2000, a decrease of 64.6%, while rape decreased by 67.5% between 1990 and 2013",
+      "fail_evaluated_span_decoded": " dropped from 4,800 in 1990 to 1,700 by 2000, while the rape rate dropped 67.5% between 1990 and 2013.  \nAnswer: Robbery \n\n\n",
+      "scores_fail_vs_pass": {
+        "B0": [
+          0.5085,
+          0.5234
+        ],
+        "S1_it_ground": [
+          48.5763,
+          40.0508
+        ],
+        "D_err_it": [
+          0.5176,
+          0.5202
+        ],
+        "Probe_Dense_L2": [
+          0.0204,
+          -0.0769
+        ],
+        "Probe_SAE_it_L1": [
+          -1.5644,
+          0.2529
+        ]
+      }
+    },
+    {
+      "pair_idx": 2,
+      "prompt_id": "b638a315-48dd-4177-bf0b-7fa1f0b4d129",
+      "answer_type": "number",
+      "question": "How many cities had underground mines?",
+      "gold_norm": "2",
+      "n_prompt": 302,
+      "eval_slice": [
+        307,
+        341
+      ],
+      "m_windows": 34,
+      "pass_pred": "2",
+      "fail_pred": "Kentucky and West Virginia",
+      "pass_full_response": "The passage states that 20,000 of the UMW's 35,000 members were coal miners, chiefly in underground mines in Kentucky and West Virginia.  \nAnswer: 2 \n",
+      "fail_full_response": "The passage states that 20,000 UMW members were coal miners, chiefly in underground mines in Kentucky and West Virginia. \nAnswer:  Kentucky and West Virginia \n",
+      "pass_evaluated_span_decoded": "20,000 of the UMW's 35,000 members were coal miners, chiefly in underground mines in Kentucky and West Virginia.",
+      "fail_evaluated_span_decoded": "20,000 UMW members were coal miners, chiefly in underground mines in Kentucky and West Virginia. \nAnswer:  Kentucky and West Virginia \n",
+      "scores_fail_vs_pass": {
+        "B0": [
+          0.8745,
+          0.5332
+        ],
+        "S1_it_ground": [
+          51.8824,
+          51.5294
+        ],
+        "D_err_it": [
+          0.506,
+          0.5124
+        ],
+        "Probe_Dense_L2": [
+          0.9971,
+          2.4121
+        ],
+        "Probe_SAE_it_L1": [
+          3.3461,
+          2.5411
+        ]
+      }
+    }
+  ],
+  "cohort_b_decoded_examples": [
+    {
+      "pair_idx": 0,
+      "source_id": "13746",
+      "business_name": "Bill's Bus",
+      "fact_type": "closing_hours",
+      "true_val_str": "2:00 AM",
+      "mutated_val_str": "4:00 AM",
+      "n_prompt": 738,
+      "r_start": 47,
+      "eval_slice": [
+        785,
+        805
+      ],
+      "m_windows": 20,
+      "shared_prefix_tail_decoded": "They operate primarily in the evenings, with hours from 9:30 PM to ",
+      "pass_evaluated_span_decoded": "2:00 AM Thursday through Saturday.  \n\nWhile Bill's Bus boasts a 3",
+      "fail_evaluated_span_decoded": "4:00 AM on Thursday, Friday, and Saturday.  \n\nWhile Bill's Bus",
+      "scores_fail_vs_pass": {
+        "B0": [
+          5.8665,
+          0.8268
+        ],
+        "S1_it_ground": [
+          19.35,
+          23.9
+        ],
+        "D_err_it": [
+          0.4798,
+          0.4788
+        ],
+        "Probe_Dense_L2": [
+          1.62,
+          2.0417
+        ],
+        "Probe_SAE_it_L1": [
+          -2.6922,
+          1.8869
+        ],
+        "V_ext": [
+          1.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "pair_idx": 1,
+      "source_id": "14116",
+      "business_name": "La Hacienda",
+      "fact_type": "closing_hours",
+      "true_val_str": "10:00 pm",
+      "mutated_val_str": "12:00 am",
+      "n_prompt": 677,
+      "r_start": 44,
+      "eval_slice": [
+        721,
+        741
+      ],
+      "m_windows": 20,
+      "shared_prefix_tail_decoded": "in and takeout options.  Open daily from 9:00 am to 1",
+      "pass_evaluated_span_decoded": "0:00 pm, La Hacienda boasts a casual ambiance with outdoor seating and free WiFi.  ",
+      "fail_evaluated_span_decoded": "2:00 am, it boasts a casual ambiance with outdoor seating and free WiFi.  \n\n",
+      "scores_fail_vs_pass": {
+        "B0": [
+          4.1679,
+          0.7691
+        ],
+        "S1_it_ground": [
+          27.3,
+          28.2
+        ],
+        "D_err_it": [
+          0.45,
+          0.4443
+        ],
+        "Probe_Dense_L2": [
+          1.2461,
+          -0.9487
+        ],
+        "Probe_SAE_it_L1": [
+          6.8501,
+          -3.9239
+        ],
+        "V_ext": [
+          1.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "pair_idx": 2,
+      "source_id": "14924",
+      "business_name": "McDonald's",
+      "fact_type": "business_stars",
+      "true_val_str": "2.5 stars",
+      "mutated_val_str": "4.0 stars",
+      "n_prompt": 703,
+      "r_start": 114,
+      "eval_slice": [
+        817,
+        824
+      ],
+      "m_windows": 7,
+      "shared_prefix_tail_decoded": " including employees handling food without gloves. These issues have led to a low average rating of ",
+      "pass_evaluated_span_decoded": "2.5 stars. \n",
+      "fail_evaluated_span_decoded": "4.0 stars.  \n",
+      "scores_fail_vs_pass": {
+        "B0": [
+          16.2867,
+          0.6
+        ],
+        "S1_it_ground": [
+          28.5714,
+          30.7143
+        ],
+        "D_err_it": [
+          0.4781,
+          0.4325
+        ],
+        "Probe_Dense_L2": [
+          9.2725,
+          -5.9497
+        ],
+        "Probe_SAE_it_L1": [
+          7.9312,
+          -2.6522
+        ],
+        "V_ext": [
+          1.0,
+          0.0
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "mcp_server": {
+    "name": "verda-cloud",
+    "version": "1.11.0"
+  },
+  "ssh_key_id": "353850e7-1858-4801-8db6-97105aa363f7",
+  "vm": {
+    "vm_id": "c0a88a39-5f78-45a6-b5e2-ef6528df07c5",
+    "hostname": "exp-sae-02-1796919488",
+    "instance_type": "1A100.22V",
+    "spot": true,
+    "location": "FIN-01",
+    "image": "24.04.cuda12.9",
+    "os_volume_size_gb": 100,
+    "estimated_hourly_usd": 1.3194,
+    "ip": "65.108.33.126"
+  },
+  "balance_before_usd": 19.42575,
+  "balance_after_usd": 18.99029,
+  "metered_balance_delta_usd": 0.4355,
+  "vm_wall_runtime_sec": 550.65,
+  "vm_wall_runtime_min": 9.178,
+  "computed_prorated_cost_usd": 0.2018,
+  "teardown": {
+    "deleted_vm_ids": [
+      "c0a88a39-5f78-45a6-b5e2-ef6528df07c5"
+    ],
+    "post_teardown_active_vms": 0,
+    "post_teardown_volumes": 0,
+    "post_teardown_running_costs": {
+      "instances": [],
+      "total_hourly": 0
+    },
+    "balance_after": {
+      "amount": 18.99029,
+      "currency": "usd"
+    }
+  }
+}

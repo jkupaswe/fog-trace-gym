@@ -1,0 +1,31 @@
+{
+  "vm_id": "a661d9f6-a83c-4fe4-adc3-ab994bbf835d",
+  "hostname": "exp-sae-01-1796898318",
+  "instance_type": "1A100.22V",
+  "spot": true,
+  "location": "FIN-01",
+  "image": "24.04.cuda12.9",
+  "os_volume_size_gb": 100,
+  "vm_wall_runtime_sec": 1173.05,
+  "vm_wall_runtime_min": 19.551,
+  "initial_account_balance_usd": 20.0,
+  "attempt2_balance_before_usd": 19.5691,
+  "balance_after_usd": 19.19858,
+  "attempt2_metered_spend_usd": 0.3705,
+  "cumulative_metered_spend_usd": 0.8014,
+  "teardown": {
+    "deleted_vm_ids": [
+      "a661d9f6-a83c-4fe4-adc3-ab994bbf835d"
+    ],
+    "post_teardown_active_vms": 0,
+    "post_teardown_volumes": 0,
+    "post_teardown_running_costs": {
+      "instances": [],
+      "total_hourly": 0
+    },
+    "balance_after": {
+      "amount": 19.19858,
+      "currency": "usd"
+    }
+  }
+}

@@ -1,0 +1,4568 @@
+{
+  "experiment": "Exp SAE-01",
+  "seed": 20261210,
+  "gpu_name": "NVIDIA A100-SXM4-80GB",
+  "gpu_vram_gb": 79.25,
+  "total_runner_wall_sec": 506.75,
+  "scale_timings": {
+    "2B": {
+      "load_sec": 87.6,
+      "eval_sec": 102.78,
+      "total_sec": 190.37,
+      "peak_vram_gb": 17.29,
+      "s2_batch_size": 1024
+    },
+    "9B": {
+      "load_sec": 5.49,
+      "eval_sec": 310.41,
+      "total_sec": 315.91,
+      "peak_vram_gb": 41.27,
+      "s2_batch_size": 1024
+    }
+  },
+  "verdict": {
+    "primary_verdict": "NO_GO_TRIVIAL_GEOMETRY",
+    "triggered_no_go_gates": [
+      "NO_GO_TRIVIAL_GEOMETRY",
+      "NO_GO_DARK_MATTER"
+    ],
+    "gates": {
+      "GO_TO_STAGE_2": false,
+      "RG_SURVIVAL_2B": false,
+      "NO_GO_TRIVIAL_GEOMETRY": true,
+      "NO_GO_TRIVIAL_GEOMETRY_9B": true,
+      "NO_GO_UUID_LEAK": false,
+      "NO_GO_DARK_MATTER": true,
+      "LIFT_GATE_9B_PASS": false,
+      "LIFT_GATE_2B_PASS": false
+    },
+    "macro_metrics": {
+      "2B": {
+        "B0": {
+          "macro_pr_auc": {
+            "mean": 0.089388,
+            "ci95_low": 0.066767,
+            "ci95_high": 0.11283
+          },
+          "macro_auroc": {
+            "mean": 0.695494,
+            "ci95_low": 0.653671,
+            "ci95_high": 0.737546
+          },
+          "uuid_fpr_at_80r": {
+            "mean": 0.788612,
+            "ci95_low": 0.706472,
+            "ci95_high": 0.86675
+          },
+          "uuid_fpr_at_80r_raw": {
+            "mean": 0.788612,
+            "ci95_low": 0.706472,
+            "ci95_high": 0.86675
+          },
+          "any_onset_macro_pr_auc": {
+            "mean": 0.485653,
+            "ci95_low": 0.47356,
+            "ci95_high": 0.497099
+          },
+          "any_onset_macro_auroc": {
+            "mean": 0.725398,
+            "ci95_low": 0.716411,
+            "ci95_high": 0.733745
+          }
+        },
+        "B1": {
+          "macro_pr_auc": {
+            "mean": 0.02692,
+            "ci95_low": 0.021279,
+            "ci95_high": 0.032572
+          },
+          "macro_auroc": {
+            "mean": 0.471415,
+            "ci95_low": 0.431766,
+            "ci95_high": 0.518798
+          },
+          "uuid_fpr_at_80r": {
+            "mean": 0.982047,
+            "ci95_low": 0.964407,
+            "ci95_high": 0.994455
+          },
+          "uuid_fpr_at_80r_raw": {
+            "mean": 0.981482,
+            "ci95_low": 0.964062,
+            "ci95_high": 0.99379
+          },
+          "any_onset_macro_pr_auc": {
+            "mean": 0.216673,
+            "ci95_low": 0.210815,
+            "ci95_high": 0.22246
+          },
+          "any_onset_macro_auroc": {
+            "mean": 0.462795,
+            "ci95_low": 0.446104,
+            "ci95_high": 0.480322
+          }
+        },
+        "S1": {
+          "macro_pr_auc": {
+            "mean": 0.025015,
+            "ci95_low": 0.019825,
+            "ci95_high": 0.030258
+          },
+          "macro_auroc": {
+            "mean": 0.319824,
+            "ci95_low": 0.286918,
+            "ci95_high": 0.365461
+          },
+          "uuid_fpr_at_80r": {
+            "mean": 0.964941,
+            "ci95_low": 0.951088,
+            "ci95_high": 0.977947
+          },
+          "uuid_fpr_at_80r_raw": {
+            "mean": 1.0,
+            "ci95_low": 1.0,
+            "ci95_high": 1.0
+          },
+          "any_onset_macro_pr_auc": {
+            "mean": 0.206557,
+            "ci95_low": 0.205947,
+            "ci95_high": 0.207146
+          },
+          "any_onset_macro_auroc": {
+            "mean": 0.300161,
+            "ci95_low": 0.289582,
+            "ci95_high": 0.311878
+          }
+        },
+        "S1_l1_novel": {
+          "macro_pr_auc": {
+            "mean": 0.024754,
+            "ci95_low": 0.019787,
+            "ci95_high": 0.029698
+          },
+          "macro_auroc": {
+            "mean": 0.329737,
+            "ci95_low": 0.294721,
+            "ci95_high": 0.378276
+          },
+          "uuid_fpr_at_80r": {
+            "mean": 0.960497,
+            "ci95_low": 0.94341,
+            "ci95_high": 0.976083
+          },
+          "uuid_fpr_at_80r_raw": {
+            "mean": 0.993939,
+            "ci95_low": 0.981818,
+            "ci95_high": 1.0
+          },
+          "any_onset_macro_pr_auc": {
+            "mean": 0.200699,
+            "ci95_low": 0.199991,
+            "ci95_high": 0.201386
+          },
+          "any_onset_macro_auroc": {
+            "mean": 0.308618,
+            "ci95_low": 0.296688,
+            "ci95_high": 0.32186
+          }
+        },
+        "S2": {
+          "macro_pr_auc": {
+            "mean": 0.030722,
+            "ci95_low": 0.024587,
+            "ci95_high": 0.036986
+          },
+          "macro_auroc": {
+            "mean": 0.462758,
+            "ci95_low": 0.433547,
+            "ci95_high": 0.501864
+          },
+          "uuid_fpr_at_80r": {
+            "mean": 0.893896,
+            "ci95_low": 0.867157,
+            "ci95_high": 0.912405
+          },
+          "uuid_fpr_at_80r_raw": {
+            "mean": 1.0,
+            "ci95_low": 1.0,
+            "ci95_high": 1.0
+          },
+          "any_onset_macro_pr_auc": {
+            "mean": 0.242397,
+            "ci95_low": 0.241605,
+            "ci95_high": 0.243256
+          },
+          "any_onset_macro_auroc": {
+            "mean": 0.435536,
+            "ci95_low": 0.429758,
+            "ci95_high": 0.442021
+          }
+        },
+        "D_err": {
+          "macro_pr_auc": {
+            "mean": 0.255429,
+            "ci95_low": 0.197144,
+            "ci95_high": 0.316813
+          },
+          "macro_auroc": {
+            "mean": 0.840616,
+            "ci95_low": 0.81344,
+            "ci95_high": 0.871096
+          },
+          "uuid_fpr_at_80r": {
+            "mean": 0.115628,
+            "ci95_low": 0.065127,
+            "ci95_high": 0.17698
+          },
+          "uuid_fpr_at_80r_raw": {
+            "mean": 0.115628,
+            "ci95_low": 0.065127,
+            "ci95_high": 0.17698
+          },
+          "any_onset_macro_pr_auc": {
+            "mean": 0.728279,
+            "ci95_low": 0.70932,
+            "ci95_high": 0.746238
+          },
+          "any_onset_macro_auroc": {
+            "mean": 0.870493,
+            "ci95_low": 0.86467,
+            "ci95_high": 0.876257
+          }
+        }
+      },
+      "9B": {
+        "B0": {
+          "macro_pr_auc": {
+            "mean": 0.041374,
+            "ci95_low": 0.031791,
+            "ci95_high": 0.051996
+          },
+          "macro_auroc": {
+            "mean": 0.571819,
+            "ci95_low": 0.537051,
+            "ci95_high": 0.608315
+          },
+          "uuid_fpr_at_80r": {
+            "mean": 0.813887,
+            "ci95_low": 0.740603,
+            "ci95_high": 0.884314
+          },
+          "uuid_fpr_at_80r_raw": {
+            "mean": 0.813887,
+            "ci95_low": 0.740603,
+            "ci95_high": 0.884314
+          },
+          "any_onset_macro_pr_auc": {
+            "mean": 0.273206,
+            "ci95_low": 0.265212,
+            "ci95_high": 0.281037
+          },
+          "any_onset_macro_auroc": {
+            "mean": 0.56654,
+            "ci95_low": 0.55627,
+            "ci95_high": 0.576678
+          }
+        },
+        "B1": {
+          "macro_pr_auc": {
+            "mean": 0.027649,
+            "ci95_low": 0.020645,
+            "ci95_high": 0.035267
+          },
+          "macro_auroc": {
+            "mean": 0.410665,
+            "ci95_low": 0.368813,
+            "ci95_high": 0.454709
+          },
+          "uuid_fpr_at_80r": {
+            "mean": 0.998551,
+            "ci95_low": 0.995652,
+            "ci95_high": 1.0
+          },
+          "uuid_fpr_at_80r_raw": {
+            "mean": 0.998551,
+            "ci95_low": 0.995652,
+            "ci95_high": 1.0
+          },
+          "any_onset_macro_pr_auc": {
+            "mean": 0.213754,
+            "ci95_low": 0.2076,
+            "ci95_high": 0.220031
+          },
+          "any_onset_macro_auroc": {
+            "mean": 0.423038,
+            "ci95_low": 0.404516,
+            "ci95_high": 0.43959
+          }
+        },
+        "S1": {
+          "macro_pr_auc": {
+            "mean": 0.02554,
+            "ci95_low": 0.020204,
+            "ci95_high": 0.031068
+          },
+          "macro_auroc": {
+            "mean": 0.286003,
+            "ci95_low": 0.252288,
+            "ci95_high": 0.330073
+          },
+          "uuid_fpr_at_80r": {
+            "mean": 0.90191,
+            "ci95_low": 0.845785,
+            "ci95_high": 0.940531
+          },
+          "uuid_fpr_at_80r_raw": {
+            "mean": 0.978788,
+            "ci95_low": 0.936364,
+            "ci95_high": 1.0
+          },
+          "any_onset_macro_pr_auc": {
+            "mean": 0.210069,
+            "ci95_low": 0.208715,
+            "ci95_high": 0.211254
+          },
+          "any_onset_macro_auroc": {
+            "mean": 0.257078,
+            "ci95_low": 0.247081,
+            "ci95_high": 0.266956
+          }
+        },
+        "S1_l1_novel": {
+          "macro_pr_auc": {
+            "mean": 0.025439,
+            "ci95_low": 0.020212,
+            "ci95_high": 0.030795
+          },
+          "macro_auroc": {
+            "mean": 0.296174,
+            "ci95_low": 0.260574,
+            "ci95_high": 0.343905
+          },
+          "uuid_fpr_at_80r": {
+            "mean": 0.902516,
+            "ci95_low": 0.847603,
+            "ci95_high": 0.940531
+          },
+          "uuid_fpr_at_80r_raw": {
+            "mean": 0.975758,
+            "ci95_low": 0.927273,
+            "ci95_high": 1.0
+          },
+          "any_onset_macro_pr_auc": {
+            "mean": 0.205784,
+            "ci95_low": 0.204322,
+            "ci95_high": 0.207108
+          },
+          "any_onset_macro_auroc": {
+            "mean": 0.264334,
+            "ci95_low": 0.254043,
+            "ci95_high": 0.274467
+          }
+        },
+        "S2": {
+          "macro_pr_auc": {
+            "mean": 0.030331,
+            "ci95_low": 0.024174,
+            "ci95_high": 0.036589
+          },
+          "macro_auroc": {
+            "mean": 0.459561,
+            "ci95_low": 0.433229,
+            "ci95_high": 0.496136
+          },
+          "uuid_fpr_at_80r": {
+            "mean": 0.861702,
+            "ci95_low": 0.836844,
+            "ci95_high": 0.879583
+          },
+          "uuid_fpr_at_80r_raw": {
+            "mean": 1.0,
+            "ci95_low": 1.0,
+            "ci95_high": 1.0
+          },
+          "any_onset_macro_pr_auc": {
+            "mean": 0.241849,
+            "ci95_low": 0.241013,
+            "ci95_high": 0.242742
+          },
+          "any_onset_macro_auroc": {
+            "mean": 0.435575,
+            "ci95_low": 0.429802,
+            "ci95_high": 0.441844
+          }
+        },
+        "D_err": {
+          "macro_pr_auc": {
+            "mean": 0.198148,
+            "ci95_low": 0.153039,
+            "ci95_high": 0.241167
+          },
+          "macro_auroc": {
+            "mean": 0.82129,
+            "ci95_low": 0.795791,
+            "ci95_high": 0.846266
+          },
+          "uuid_fpr_at_80r": {
+            "mean": 0.292456,
+            "ci95_low": 0.230332,
+            "ci95_high": 0.356922
+          },
+          "uuid_fpr_at_80r_raw": {
+            "mean": 0.291174,
+            "ci95_low": 0.229045,
+            "ci95_high": 0.355842
+          },
+          "any_onset_macro_pr_auc": {
+            "mean": 0.680213,
+            "ci95_low": 0.664822,
+            "ci95_high": 0.693621
+          },
+          "any_onset_macro_auroc": {
+            "mean": 0.852232,
+            "ci95_low": 0.845174,
+            "ci95_high": 0.858483
+          }
+        }
+      }
+    },
+    "paired_lifts": {
+      "2B": {
+        "S1_minus_B0_pr_auc": {
+          "mean": -0.064373,
+          "ci95_low": -0.083676,
+          "ci95_high": -0.04544
+        },
+        "S1_minus_B1_pr_auc": {
+          "mean": -0.001905,
+          "ci95_low": -0.004533,
+          "ci95_high": 0.0003
+        },
+        "S1_minus_B0_auroc": {
+          "mean": -0.37567,
+          "ci95_low": -0.42939,
+          "ci95_high": -0.323874
+        },
+        "S1_minus_B1_auroc": {
+          "mean": -0.151591,
+          "ci95_low": -0.176559,
+          "ci95_high": -0.129576
+        },
+        "S1_minus_S2_pr_auc": {
+          "mean": -0.005708,
+          "ci95_low": -0.007229,
+          "ci95_high": -0.004269
+        },
+        "S1_minus_S2_auroc": {
+          "mean": -0.142934,
+          "ci95_low": -0.163129,
+          "ci95_high": -0.124802
+        },
+        "D_err_minus_S1_pr_auc": {
+          "mean": 0.230414,
+          "ci95_low": 0.172729,
+          "ci95_high": 0.29119
+        },
+        "D_err_minus_S1_auroc": {
+          "mean": 0.520793,
+          "ci95_low": 0.46263,
+          "ci95_high": 0.570106
+        },
+        "S1_minus_B0_uuid_fpr_at_80r": {
+          "mean": 0.176329,
+          "ci95_low": 0.093802,
+          "ci95_high": 0.261653
+        },
+        "S1_minus_B1_uuid_fpr_at_80r": {
+          "mean": -0.017105,
+          "ci95_low": -0.037177,
+          "ci95_high": 0.006417
+        }
+      },
+      "9B": {
+        "S1_minus_B0_pr_auc": {
+          "mean": -0.015834,
+          "ci95_low": -0.022861,
+          "ci95_high": -0.009809
+        },
+        "S1_minus_B1_pr_auc": {
+          "mean": -0.002109,
+          "ci95_low": -0.006135,
+          "ci95_high": 0.001368
+        },
+        "S1_minus_B0_auroc": {
+          "mean": -0.285817,
+          "ci95_low": -0.330325,
+          "ci95_high": -0.242043
+        },
+        "S1_minus_B1_auroc": {
+          "mean": -0.124662,
+          "ci95_low": -0.158739,
+          "ci95_high": -0.086405
+        },
+        "S1_minus_S2_pr_auc": {
+          "mean": -0.004791,
+          "ci95_low": -0.005975,
+          "ci95_high": -0.0037
+        },
+        "S1_minus_S2_auroc": {
+          "mean": -0.173559,
+          "ci95_low": -0.192933,
+          "ci95_high": -0.155062
+        },
+        "D_err_minus_S1_pr_auc": {
+          "mean": 0.172608,
+          "ci95_low": 0.131175,
+          "ci95_high": 0.210764
+        },
+        "D_err_minus_S1_auroc": {
+          "mean": 0.535288,
+          "ci95_low": 0.474818,
+          "ci95_high": 0.581677
+        },
+        "S1_minus_B0_uuid_fpr_at_80r": {
+          "mean": 0.088023,
+          "ci95_low": 0.001353,
+          "ci95_high": 0.170924
+        },
+        "S1_minus_B1_uuid_fpr_at_80r": {
+          "mean": -0.096641,
+          "ci95_low": -0.153129,
+          "ci95_high": -0.058607
+        }
+      }
+    },
+    "rg_scale_deltas": {
+      "B0": {
+        "delta_9B_minus_2B_pr_auc": {
+          "mean": -0.048014,
+          "ci95_low": -0.063377,
+          "ci95_high": -0.032653
+        },
+        "delta_9B_minus_2B_auroc": {
+          "mean": -0.123675,
+          "ci95_low": -0.146811,
+          "ci95_high": -0.101176
+        }
+      },
+      "B1": {
+        "delta_9B_minus_2B_pr_auc": {
+          "mean": 0.000728,
+          "ci95_low": -0.002058,
+          "ci95_high": 0.003413
+        },
+        "delta_9B_minus_2B_auroc": {
+          "mean": -0.06075,
+          "ci95_low": -0.092065,
+          "ci95_high": -0.032795
+        }
+      },
+      "S1": {
+        "delta_9B_minus_2B_pr_auc": {
+          "mean": 0.000525,
+          "ci95_low": 8e-05,
+          "ci95_high": 0.000949
+        },
+        "delta_9B_minus_2B_auroc": {
+          "mean": -0.033821,
+          "ci95_low": -0.045526,
+          "ci95_high": -0.020668
+        }
+      },
+      "S1_l1_novel": {
+        "delta_9B_minus_2B_pr_auc": {
+          "mean": 0.000685,
+          "ci95_low": 0.000169,
+          "ci95_high": 0.001189
+        },
+        "delta_9B_minus_2B_auroc": {
+          "mean": -0.033563,
+          "ci95_low": -0.045112,
+          "ci95_high": -0.02043
+        }
+      },
+      "S2": {
+        "delta_9B_minus_2B_pr_auc": {
+          "mean": -0.000391,
+          "ci95_low": -0.000842,
+          "ci95_high": -9.8e-05
+        },
+        "delta_9B_minus_2B_auroc": {
+          "mean": -0.003197,
+          "ci95_low": -0.006757,
+          "ci95_high": -0.000348
+        }
+      },
+      "D_err": {
+        "delta_9B_minus_2B_pr_auc": {
+          "mean": -0.057281,
+          "ci95_low": -0.110781,
+          "ci95_high": -0.014896
+        },
+        "delta_9B_minus_2B_auroc": {
+          "mean": -0.019326,
+          "ci95_low": -0.047611,
+          "ci95_high": 0.005355
+        }
+      }
+    },
+    "bootstrap_iters": 1000,
+    "bootstrap_seed": 20261210,
+    "n_traces": 30
+  },
+  "per_system_breakdown": {
+    "2B": {
+      "RE2-OB": {
+        "B0": {
+          "macro_pr_auc": 0.12967,
+          "macro_auroc": 0.734697,
+          "uuid_fpr_at_80r": 0.742826
+        },
+        "B1": {
+          "macro_pr_auc": 0.033498,
+          "macro_auroc": 0.501545,
+          "uuid_fpr_at_80r": 1.0
+        },
+        "S1": {
+          "macro_pr_auc": 0.029692,
+          "macro_auroc": 0.364401,
+          "uuid_fpr_at_80r": 0.959267
+        },
+        "S1_l1_novel": {
+          "macro_pr_auc": 0.029191,
+          "macro_auroc": 0.377738,
+          "uuid_fpr_at_80r": 0.945933
+        },
+        "S2": {
+          "macro_pr_auc": 0.037912,
+          "macro_auroc": 0.474132,
+          "uuid_fpr_at_80r": 0.912058
+        },
+        "D_err": {
+          "macro_pr_auc": 0.185188,
+          "macro_auroc": 0.833386,
+          "uuid_fpr_at_80r": 0.073194
+        }
+      },
+      "RE2-SS": {
+        "B0": {
+          "macro_pr_auc": 0.099631,
+          "macro_auroc": 0.675576,
+          "uuid_fpr_at_80r": 0.96118
+        },
+        "B1": {
+          "macro_pr_auc": 0.033573,
+          "macro_auroc": 0.408382,
+          "uuid_fpr_at_80r": 0.974017
+        },
+        "S1": {
+          "macro_pr_auc": 0.035219,
+          "macro_auroc": 0.272367,
+          "uuid_fpr_at_80r": 0.966233
+        },
+        "S1_l1_novel": {
+          "macro_pr_auc": 0.034477,
+          "macro_auroc": 0.279065,
+          "uuid_fpr_at_80r": 0.966233
+        },
+        "S2": {
+          "macro_pr_auc": 0.041756,
+          "macro_auroc": 0.426953,
+          "uuid_fpr_at_80r": 0.919025
+        },
+        "D_err": {
+          "macro_pr_auc": 0.421627,
+          "macro_auroc": 0.870204,
+          "uuid_fpr_at_80r": 0.050992
+        }
+      },
+      "RE2-TT": {
+        "B0": {
+          "macro_pr_auc": 0.038862,
+          "macro_auroc": 0.676209,
+          "uuid_fpr_at_80r": 0.661832
+        },
+        "B1": {
+          "macro_pr_auc": 0.013689,
+          "macro_auroc": 0.504317,
+          "uuid_fpr_at_80r": 0.972123
+        },
+        "S1": {
+          "macro_pr_auc": 0.010134,
+          "macro_auroc": 0.322703,
+          "uuid_fpr_at_80r": 0.969324
+        },
+        "S1_l1_novel": {
+          "macro_pr_auc": 0.010594,
+          "macro_auroc": 0.332409,
+          "uuid_fpr_at_80r": 0.969324
+        },
+        "S2": {
+          "macro_pr_auc": 0.012499,
+          "macro_auroc": 0.48719,
+          "uuid_fpr_at_80r": 0.850604
+        },
+        "D_err": {
+          "macro_pr_auc": 0.159471,
+          "macro_auroc": 0.818259,
+          "uuid_fpr_at_80r": 0.222699
+        }
+      }
+    },
+    "9B": {
+      "RE2-OB": {
+        "B0": {
+          "macro_pr_auc": 0.053763,
+          "macro_auroc": 0.585595,
+          "uuid_fpr_at_80r": 0.751916
+        },
+        "B1": {
+          "macro_pr_auc": 0.034598,
+          "macro_auroc": 0.44887,
+          "uuid_fpr_at_80r": 1.0
+        },
+        "S1": {
+          "macro_pr_auc": 0.031096,
+          "macro_auroc": 0.326868,
+          "uuid_fpr_at_80r": 0.834183
+        },
+        "S1_l1_novel": {
+          "macro_pr_auc": 0.030876,
+          "macro_auroc": 0.335283,
+          "uuid_fpr_at_80r": 0.836001
+        },
+        "S2": {
+          "macro_pr_auc": 0.037606,
+          "macro_auroc": 0.470855,
+          "uuid_fpr_at_80r": 0.873934
+        },
+        "D_err": {
+          "macro_pr_auc": 0.238978,
+          "macro_auroc": 0.843767,
+          "uuid_fpr_at_80r": 0.239521
+        }
+      },
+      "RE2-SS": {
+        "B0": {
+          "macro_pr_auc": 0.054086,
+          "macro_auroc": 0.542212,
+          "uuid_fpr_at_80r": 0.965942
+        },
+        "B1": {
+          "macro_pr_auc": 0.036118,
+          "macro_auroc": 0.412196,
+          "uuid_fpr_at_80r": 0.995652
+        },
+        "S1": {
+          "macro_pr_auc": 0.035669,
+          "macro_auroc": 0.257112,
+          "uuid_fpr_at_80r": 0.932442
+        },
+        "S1_l1_novel": {
+          "macro_pr_auc": 0.035067,
+          "macro_auroc": 0.266523,
+          "uuid_fpr_at_80r": 0.932442
+        },
+        "S2": {
+          "macro_pr_auc": 0.041547,
+          "macro_auroc": 0.42572,
+          "uuid_fpr_at_80r": 0.876416
+        },
+        "D_err": {
+          "macro_pr_auc": 0.301916,
+          "macro_auroc": 0.857375,
+          "uuid_fpr_at_80r": 0.152161
+        }
+      },
+      "RE2-TT": {
+        "B0": {
+          "macro_pr_auc": 0.016274,
+          "macro_auroc": 0.587652,
+          "uuid_fpr_at_80r": 0.723803
+        },
+        "B1": {
+          "macro_pr_auc": 0.01223,
+          "macro_auroc": 0.370927,
+          "uuid_fpr_at_80r": 1.0
+        },
+        "S1": {
+          "macro_pr_auc": 0.009854,
+          "macro_auroc": 0.274027,
+          "uuid_fpr_at_80r": 0.939103
+        },
+        "S1_l1_novel": {
+          "macro_pr_auc": 0.010375,
+          "macro_auroc": 0.286715,
+          "uuid_fpr_at_80r": 0.939103
+        },
+        "S2": {
+          "macro_pr_auc": 0.011841,
+          "macro_auroc": 0.482109,
+          "uuid_fpr_at_80r": 0.834756
+        },
+        "D_err": {
+          "macro_pr_auc": 0.05355,
+          "macro_auroc": 0.76273,
+          "uuid_fpr_at_80r": 0.485686
+        }
+      }
+    }
+  },
+  "per_scale_traces": {
+    "2B": [
+      {
+        "trace_idx": 0,
+        "dataset": "RE2-OB",
+        "raw_case_name": "re2ob_checkoutservice_cpu_3",
+        "root_cause_service": "checkoutservice",
+        "fault_type": "cpu",
+        "seq_len": 12238,
+        "n_y0": 8093,
+        "n_y1": 342,
+        "n_y0_uuid": 13,
+        "wall_sec": 3.585,
+        "metrics": {
+          "B0": {
+            "pr_auc": 0.14442123685272576,
+            "auroc": 0.7737258319405333,
+            "uuid_fpr_at_80r": 0.6923076923076923,
+            "uuid_fpr_at_80r_raw": 0.6923076923076923,
+            "any_onset_pr_auc": 0.5292995068148264,
+            "any_onset_auroc": 0.747235996222809
+          },
+          "B1": {
+            "pr_auc": 0.04447896810944807,
+            "auroc": 0.5854807020434235,
+            "uuid_fpr_at_80r": 1.0,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.24386265024505316,
+            "any_onset_auroc": 0.5451740716011231
+          },
+          "S1": {
+            "pr_auc": 0.032718964730917156,
+            "auroc": 0.3206770994787929,
+            "uuid_fpr_at_80r": 0.9016534867002157,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.207490094410394,
+            "any_onset_auroc": 0.3519687531528549
+          },
+          "S1_l1_novel": {
+            "pr_auc": 0.031910633062973086,
+            "auroc": 0.33103187145341834,
+            "uuid_fpr_at_80r": 0.9016534867002157,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.20376343766110278,
+            "any_onset_auroc": 0.3673230802018281
+          },
+          "S2": {
+            "pr_auc": 0.03894619026844585,
+            "auroc": 0.45055307344517637,
+            "uuid_fpr_at_80r": 0.9019589106545629,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.24253476624840914,
+            "any_onset_auroc": 0.45688694613194997
+          },
+          "D_err": {
+            "pr_auc": 0.3480325121584861,
+            "auroc": 0.8676569094799274,
+            "uuid_fpr_at_80r": 0.07692307692307693,
+            "uuid_fpr_at_80r_raw": 0.07692307692307693,
+            "any_onset_pr_auc": 0.6450148247434158,
+            "any_onset_auroc": 0.8494863269537499
+          }
+        }
+      },
+      {
+        "trace_idx": 1,
+        "dataset": "RE2-OB",
+        "raw_case_name": "re2ob_checkoutservice_disk_2",
+        "root_cause_service": "checkoutservice",
+        "fault_type": "disk",
+        "seq_len": 12221,
+        "n_y0": 8097,
+        "n_y1": 345,
+        "n_y0_uuid": 15,
+        "wall_sec": 3.676,
+        "metrics": {
+          "B0": {
+            "pr_auc": 0.22159783521607102,
+            "auroc": 0.8669475006846337,
+            "uuid_fpr_at_80r": 0.6,
+            "uuid_fpr_at_80r_raw": 0.6,
+            "any_onset_pr_auc": 0.5605370785724691,
+            "any_onset_auroc": 0.76437989579377
+          },
+          "B1": {
+            "pr_auc": 0.05154767907145273,
+            "auroc": 0.6090487978191959,
+            "uuid_fpr_at_80r": 1.0,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.24272335972196385,
+            "any_onset_auroc": 0.5396493959613806
+          },
+          "S1": {
+            "pr_auc": 0.03293141135195977,
+            "auroc": 0.3216843597467661,
+            "uuid_fpr_at_80r": 1.0,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.20700340681304202,
+            "any_onset_auroc": 0.3599146432926386
+          },
+          "S1_l1_novel": {
+            "pr_auc": 0.03167869088184556,
+            "auroc": 0.33647495135969124,
+            "uuid_fpr_at_80r": 1.0,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.20265836509634774,
+            "any_onset_auroc": 0.3747266953708617
+          },
+          "S2": {
+            "pr_auc": 0.039995311681555665,
+            "auroc": 0.504936342499369,
+            "uuid_fpr_at_80r": 0.9038327526132405,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.24124810847605843,
+            "any_onset_auroc": 0.46668474754673783
+          },
+          "D_err": {
+            "pr_auc": 0.38575318324041136,
+            "auroc": 0.881808793022286,
+            "uuid_fpr_at_80r": 0.0,
+            "uuid_fpr_at_80r_raw": 0.0,
+            "any_onset_pr_auc": 0.6582593408909964,
+            "any_onset_auroc": 0.8492969815552684
+          }
+        }
+      },
+      {
+        "trace_idx": 2,
+        "dataset": "RE2-OB",
+        "raw_case_name": "re2ob_currencyservice_mem_3",
+        "root_cause_service": "currencyservice",
+        "fault_type": "mem",
+        "seq_len": 12230,
+        "n_y0": 8088,
+        "n_y1": 167,
+        "n_y0_uuid": 11,
+        "wall_sec": 3.136,
+        "metrics": {
+          "B0": {
+            "pr_auc": 0.09207010559767784,
+            "auroc": 0.7469978440744623,
+            "uuid_fpr_at_80r": 0.36363636363636365,
+            "uuid_fpr_at_80r_raw": 0.36363636363636365,
+            "any_onset_pr_auc": 0.5091669675302775,
+            "any_onset_auroc": 0.7430412946550418
+          },
+          "B1": {
+            "pr_auc": 0.017178908681147638,
+            "auroc": 0.4537682794648093,
+            "uuid_fpr_at_80r": 1.0,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.2282528722246956,
+            "any_onset_auroc": 0.500322473759943
+          },
+          "S1": {
+            "pr_auc": 0.016509394180267953,
+            "auroc": 0.33465635494589463,
+            "uuid_fpr_at_80r": 0.96699604743083,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.20683584558122917,
+            "any_onset_auroc": 0.33031498075983895
+          },
+          "S1_l1_novel": {
+            "pr_auc": 0.015536980355940271,
+            "auroc": 0.3481323702742883,
+            "uuid_fpr_at_80r": 0.96699604743083,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.19948973459609573,
+            "any_onset_auroc": 0.34248214453374903
+          },
+          "S2": {
+            "pr_auc": 0.020113721322808475,
+            "auroc": 0.4239007148906934,
+            "uuid_fpr_at_80r": 0.871960569550931,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.24287427494540145,
+            "any_onset_auroc": 0.44377768479761626
+          },
+          "D_err": {
+            "pr_auc": 0.12684321038176702,
+            "auroc": 0.8748023241351126,
+            "uuid_fpr_at_80r": 0.18181818181818182,
+            "uuid_fpr_at_80r_raw": 0.18181818181818182,
+            "any_onset_pr_auc": 0.6584501718970575,
+            "any_onset_auroc": 0.8531901930129866
+          }
+        }
+      },
+      {
+        "trace_idx": 3,
+        "dataset": "RE2-OB",
+        "raw_case_name": "re2ob_currencyservice_socket_3",
+        "root_cause_service": "currencyservice",
+        "fault_type": "socket",
+        "seq_len": 12218,
+        "n_y0": 8084,
+        "n_y1": 164,
+        "n_y0_uuid": 17,
+        "wall_sec": 3.132,
+        "metrics": {
+          "B0": {
+            "pr_auc": 0.06712790866704851,
+            "auroc": 0.6984882815799954,
+            "uuid_fpr_at_80r": 1.0,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.4725201936320834,
+            "any_onset_auroc": 0.7086893434811001
+          },
+          "B1": {
+            "pr_auc": 0.015943966142362723,
+            "auroc": 0.4316053390618023,
+            "uuid_fpr_at_80r": 1.0,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.22637629765802114,
+            "any_onset_auroc": 0.4946661669522567
+          },
+          "S1": {
+            "pr_auc": 0.016217670719753,
+            "auroc": 0.3013574691350575,
+            "uuid_fpr_at_80r": 0.9829255596043728,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.20816505227023965,
+            "any_onset_auroc": 0.3355846849535227
+          },
+          "S1_l1_novel": {
+            "pr_auc": 0.015938525591406127,
+            "auroc": 0.3067871193927179,
+            "uuid_fpr_at_80r": 0.9829255596043728,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.2014055205312561,
+            "any_onset_auroc": 0.34708109411997257
+          },
+          "S2": {
+            "pr_auc": 0.019767024816899088,
+            "auroc": 0.42179712108229445,
+            "uuid_fpr_at_80r": 0.9644893540238181,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.24534440412524303,
+            "any_onset_auroc": 0.43391576975385787
+          },
+          "D_err": {
+            "pr_auc": 0.0806389698588274,
+            "auroc": 0.8388174171202375,
+            "uuid_fpr_at_80r": 0.11764705882352941,
+            "uuid_fpr_at_80r_raw": 0.11764705882352941,
+            "any_onset_pr_auc": 0.6242307768937345,
+            "any_onset_auroc": 0.8365508813103719
+          }
+        }
+      },
+      {
+        "trace_idx": 4,
+        "dataset": "RE2-OB",
+        "raw_case_name": "re2ob_emailservice_delay_2",
+        "root_cause_service": "emailservice",
+        "fault_type": "delay",
+        "seq_len": 12235,
+        "n_y0": 8100,
+        "n_y1": 240,
+        "n_y0_uuid": 18,
+        "wall_sec": 3.69,
+        "metrics": {
+          "B0": {
+            "pr_auc": 0.0770849979811548,
+            "auroc": 0.7078585390946501,
+            "uuid_fpr_at_80r": 0.8888888888888888,
+            "uuid_fpr_at_80r_raw": 0.8888888888888888,
+            "any_onset_pr_auc": 0.49112047277399223,
+            "any_onset_auroc": 0.7207678930616285
+          },
+          "B1": {
+            "pr_auc": 0.02423977708720773,
+            "auroc": 0.45307201646090534,
+            "uuid_fpr_at_80r": 1.0,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.2358374119244532,
+            "any_onset_auroc": 0.5177097607599017
+          },
+          "S1": {
+            "pr_auc": 0.02325120867833672,
+            "auroc": 0.3409511316872428,
+            "uuid_fpr_at_80r": 1.0,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.2080746730956066,
+            "any_onset_auroc": 0.32146611181489204
+          },
+          "S1_l1_novel": {
+            "pr_auc": 0.022317142069188046,
+            "auroc": 0.35222170781893003,
+            "uuid_fpr_at_80r": 1.0,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.19976147830686306,
+            "any_onset_auroc": 0.3336675157442596
+          },
+          "S2": {
+            "pr_auc": 0.028661492862973672,
+            "auroc": 0.42363657407407407,
+            "uuid_fpr_at_80r": 0.9218967921896792,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.24441714886405796,
+            "any_onset_auroc": 0.43780272794555003
+          },
+          "D_err": {
+            "pr_auc": 0.17548694032823015,
+            "auroc": 0.870488683127572,
+            "uuid_fpr_at_80r": 0.05555555555555555,
+            "uuid_fpr_at_80r_raw": 0.05555555555555555,
+            "any_onset_pr_auc": 0.6653049641797217,
+            "any_onset_auroc": 0.8488658230376999
+          }
+        }
+      },
+      {
+        "trace_idx": 5,
+        "dataset": "RE2-OB",
+        "raw_case_name": "re2ob_emailservice_socket_2",
+        "root_cause_service": "emailservice",
+        "fault_type": "socket",
+        "seq_len": 12238,
+        "n_y0": 8095,
+        "n_y1": 210,
+        "n_y0_uuid": 11,
+        "wall_sec": 3.136,
+        "metrics": {
+          "B0": {
+            "pr_auc": 0.05486713738545654,
+            "auroc": 0.6135615753404513,
+            "uuid_fpr_at_80r": 0.8181818181818182,
+            "uuid_fpr_at_80r_raw": 0.8181818181818182,
+            "any_onset_pr_auc": 0.5064604841250979,
+            "any_onset_auroc": 0.7085778570078917
+          },
+          "B1": {
+            "pr_auc": 0.02244536036793674,
+            "auroc": 0.4895114562193006,
+            "uuid_fpr_at_80r": 1.0,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.24663188726599783,
+            "any_onset_auroc": 0.5449531670030217
+          },
+          "S1": {
+            "pr_auc": 0.020616511709725373,
+            "auroc": 0.36929321450630903,
+            "uuid_fpr_at_80r": 0.9020979020979021,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.20942666943841684,
+            "any_onset_auroc": 0.37027526365322555
+          },
+          "S1_l1_novel": {
+            "pr_auc": 0.019973061100379465,
+            "auroc": 0.3679908232595076,
+            "uuid_fpr_at_80r": 0.9020979020979021,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.20347306571853202,
+            "any_onset_auroc": 0.38327603919395486
+          },
+          "S2": {
+            "pr_auc": 0.02486550335748628,
+            "auroc": 0.4339027618459365,
+            "uuid_fpr_at_80r": 0.9443954104148279,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.24190614636204605,
+            "any_onset_auroc": 0.46214238419684356
+          },
+          "D_err": {
+            "pr_auc": 0.13624973153192063,
+            "auroc": 0.8396305773699226,
+            "uuid_fpr_at_80r": 0.0,
+            "uuid_fpr_at_80r_raw": 0.0,
+            "any_onset_pr_auc": 0.6792315882577249,
+            "any_onset_auroc": 0.8621685606812419
+          }
+        }
+      },
+      {
+        "trace_idx": 6,
+        "dataset": "RE2-OB",
+        "raw_case_name": "re2ob_productcatalogservice_loss_1",
+        "root_cause_service": "productcatalogservice",
+        "fault_type": "loss",
+        "seq_len": 12229,
+        "n_y0": 8099,
+        "n_y1": 53,
+        "n_y0_uuid": 11,
+        "wall_sec": 3.691,
+        "metrics": {
+          "B0": {
+            "pr_auc": 0.057997408186770516,
+            "auroc": 0.7502556802959601,
+            "uuid_fpr_at_80r": 0.8181818181818182,
+            "uuid_fpr_at_80r_raw": 0.8181818181818182,
+            "any_onset_pr_auc": 0.5128417783543964,
+            "any_onset_auroc": 0.7472204601560651
+          },
+          "B1": {
+            "pr_auc": 0.025282047458467957,
+            "auroc": 0.7890713272311746,
+            "uuid_fpr_at_80r": 1.0,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.23613520699740292,
+            "any_onset_auroc": 0.5146486239770701
+          },
+          "S1": {
+            "pr_auc": 0.013135383670909481,
+            "auroc": 0.6896821643482657,
+            "uuid_fpr_at_80r": 0.9515151515151515,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.20733023691876246,
+            "any_onset_auroc": 0.3338846358876029
+          },
+          "S1_l1_novel": {
+            "pr_auc": 0.017772780770538316,
+            "auroc": 0.7294867523826607,
+            "uuid_fpr_at_80r": 0.8181818181818182,
+            "uuid_fpr_at_80r_raw": 0.8181818181818182,
+            "any_onset_pr_auc": 0.19992817837094615,
+            "any_onset_auroc": 0.344566033947044
+          },
+          "S2": {
+            "pr_auc": 0.032615566105122396,
+            "auroc": 0.8073125729475104,
+            "uuid_fpr_at_80r": 0.7935064935064936,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.24289541451130928,
+            "any_onset_auroc": 0.4474343814711845
+          },
+          "D_err": {
+            "pr_auc": 0.025389296370860157,
+            "auroc": 0.7802803514060669,
+            "uuid_fpr_at_80r": 0.0,
+            "uuid_fpr_at_80r_raw": 0.0,
+            "any_onset_pr_auc": 0.6708303889656325,
+            "any_onset_auroc": 0.8568346992833853
+          }
+        }
+      },
+      {
+        "trace_idx": 7,
+        "dataset": "RE2-OB",
+        "raw_case_name": "re2ob_recommendationservice_cpu_3",
+        "root_cause_service": "recommendationservice",
+        "fault_type": "cpu",
+        "seq_len": 12226,
+        "n_y0": 8091,
+        "n_y1": 522,
+        "n_y0_uuid": 11,
+        "wall_sec": 3.135,
+        "metrics": {
+          "B0": {
+            "pr_auc": 0.18005274705285673,
+            "auroc": 0.7152113341014164,
+            "uuid_fpr_at_80r": 1.0,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.4927291513044132,
+            "any_onset_auroc": 0.7364925052500246
+          },
+          "B1": {
+            "pr_auc": 0.04518855684325099,
+            "auroc": 0.384316261718356,
+            "uuid_fpr_at_80r": 1.0,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.22180543461112012,
+            "any_onset_auroc": 0.483741150767971
+          },
+          "S1": {
+            "pr_auc": 0.04912936508465794,
+            "auroc": 0.34206400281093746,
+            "uuid_fpr_at_80r": 0.9057194461167971,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.20892896045513304,
+            "any_onset_auroc": 0.34404234795027944
+          },
+          "S1_l1_novel": {
+            "pr_auc": 0.04753589873891013,
+            "auroc": 0.35709347361502375,
+            "uuid_fpr_at_80r": 0.9057194461167971,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.201010695500111,
+            "any_onset_auroc": 0.35680213463073995
+          },
+          "S2": {
+            "pr_auc": 0.06027120922542065,
+            "auroc": 0.4235762170824117,
+            "uuid_fpr_at_80r": 0.981713084603258,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.24439176435442006,
+            "any_onset_auroc": 0.43827779751377327
+          },
+          "D_err": {
+            "pr_auc": 0.1920633482656606,
+            "auroc": 0.7804296055737632,
+            "uuid_fpr_at_80r": 0.0,
+            "uuid_fpr_at_80r_raw": 0.0,
+            "any_onset_pr_auc": 0.6505094866746753,
+            "any_onset_auroc": 0.8517674117697664
+          }
+        }
+      },
+      {
+        "trace_idx": 8,
+        "dataset": "RE2-OB",
+        "raw_case_name": "re2ob_recommendationservice_delay_1",
+        "root_cause_service": "recommendationservice",
+        "fault_type": "delay",
+        "seq_len": 12243,
+        "n_y0": 8106,
+        "n_y1": 521,
+        "n_y0_uuid": 17,
+        "wall_sec": 3.705,
+        "metrics": {
+          "B0": {
+            "pr_auc": 0.19426348784539726,
+            "auroc": 0.724600104280472,
+            "uuid_fpr_at_80r": 0.6470588235294118,
+            "uuid_fpr_at_80r_raw": 0.6470588235294118,
+            "any_onset_pr_auc": 0.4951924418169556,
+            "any_onset_auroc": 0.7382352278553641
+          },
+          "B1": {
+            "pr_auc": 0.044772707972177576,
+            "auroc": 0.3835018537961265,
+            "uuid_fpr_at_80r": 1.0,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.22736795405087595,
+            "any_onset_auroc": 0.49660211421783607
+          },
+          "S1": {
+            "pr_auc": 0.049210764344311486,
+            "auroc": 0.30813056180275455,
+            "uuid_fpr_at_80r": 0.9817577030812324,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.20775079368558175,
+            "any_onset_auroc": 0.34300032576462025
+          },
+          "S1_l1_novel": {
+            "pr_auc": 0.04728950194983817,
+            "auroc": 0.3177537740106734,
+            "uuid_fpr_at_80r": 0.9817577030812324,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.20071455237865843,
+            "any_onset_auroc": 0.35455577188409687
+          },
+          "S2": {
+            "pr_auc": 0.060056102588338725,
+            "auroc": 0.42685484982333405,
+            "uuid_fpr_at_80r": 0.9171701112877584,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.24451565996584138,
+            "any_onset_auroc": 0.43923340662583077
+          },
+          "D_err": {
+            "pr_auc": 0.1719740784067025,
+            "auroc": 0.7776621473726483,
+            "uuid_fpr_at_80r": 0.0,
+            "uuid_fpr_at_80r_raw": 0.0,
+            "any_onset_pr_auc": 0.648162599861612,
+            "any_onset_auroc": 0.8566440357458084
+          }
+        }
+      },
+      {
+        "trace_idx": 9,
+        "dataset": "RE2-OB",
+        "raw_case_name": "re2ob_recommendationservice_disk_3",
+        "root_cause_service": "recommendationservice",
+        "fault_type": "disk",
+        "seq_len": 12232,
+        "n_y0": 8102,
+        "n_y1": 463,
+        "n_y0_uuid": 10,
+        "wall_sec": 2.889,
+        "metrics": {
+          "B0": {
+            "pr_auc": 0.20721217635101163,
+            "auroc": 0.7493214218498165,
+            "uuid_fpr_at_80r": 0.6,
+            "uuid_fpr_at_80r_raw": 0.6,
+            "any_onset_pr_auc": 0.5202162056700729,
+            "any_onset_auroc": 0.7436517762565609
+          },
+          "B1": {
+            "pr_auc": 0.043906685868256655,
+            "auroc": 0.4360748992462731,
+            "uuid_fpr_at_80r": 1.0,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.23955731471701494,
+            "any_onset_auroc": 0.5258019436051798
+          },
+          "S1": {
+            "pr_auc": 0.043203471810020454,
+            "auroc": 0.3155180466332873,
+            "uuid_fpr_at_80r": 1.0,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.20514387423308292,
+            "any_onset_auroc": 0.3337601485627156
+          },
+          "S1_l1_novel": {
+            "pr_auc": 0.04195794978645981,
+            "auroc": 0.33040358005622694,
+            "uuid_fpr_at_80r": 1.0,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.1997380851860938,
+            "any_onset_auroc": 0.3453578790101955
+          },
+          "S2": {
+            "pr_auc": 0.05383164795396195,
+            "auroc": 0.4248463035818157,
+            "uuid_fpr_at_80r": 0.9196529284164859,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.24331441768037998,
+            "any_onset_auroc": 0.44152330447079763
+          },
+          "D_err": {
+            "pr_auc": 0.20944623757143382,
+            "auroc": 0.8222831682228691,
+            "uuid_fpr_at_80r": 0.3,
+            "uuid_fpr_at_80r_raw": 0.3,
+            "any_onset_pr_auc": 0.6643618957385176,
+            "any_onset_auroc": 0.8519489988279503
+          }
+        }
+      },
+      {
+        "trace_idx": 10,
+        "dataset": "RE2-SS",
+        "raw_case_name": "re2ss_carts_disk_3",
+        "root_cause_service": "carts",
+        "fault_type": "disk",
+        "seq_len": 12219,
+        "n_y0": 8086,
+        "n_y1": 226,
+        "n_y0_uuid": 16,
+        "wall_sec": 3.684,
+        "metrics": {
+          "B0": {
+            "pr_auc": 0.09882198710854075,
+            "auroc": 0.8444766328342005,
+            "uuid_fpr_at_80r": 1.0,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.4957040408536979,
+            "any_onset_auroc": 0.7478069181610418
+          },
+          "B1": {
+            "pr_auc": 0.026536469984409713,
+            "auroc": 0.5371233247019321,
+            "uuid_fpr_at_80r": 1.0,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.21487671009803747,
+            "any_onset_auroc": 0.46542891928690777
+          },
+          "S1": {
+            "pr_auc": 0.02168249178622016,
+            "auroc": 0.363152799879175,
+            "uuid_fpr_at_80r": 1.0,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.20574189655941905,
+            "any_onset_auroc": 0.30026752513496835
+          },
+          "S1_l1_novel": {
+            "pr_auc": 0.020770769141911585,
+            "auroc": 0.36530362759626056,
+            "uuid_fpr_at_80r": 1.0,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.19781409101564412,
+            "any_onset_auroc": 0.30667291298453325
+          },
+          "S2": {
+            "pr_auc": 0.026453276468887642,
+            "auroc": 0.414042680564463,
+            "uuid_fpr_at_80r": 0.9742009132420091,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.23921636279921127,
+            "any_onset_auroc": 0.4342363694405814
+          },
+          "D_err": {
+            "pr_auc": 0.6543593492039843,
+            "auroc": 0.9905123900371887,
+            "uuid_fpr_at_80r": 0.0,
+            "uuid_fpr_at_80r_raw": 0.0,
+            "any_onset_pr_auc": 0.7730989160098899,
+            "any_onset_auroc": 0.8710090314985867
+          }
+        }
+      },
+      {
+        "trace_idx": 11,
+        "dataset": "RE2-SS",
+        "raw_case_name": "re2ss_carts_loss_1",
+        "root_cause_service": "carts",
+        "fault_type": "loss",
+        "seq_len": 12237,
+        "n_y0": 8102,
+        "n_y1": 193,
+        "n_y0_uuid": 16,
+        "wall_sec": 3.697,
+        "metrics": {
+          "B0": {
+            "pr_auc": 0.02003484780293795,
+            "auroc": 0.46450054550593917,
+            "uuid_fpr_at_80r": 1.0,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.4336141079727263,
+            "any_onset_auroc": 0.702352173025431
+          },
+          "B1": {
+            "pr_auc": 0.0191613068510484,
+            "auroc": 0.4523676748400894,
+            "uuid_fpr_at_80r": 0.9375,
+            "uuid_fpr_at_80r_raw": 0.9375,
+            "any_onset_pr_auc": 0.20409802561338602,
+            "any_onset_auroc": 0.4303118765369801
+          },
+          "S1": {
+            "pr_auc": 0.01860001846718515,
+            "auroc": 0.36855768997100447,
+            "uuid_fpr_at_80r": 0.893956043956044,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.20655579865950133,
+            "any_onset_auroc": 0.28067666330473434
+          },
+          "S1_l1_novel": {
+            "pr_auc": 0.017773778124321845,
+            "auroc": 0.3691486014455588,
+            "uuid_fpr_at_80r": 0.893956043956044,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.19864569376994726,
+            "any_onset_auroc": 0.28867940839318923
+          },
+          "S2": {
+            "pr_auc": 0.022726367917613368,
+            "auroc": 0.4122694709807468,
+            "uuid_fpr_at_80r": 0.9101728723404255,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.24207044671998196,
+            "any_onset_auroc": 0.42154056755389757
+          },
+          "D_err": {
+            "pr_auc": 0.10551393019986084,
+            "auroc": 0.8467956482311666,
+            "uuid_fpr_at_80r": 0.0,
+            "uuid_fpr_at_80r_raw": 0.0,
+            "any_onset_pr_auc": 0.7661403669563173,
+            "any_onset_auroc": 0.8813737971158491
+          }
+        }
+      },
+      {
+        "trace_idx": 12,
+        "dataset": "RE2-SS",
+        "raw_case_name": "re2ss_catalogue_delay_2",
+        "root_cause_service": "catalogue",
+        "fault_type": "delay",
+        "seq_len": 12242,
+        "n_y0": 8101,
+        "n_y1": 430,
+        "n_y0_uuid": 26,
+        "wall_sec": 3.142,
+        "metrics": {
+          "B0": {
+            "pr_auc": 0.11140602449294956,
+            "auroc": 0.6801833250560512,
+            "uuid_fpr_at_80r": 1.0,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.4611160917150112,
+            "any_onset_auroc": 0.7229522812501714
+          },
+          "B1": {
+            "pr_auc": 0.03805071032563678,
+            "auroc": 0.40149421690689924,
+            "uuid_fpr_at_80r": 1.0,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.19076582205412532,
+            "any_onset_auroc": 0.3830987437657597
+          },
+          "S1": {
+            "pr_auc": 0.04075480157363373,
+            "auroc": 0.25921663417952995,
+            "uuid_fpr_at_80r": 0.922040922040922,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.2067520087786823,
+            "any_onset_auroc": 0.2633530959190713
+          },
+          "S1_l1_novel": {
+            "pr_auc": 0.039486592139805,
+            "auroc": 0.26346833437158196,
+            "uuid_fpr_at_80r": 0.922040922040922,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.20001885366244535,
+            "any_onset_auroc": 0.2697213969993141
+          },
+          "S2": {
+            "pr_auc": 0.050175620233216686,
+            "auroc": 0.39983981305781946,
+            "uuid_fpr_at_80r": 0.891804457225018,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.2424180589967198,
+            "any_onset_auroc": 0.4186464876526943
+          },
+          "D_err": {
+            "pr_auc": 0.45399658238507523,
+            "auroc": 0.8793981793806679,
+            "uuid_fpr_at_80r": 0.038461538461538464,
+            "uuid_fpr_at_80r_raw": 0.038461538461538464,
+            "any_onset_pr_auc": 0.7635398278877031,
+            "any_onset_auroc": 0.8811011258295529
+          }
+        }
+      },
+      {
+        "trace_idx": 13,
+        "dataset": "RE2-SS",
+        "raw_case_name": "re2ss_catalogue_delay_3",
+        "root_cause_service": "catalogue",
+        "fault_type": "delay",
+        "seq_len": 12227,
+        "n_y0": 8093,
+        "n_y1": 402,
+        "n_y0_uuid": 23,
+        "wall_sec": 3.69,
+        "metrics": {
+          "B0": {
+            "pr_auc": 0.09278027803411673,
+            "auroc": 0.6951525272439237,
+            "uuid_fpr_at_80r": 0.8260869565217391,
+            "uuid_fpr_at_80r_raw": 0.8260869565217391,
+            "any_onset_pr_auc": 0.4546441491999415,
+            "any_onset_auroc": 0.7176427538316736
+          },
+          "B1": {
+            "pr_auc": 0.033162822607865496,
+            "auroc": 0.3474497031707889,
+            "uuid_fpr_at_80r": 0.9565217391304348,
+            "uuid_fpr_at_80r_raw": 0.9565217391304348,
+            "any_onset_pr_auc": 0.20041482443108732,
+            "any_onset_auroc": 0.41663882476424646
+          },
+          "S1": {
+            "pr_auc": 0.04072092918348704,
+            "auroc": 0.22411711982531432,
+            "uuid_fpr_at_80r": 0.9467126193001061,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.20793385378815368,
+            "any_onset_auroc": 0.2676127345109066
+          },
+          "S1_l1_novel": {
+            "pr_auc": 0.04028150119646169,
+            "auroc": 0.23062126658195492,
+            "uuid_fpr_at_80r": 0.9467126193001061,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.20126356524093814,
+            "any_onset_auroc": 0.27123466338640634
+          },
+          "S2": {
+            "pr_auc": 0.04656181050238743,
+            "auroc": 0.40099945103347717,
+            "uuid_fpr_at_80r": 0.9292019812878372,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.24292391111016526,
+            "any_onset_auroc": 0.41254794897632435
+          },
+          "D_err": {
+            "pr_auc": 0.46184513299839086,
+            "auroc": 0.8817757868264018,
+            "uuid_fpr_at_80r": 0.0,
+            "uuid_fpr_at_80r_raw": 0.0,
+            "any_onset_pr_auc": 0.7523664321949637,
+            "any_onset_auroc": 0.8669705580052898
+          }
+        }
+      },
+      {
+        "trace_idx": 14,
+        "dataset": "RE2-SS",
+        "raw_case_name": "re2ss_orders_cpu_3",
+        "root_cause_service": "orders",
+        "fault_type": "cpu",
+        "seq_len": 12217,
+        "n_y0": 8087,
+        "n_y1": 752,
+        "n_y0_uuid": 24,
+        "wall_sec": 3.698,
+        "metrics": {
+          "B0": {
+            "pr_auc": 0.18022329508479218,
+            "auroc": 0.6810471527721139,
+            "uuid_fpr_at_80r": 1.0,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.4654251653835813,
+            "any_onset_auroc": 0.7190548641403967
+          },
+          "B1": {
+            "pr_auc": 0.06948300292572168,
+            "auroc": 0.4472842215902065,
+            "uuid_fpr_at_80r": 0.9583333333333334,
+            "uuid_fpr_at_80r_raw": 0.9583333333333334,
+            "any_onset_pr_auc": 0.19961492985888882,
+            "any_onset_auroc": 0.41570222249822575
+          },
+          "S1": {
+            "pr_auc": 0.0681462003603735,
+            "auroc": 0.26722565307072815,
+            "uuid_fpr_at_80r": 1.0,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.205548484175525,
+            "any_onset_auroc": 0.2637864448350987
+          },
+          "S1_l1_novel": {
+            "pr_auc": 0.0656463081532675,
+            "auroc": 0.27191756404421075,
+            "uuid_fpr_at_80r": 1.0,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.19828758705354363,
+            "any_onset_auroc": 0.2694368432180741
+          },
+          "S2": {
+            "pr_auc": 0.08071536071443981,
+            "auroc": 0.43179599054431994,
+            "uuid_fpr_at_80r": 0.9640878701050621,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.23984549923589515,
+            "any_onset_auroc": 0.42902402681588825
+          },
+          "D_err": {
+            "pr_auc": 0.47438338095524163,
+            "auroc": 0.8410490700862165,
+            "uuid_fpr_at_80r": 0.08333333333333333,
+            "uuid_fpr_at_80r_raw": 0.08333333333333333,
+            "any_onset_pr_auc": 0.7635311408602355,
+            "any_onset_auroc": 0.8796417840374732
+          }
+        }
+      },
+      {
+        "trace_idx": 15,
+        "dataset": "RE2-SS",
+        "raw_case_name": "re2ss_orders_disk_1",
+        "root_cause_service": "orders",
+        "fault_type": "disk",
+        "seq_len": 10879,
+        "n_y0": 8099,
+        "n_y1": 452,
+        "n_y0_uuid": 42,
+        "wall_sec": 3.139,
+        "metrics": {
+          "B0": {
+            "pr_auc": 0.18573051519388972,
+            "auroc": 0.6534454160734364,
+            "uuid_fpr_at_80r": 1.0,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.49842041102662094,
+            "any_onset_auroc": 0.728182430315897
+          },
+          "B1": {
+            "pr_auc": 0.0434354712678046,
+            "auroc": 0.44306532435447626,
+            "uuid_fpr_at_80r": 0.9523809523809523,
+            "uuid_fpr_at_80r_raw": 0.9523809523809523,
+            "any_onset_pr_auc": 0.1992575619416378,
+            "any_onset_auroc": 0.4139187928479654
+          },
+          "S1": {
+            "pr_auc": 0.04237636924403168,
+            "auroc": 0.27891089471332087,
+            "uuid_fpr_at_80r": 1.0,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.20312851434153176,
+            "any_onset_auroc": 0.3041812165908058
+          },
+          "S1_l1_novel": {
+            "pr_auc": 0.04321683590126,
+            "auroc": 0.3087578003184049,
+            "uuid_fpr_at_80r": 1.0,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.20300238910756563,
+            "any_onset_auroc": 0.32426843956207557
+          },
+          "S2": {
+            "pr_auc": 0.05201910179208226,
+            "auroc": 0.5141490209104806,
+            "uuid_fpr_at_80r": 0.8818056702449767,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.24102799458396978,
+            "any_onset_auroc": 0.49109292654304715
+          },
+          "D_err": {
+            "pr_auc": 0.382874282747059,
+            "auroc": 0.7688917674748439,
+            "uuid_fpr_at_80r": 0.14285714285714285,
+            "uuid_fpr_at_80r_raw": 0.14285714285714285,
+            "any_onset_pr_auc": 0.7786204779840337,
+            "any_onset_auroc": 0.8888790779797466
+          }
+        }
+      },
+      {
+        "trace_idx": 16,
+        "dataset": "RE2-SS",
+        "raw_case_name": "re2ss_payment_mem_1",
+        "root_cause_service": "payment",
+        "fault_type": "mem",
+        "seq_len": 12218,
+        "n_y0": 8080,
+        "n_y1": 283,
+        "n_y0_uuid": 42,
+        "wall_sec": 3.139,
+        "metrics": {
+          "B0": {
+            "pr_auc": 0.0631983497255261,
+            "auroc": 0.6603997568484765,
+            "uuid_fpr_at_80r": 0.7857142857142857,
+            "uuid_fpr_at_80r_raw": 0.7857142857142857,
+            "any_onset_pr_auc": 0.4511088717079082,
+            "any_onset_auroc": 0.7134646225384127
+          },
+          "B1": {
+            "pr_auc": 0.021649445939494562,
+            "auroc": 0.2889976122170521,
+            "uuid_fpr_at_80r": 0.9523809523809523,
+            "uuid_fpr_at_80r_raw": 0.9523809523809523,
+            "any_onset_pr_auc": 0.19193370324050552,
+            "any_onset_auroc": 0.38598655188366515
+          },
+          "S1": {
+            "pr_auc": 0.028535753703454694,
+            "auroc": 0.22691525557149353,
+            "uuid_fpr_at_80r": 0.9756087050204697,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.2061418040821648,
+            "any_onset_auroc": 0.2695714169926926
+          },
+          "S1_l1_novel": {
+            "pr_auc": 0.02799186456392612,
+            "auroc": 0.23053694503725988,
+            "uuid_fpr_at_80r": 0.9756087050204697,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.1987109400394408,
+            "any_onset_auroc": 0.2726361295069904
+          },
+          "S2": {
+            "pr_auc": 0.03300169220456881,
+            "auroc": 0.40696830283735086,
+            "uuid_fpr_at_80r": 0.9068917748917749,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.24313384617799721,
+            "any_onset_auroc": 0.41359405394181803
+          },
+          "D_err": {
+            "pr_auc": 0.39025404318728685,
+            "auroc": 0.8770799076374068,
+            "uuid_fpr_at_80r": 0.0,
+            "uuid_fpr_at_80r_raw": 0.0,
+            "any_onset_pr_auc": 0.7790411640638468,
+            "any_onset_auroc": 0.8817971635739734
+          }
+        }
+      },
+      {
+        "trace_idx": 17,
+        "dataset": "RE2-SS",
+        "raw_case_name": "re2ss_payment_mem_3",
+        "root_cause_service": "payment",
+        "fault_type": "mem",
+        "seq_len": 12242,
+        "n_y0": 8104,
+        "n_y1": 225,
+        "n_y0_uuid": 59,
+        "wall_sec": 3.146,
+        "metrics": {
+          "B0": {
+            "pr_auc": 0.04799505027730568,
+            "auroc": 0.592263354173522,
+            "uuid_fpr_at_80r": 1.0,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.4683572436905518,
+            "any_onset_auroc": 0.711315785698357
+          },
+          "B1": {
+            "pr_auc": 0.01823920757491123,
+            "auroc": 0.3264445541296479,
+            "uuid_fpr_at_80r": 0.9830508474576272,
+            "uuid_fpr_at_80r_raw": 0.9661016949152542,
+            "any_onset_pr_auc": 0.19522363691954506,
+            "any_onset_auroc": 0.4013616764257442
+          },
+          "S1": {
+            "pr_auc": 0.023154931037635135,
+            "auroc": 0.2216507623121641,
+            "uuid_fpr_at_80r": 0.9747167337765709,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.20651395797281535,
+            "any_onset_auroc": 0.27266345546889703
+          },
+          "S1_l1_novel": {
+            "pr_auc": 0.022713226946986874,
+            "auroc": 0.2193928923988154,
+            "uuid_fpr_at_80r": 0.9747167337765709,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.2002780805283196,
+            "any_onset_auroc": 0.27594558996474816
+          },
+          "S2": {
+            "pr_auc": 0.026678250251106185,
+            "auroc": 0.404650378413952,
+            "uuid_fpr_at_80r": 0.8900595510765003,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.2419162559208712,
+            "any_onset_auroc": 0.42002178086639685
+          },
+          "D_err": {
+            "pr_auc": 0.32922565832249884,
+            "auroc": 0.8391998464407151,
+            "uuid_fpr_at_80r": 0.1864406779661017,
+            "uuid_fpr_at_80r_raw": 0.1864406779661017,
+            "any_onset_pr_auc": 0.7738651360532874,
+            "any_onset_auroc": 0.8785211628883383
+          }
+        }
+      },
+      {
+        "trace_idx": 18,
+        "dataset": "RE2-SS",
+        "raw_case_name": "re2ss_user_loss_2",
+        "root_cause_service": "user",
+        "fault_type": "loss",
+        "seq_len": 12231,
+        "n_y0": 8098,
+        "n_y1": 331,
+        "n_y0_uuid": 34,
+        "wall_sec": 3.709,
+        "metrics": {
+          "B0": {
+            "pr_auc": 0.08504233510763289,
+            "auroc": 0.724314832128182,
+            "uuid_fpr_at_80r": 1.0,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.5016041372071948,
+            "any_onset_auroc": 0.7526262612046548
+          },
+          "B1": {
+            "pr_auc": 0.030211146513226192,
+            "auroc": 0.4135339075180997,
+            "uuid_fpr_at_80r": 1.0,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.21584608041881173,
+            "any_onset_auroc": 0.45305095303124954
+          },
+          "S1": {
+            "pr_auc": 0.03241855338668936,
+            "auroc": 0.23878317648085873,
+            "uuid_fpr_at_80r": 0.960264105642257,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.20432844543078638,
+            "any_onset_auroc": 0.2832717410253803
+          },
+          "S1_l1_novel": {
+            "pr_auc": 0.031693092823511126,
+            "auroc": 0.2500889779953873,
+            "uuid_fpr_at_80r": 0.960264105642257,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.19998188895794003,
+            "any_onset_auroc": 0.2905628931617102
+          },
+          "S2": {
+            "pr_auc": 0.036698183378758444,
+            "auroc": 0.4605295850901979,
+            "uuid_fpr_at_80r": 0.8985906862745099,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.2377500956451828,
+            "any_onset_auroc": 0.4425342177807156
+          },
+          "D_err": {
+            "pr_auc": 0.45707412463225744,
+            "auroc": 0.8746402640165525,
+            "uuid_fpr_at_80r": 0.058823529411764705,
+            "uuid_fpr_at_80r_raw": 0.058823529411764705,
+            "any_onset_pr_auc": 0.7840890081581736,
+            "any_onset_auroc": 0.8888194979152442
+          }
+        }
+      },
+      {
+        "trace_idx": 19,
+        "dataset": "RE2-SS",
+        "raw_case_name": "re2ss_user_socket_1",
+        "root_cause_service": "user",
+        "fault_type": "socket",
+        "seq_len": 12246,
+        "n_y0": 8105,
+        "n_y1": 375,
+        "n_y0_uuid": 26,
+        "wall_sec": 3.148,
+        "metrics": {
+          "B0": {
+            "pr_auc": 0.11108100083361018,
+            "auroc": 0.7599763109191857,
+            "uuid_fpr_at_80r": 1.0,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.4797294117923409,
+            "any_onset_auroc": 0.7249398706751218
+          },
+          "B1": {
+            "pr_auc": 0.035803767588946316,
+            "auroc": 0.42605667283569815,
+            "uuid_fpr_at_80r": 1.0,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.20730155614292672,
+            "any_onset_auroc": 0.43712732930889364
+          },
+          "S1": {
+            "pr_auc": 0.03579743942758366,
+            "auroc": 0.27514127082048123,
+            "uuid_fpr_at_80r": 0.9890318806668617,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.20431475965517987,
+            "any_onset_auroc": 0.305154898998855
+          },
+          "S1_l1_novel": {
+            "pr_auc": 0.03519594399062835,
+            "auroc": 0.28141509356364386,
+            "uuid_fpr_at_80r": 0.9890318806668617,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.19918383622230112,
+            "any_onset_auroc": 0.31403158353384014
+          },
+          "S2": {
+            "pr_auc": 0.042535065205750844,
+            "auroc": 0.4242832819247379,
+            "uuid_fpr_at_80r": 0.9434389140271493,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.23918028903276023,
+            "any_onset_auroc": 0.4353500261224539
+          },
+          "D_err": {
+            "pr_auc": 0.5067472513722544,
+            "auroc": 0.9027010487353486,
+            "uuid_fpr_at_80r": 0.0,
+            "uuid_fpr_at_80r_raw": 0.0,
+            "any_onset_pr_auc": 0.7879658638285683,
+            "any_onset_auroc": 0.8994131813833752
+          }
+        }
+      },
+      {
+        "trace_idx": 20,
+        "dataset": "RE2-TT",
+        "raw_case_name": "re2tt_ts-auth-service_delay_1",
+        "root_cause_service": "ts-auth-service",
+        "fault_type": "delay",
+        "seq_len": 12129,
+        "n_y0": 7994,
+        "n_y1": 104,
+        "n_y0_uuid": 14,
+        "wall_sec": 3.653,
+        "metrics": {
+          "B0": {
+            "pr_auc": 0.01415703910858471,
+            "auroc": 0.5702882931429342,
+            "uuid_fpr_at_80r": 0.6428571428571429,
+            "uuid_fpr_at_80r_raw": 0.6428571428571429,
+            "any_onset_pr_auc": 0.4160659207143954,
+            "any_onset_auroc": 0.6575381250696948
+          },
+          "B1": {
+            "pr_auc": 0.011338310688916959,
+            "auroc": 0.4681780566193876,
+            "uuid_fpr_at_80r": 1.0,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.21756637085862762,
+            "any_onset_auroc": 0.4690683544494956
+          },
+          "S1": {
+            "pr_auc": 0.010282610063543644,
+            "auroc": 0.2884825879024653,
+            "uuid_fpr_at_80r": 1.0,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.2100880662153886,
+            "any_onset_auroc": 0.27107522397410866
+          },
+          "S1_l1_novel": {
+            "pr_auc": 0.010237876144454568,
+            "auroc": 0.2950626431361983,
+            "uuid_fpr_at_80r": 1.0,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.20632313042886424,
+            "any_onset_auroc": 0.27612009154086764
+          },
+          "S2": {
+            "pr_auc": 0.012725634551196187,
+            "auroc": 0.4108598275629799,
+            "uuid_fpr_at_80r": 0.9134535367545076,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.2441551934855273,
+            "any_onset_auroc": 0.42946649166116396
+          },
+          "D_err": {
+            "pr_auc": 0.039388200771475715,
+            "auroc": 0.7259013972017474,
+            "uuid_fpr_at_80r": 0.2857142857142857,
+            "uuid_fpr_at_80r_raw": 0.2857142857142857,
+            "any_onset_pr_auc": 0.7262739299874971,
+            "any_onset_auroc": 0.8496280427103545
+          }
+        }
+      },
+      {
+        "trace_idx": 21,
+        "dataset": "RE2-TT",
+        "raw_case_name": "re2tt_ts-auth-service_disk_3",
+        "root_cause_service": "ts-auth-service",
+        "fault_type": "disk",
+        "seq_len": 12108,
+        "n_y0": 8029,
+        "n_y1": 79,
+        "n_y0_uuid": 11,
+        "wall_sec": 3.075,
+        "metrics": {
+          "B0": {
+            "pr_auc": 0.1349814465275892,
+            "auroc": 0.9194123832751844,
+            "uuid_fpr_at_80r": 0.8181818181818182,
+            "uuid_fpr_at_80r_raw": 0.8181818181818182,
+            "any_onset_pr_auc": 0.4530917711705057,
+            "any_onset_auroc": 0.6948053499383054
+          },
+          "B1": {
+            "pr_auc": 0.007826772385591301,
+            "auroc": 0.42807717593344385,
+            "uuid_fpr_at_80r": 1.0,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.22137099873015403,
+            "any_onset_auroc": 0.4811732815765074
+          },
+          "S1": {
+            "pr_auc": 0.008352591823026344,
+            "auroc": 0.25458346405671844,
+            "uuid_fpr_at_80r": 1.0,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.2033465537968481,
+            "any_onset_auroc": 0.2662293396273344
+          },
+          "S1_l1_novel": {
+            "pr_auc": 0.008565496892412617,
+            "auroc": 0.26563359719750085,
+            "uuid_fpr_at_80r": 1.0,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.19814028035730707,
+            "any_onset_auroc": 0.2686534304886528
+          },
+          "S2": {
+            "pr_auc": 0.009856790524656258,
+            "auroc": 0.5064016358422239,
+            "uuid_fpr_at_80r": 0.9073313782991203,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.23883031294053467,
+            "any_onset_auroc": 0.42630141039033803
+          },
+          "D_err": {
+            "pr_auc": 0.5242015465582105,
+            "auroc": 0.9955824692451888,
+            "uuid_fpr_at_80r": 0.0,
+            "uuid_fpr_at_80r_raw": 0.0,
+            "any_onset_pr_auc": 0.7623907608313829,
+            "any_onset_auroc": 0.8830674615330238
+          }
+        }
+      },
+      {
+        "trace_idx": 22,
+        "dataset": "RE2-TT",
+        "raw_case_name": "re2tt_ts-auth-service_socket_3",
+        "root_cause_service": "ts-auth-service",
+        "fault_type": "socket",
+        "seq_len": 12137,
+        "n_y0": 8010,
+        "n_y1": 74,
+        "n_y0_uuid": 18,
+        "wall_sec": 3.675,
+        "metrics": {
+          "B0": {
+            "pr_auc": 0.013000915910944726,
+            "auroc": 0.5705385160441341,
+            "uuid_fpr_at_80r": 0.7777777777777778,
+            "uuid_fpr_at_80r_raw": 0.7777777777777778,
+            "any_onset_pr_auc": 0.4316281799351499,
+            "any_onset_auroc": 0.6911835353355337
+          },
+          "B1": {
+            "pr_auc": 0.008224014780567673,
+            "auroc": 0.4751391841279482,
+            "uuid_fpr_at_80r": 1.0,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.20855595797826798,
+            "any_onset_auroc": 0.4392849725375556
+          },
+          "S1": {
+            "pr_auc": 0.007475454811398907,
+            "auroc": 0.2927826703107602,
+            "uuid_fpr_at_80r": 0.9525641025641026,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.20732942121934325,
+            "any_onset_auroc": 0.27676712206385323
+          },
+          "S1_l1_novel": {
+            "pr_auc": 0.007683826521368922,
+            "auroc": 0.30494989371393866,
+            "uuid_fpr_at_80r": 0.9525641025641026,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.2022690535177982,
+            "any_onset_auroc": 0.2848682783554861
+          },
+          "S2": {
+            "pr_auc": 0.00876581201848449,
+            "auroc": 0.4793222998279178,
+            "uuid_fpr_at_80r": 0.8806451612903226,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.2469974372530204,
+            "any_onset_auroc": 0.4121889780894502
+          },
+          "D_err": {
+            "pr_auc": 0.01952422591286908,
+            "auroc": 0.744188008232952,
+            "uuid_fpr_at_80r": 0.1111111111111111,
+            "uuid_fpr_at_80r_raw": 0.1111111111111111,
+            "any_onset_pr_auc": 0.7428509021472386,
+            "any_onset_auroc": 0.8615840306588363
+          }
+        }
+      },
+      {
+        "trace_idx": 23,
+        "dataset": "RE2-TT",
+        "raw_case_name": "re2tt_ts-order-service_disk_3",
+        "root_cause_service": "ts-order-service",
+        "fault_type": "disk",
+        "seq_len": 12080,
+        "n_y0": 7989,
+        "n_y1": 79,
+        "n_y0_uuid": 13,
+        "wall_sec": 2.881,
+        "metrics": {
+          "B0": {
+            "pr_auc": 0.009576562380440126,
+            "auroc": 0.5008405544966101,
+            "uuid_fpr_at_80r": 1.0,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.4970713690164627,
+            "any_onset_auroc": 0.7510435453787861
+          },
+          "B1": {
+            "pr_auc": 0.00670747907857371,
+            "auroc": 0.31997952881414476,
+            "uuid_fpr_at_80r": 1.0,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.206488678013179,
+            "any_onset_auroc": 0.428074013031349
+          },
+          "S1": {
+            "pr_auc": 0.008363366846116792,
+            "auroc": 0.24628484419241015,
+            "uuid_fpr_at_80r": 0.9614163614163614,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.2075681518496606,
+            "any_onset_auroc": 0.28757552935768343
+          },
+          "S1_l1_novel": {
+            "pr_auc": 0.008322134071792789,
+            "auroc": 0.24330289591225915,
+            "uuid_fpr_at_80r": 0.9614163614163614,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.20216469891268274,
+            "any_onset_auroc": 0.2913602813724373
+          },
+          "S2": {
+            "pr_auc": 0.009680270135300107,
+            "auroc": 0.42162166016247027,
+            "uuid_fpr_at_80r": 0.8909270216962525,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.24683288555358956,
+            "any_onset_auroc": 0.4278345906429046
+          },
+          "D_err": {
+            "pr_auc": 0.016771442675183105,
+            "auroc": 0.7097036906759453,
+            "uuid_fpr_at_80r": 0.15384615384615385,
+            "uuid_fpr_at_80r_raw": 0.15384615384615385,
+            "any_onset_pr_auc": 0.7310487346331097,
+            "any_onset_auroc": 0.8675247750577384
+          }
+        }
+      },
+      {
+        "trace_idx": 24,
+        "dataset": "RE2-TT",
+        "raw_case_name": "re2tt_ts-order-service_loss_1",
+        "root_cause_service": "ts-order-service",
+        "fault_type": "loss",
+        "seq_len": 12193,
+        "n_y0": 8055,
+        "n_y1": 82,
+        "n_y0_uuid": 12,
+        "wall_sec": 3.67,
+        "metrics": {
+          "B0": {
+            "pr_auc": 0.03496608453623972,
+            "auroc": 0.8497615478948086,
+            "uuid_fpr_at_80r": 0.3333333333333333,
+            "uuid_fpr_at_80r_raw": 0.3333333333333333,
+            "any_onset_pr_auc": 0.44805303465273755,
+            "any_onset_auroc": 0.7150686635275665
+          },
+          "B1": {
+            "pr_auc": 0.007639937442505825,
+            "auroc": 0.39067538720079936,
+            "uuid_fpr_at_80r": 1.0,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.20427479389824532,
+            "any_onset_auroc": 0.42031237818268274
+          },
+          "S1": {
+            "pr_auc": 0.008392784665112337,
+            "auroc": 0.2503572996623821,
+            "uuid_fpr_at_80r": 0.9118279569892473,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.2065000341942339,
+            "any_onset_auroc": 0.2877050160441623
+          },
+          "S1_l1_novel": {
+            "pr_auc": 0.00833823096983764,
+            "auroc": 0.25500295226415953,
+            "uuid_fpr_at_80r": 0.9118279569892473,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.19960172103870572,
+            "any_onset_auroc": 0.2909686055696735
+          },
+          "S2": {
+            "pr_auc": 0.009775703146299131,
+            "auroc": 0.41394755567667413,
+            "uuid_fpr_at_80r": 0.8616033755274262,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.24578630236675833,
+            "any_onset_auroc": 0.4115319745808341
+          },
+          "D_err": {
+            "pr_auc": 0.36676829970005614,
+            "auroc": 0.9868283599037108,
+            "uuid_fpr_at_80r": 0.0,
+            "uuid_fpr_at_80r_raw": 0.0,
+            "any_onset_pr_auc": 0.753680572695527,
+            "any_onset_auroc": 0.8837257208441505
+          }
+        }
+      },
+      {
+        "trace_idx": 25,
+        "dataset": "RE2-TT",
+        "raw_case_name": "re2tt_ts-order-service_mem_2",
+        "root_cause_service": "ts-order-service",
+        "fault_type": "mem",
+        "seq_len": 12179,
+        "n_y0": 8056,
+        "n_y1": 80,
+        "n_y0_uuid": 12,
+        "wall_sec": 3.682,
+        "metrics": {
+          "B0": {
+            "pr_auc": 0.010920717218216545,
+            "auroc": 0.5492963319265144,
+            "uuid_fpr_at_80r": 0.6666666666666666,
+            "uuid_fpr_at_80r_raw": 0.6666666666666666,
+            "any_onset_pr_auc": 0.49080746970429107,
+            "any_onset_auroc": 0.7341303468314392
+          },
+          "B1": {
+            "pr_auc": 0.007654636865490629,
+            "auroc": 0.40551297169811323,
+            "uuid_fpr_at_80r": 1.0,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.20900036963370533,
+            "any_onset_auroc": 0.4427726975982934
+          },
+          "S1": {
+            "pr_auc": 0.008232031095502416,
+            "auroc": 0.24953373262164846,
+            "uuid_fpr_at_80r": 1.0,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.20596180960993304,
+            "any_onset_auroc": 0.2745907811982787
+          },
+          "S1_l1_novel": {
+            "pr_auc": 0.008202911980092422,
+            "auroc": 0.24196561569016883,
+            "uuid_fpr_at_80r": 1.0,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.20144592265716646,
+            "any_onset_auroc": 0.2804458144837986
+          },
+          "S2": {
+            "pr_auc": 0.009322613396278686,
+            "auroc": 0.440000465491559,
+            "uuid_fpr_at_80r": 0.855855855855856,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.24399348061982257,
+            "any_onset_auroc": 0.42180056732502114
+          },
+          "D_err": {
+            "pr_auc": 0.03513283919404871,
+            "auroc": 0.7613874751737836,
+            "uuid_fpr_at_80r": 0.3333333333333333,
+            "uuid_fpr_at_80r_raw": 0.3333333333333333,
+            "any_onset_pr_auc": 0.7769131925745665,
+            "any_onset_auroc": 0.8954118853212697
+          }
+        }
+      },
+      {
+        "trace_idx": 26,
+        "dataset": "RE2-TT",
+        "raw_case_name": "re2tt_ts-route-service_cpu_3",
+        "root_cause_service": "ts-route-service",
+        "fault_type": "cpu",
+        "seq_len": 12145,
+        "n_y0": 8071,
+        "n_y1": 102,
+        "n_y0_uuid": 23,
+        "wall_sec": 3.677,
+        "metrics": {
+          "B0": {
+            "pr_auc": 0.10776543676349234,
+            "auroc": 0.8742629749211046,
+            "uuid_fpr_at_80r": 0.34782608695652173,
+            "uuid_fpr_at_80r_raw": 0.34782608695652173,
+            "any_onset_pr_auc": 0.5464960314054614,
+            "any_onset_auroc": 0.7482570746750565
+          },
+          "B1": {
+            "pr_auc": 0.014978542825398799,
+            "auroc": 0.614668590766749,
+            "uuid_fpr_at_80r": 0.9565217391304348,
+            "uuid_fpr_at_80r_raw": 0.9565217391304348,
+            "any_onset_pr_auc": 0.2190112512850013,
+            "any_onset_auroc": 0.464962418727248
+          },
+          "S1": {
+            "pr_auc": 0.010007861018952298,
+            "auroc": 0.28139781498028527,
+            "uuid_fpr_at_80r": 0.9856942496493689,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.20396758194480324,
+            "any_onset_auroc": 0.2790996277088459
+          },
+          "S1_l1_novel": {
+            "pr_auc": 0.009488523077219735,
+            "auroc": 0.2863884495688995,
+            "uuid_fpr_at_80r": 0.9856942496493689,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.19744585136659784,
+            "any_onset_auroc": 0.2834167356231304
+          },
+          "S2": {
+            "pr_auc": 0.011936842831876033,
+            "auroc": 0.4764388843134826,
+            "uuid_fpr_at_80r": 0.8521739130434783,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.24130480122028117,
+            "any_onset_auroc": 0.44591176670147675
+          },
+          "D_err": {
+            "pr_auc": 0.4198596080795853,
+            "auroc": 0.9834568693045301,
+            "uuid_fpr_at_80r": 0.0,
+            "uuid_fpr_at_80r_raw": 0.0,
+            "any_onset_pr_auc": 0.7647993333593855,
+            "any_onset_auroc": 0.8822845175038794
+          }
+        }
+      },
+      {
+        "trace_idx": 27,
+        "dataset": "RE2-TT",
+        "raw_case_name": "re2tt_ts-route-service_socket_1",
+        "root_cause_service": "ts-route-service",
+        "fault_type": "socket",
+        "seq_len": 12153,
+        "n_y0": 8047,
+        "n_y1": 102,
+        "n_y0_uuid": 15,
+        "wall_sec": 3.686,
+        "metrics": {
+          "B0": {
+            "pr_auc": 0.010851113708181254,
+            "auroc": 0.4394793334259266,
+            "uuid_fpr_at_80r": 1.0,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.5149234218621144,
+            "any_onset_auroc": 0.7289348748667948
+          },
+          "B1": {
+            "pr_auc": 0.0120240154979822,
+            "auroc": 0.4784245498870606,
+            "uuid_fpr_at_80r": 1.0,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.20151232040285094,
+            "any_onset_auroc": 0.4092832604393144
+          },
+          "S1": {
+            "pr_auc": 0.010178288142307689,
+            "auroc": 0.25508958398818704,
+            "uuid_fpr_at_80r": 0.8817391304347826,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.2071911498046648,
+            "any_onset_auroc": 0.26496524566402474
+          },
+          "S1_l1_novel": {
+            "pr_auc": 0.009878317744846746,
+            "auroc": 0.26597172981283973,
+            "uuid_fpr_at_80r": 0.8817391304347826,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.20074627589876742,
+            "any_onset_auroc": 0.27162608099245844
+          },
+          "S2": {
+            "pr_auc": 0.012516873235979874,
+            "auroc": 0.4036286814962098,
+            "uuid_fpr_at_80r": 0.8933333333333333,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.2436809857129362,
+            "any_onset_auroc": 0.4225368621590047
+          },
+          "D_err": {
+            "pr_auc": 0.020020747237918024,
+            "auroc": 0.657838629424679,
+            "uuid_fpr_at_80r": 0.8,
+            "uuid_fpr_at_80r_raw": 0.8,
+            "any_onset_pr_auc": 0.7559831464433244,
+            "any_onset_auroc": 0.8785201102813008
+          }
+        }
+      },
+      {
+        "trace_idx": 28,
+        "dataset": "RE2-TT",
+        "raw_case_name": "re2tt_ts-train-service_delay_1",
+        "root_cause_service": "ts-train-service",
+        "fault_type": "delay",
+        "seq_len": 12171,
+        "n_y0": 8078,
+        "n_y1": 97,
+        "n_y0_uuid": 13,
+        "wall_sec": 3.677,
+        "metrics": {
+          "B0": {
+            "pr_auc": 0.03330884349531571,
+            "auroc": 0.7770168690320918,
+            "uuid_fpr_at_80r": 0.38461538461538464,
+            "uuid_fpr_at_80r_raw": 0.38461538461538464,
+            "any_onset_pr_auc": 0.4546579975034466,
+            "any_onset_auroc": 0.6824009979195382
+          },
+          "B1": {
+            "pr_auc": 0.018424216203110855,
+            "auroc": 0.6498865443370437,
+            "uuid_fpr_at_80r": 1.0,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.22493166029208111,
+            "any_onset_auroc": 0.4983138744258406
+          },
+          "S1": {
+            "pr_auc": 0.009941973824051837,
+            "auroc": 0.416206803255884,
+            "uuid_fpr_at_80r": 1.0,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.20454879838804127,
+            "any_onset_auroc": 0.2735573263294816
+          },
+          "S1_l1_novel": {
+            "pr_auc": 0.011031065947051354,
+            "auroc": 0.4450933297258942,
+            "uuid_fpr_at_80r": 1.0,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.19975266809588807,
+            "any_onset_auroc": 0.2784191816357676
+          },
+          "S2": {
+            "pr_auc": 0.014146463699914655,
+            "auroc": 0.5700649339047381,
+            "uuid_fpr_at_80r": 0.8134615384615385,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.23844271469771147,
+            "any_onset_auroc": 0.4308996611397087
+          },
+          "D_err": {
+            "pr_auc": 0.13621712143412434,
+            "auroc": 0.88158240658732,
+            "uuid_fpr_at_80r": 0.3076923076923077,
+            "uuid_fpr_at_80r_raw": 0.3076923076923077,
+            "any_onset_pr_auc": 0.7731679467859298,
+            "any_onset_auroc": 0.8958725652500066
+          }
+        }
+      },
+      {
+        "trace_idx": 29,
+        "dataset": "RE2-TT",
+        "raw_case_name": "re2tt_ts-train-service_loss_1",
+        "root_cause_service": "ts-train-service",
+        "fault_type": "loss",
+        "seq_len": 12190,
+        "n_y0": 8054,
+        "n_y1": 74,
+        "n_y0_uuid": 17,
+        "wall_sec": 3.128,
+        "metrics": {
+          "B0": {
+            "pr_auc": 0.019096656035085976,
+            "auroc": 0.7111977261592359,
+            "uuid_fpr_at_80r": 0.6470588235294118,
+            "uuid_fpr_at_80r_raw": 0.6470588235294118,
+            "any_onset_pr_auc": 0.5169761428485645,
+            "any_onset_auroc": 0.7599554258297105
+          },
+          "B1": {
+            "pr_auc": 0.0420685375991393,
+            "auroc": 0.812627937100249,
+            "uuid_fpr_at_80r": 0.7647058823529411,
+            "uuid_fpr_at_80r_raw": 0.7647058823529411,
+            "any_onset_pr_auc": 0.21958230029050724,
+            "any_onset_auroc": 0.4647144271572983
+          },
+          "S1": {
+            "pr_auc": 0.020108841891986577,
+            "auroc": 0.6923091765716549,
+            "uuid_fpr_at_80r": 1.0,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.20710802849806959,
+            "any_onset_auroc": 0.28852655910348624
+          },
+          "S1_l1_novel": {
+            "pr_auc": 0.024189616838633056,
+            "auroc": 0.7207212800085906,
+            "uuid_fpr_at_80r": 1.0,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.20394937409155478,
+            "any_onset_auroc": 0.29962392312018826
+          },
+          "S2": {
+            "pr_auc": 0.02625866261627418,
+            "auroc": 0.7496174470969603,
+            "uuid_fpr_at_80r": 0.6372549019607844,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.2389562962181273,
+            "any_onset_auroc": 0.45132720910772534
+          },
+          "D_err": {
+            "pr_auc": 0.016827401786037345,
+            "auroc": 0.7361173564923253,
+            "uuid_fpr_at_80r": 0.23529411764705882,
+            "uuid_fpr_at_80r_raw": 0.23529411764705882,
+            "any_onset_pr_auc": 0.7746341369821299,
+            "any_onset_auroc": 0.8828768546599319
+          }
+        }
+      }
+    ],
+    "9B": [
+      {
+        "trace_idx": 0,
+        "dataset": "RE2-OB",
+        "raw_case_name": "re2ob_checkoutservice_cpu_3",
+        "root_cause_service": "checkoutservice",
+        "fault_type": "cpu",
+        "seq_len": 12238,
+        "n_y0": 8093,
+        "n_y1": 342,
+        "n_y0_uuid": 13,
+        "wall_sec": 9.426,
+        "metrics": {
+          "B0": {
+            "pr_auc": 0.05346168642170178,
+            "auroc": 0.6078812965937641,
+            "uuid_fpr_at_80r": 0.6923076923076923,
+            "uuid_fpr_at_80r_raw": 0.6923076923076923,
+            "any_onset_pr_auc": 0.2984001298995738,
+            "any_onset_auroc": 0.58952575393618
+          },
+          "B1": {
+            "pr_auc": 0.06358232114071902,
+            "auroc": 0.607452979002141,
+            "uuid_fpr_at_80r": 1.0,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.24106974416847302,
+            "any_onset_auroc": 0.5028901406470876
+          },
+          "S1": {
+            "pr_auc": 0.034009870277841546,
+            "auroc": 0.27744159092075094,
+            "uuid_fpr_at_80r": 0.9592128801431127,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.2120005511463305,
+            "any_onset_auroc": 0.3097626559139907
+          },
+          "S1_l1_novel": {
+            "pr_auc": 0.033266153397379,
+            "auroc": 0.2787753187904065,
+            "uuid_fpr_at_80r": 0.9592128801431127,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.20928893369053428,
+            "any_onset_auroc": 0.31470132190351385
+          },
+          "S2": {
+            "pr_auc": 0.03886470742858108,
+            "auroc": 0.4482823218101268,
+            "uuid_fpr_at_80r": 0.9182990922121357,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.24218876126166566,
+            "any_onset_auroc": 0.45613844561559025
+          },
+          "D_err": {
+            "pr_auc": 0.36562059086794524,
+            "auroc": 0.8981272531384064,
+            "uuid_fpr_at_80r": 0.3076923076923077,
+            "uuid_fpr_at_80r_raw": 0.3076923076923077,
+            "any_onset_pr_auc": 0.7071722117691044,
+            "any_onset_auroc": 0.8708253253179494
+          }
+        }
+      },
+      {
+        "trace_idx": 1,
+        "dataset": "RE2-OB",
+        "raw_case_name": "re2ob_checkoutservice_disk_2",
+        "root_cause_service": "checkoutservice",
+        "fault_type": "disk",
+        "seq_len": 12221,
+        "n_y0": 8097,
+        "n_y1": 345,
+        "n_y0_uuid": 15,
+        "wall_sec": 11.194,
+        "metrics": {
+          "B0": {
+            "pr_auc": 0.1020504703765009,
+            "auroc": 0.7682448142360832,
+            "uuid_fpr_at_80r": 0.6,
+            "uuid_fpr_at_80r_raw": 0.6,
+            "any_onset_pr_auc": 0.3266573972712181,
+            "any_onset_auroc": 0.6241991426125084
+          },
+          "B1": {
+            "pr_auc": 0.07249160035605609,
+            "auroc": 0.6109471570254147,
+            "uuid_fpr_at_80r": 1.0,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.2427675764948949,
+            "any_onset_auroc": 0.4989582066794127
+          },
+          "S1": {
+            "pr_auc": 0.03371745351945557,
+            "auroc": 0.2961528066397825,
+            "uuid_fpr_at_80r": 0.7737704918032788,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.20990224061458385,
+            "any_onset_auroc": 0.3214349425909263
+          },
+          "S1_l1_novel": {
+            "pr_auc": 0.03315017348424524,
+            "auroc": 0.30921203594818625,
+            "uuid_fpr_at_80r": 0.7737704918032788,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.2070905538721826,
+            "any_onset_auroc": 0.326783026202277
+          },
+          "S2": {
+            "pr_auc": 0.0394189742859928,
+            "auroc": 0.4956260414932709,
+            "uuid_fpr_at_80r": 0.8582191780821918,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.24116784312061912,
+            "any_onset_auroc": 0.46397402881716615
+          },
+          "D_err": {
+            "pr_auc": 0.296670015384296,
+            "auroc": 0.8469306041063697,
+            "uuid_fpr_at_80r": 0.2,
+            "uuid_fpr_at_80r_raw": 0.2,
+            "any_onset_pr_auc": 0.7009643827858816,
+            "any_onset_auroc": 0.8603643630139233
+          }
+        }
+      },
+      {
+        "trace_idx": 2,
+        "dataset": "RE2-OB",
+        "raw_case_name": "re2ob_currencyservice_mem_3",
+        "root_cause_service": "currencyservice",
+        "fault_type": "mem",
+        "seq_len": 12230,
+        "n_y0": 8088,
+        "n_y1": 167,
+        "n_y0_uuid": 11,
+        "wall_sec": 9.421,
+        "metrics": {
+          "B0": {
+            "pr_auc": 0.022892922467955525,
+            "auroc": 0.5878539656591861,
+            "uuid_fpr_at_80r": 0.36363636363636365,
+            "uuid_fpr_at_80r_raw": 0.36363636363636365,
+            "any_onset_pr_auc": 0.2870300965723286,
+            "any_onset_auroc": 0.5833908090838889
+          },
+          "B1": {
+            "pr_auc": 0.014286904341272433,
+            "auroc": 0.3571047815348531,
+            "uuid_fpr_at_80r": 1.0,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.2352290301161185,
+            "any_onset_auroc": 0.475506687293342
+          },
+          "S1": {
+            "pr_auc": 0.016688902912490512,
+            "auroc": 0.28057793907733497,
+            "uuid_fpr_at_80r": 0.8702408702408703,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.21343377603134772,
+            "any_onset_auroc": 0.26546689051049205
+          },
+          "S1_l1_novel": {
+            "pr_auc": 0.0162467788124921,
+            "auroc": 0.29272056776654404,
+            "uuid_fpr_at_80r": 0.8702408702408703,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.20891386192312292,
+            "any_onset_auroc": 0.2720388456922346
+          },
+          "S2": {
+            "pr_auc": 0.02011378100813809,
+            "auroc": 0.42489871888270936,
+            "uuid_fpr_at_80r": 0.871960569550931,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.24287090386145954,
+            "any_onset_auroc": 0.44502520653968963
+          },
+          "D_err": {
+            "pr_auc": 0.26378504343404724,
+            "auroc": 0.8954716679400843,
+            "uuid_fpr_at_80r": 0.2727272727272727,
+            "uuid_fpr_at_80r_raw": 0.2727272727272727,
+            "any_onset_pr_auc": 0.7146250734941593,
+            "any_onset_auroc": 0.8667814907976933
+          }
+        }
+      },
+      {
+        "trace_idx": 3,
+        "dataset": "RE2-OB",
+        "raw_case_name": "re2ob_currencyservice_socket_3",
+        "root_cause_service": "currencyservice",
+        "fault_type": "socket",
+        "seq_len": 12218,
+        "n_y0": 8084,
+        "n_y1": 164,
+        "n_y0_uuid": 17,
+        "wall_sec": 9.409,
+        "metrics": {
+          "B0": {
+            "pr_auc": 0.019897925086649122,
+            "auroc": 0.5368878302216966,
+            "uuid_fpr_at_80r": 1.0,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.253455563578691,
+            "any_onset_auroc": 0.5400791914591752
+          },
+          "B1": {
+            "pr_auc": 0.013100684590641029,
+            "auroc": 0.31262294686281844,
+            "uuid_fpr_at_80r": 1.0,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.220769793407872,
+            "any_onset_auroc": 0.4459104385575856
+          },
+          "S1": {
+            "pr_auc": 0.01631564317008368,
+            "auroc": 0.34361008194446124,
+            "uuid_fpr_at_80r": 0.8031212484993998,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.21549262120434293,
+            "any_onset_auroc": 0.28023985927984024
+          },
+          "S1_l1_novel": {
+            "pr_auc": 0.015538056310985296,
+            "auroc": 0.34648764195459864,
+            "uuid_fpr_at_80r": 0.8031212484993998,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.21053413266998677,
+            "any_onset_auroc": 0.2869589995964824
+          },
+          "S2": {
+            "pr_auc": 0.019767021261034537,
+            "auroc": 0.4217382876141973,
+            "uuid_fpr_at_80r": 0.8934680620714543,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.24436339457158018,
+            "any_onset_auroc": 0.4367385969917847
+          },
+          "D_err": {
+            "pr_auc": 0.21726224802622063,
+            "auroc": 0.8598639589191538,
+            "uuid_fpr_at_80r": 0.058823529411764705,
+            "uuid_fpr_at_80r_raw": 0.058823529411764705,
+            "any_onset_pr_auc": 0.7102185942460438,
+            "any_onset_auroc": 0.8612753109985725
+          }
+        }
+      },
+      {
+        "trace_idx": 4,
+        "dataset": "RE2-OB",
+        "raw_case_name": "re2ob_emailservice_delay_2",
+        "root_cause_service": "emailservice",
+        "fault_type": "delay",
+        "seq_len": 12235,
+        "n_y0": 8100,
+        "n_y1": 240,
+        "n_y0_uuid": 18,
+        "wall_sec": 11.209,
+        "metrics": {
+          "B0": {
+            "pr_auc": 0.026263892006324716,
+            "auroc": 0.4941995884773663,
+            "uuid_fpr_at_80r": 0.8888888888888888,
+            "uuid_fpr_at_80r_raw": 0.8888888888888888,
+            "any_onset_pr_auc": 0.28445279804679224,
+            "any_onset_auroc": 0.5715237537402549
+          },
+          "B1": {
+            "pr_auc": 0.020691270359200147,
+            "auroc": 0.3729110082304527,
+            "uuid_fpr_at_80r": 1.0,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.21985680868022647,
+            "any_onset_auroc": 0.4288037768061061
+          },
+          "S1": {
+            "pr_auc": 0.02424023673661599,
+            "auroc": 0.26984902263374483,
+            "uuid_fpr_at_80r": 0.8659217877094972,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.215139024941107,
+            "any_onset_auroc": 0.26877308287814605
+          },
+          "S1_l1_novel": {
+            "pr_auc": 0.023522541615782516,
+            "auroc": 0.27737860082304533,
+            "uuid_fpr_at_80r": 0.8659217877094972,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.21189077177592822,
+            "any_onset_auroc": 0.27427195001793514
+          },
+          "S2": {
+            "pr_auc": 0.02834045162499471,
+            "auroc": 0.4276630658436214,
+            "uuid_fpr_at_80r": 0.92090395480226,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.2432112784166969,
+            "any_onset_auroc": 0.44035354773677693
+          },
+          "D_err": {
+            "pr_auc": 0.21969065165605778,
+            "auroc": 0.9071424897119342,
+            "uuid_fpr_at_80r": 0.16666666666666666,
+            "uuid_fpr_at_80r_raw": 0.16666666666666666,
+            "any_onset_pr_auc": 0.6941679547823679,
+            "any_onset_auroc": 0.8609404555959662
+          }
+        }
+      },
+      {
+        "trace_idx": 5,
+        "dataset": "RE2-OB",
+        "raw_case_name": "re2ob_emailservice_socket_2",
+        "root_cause_service": "emailservice",
+        "fault_type": "socket",
+        "seq_len": 12238,
+        "n_y0": 8095,
+        "n_y1": 210,
+        "n_y0_uuid": 11,
+        "wall_sec": 9.435,
+        "metrics": {
+          "B0": {
+            "pr_auc": 0.019803219474614338,
+            "auroc": 0.40903350098532304,
+            "uuid_fpr_at_80r": 0.9090909090909091,
+            "uuid_fpr_at_80r_raw": 0.9090909090909091,
+            "any_onset_pr_auc": 0.28092042928648886,
+            "any_onset_auroc": 0.5532680569540417
+          },
+          "B1": {
+            "pr_auc": 0.0200176289377006,
+            "auroc": 0.42877672872731554,
+            "uuid_fpr_at_80r": 1.0,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.2303527648811601,
+            "any_onset_auroc": 0.47210646071474505
+          },
+          "S1": {
+            "pr_auc": 0.021034999262971747,
+            "auroc": 0.2940351186799612,
+            "uuid_fpr_at_80r": 0.9743746186699207,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.21173710943764562,
+            "any_onset_auroc": 0.3047256266648096
+          },
+          "S1_l1_novel": {
+            "pr_auc": 0.020491314317481947,
+            "auroc": 0.3043465984293655,
+            "uuid_fpr_at_80r": 0.9743746186699207,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.20908983940972897,
+            "any_onset_auroc": 0.3143127527340702
+          },
+          "S2": {
+            "pr_auc": 0.02508944014131419,
+            "auroc": 0.42707814935733407,
+            "uuid_fpr_at_80r": 0.94493006993007,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.24132761340096412,
+            "any_onset_auroc": 0.4610569220582702
+          },
+          "D_err": {
+            "pr_auc": 0.1941121542473214,
+            "auroc": 0.8953233918644665,
+            "uuid_fpr_at_80r": 0.18181818181818182,
+            "uuid_fpr_at_80r_raw": 0.18181818181818182,
+            "any_onset_pr_auc": 0.7146443777583633,
+            "any_onset_auroc": 0.8687533528696708
+          }
+        }
+      },
+      {
+        "trace_idx": 6,
+        "dataset": "RE2-OB",
+        "raw_case_name": "re2ob_productcatalogservice_loss_1",
+        "root_cause_service": "productcatalogservice",
+        "fault_type": "loss",
+        "seq_len": 12229,
+        "n_y0": 8099,
+        "n_y1": 53,
+        "n_y0_uuid": 11,
+        "wall_sec": 11.22,
+        "metrics": {
+          "B0": {
+            "pr_auc": 0.0624339220813601,
+            "auroc": 0.6958778978070901,
+            "uuid_fpr_at_80r": 0.8181818181818182,
+            "uuid_fpr_at_80r_raw": 0.8181818181818182,
+            "any_onset_pr_auc": 0.2873565759315806,
+            "any_onset_auroc": 0.5861192685351435
+          },
+          "B1": {
+            "pr_auc": 0.010051973679668407,
+            "auroc": 0.6243375026499893,
+            "uuid_fpr_at_80r": 1.0,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.22665092485143568,
+            "any_onset_auroc": 0.4578941974093033
+          },
+          "S1": {
+            "pr_auc": 0.014772170303651765,
+            "auroc": 0.7174645367352597,
+            "uuid_fpr_at_80r": 0.2545454545454545,
+            "uuid_fpr_at_80r_raw": 0.36363636363636365,
+            "any_onset_pr_auc": 0.21295423036650113,
+            "any_onset_auroc": 0.28320885696366604
+          },
+          "S1_l1_novel": {
+            "pr_auc": 0.019236564106111374,
+            "auroc": 0.7426097328577719,
+            "uuid_fpr_at_80r": 0.2727272727272727,
+            "uuid_fpr_at_80r_raw": 0.2727272727272727,
+            "any_onset_pr_auc": 0.20914609773803935,
+            "any_onset_auroc": 0.2892557624407156
+          },
+          "S2": {
+            "pr_auc": 0.030527660012634607,
+            "auroc": 0.7929339051874562,
+            "uuid_fpr_at_80r": 0.6787878787878789,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.2418964109002322,
+            "any_onset_auroc": 0.44537325223383795
+          },
+          "D_err": {
+            "pr_auc": 0.0284999846514327,
+            "auroc": 0.7551270014700162,
+            "uuid_fpr_at_80r": 0.18181818181818182,
+            "uuid_fpr_at_80r_raw": 0.18181818181818182,
+            "any_onset_pr_auc": 0.6992986862663445,
+            "any_onset_auroc": 0.850716362578374
+          }
+        }
+      },
+      {
+        "trace_idx": 7,
+        "dataset": "RE2-OB",
+        "raw_case_name": "re2ob_recommendationservice_cpu_3",
+        "root_cause_service": "recommendationservice",
+        "fault_type": "cpu",
+        "seq_len": 12226,
+        "n_y0": 8091,
+        "n_y1": 522,
+        "n_y0_uuid": 11,
+        "wall_sec": 9.422,
+        "metrics": {
+          "B0": {
+            "pr_auc": 0.09359458869600809,
+            "auroc": 0.5902717697304275,
+            "uuid_fpr_at_80r": 1.0,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.2965091621581405,
+            "any_onset_auroc": 0.5947867401908582
+          },
+          "B1": {
+            "pr_auc": 0.0418903353695416,
+            "auroc": 0.34157045503944355,
+            "uuid_fpr_at_80r": 1.0,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.21340634808025577,
+            "any_onset_auroc": 0.42259131486289436
+          },
+          "S1": {
+            "pr_auc": 0.052095793609397506,
+            "auroc": 0.2667885560371464,
+            "uuid_fpr_at_80r": 0.953927625772286,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.21504897471539203,
+            "any_onset_auroc": 0.28282546870945346
+          },
+          "S1_l1_novel": {
+            "pr_auc": 0.05082349001492251,
+            "auroc": 0.27107551979376354,
+            "uuid_fpr_at_80r": 0.953927625772286,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.21018891742433363,
+            "any_onset_auroc": 0.2872590272420783
+          },
+          "S2": {
+            "pr_auc": 0.06016172540456768,
+            "auroc": 0.4245581036779431,
+            "uuid_fpr_at_80r": 0.8717444717444718,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.24410637670143617,
+            "any_onset_auroc": 0.4393835129081814
+          },
+          "D_err": {
+            "pr_auc": 0.2411363655669982,
+            "auroc": 0.7533533783102269,
+            "uuid_fpr_at_80r": 0.2727272727272727,
+            "uuid_fpr_at_80r_raw": 0.2727272727272727,
+            "any_onset_pr_auc": 0.6764177184930531,
+            "any_onset_auroc": 0.8381126238104406
+          }
+        }
+      },
+      {
+        "trace_idx": 8,
+        "dataset": "RE2-OB",
+        "raw_case_name": "re2ob_recommendationservice_delay_1",
+        "root_cause_service": "recommendationservice",
+        "fault_type": "delay",
+        "seq_len": 12243,
+        "n_y0": 8106,
+        "n_y1": 521,
+        "n_y0_uuid": 17,
+        "wall_sec": 11.27,
+        "metrics": {
+          "B0": {
+            "pr_auc": 0.06946129463999612,
+            "auroc": 0.5791162964046915,
+            "uuid_fpr_at_80r": 0.6470588235294118,
+            "uuid_fpr_at_80r_raw": 0.6470588235294118,
+            "any_onset_pr_auc": 0.267352271882815,
+            "any_onset_auroc": 0.5669712693046879
+          },
+          "B1": {
+            "pr_auc": 0.04474805146494553,
+            "auroc": 0.38616794365255375,
+            "uuid_fpr_at_80r": 1.0,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.21991772534701745,
+            "any_onset_auroc": 0.4421746450837159
+          },
+          "S1": {
+            "pr_auc": 0.05177851679608963,
+            "auroc": 0.26626043692665274,
+            "uuid_fpr_at_80r": 0.9120180129468056,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.21252847336401065,
+            "any_onset_auroc": 0.28988890572520876
+          },
+          "S1_l1_novel": {
+            "pr_auc": 0.051199385313563696,
+            "auroc": 0.27068714769230917,
+            "uuid_fpr_at_80r": 0.9120180129468056,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.20724554732327113,
+            "any_onset_auroc": 0.2953095799507774
+          },
+          "S2": {
+            "pr_auc": 0.06016500936678099,
+            "auroc": 0.421155533708118,
+            "uuid_fpr_at_80r": 0.8818995806415052,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.24525469978954062,
+            "any_onset_auroc": 0.43202509223335717
+          },
+          "D_err": {
+            "pr_auc": 0.2465220277171902,
+            "auroc": 0.7941796152988261,
+            "uuid_fpr_at_80r": 0.35294117647058826,
+            "uuid_fpr_at_80r_raw": 0.35294117647058826,
+            "any_onset_pr_auc": 0.7086000931322163,
+            "any_onset_auroc": 0.8677034539043972
+          }
+        }
+      },
+      {
+        "trace_idx": 9,
+        "dataset": "RE2-OB",
+        "raw_case_name": "re2ob_recommendationservice_disk_3",
+        "root_cause_service": "recommendationservice",
+        "fault_type": "disk",
+        "seq_len": 12232,
+        "n_y0": 8102,
+        "n_y1": 463,
+        "n_y0_uuid": 10,
+        "wall_sec": 8.63,
+        "metrics": {
+          "B0": {
+            "pr_auc": 0.06776689499343432,
+            "auroc": 0.5865799607914852,
+            "uuid_fpr_at_80r": 0.6,
+            "uuid_fpr_at_80r_raw": 0.6,
+            "any_onset_pr_auc": 0.27986273644087417,
+            "any_onset_auroc": 0.5799500318980166
+          },
+          "B1": {
+            "pr_auc": 0.045121444085186854,
+            "auroc": 0.4468113891298472,
+            "uuid_fpr_at_80r": 1.0,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.24346645876814138,
+            "any_onset_auroc": 0.4992056875427831
+          },
+          "S1": {
+            "pr_auc": 0.04630193157920379,
+            "auroc": 0.25650360708738956,
+            "uuid_fpr_at_80r": 0.9746994535519126,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.21141027539423315,
+            "any_onset_auroc": 0.2881622885949174
+          },
+          "S1_l1_novel": {
+            "pr_auc": 0.045282647771403346,
+            "auroc": 0.2595407474782911,
+            "uuid_fpr_at_80r": 0.9746994535519126,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.20584270950205247,
+            "any_onset_auroc": 0.2959317340605875
+          },
+          "S2": {
+            "pr_auc": 0.05361145038503958,
+            "auroc": 0.42461397953629026,
+            "uuid_fpr_at_80r": 0.8991285403050109,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.2421488563550784,
+            "any_onset_auroc": 0.4435977442726825
+          },
+          "D_err": {
+            "pr_auc": 0.3164853913312828,
+            "auroc": 0.8321498091557267,
+            "uuid_fpr_at_80r": 0.4,
+            "uuid_fpr_at_80r_raw": 0.4,
+            "any_onset_pr_auc": 0.7481985208478864,
+            "any_onset_auroc": 0.8752695004936142
+          }
+        }
+      },
+      {
+        "trace_idx": 10,
+        "dataset": "RE2-SS",
+        "raw_case_name": "re2ss_carts_disk_3",
+        "root_cause_service": "carts",
+        "fault_type": "disk",
+        "seq_len": 12219,
+        "n_y0": 8086,
+        "n_y1": 226,
+        "n_y0_uuid": 16,
+        "wall_sec": 11.203,
+        "metrics": {
+          "B0": {
+            "pr_auc": 0.030139477796949952,
+            "auroc": 0.5873256300083833,
+            "uuid_fpr_at_80r": 1.0,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.2872687842932852,
+            "any_onset_auroc": 0.5946019810582959
+          },
+          "B1": {
+            "pr_auc": 0.02298212299651462,
+            "auroc": 0.4657407974889408,
+            "uuid_fpr_at_80r": 1.0,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.20920620394296235,
+            "any_onset_auroc": 0.4299168640936278
+          },
+          "S1": {
+            "pr_auc": 0.02148641260975893,
+            "auroc": 0.2918783475864545,
+            "uuid_fpr_at_80r": 0.8831034482758621,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.20799863953115758,
+            "any_onset_auroc": 0.2599425109433414
+          },
+          "S1_l1_novel": {
+            "pr_auc": 0.02102786951670139,
+            "auroc": 0.2935955075854914,
+            "uuid_fpr_at_80r": 0.8831034482758621,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.20475187776314072,
+            "any_onset_auroc": 0.26711007879424226
+          },
+          "S2": {
+            "pr_auc": 0.026452051380769198,
+            "auroc": 0.4128604230189183,
+            "uuid_fpr_at_80r": 0.9097031963470319,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.23862030295788655,
+            "any_onset_auroc": 0.4355523140951475
+          },
+          "D_err": {
+            "pr_auc": 0.35829787960202425,
+            "auroc": 0.9569626514964135,
+            "uuid_fpr_at_80r": 0.0,
+            "uuid_fpr_at_80r_raw": 0.0,
+            "any_onset_pr_auc": 0.7224551815979005,
+            "any_onset_auroc": 0.8619232507352437
+          }
+        }
+      },
+      {
+        "trace_idx": 11,
+        "dataset": "RE2-SS",
+        "raw_case_name": "re2ss_carts_loss_1",
+        "root_cause_service": "carts",
+        "fault_type": "loss",
+        "seq_len": 12237,
+        "n_y0": 8102,
+        "n_y1": 193,
+        "n_y0_uuid": 16,
+        "wall_sec": 11.253,
+        "metrics": {
+          "B0": {
+            "pr_auc": 0.017260244382238096,
+            "auroc": 0.37883884616220903,
+            "uuid_fpr_at_80r": 1.0,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.26416898277272516,
+            "any_onset_auroc": 0.557188903679049
+          },
+          "B1": {
+            "pr_auc": 0.019420934292080264,
+            "auroc": 0.45444034160310953,
+            "uuid_fpr_at_80r": 1.0,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.20873525077119692,
+            "any_onset_auroc": 0.4030096078095923
+          },
+          "S1": {
+            "pr_auc": 0.019208843498366338,
+            "auroc": 0.38446689424858954,
+            "uuid_fpr_at_80r": 0.8762820512820513,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.21075454950913372,
+            "any_onset_auroc": 0.25252721852326887
+          },
+          "S1_l1_novel": {
+            "pr_auc": 0.017839058074339158,
+            "auroc": 0.3897265819352478,
+            "uuid_fpr_at_80r": 0.8762820512820513,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.20540276861972692,
+            "any_onset_auroc": 0.25742206902479214
+          },
+          "S2": {
+            "pr_auc": 0.022315798295281093,
+            "auroc": 0.4228393680061086,
+            "uuid_fpr_at_80r": 0.8813524590163935,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.2413805891563107,
+            "any_onset_auroc": 0.4231031801287358
+          },
+          "D_err": {
+            "pr_auc": 0.07021410645456025,
+            "auroc": 0.7824646380411413,
+            "uuid_fpr_at_80r": 0.1875,
+            "uuid_fpr_at_80r_raw": 0.1875,
+            "any_onset_pr_auc": 0.7191315934936812,
+            "any_onset_auroc": 0.8706467693332535
+          }
+        }
+      },
+      {
+        "trace_idx": 12,
+        "dataset": "RE2-SS",
+        "raw_case_name": "re2ss_catalogue_delay_2",
+        "root_cause_service": "catalogue",
+        "fault_type": "delay",
+        "seq_len": 12242,
+        "n_y0": 8101,
+        "n_y1": 430,
+        "n_y0_uuid": 26,
+        "wall_sec": 9.441,
+        "metrics": {
+          "B0": {
+            "pr_auc": 0.05761008022268109,
+            "auroc": 0.5521941017904766,
+            "uuid_fpr_at_80r": 1.0,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.275442911464558,
+            "any_onset_auroc": 0.5751857414537354
+          },
+          "B1": {
+            "pr_auc": 0.05158239596338798,
+            "auroc": 0.4766635184286752,
+            "uuid_fpr_at_80r": 1.0,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.202725603652834,
+            "any_onset_auroc": 0.3982806718139783
+          },
+          "S1": {
+            "pr_auc": 0.042220756985534624,
+            "auroc": 0.22097731259132525,
+            "uuid_fpr_at_80r": 0.8689024390243902,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.21409158807767803,
+            "any_onset_auroc": 0.22172244437117639
+          },
+          "S1_l1_novel": {
+            "pr_auc": 0.04122789466379284,
+            "auroc": 0.23213011313561638,
+            "uuid_fpr_at_80r": 0.8689024390243902,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.21044706314334044,
+            "any_onset_auroc": 0.22802693936172969
+          },
+          "S2": {
+            "pr_auc": 0.04945124247452176,
+            "auroc": 0.4061064812555441,
+            "uuid_fpr_at_80r": 0.9057189841037823,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.24047693823870644,
+            "any_onset_auroc": 0.4244797015715519
+          },
+          "D_err": {
+            "pr_auc": 0.3986454765477189,
+            "auroc": 0.8828938718447048,
+            "uuid_fpr_at_80r": 0.19230769230769232,
+            "uuid_fpr_at_80r_raw": 0.19230769230769232,
+            "any_onset_pr_auc": 0.7243916114668554,
+            "any_onset_auroc": 0.8760943764372521
+          }
+        }
+      },
+      {
+        "trace_idx": 13,
+        "dataset": "RE2-SS",
+        "raw_case_name": "re2ss_catalogue_delay_3",
+        "root_cause_service": "catalogue",
+        "fault_type": "delay",
+        "seq_len": 12227,
+        "n_y0": 8093,
+        "n_y1": 402,
+        "n_y0_uuid": 23,
+        "wall_sec": 11.211,
+        "metrics": {
+          "B0": {
+            "pr_auc": 0.05411812212289473,
+            "auroc": 0.5711369631516211,
+            "uuid_fpr_at_80r": 0.8260869565217391,
+            "uuid_fpr_at_80r_raw": 0.8260869565217391,
+            "any_onset_pr_auc": 0.2614924025386336,
+            "any_onset_auroc": 0.5562960089328928
+          },
+          "B1": {
+            "pr_auc": 0.03294652684055407,
+            "auroc": 0.33912606742636753,
+            "uuid_fpr_at_80r": 0.9565217391304348,
+            "uuid_fpr_at_80r_raw": 0.9565217391304348,
+            "any_onset_pr_auc": 0.19547366385674386,
+            "any_onset_auroc": 0.37645896486409414
+          },
+          "S1": {
+            "pr_auc": 0.04064191234639088,
+            "auroc": 0.21401887141581108,
+            "uuid_fpr_at_80r": 0.8713256868498267,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.21460116730266107,
+            "any_onset_auroc": 0.2261404277769097
+          },
+          "S1_l1_novel": {
+            "pr_auc": 0.04012060474576405,
+            "auroc": 0.22240336683074188,
+            "uuid_fpr_at_80r": 0.8713256868498267,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.21142353667779626,
+            "any_onset_auroc": 0.23158001676506207
+          },
+          "S2": {
+            "pr_auc": 0.04628549027239885,
+            "auroc": 0.4017998479122981,
+            "uuid_fpr_at_80r": 0.8840727595385982,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.24162134466037236,
+            "any_onset_auroc": 0.4142478106050956
+          },
+          "D_err": {
+            "pr_auc": 0.35584259539507,
+            "auroc": 0.8710402024229527,
+            "uuid_fpr_at_80r": 0.0,
+            "uuid_fpr_at_80r_raw": 0.0,
+            "any_onset_pr_auc": 0.7098171241610239,
+            "any_onset_auroc": 0.8649576565519154
+          }
+        }
+      },
+      {
+        "trace_idx": 14,
+        "dataset": "RE2-SS",
+        "raw_case_name": "re2ss_orders_cpu_3",
+        "root_cause_service": "orders",
+        "fault_type": "cpu",
+        "seq_len": 12217,
+        "n_y0": 8087,
+        "n_y1": 752,
+        "n_y0_uuid": 24,
+        "wall_sec": 11.243,
+        "metrics": {
+          "B0": {
+            "pr_auc": 0.09434703298376818,
+            "auroc": 0.5418888733954417,
+            "uuid_fpr_at_80r": 1.0,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.2623954855860886,
+            "any_onset_auroc": 0.5580729850067555
+          },
+          "B1": {
+            "pr_auc": 0.08258735376294436,
+            "auroc": 0.489367621793843,
+            "uuid_fpr_at_80r": 1.0,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.1986468929063614,
+            "any_onset_auroc": 0.393384544332228
+          },
+          "S1": {
+            "pr_auc": 0.07087711745063863,
+            "auroc": 0.23007950111684372,
+            "uuid_fpr_at_80r": 1.0,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.20787035737481802,
+            "any_onset_auroc": 0.2442541740020575
+          },
+          "S1_l1_novel": {
+            "pr_auc": 0.06991462097222559,
+            "auroc": 0.23424653502206064,
+            "uuid_fpr_at_80r": 1.0,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.20199153867687297,
+            "any_onset_auroc": 0.25142244512138157
+          },
+          "S2": {
+            "pr_auc": 0.08160048786497104,
+            "auroc": 0.420793962072041,
+            "uuid_fpr_at_80r": 0.8945301542776998,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.2399561154220134,
+            "any_onset_auroc": 0.4265365803732713
+          },
+          "D_err": {
+            "pr_auc": 0.35159290127038667,
+            "auroc": 0.8269943026501688,
+            "uuid_fpr_at_80r": 0.041666666666666664,
+            "uuid_fpr_at_80r_raw": 0.041666666666666664,
+            "any_onset_pr_auc": 0.6684775134554113,
+            "any_onset_auroc": 0.8517993204606823
+          }
+        }
+      },
+      {
+        "trace_idx": 15,
+        "dataset": "RE2-SS",
+        "raw_case_name": "re2ss_orders_disk_1",
+        "root_cause_service": "orders",
+        "fault_type": "disk",
+        "seq_len": 10879,
+        "n_y0": 8099,
+        "n_y1": 452,
+        "n_y0_uuid": 42,
+        "wall_sec": 9.472,
+        "metrics": {
+          "B0": {
+            "pr_auc": 0.10895020960219334,
+            "auroc": 0.5994600010708193,
+            "uuid_fpr_at_80r": 1.0,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.33136047906981614,
+            "any_onset_auroc": 0.609025646600136
+          },
+          "B1": {
+            "pr_auc": 0.04619837892464077,
+            "auroc": 0.46418409570940145,
+            "uuid_fpr_at_80r": 1.0,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.20547600178441253,
+            "any_onset_auroc": 0.4322337127004369
+          },
+          "S1": {
+            "pr_auc": 0.04190431403183666,
+            "auroc": 0.2993628624532473,
+            "uuid_fpr_at_80r": 0.9621059691482227,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.20385027246168205,
+            "any_onset_auroc": 0.2997960052957096
+          },
+          "S1_l1_novel": {
+            "pr_auc": 0.04282116814667527,
+            "auroc": 0.33142352327994173,
+            "uuid_fpr_at_80r": 0.9621059691482227,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.2043031395669088,
+            "any_onset_auroc": 0.3211323544308123
+          },
+          "S2": {
+            "pr_auc": 0.05100397963377257,
+            "auroc": 0.5010170052677759,
+            "uuid_fpr_at_80r": 0.8316573556797021,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.2408159477778073,
+            "any_onset_auroc": 0.4917021976340541
+          },
+          "D_err": {
+            "pr_auc": 0.2983228471373367,
+            "auroc": 0.8178585360150439,
+            "uuid_fpr_at_80r": 0.21428571428571427,
+            "uuid_fpr_at_80r_raw": 0.21428571428571427,
+            "any_onset_pr_auc": 0.6444921489374039,
+            "any_onset_auroc": 0.8252174064392597
+          }
+        }
+      },
+      {
+        "trace_idx": 16,
+        "dataset": "RE2-SS",
+        "raw_case_name": "re2ss_payment_mem_1",
+        "root_cause_service": "payment",
+        "fault_type": "mem",
+        "seq_len": 12218,
+        "n_y0": 8080,
+        "n_y1": 283,
+        "n_y0_uuid": 42,
+        "wall_sec": 9.417,
+        "metrics": {
+          "B0": {
+            "pr_auc": 0.03138819682552017,
+            "auroc": 0.498523379281391,
+            "uuid_fpr_at_80r": 0.8333333333333334,
+            "uuid_fpr_at_80r_raw": 0.8333333333333334,
+            "any_onset_pr_auc": 0.26384453012584724,
+            "any_onset_auroc": 0.5550052501111038
+          },
+          "B1": {
+            "pr_auc": 0.021959213292413335,
+            "auroc": 0.30004460693419166,
+            "uuid_fpr_at_80r": 1.0,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.21809215776365215,
+            "any_onset_auroc": 0.446900226032537
+          },
+          "S1": {
+            "pr_auc": 0.027486740159636817,
+            "auroc": 0.2567959976209635,
+            "uuid_fpr_at_80r": 0.9724975704567541,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.2105061704301574,
+            "any_onset_auroc": 0.24335253061730014
+          },
+          "S1_l1_novel": {
+            "pr_auc": 0.026480858768039572,
+            "auroc": 0.2590106007067138,
+            "uuid_fpr_at_80r": 0.9724975704567541,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.20500808818810626,
+            "any_onset_auroc": 0.24891496186042447
+          },
+          "S2": {
+            "pr_auc": 0.03269623485436244,
+            "auroc": 0.410542324108736,
+            "uuid_fpr_at_80r": 0.8408715515726586,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.24209684128540573,
+            "any_onset_auroc": 0.4144111679379858
+          },
+          "D_err": {
+            "pr_auc": 0.23575045607172596,
+            "auroc": 0.8443664066053248,
+            "uuid_fpr_at_80r": 0.21428571428571427,
+            "uuid_fpr_at_80r_raw": 0.21428571428571427,
+            "any_onset_pr_auc": 0.7086233432984318,
+            "any_onset_auroc": 0.8714914413626793
+          }
+        }
+      },
+      {
+        "trace_idx": 17,
+        "dataset": "RE2-SS",
+        "raw_case_name": "re2ss_payment_mem_3",
+        "root_cause_service": "payment",
+        "fault_type": "mem",
+        "seq_len": 12242,
+        "n_y0": 8104,
+        "n_y1": 225,
+        "n_y0_uuid": 59,
+        "wall_sec": 9.441,
+        "metrics": {
+          "B0": {
+            "pr_auc": 0.02544010726052333,
+            "auroc": 0.4801870132719096,
+            "uuid_fpr_at_80r": 1.0,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.26850427648156006,
+            "any_onset_auroc": 0.558626741252605
+          },
+          "B1": {
+            "pr_auc": 0.017597473079430437,
+            "auroc": 0.3050301634309531,
+            "uuid_fpr_at_80r": 1.0,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.21578231486264662,
+            "any_onset_auroc": 0.4321792234432873
+          },
+          "S1": {
+            "pr_auc": 0.02343348907654777,
+            "auroc": 0.20920642755292312,
+            "uuid_fpr_at_80r": 0.9670178653229501,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.2093629778908445,
+            "any_onset_auroc": 0.2480003788134676
+          },
+          "S1_l1_novel": {
+            "pr_auc": 0.023066447743694814,
+            "auroc": 0.21295711308544477,
+            "uuid_fpr_at_80r": 0.9670178653229501,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.20295909742908888,
+            "any_onset_auroc": 0.25369038954227857
+          },
+          "S2": {
+            "pr_auc": 0.026569116311022233,
+            "auroc": 0.40429719205879117,
+            "uuid_fpr_at_80r": 0.8826597131681877,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.24066865146052568,
+            "any_onset_auroc": 0.4216001400483922
+          },
+          "D_err": {
+            "pr_auc": 0.28267662740308525,
+            "auroc": 0.8760200723922342,
+            "uuid_fpr_at_80r": 0.3389830508474576,
+            "uuid_fpr_at_80r_raw": 0.3389830508474576,
+            "any_onset_pr_auc": 0.7117832361508183,
+            "any_onset_auroc": 0.8692971639110983
+          }
+        }
+      },
+      {
+        "trace_idx": 18,
+        "dataset": "RE2-SS",
+        "raw_case_name": "re2ss_user_loss_2",
+        "root_cause_service": "user",
+        "fault_type": "loss",
+        "seq_len": 12231,
+        "n_y0": 8098,
+        "n_y1": 331,
+        "n_y0_uuid": 34,
+        "wall_sec": 11.267,
+        "metrics": {
+          "B0": {
+            "pr_auc": 0.04922329311515388,
+            "auroc": 0.5887711262114624,
+            "uuid_fpr_at_80r": 1.0,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.28349634281824926,
+            "any_onset_auroc": 0.5829433647378437
+          },
+          "B1": {
+            "pr_auc": 0.029783544960473824,
+            "auroc": 0.39869099751607756,
+            "uuid_fpr_at_80r": 1.0,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.22137901025012213,
+            "any_onset_auroc": 0.436198730078596
+          },
+          "S1": {
+            "pr_auc": 0.03330452528590953,
+            "auroc": 0.213273166549646,
+            "uuid_fpr_at_80r": 0.9552400270453009,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.20778760197791382,
+            "any_onset_auroc": 0.24991526139351766
+          },
+          "S1_l1_novel": {
+            "pr_auc": 0.03286204915541399,
+            "auroc": 0.2319833549591522,
+            "uuid_fpr_at_80r": 0.9552400270453009,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.2042884956712013,
+            "any_onset_auroc": 0.25889902917205415
+          },
+          "S2": {
+            "pr_auc": 0.03677889091636522,
+            "auroc": 0.45148796577275807,
+            "uuid_fpr_at_80r": 0.8476790716286515,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.2372005537474296,
+            "any_onset_auroc": 0.44702061965191114
+          },
+          "D_err": {
+            "pr_auc": 0.3306280398603845,
+            "auroc": 0.8497357521420007,
+            "uuid_fpr_at_80r": 0.29411764705882354,
+            "uuid_fpr_at_80r_raw": 0.29411764705882354,
+            "any_onset_pr_auc": 0.7060730885522558,
+            "any_onset_auroc": 0.8629268483140353
+          }
+        }
+      },
+      {
+        "trace_idx": 19,
+        "dataset": "RE2-SS",
+        "raw_case_name": "re2ss_user_socket_1",
+        "root_cause_service": "user",
+        "fault_type": "socket",
+        "seq_len": 12246,
+        "n_y0": 8105,
+        "n_y1": 375,
+        "n_y0_uuid": 26,
+        "wall_sec": 10.463,
+        "metrics": {
+          "B0": {
+            "pr_auc": 0.07237961580013323,
+            "auroc": 0.6237912399753238,
+            "uuid_fpr_at_80r": 1.0,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.27440626661402934,
+            "any_onset_auroc": 0.5621719849681797
+          },
+          "B1": {
+            "pr_auc": 0.03611799970110565,
+            "auroc": 0.42867579683323054,
+            "uuid_fpr_at_80r": 1.0,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.21129235716654093,
+            "any_onset_auroc": 0.4229283849693603
+          },
+          "S1": {
+            "pr_auc": 0.03613040924704856,
+            "auroc": 0.25105983960518197,
+            "uuid_fpr_at_80r": 0.967948717948718,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.20856824120436565,
+            "any_onset_auroc": 0.2527060977595086
+          },
+          "S1_l1_novel": {
+            "pr_auc": 0.03530697340904076,
+            "auroc": 0.25775595311536087,
+            "uuid_fpr_at_80r": 0.967948717948718,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.203744690872221,
+            "any_onset_auroc": 0.2599605563435558
+          },
+          "S2": {
+            "pr_auc": 0.042312990490502154,
+            "auroc": 0.42545654945506894,
+            "uuid_fpr_at_80r": 0.8859191655801826,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.23841539422107655,
+            "any_onset_auroc": 0.4362393929327921
+          },
+          "D_err": {
+            "pr_auc": 0.3371887977944996,
+            "auroc": 0.8654098293234629,
+            "uuid_fpr_at_80r": 0.038461538461538464,
+            "uuid_fpr_at_80r_raw": 0.0,
+            "any_onset_pr_auc": 0.6910406251930721,
+            "any_onset_auroc": 0.8544774294506428
+          }
+        }
+      },
+      {
+        "trace_idx": 20,
+        "dataset": "RE2-TT",
+        "raw_case_name": "re2tt_ts-auth-service_delay_1",
+        "root_cause_service": "ts-auth-service",
+        "fault_type": "delay",
+        "seq_len": 12129,
+        "n_y0": 7994,
+        "n_y1": 104,
+        "n_y0_uuid": 14,
+        "wall_sec": 11.096,
+        "metrics": {
+          "B0": {
+            "pr_auc": 0.0100305590266122,
+            "auroc": 0.39184015415407714,
+            "uuid_fpr_at_80r": 0.8571428571428571,
+            "uuid_fpr_at_80r_raw": 0.8571428571428571,
+            "any_onset_pr_auc": 0.23534426001464537,
+            "any_onset_auroc": 0.491508629631959
+          },
+          "B1": {
+            "pr_auc": 0.011699252333981693,
+            "auroc": 0.40419557456553956,
+            "uuid_fpr_at_80r": 1.0,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.21924137614660677,
+            "any_onset_auroc": 0.43991226305264464
+          },
+          "S1": {
+            "pr_auc": 0.010277398937421866,
+            "auroc": 0.2394560343334424,
+            "uuid_fpr_at_80r": 0.9363265306122449,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.21079043780873843,
+            "any_onset_auroc": 0.22738011826867943
+          },
+          "S1_l1_novel": {
+            "pr_auc": 0.010034168997562879,
+            "auroc": 0.2492891303092704,
+            "uuid_fpr_at_80r": 0.9363265306122449,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.20588770230929906,
+            "any_onset_auroc": 0.23485119360315232
+          },
+          "S2": {
+            "pr_auc": 0.012725486835432244,
+            "auroc": 0.4086712871191855,
+            "uuid_fpr_at_80r": 0.8846047156726768,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.24417503768941515,
+            "any_onset_auroc": 0.42702663269074914
+          },
+          "D_err": {
+            "pr_auc": 0.047044872718881206,
+            "auroc": 0.7663079040049268,
+            "uuid_fpr_at_80r": 0.35714285714285715,
+            "uuid_fpr_at_80r_raw": 0.35714285714285715,
+            "any_onset_pr_auc": 0.6415593271655612,
+            "any_onset_auroc": 0.842645210812784
+          }
+        }
+      },
+      {
+        "trace_idx": 21,
+        "dataset": "RE2-TT",
+        "raw_case_name": "re2tt_ts-auth-service_disk_3",
+        "root_cause_service": "ts-auth-service",
+        "fault_type": "disk",
+        "seq_len": 12108,
+        "n_y0": 8029,
+        "n_y1": 79,
+        "n_y0_uuid": 11,
+        "wall_sec": 9.22,
+        "metrics": {
+          "B0": {
+            "pr_auc": 0.019581198953098553,
+            "auroc": 0.7122298755618478,
+            "uuid_fpr_at_80r": 0.8181818181818182,
+            "uuid_fpr_at_80r_raw": 0.8181818181818182,
+            "any_onset_pr_auc": 0.25195382714913356,
+            "any_onset_auroc": 0.5422762250355972
+          },
+          "B1": {
+            "pr_auc": 0.007020508932664429,
+            "auroc": 0.3672052732893893,
+            "uuid_fpr_at_80r": 1.0,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.23738760323488967,
+            "any_onset_auroc": 0.4819073650808612
+          },
+          "S1": {
+            "pr_auc": 0.008159686463394314,
+            "auroc": 0.21644245306964788,
+            "uuid_fpr_at_80r": 0.9073313782991203,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.2028316965133231,
+            "any_onset_auroc": 0.2270636715928782
+          },
+          "S1_l1_novel": {
+            "pr_auc": 0.008237919199222253,
+            "auroc": 0.21999366221497707,
+            "uuid_fpr_at_80r": 0.9073313782991203,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.19723394573260014,
+            "any_onset_auroc": 0.23549351132175894
+          },
+          "S2": {
+            "pr_auc": 0.00964734998441852,
+            "auroc": 0.49890192356505136,
+            "uuid_fpr_at_80r": 0.8404040404040405,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.23908818560169878,
+            "any_onset_auroc": 0.42221599479663996
+          },
+          "D_err": {
+            "pr_auc": 0.1228782828007061,
+            "auroc": 0.9016255945614867,
+            "uuid_fpr_at_80r": 0.18181818181818182,
+            "uuid_fpr_at_80r_raw": 0.18181818181818182,
+            "any_onset_pr_auc": 0.654520219142743,
+            "any_onset_auroc": 0.8554499043819008
+          }
+        }
+      },
+      {
+        "trace_idx": 22,
+        "dataset": "RE2-TT",
+        "raw_case_name": "re2tt_ts-auth-service_socket_3",
+        "root_cause_service": "ts-auth-service",
+        "fault_type": "socket",
+        "seq_len": 12137,
+        "n_y0": 8010,
+        "n_y1": 74,
+        "n_y0_uuid": 18,
+        "wall_sec": 11.157,
+        "metrics": {
+          "B0": {
+            "pr_auc": 0.011742728834712316,
+            "auroc": 0.5182828896312042,
+            "uuid_fpr_at_80r": 0.8888888888888888,
+            "uuid_fpr_at_80r_raw": 0.8888888888888888,
+            "any_onset_pr_auc": 0.23960337453003083,
+            "any_onset_auroc": 0.5227093714929374
+          },
+          "B1": {
+            "pr_auc": 0.0057697155195376,
+            "auroc": 0.2608259945338597,
+            "uuid_fpr_at_80r": 1.0,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.19055185590901214,
+            "any_onset_auroc": 0.3484182903056904
+          },
+          "S1": {
+            "pr_auc": 0.007264745485911031,
+            "auroc": 0.29539427067516955,
+            "uuid_fpr_at_80r": 0.8425531914893618,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.20861454591194167,
+            "any_onset_auroc": 0.23662102103097796
+          },
+          "S1_l1_novel": {
+            "pr_auc": 0.0074307840050207245,
+            "auroc": 0.3092924385059216,
+            "uuid_fpr_at_80r": 0.8425531914893618,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.20300626603579983,
+            "any_onset_auroc": 0.2410595203063673
+          },
+          "S2": {
+            "pr_auc": 0.009016689833799676,
+            "auroc": 0.47193373148429324,
+            "uuid_fpr_at_80r": 0.8564373897707231,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.2467590850500427,
+            "any_onset_auroc": 0.4077934903392154
+          },
+          "D_err": {
+            "pr_auc": 0.06304144725912646,
+            "auroc": 0.7977781151938457,
+            "uuid_fpr_at_80r": 0.3333333333333333,
+            "uuid_fpr_at_80r_raw": 0.3333333333333333,
+            "any_onset_pr_auc": 0.6181349293062525,
+            "any_onset_auroc": 0.8199951784725014
+          }
+        }
+      },
+      {
+        "trace_idx": 23,
+        "dataset": "RE2-TT",
+        "raw_case_name": "re2tt_ts-order-service_disk_3",
+        "root_cause_service": "ts-order-service",
+        "fault_type": "disk",
+        "seq_len": 12080,
+        "n_y0": 7989,
+        "n_y1": 79,
+        "n_y0_uuid": 13,
+        "wall_sec": 8.612,
+        "metrics": {
+          "B0": {
+            "pr_auc": 0.010431192689880832,
+            "auroc": 0.5263471450459571,
+            "uuid_fpr_at_80r": 1.0,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.26063987695326385,
+            "any_onset_auroc": 0.5755382389206797
+          },
+          "B1": {
+            "pr_auc": 0.005608626333324436,
+            "auroc": 0.1636498603301058,
+            "uuid_fpr_at_80r": 1.0,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.17591457413357414,
+            "any_onset_auroc": 0.28897920542932526
+          },
+          "S1": {
+            "pr_auc": 0.008152571283245284,
+            "auroc": 0.22255443006285539,
+            "uuid_fpr_at_80r": 1.0,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.2131498272464792,
+            "any_onset_auroc": 0.2275404060353271
+          },
+          "S1_l1_novel": {
+            "pr_auc": 0.007847886656219391,
+            "auroc": 0.22503252098217327,
+            "uuid_fpr_at_80r": 1.0,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.20998126434602118,
+            "any_onset_auroc": 0.2303845353125646
+          },
+          "S2": {
+            "pr_auc": 0.00959214483481375,
+            "auroc": 0.42554952933701556,
+            "uuid_fpr_at_80r": 0.8895104895104895,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.24612237551343616,
+            "any_onset_auroc": 0.4276401773446269
+          },
+          "D_err": {
+            "pr_auc": 0.014636056289714403,
+            "auroc": 0.6176308880406762,
+            "uuid_fpr_at_80r": 0.6923076923076923,
+            "uuid_fpr_at_80r_raw": 0.6923076923076923,
+            "any_onset_pr_auc": 0.5801058171356162,
+            "any_onset_auroc": 0.8091919739029828
+          }
+        }
+      },
+      {
+        "trace_idx": 24,
+        "dataset": "RE2-TT",
+        "raw_case_name": "re2tt_ts-order-service_loss_1",
+        "root_cause_service": "ts-order-service",
+        "fault_type": "loss",
+        "seq_len": 12193,
+        "n_y0": 8055,
+        "n_y1": 82,
+        "n_y0_uuid": 12,
+        "wall_sec": 11.168,
+        "metrics": {
+          "B0": {
+            "pr_auc": 0.014350150559371304,
+            "auroc": 0.6525745257452574,
+            "uuid_fpr_at_80r": 0.3333333333333333,
+            "uuid_fpr_at_80r_raw": 0.3333333333333333,
+            "any_onset_pr_auc": 0.24498911202042606,
+            "any_onset_auroc": 0.5375846762531536
+          },
+          "B1": {
+            "pr_auc": 0.005928653527056156,
+            "auroc": 0.20883256877261513,
+            "uuid_fpr_at_80r": 1.0,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.18762516813062996,
+            "any_onset_auroc": 0.3472761962246206
+          },
+          "S1": {
+            "pr_auc": 0.009318764935936644,
+            "auroc": 0.1568795324824757,
+            "uuid_fpr_at_80r": 1.0,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.20542556677508003,
+            "any_onset_auroc": 0.23708196297782394
+          },
+          "S1_l1_novel": {
+            "pr_auc": 0.009311295078394994,
+            "auroc": 0.1560286748118878,
+            "uuid_fpr_at_80r": 1.0,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.19984402643235016,
+            "any_onset_auroc": 0.24543116900041495
+          },
+          "S2": {
+            "pr_auc": 0.009619255756053728,
+            "auroc": 0.4232441598158999,
+            "uuid_fpr_at_80r": 0.8580086580086581,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.2453404188135673,
+            "any_onset_auroc": 0.41121157145911
+          },
+          "D_err": {
+            "pr_auc": 0.0896351083921313,
+            "auroc": 0.8390486139498267,
+            "uuid_fpr_at_80r": 0.6666666666666666,
+            "uuid_fpr_at_80r_raw": 0.6666666666666666,
+            "any_onset_pr_auc": 0.6383172254049091,
+            "any_onset_auroc": 0.830654466930278
+          }
+        }
+      },
+      {
+        "trace_idx": 25,
+        "dataset": "RE2-TT",
+        "raw_case_name": "re2tt_ts-order-service_mem_2",
+        "root_cause_service": "ts-order-service",
+        "fault_type": "mem",
+        "seq_len": 12179,
+        "n_y0": 8056,
+        "n_y1": 80,
+        "n_y0_uuid": 12,
+        "wall_sec": 11.192,
+        "metrics": {
+          "B0": {
+            "pr_auc": 0.011586642598234647,
+            "auroc": 0.5467873324230388,
+            "uuid_fpr_at_80r": 0.6666666666666666,
+            "uuid_fpr_at_80r_raw": 0.6666666666666666,
+            "any_onset_pr_auc": 0.25459141605014124,
+            "any_onset_auroc": 0.5597304056787671
+          },
+          "B1": {
+            "pr_auc": 0.005873852226238298,
+            "auroc": 0.2273103897715988,
+            "uuid_fpr_at_80r": 1.0,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.18950563790093072,
+            "any_onset_auroc": 0.3526892079517452
+          },
+          "S1": {
+            "pr_auc": 0.008395839159644754,
+            "auroc": 0.20459129841112217,
+            "uuid_fpr_at_80r": 0.917948717948718,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.20628974051451932,
+            "any_onset_auroc": 0.24136040770164408
+          },
+          "S1_l1_novel": {
+            "pr_auc": 0.008392787599373036,
+            "auroc": 0.20205824851042703,
+            "uuid_fpr_at_80r": 0.917948717948718,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.19966113393578097,
+            "any_onset_auroc": 0.2477560088638788
+          },
+          "S2": {
+            "pr_auc": 0.009297644562716253,
+            "auroc": 0.4425637723435948,
+            "uuid_fpr_at_80r": 0.8538812785388128,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.244024622620821,
+            "any_onset_auroc": 0.4195993554378609
+          },
+          "D_err": {
+            "pr_auc": 0.02021642808747017,
+            "auroc": 0.671955685203575,
+            "uuid_fpr_at_80r": 0.6666666666666666,
+            "uuid_fpr_at_80r_raw": 0.6666666666666666,
+            "any_onset_pr_auc": 0.640385336401624,
+            "any_onset_auroc": 0.8364084510279892
+          }
+        }
+      },
+      {
+        "trace_idx": 26,
+        "dataset": "RE2-TT",
+        "raw_case_name": "re2tt_ts-route-service_cpu_3",
+        "root_cause_service": "ts-route-service",
+        "fault_type": "cpu",
+        "seq_len": 12145,
+        "n_y0": 8071,
+        "n_y1": 102,
+        "n_y0_uuid": 23,
+        "wall_sec": 11.173,
+        "metrics": {
+          "B0": {
+            "pr_auc": 0.02455896528829336,
+            "auroc": 0.7168038073859204,
+            "uuid_fpr_at_80r": 0.5652173913043478,
+            "uuid_fpr_at_80r_raw": 0.5652173913043478,
+            "any_onset_pr_auc": 0.2865530453576799,
+            "any_onset_auroc": 0.6024678071033269
+          },
+          "B1": {
+            "pr_auc": 0.021231915032642035,
+            "auroc": 0.4596503822691262,
+            "uuid_fpr_at_80r": 1.0,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.21010034113381876,
+            "any_onset_auroc": 0.40159082930657086
+          },
+          "S1": {
+            "pr_auc": 0.01004138857325819,
+            "auroc": 0.23024882112428666,
+            "uuid_fpr_at_80r": 0.9602855288773524,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.20519074923207503,
+            "any_onset_auroc": 0.22885419616675812
+          },
+          "S1_l1_novel": {
+            "pr_auc": 0.009619719612492368,
+            "auroc": 0.2423843778621596,
+            "uuid_fpr_at_80r": 0.9602855288773524,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.19962268323064297,
+            "any_onset_auroc": 0.24065234289726295
+          },
+          "S2": {
+            "pr_auc": 0.011854277653310904,
+            "auroc": 0.4720556045488447,
+            "uuid_fpr_at_80r": 0.8148112756808409,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.2406831292705685,
+            "any_onset_auroc": 0.4467070937763657
+          },
+          "D_err": {
+            "pr_auc": 0.04130687283635516,
+            "auroc": 0.7338486131659949,
+            "uuid_fpr_at_80r": 0.6086956521739131,
+            "uuid_fpr_at_80r_raw": 0.6086956521739131,
+            "any_onset_pr_auc": 0.6294402285751608,
+            "any_onset_auroc": 0.837471827412665
+          }
+        }
+      },
+      {
+        "trace_idx": 27,
+        "dataset": "RE2-TT",
+        "raw_case_name": "re2tt_ts-route-service_socket_1",
+        "root_cause_service": "ts-route-service",
+        "fault_type": "socket",
+        "seq_len": 12153,
+        "n_y0": 8047,
+        "n_y1": 102,
+        "n_y0_uuid": 15,
+        "wall_sec": 11.173,
+        "metrics": {
+          "B0": {
+            "pr_auc": 0.010312780237094836,
+            "auroc": 0.4136403287548398,
+            "uuid_fpr_at_80r": 1.0,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.2497044340082732,
+            "any_onset_auroc": 0.5425155694806287
+          },
+          "B1": {
+            "pr_auc": 0.01576825804005606,
+            "auroc": 0.4667955662443926,
+            "uuid_fpr_at_80r": 1.0,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.19383554730917196,
+            "any_onset_auroc": 0.37197971871010027
+          },
+          "S1": {
+            "pr_auc": 0.010175896244845588,
+            "auroc": 0.2286237472496144,
+            "uuid_fpr_at_80r": 0.9244444444444444,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.21201875736411666,
+            "any_onset_auroc": 0.2186127967585714
+          },
+          "S1_l1_novel": {
+            "pr_auc": 0.009929139698707646,
+            "auroc": 0.23866402532182254,
+            "uuid_fpr_at_80r": 0.9244444444444444,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.20767501219352774,
+            "any_onset_auroc": 0.2248220310029608
+          },
+          "S2": {
+            "pr_auc": 0.012516873235979874,
+            "auroc": 0.40319373679632164,
+            "uuid_fpr_at_80r": 0.8666666666666667,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.24366522796856535,
+            "any_onset_auroc": 0.42209909939137075
+          },
+          "D_err": {
+            "pr_auc": 0.05442237182244871,
+            "auroc": 0.8058343506409646,
+            "uuid_fpr_at_80r": 0.4,
+            "uuid_fpr_at_80r_raw": 0.4,
+            "any_onset_pr_auc": 0.6066227993905587,
+            "any_onset_auroc": 0.8205146304912915
+          }
+        }
+      },
+      {
+        "trace_idx": 28,
+        "dataset": "RE2-TT",
+        "raw_case_name": "re2tt_ts-train-service_delay_1",
+        "root_cause_service": "ts-train-service",
+        "fault_type": "delay",
+        "seq_len": 12171,
+        "n_y0": 8078,
+        "n_y1": 97,
+        "n_y0_uuid": 13,
+        "wall_sec": 11.178,
+        "metrics": {
+          "B0": {
+            "pr_auc": 0.02639989615735772,
+            "auroc": 0.7049399795294844,
+            "uuid_fpr_at_80r": 0.46153846153846156,
+            "uuid_fpr_at_80r_raw": 0.46153846153846156,
+            "any_onset_pr_auc": 0.24373106533566485,
+            "any_onset_auroc": 0.517170068511121
+          },
+          "B1": {
+            "pr_auc": 0.01030121252295144,
+            "auroc": 0.4454034503794192,
+            "uuid_fpr_at_80r": 1.0,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.22240765634170312,
+            "any_onset_auroc": 0.4588257955087154
+          },
+          "S1": {
+            "pr_auc": 0.009842421277910773,
+            "auroc": 0.33136774694154675,
+            "uuid_fpr_at_80r": 0.9021437578814628,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.2058506610453742,
+            "any_onset_auroc": 0.22523587650999768
+          },
+          "S1_l1_novel": {
+            "pr_auc": 0.011474870138914897,
+            "auroc": 0.377210726345962,
+            "uuid_fpr_at_80r": 0.9021437578814628,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.2020842598102189,
+            "any_onset_auroc": 0.2342189538196613
+          },
+          "S2": {
+            "pr_auc": 0.013449927092948805,
+            "auroc": 0.5647233289856886,
+            "uuid_fpr_at_80r": 0.8134615384615385,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.236968644650362,
+            "any_onset_auroc": 0.43436944548118533
+          },
+          "D_err": {
+            "pr_auc": 0.050354014208363634,
+            "auroc": 0.8007270606432642,
+            "uuid_fpr_at_80r": 0.5384615384615384,
+            "uuid_fpr_at_80r_raw": 0.5384615384615384,
+            "any_onset_pr_auc": 0.6991008155102033,
+            "any_onset_auroc": 0.8709400278257142
+          }
+        }
+      },
+      {
+        "trace_idx": 29,
+        "dataset": "RE2-TT",
+        "raw_case_name": "re2tt_ts-train-service_loss_1",
+        "root_cause_service": "ts-train-service",
+        "fault_type": "loss",
+        "seq_len": 12190,
+        "n_y0": 8054,
+        "n_y1": 74,
+        "n_y0_uuid": 17,
+        "wall_sec": 9.395,
+        "metrics": {
+          "B0": {
+            "pr_auc": 0.023747013266229182,
+            "auroc": 0.6930692487869046,
+            "uuid_fpr_at_80r": 0.6470588235294118,
+            "uuid_fpr_at_80r_raw": 0.6470588235294118,
+            "any_onset_pr_auc": 0.2947020616058427,
+            "any_onset_auroc": 0.6057703847066115
+          },
+          "B1": {
+            "pr_auc": 0.03309915915341576,
+            "auroc": 0.705399868455493,
+            "uuid_fpr_at_80r": 1.0,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.20574159917555274,
+            "any_onset_auroc": 0.3820392066889182
+          },
+          "S1": {
+            "pr_auc": 0.016912261468998976,
+            "auroc": 0.6147138571399807,
+            "uuid_fpr_at_80r": 1.0,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.20687894986905336,
+            "any_onset_auroc": 0.24974168300027738
+          },
+          "S1_l1_novel": {
+            "pr_auc": 0.021469288793355322,
+            "auroc": 0.6472006523533715,
+            "uuid_fpr_at_80r": 1.0,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.20498577935194814,
+            "any_onset_auroc": 0.2603686143887087
+          },
+          "S2": {
+            "pr_auc": 0.02068560170020153,
+            "auroc": 0.7102497332196861,
+            "uuid_fpr_at_80r": 0.6697768762677485,
+            "uuid_fpr_at_80r_raw": 1.0,
+            "any_onset_pr_auc": 0.23885316038441895,
+            "any_onset_auroc": 0.4500264750968449
+          },
+          "D_err": {
+            "pr_auc": 0.03196322999735892,
+            "auroc": 0.6925382049543956,
+            "uuid_fpr_at_80r": 0.4117647058823529,
+            "uuid_fpr_at_80r_raw": 0.4117647058823529,
+            "any_onset_pr_auc": 0.6176077327963161,
+            "any_onset_auroc": 0.814104026049086
+          }
+        }
+      }
+    ]
+  },
+  "verda_execution": {
+    "vm_id": "a661d9f6-a83c-4fe4-adc3-ab994bbf835d",
+    "hostname": "exp-sae-01-1796898318",
+    "instance_type": "1A100.22V",
+    "spot": true,
+    "location": "FIN-01",
+    "image": "24.04.cuda12.9",
+    "os_volume_size_gb": 100,
+    "vm_wall_runtime_sec": 1173.05,
+    "vm_wall_runtime_min": 19.551,
+    "initial_account_balance_usd": 20.0,
+    "attempt2_balance_before_usd": 19.5691,
+    "balance_after_usd": 19.19858,
+    "attempt2_metered_spend_usd": 0.3705,
+    "cumulative_metered_spend_usd": 0.8014,
+    "teardown": {
+      "deleted_vm_ids": [
+        "a661d9f6-a83c-4fe4-adc3-ab994bbf835d"
+      ],
+      "post_teardown_active_vms": 0,
+      "post_teardown_volumes": 0,
+      "post_teardown_running_costs": {
+        "instances": [],
+        "total_hourly": 0
+      },
+      "balance_after": {
+        "amount": 19.19858,
+        "currency": "usd"
+      }
+    }
+  }
+}

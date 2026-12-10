@@ -1,0 +1,2855 @@
+{
+  "experiment": "Exp_SAE_04_L1_Mechanistic_Inspection",
+  "persistence_case": "Case_B_21Layer_CPU_Recomputation",
+  "verda_zero_spend_pre": {
+    "active_vms": [],
+    "active_volumes": [],
+    "gpu_spend_usd": 0.0
+  },
+  "verda_zero_spend_post": {
+    "active_vms": [],
+    "active_volumes": [],
+    "gpu_spend_usd": 0.0
+  },
+  "cohort_b_reconstruction": {
+    "n_pairs": 60,
+    "verbatim_on_policy_pairs_preserved": 3,
+    "exact_gpu_cohort_b_source_ids_matched": 52,
+    "deterministic_fill_in_source_ids": 8,
+    "subtype_counts": {
+      "closing_hours": 44,
+      "business_stars": 16
+    },
+    "odom_linear_auroc": 0.5
+  },
+  "l20_extraction": {
+    "extraction_wall_sec": 410.9,
+    "total_packed_tokens": 41904,
+    "shared_header_tokens": 72,
+    "cache_path": "/home/antigravity/jkupaswe/fog-trace-gym/experiments/exp_sae_04/cpu_cohort_b_l20_cache.pt"
+  },
+  "analysis": {
+    "oof_parity": {
+      "gpu_original_Probe_SAE_it_L1_auroc": 0.926389,
+      "gpu_original_Probe_Dense_L2_auroc": 0.79,
+      "cpu_recomputed_Probe_SAE_it_L1": {
+        "n_pairs": 60,
+        "pairwise_win_rate": {
+          "mean": 0.866667,
+          "ci95_low": 0.783333,
+          "ci95_high": 0.95
+        },
+        "pooled_auroc": {
+          "mean": 0.813611,
+          "ci95_low": 0.747208,
+          "ci95_high": 0.884472
+        },
+        "pooled_pr_auc": {
+          "mean": 0.811819,
+          "ci95_low": 0.750994,
+          "ci95_high": 0.885723
+        },
+        "fail_mean": 2.363201,
+        "pass_mean": -1.561652
+      },
+      "cpu_recomputed_Probe_Dense_L2": {
+        "n_pairs": 60,
+        "pairwise_win_rate": {
+          "mean": 0.966667,
+          "ci95_low": 0.916667,
+          "ci95_high": 1.0
+        },
+        "pooled_auroc": {
+          "mean": 0.8675,
+          "ci95_low": 0.811944,
+          "ci95_high": 0.921667
+        },
+        "pooled_pr_auc": {
+          "mean": 0.878972,
+          "ci95_low": 0.824431,
+          "ci95_high": 0.932622
+        },
+        "fail_mean": 1.973936,
+        "pass_mean": -1.696343
+      },
+      "cpu_sae_minus_dense_delta": -0.053889
+    },
+    "sparsity_and_stability": {
+      "total_sae_latents": 16384,
+      "outer_fold_chosen_cs": [
+        0.2,
+        5.0,
+        0.2,
+        0.2,
+        5.0
+      ],
+      "outer_fold_nnz": [
+        33,
+        87,
+        31,
+        38,
+        94
+      ],
+      "outer_fold_mean_nnz": 56.6,
+      "modal_c_full_fit": 0.2,
+      "full_fit_nnz": 48,
+      "full_fit_l1_mass_concentration": {
+        "top_5": 0.446135,
+        "top_10": 0.626904,
+        "top_20": 0.830434
+      },
+      "five_fold_mean_w_l1_mass_concentration": {
+        "top_5": 0.255389,
+        "top_10": 0.366382,
+        "top_20": 0.527395
+      },
+      "latents_active_in_all_5_folds": 7,
+      "latents_active_in_ge_3_folds": 29
+    },
+    "top_15_positive_fail_latents": [
+      {
+        "feature_id": 3192,
+        "polarity": "positive_FAIL",
+        "folds_active": 5,
+        "mean_std_weight_5fold": 0.966707,
+        "full_fit_std_weight": 0.861822,
+        "fire_rate_fail_pct": 70.0,
+        "fire_rate_pass_pct": 18.33,
+        "mean_z_fail": 0.8665,
+        "mean_z_pass": 0.0829,
+        "standalone_auroc_pos_z": 0.7747,
+        "standalone_auroc_aligned": 0.7747,
+        "standalone_auroc_closing_hours": 0.6612,
+        "standalone_auroc_business_stars": 1.0,
+        "logit_lens_top10_promoted": [
+          "uxxxx",
+          "\u5e16\u6700\u540e\u7531",
+          "MigrationBuilder",
+          " [*]",
+          "afficheront",
+          "ItemBackground",
+          "GEBURTSDATUM",
+          " editText",
+          " Reverso",
+          "ddots"
+        ],
+        "logit_lens_top5_suppressed": [
+          " \u062a\u0636\u064a\u0641\u0644\u0647\u0627",
+          "\u5fd1",
+          "__(/*!",
+          "Nuorodos",
+          " \u0627\u0644\u0645\u0639\u064a\u0627\u0631\u0649"
+        ],
+        "neuronpedia": {
+          "status": "HTTP_200",
+          "url": "https://www.neuronpedia.org/gemma-2-9b-it/20-gemmascope-res-16k/3192",
+          "max_act_approx": 79.909,
+          "description": "identifiers and labels within structured data or taxonomy",
+          "all_explanations": [
+            "identifiers and labels within structured data or taxonomy",
+            "Code, mathematical, or chemical formulas",
+            "mixed language technical terms"
+          ],
+          "top_activating_snippets": [
+            "761<<RB>>\u2019\u2581in\u2581that",
+            "761<<RB>>\u2019\u2581in\u2581that",
+            "761<<RB>>\u2019\u2581in\u2581that"
+          ]
+        }
+      },
+      {
+        "feature_id": 6351,
+        "polarity": "positive_FAIL",
+        "folds_active": 5,
+        "mean_std_weight_5fold": 0.711722,
+        "full_fit_std_weight": 0.546739,
+        "fire_rate_fail_pct": 75.0,
+        "fire_rate_pass_pct": 38.33,
+        "mean_z_fail": 0.4602,
+        "mean_z_pass": 0.1645,
+        "standalone_auroc_pos_z": 0.7326,
+        "standalone_auroc_aligned": 0.7326,
+        "standalone_auroc_closing_hours": 0.7195,
+        "standalone_auroc_business_stars": 0.7598,
+        "logit_lens_top10_promoted": [
+          " Inf\u00f3rmanos",
+          " ujednoznacz",
+          " \u092c\u094d\u0930\u0947\u0915\u0921\u093e\u0909\u0928",
+          " \u8df3\u8f6c\u81f3",
+          " ModelExpression",
+          "certain",
+          " Anon",
+          " betweenstory",
+          " inform\u00e9e",
+          " Hint"
+        ],
+        "logit_lens_top5_suppressed": [
+          "\u811a\u6ce8\u306e\u4f7f\u3044\u65b9",
+          "Chham",
+          "featureID",
+          "V\u00e4lislingid",
+          "postsleuth"
+        ],
+        "neuronpedia": {
+          "status": "HTTP_200",
+          "url": "https://www.neuronpedia.org/gemma-2-9b-it/20-gemmascope-res-16k/6351",
+          "max_act_approx": 42.979,
+          "description": "terms associated with intimacy and relationships, particularly in a commercial context",
+          "all_explanations": [
+            "terms associated with intimacy and relationships, particularly in a commercial context",
+            "after censored words",
+            "tragedy, procedure, herbs"
+          ],
+          "top_activating_snippets": [
+            "\u2581hemp-based<<\u2581intimacy>>\u2581enhancer,\u2581and",
+            "\u2581hemp-based<<\u2581intimacy>>\u2581enhancer,\u2581and",
+            "\u2581participating\u2581artists\u2581including<<\u2581the>>\u2581Jacksons\u2581don"
+          ]
+        }
+      },
+      {
+        "feature_id": 29,
+        "polarity": "positive_FAIL",
+        "folds_active": 5,
+        "mean_std_weight_5fold": 0.32908,
+        "full_fit_std_weight": 0.372065,
+        "fire_rate_fail_pct": 20.0,
+        "fire_rate_pass_pct": 3.33,
+        "mean_z_fail": 0.3158,
+        "mean_z_pass": 0.016,
+        "standalone_auroc_pos_z": 0.5867,
+        "standalone_auroc_aligned": 0.5867,
+        "standalone_auroc_closing_hours": 0.6165,
+        "standalone_auroc_business_stars": 0.502,
+        "logit_lens_top10_promoted": [
+          " \u0645\u0634\u064a\u0646",
+          "tvguidetime",
+          "Rptr",
+          " feroit",
+          " initComponents",
+          " Jr",
+          "Mr",
+          "\u0414\u0438\u0432",
+          "Fig",
+          "Mrs"
+        ],
+        "logit_lens_top5_suppressed": [
+          " Kessler",
+          "__(/*!",
+          " Vesta",
+          " Vanden",
+          "csname"
+        ],
+        "neuronpedia": {
+          "status": "HTTP_200",
+          "url": "https://www.neuronpedia.org/gemma-2-9b-it/20-gemmascope-res-16k/29",
+          "max_act_approx": 43.602,
+          "description": "references to legal statutes and official document designations",
+          "all_explanations": [
+            "references to legal statutes and official document designations",
+            "\"U.S.\" followed by a period",
+            "U.S. legal citations"
+          ],
+          "top_activating_snippets": [
+            "<bos>U.<<S>>.S.",
+            "\u2581a\u2581U.<<S>>.\u2581scandal\u2581involving",
+            "\u2581a\u2581U.<<S>>.\u2581midcourse"
+          ]
+        }
+      },
+      {
+        "feature_id": 15743,
+        "polarity": "positive_FAIL",
+        "folds_active": 5,
+        "mean_std_weight_5fold": 0.322051,
+        "full_fit_std_weight": 0.197869,
+        "fire_rate_fail_pct": 23.33,
+        "fire_rate_pass_pct": 11.67,
+        "mean_z_fail": 0.1223,
+        "mean_z_pass": 0.051,
+        "standalone_auroc_pos_z": 0.5614,
+        "standalone_auroc_aligned": 0.5614,
+        "standalone_auroc_closing_hours": 0.5852,
+        "standalone_auroc_business_stars": 0.5,
+        "logit_lens_top10_promoted": [
+          " fres",
+          "MatInputModule",
+          "PRNewswire",
+          "idelberg",
+          " sw",
+          "paravant",
+          " tall",
+          "ChildScrollView",
+          " faculty",
+          "ungsver"
+        ],
+        "logit_lens_top5_suppressed": [
+          " MainAxisSize",
+          " ModelExpression",
+          " \u0644\u0644\u0645\u0639\u0627\u0631\u0641",
+          "rungsseite",
+          "webElement"
+        ],
+        "neuronpedia": {
+          "status": "HTTP_200",
+          "url": "https://www.neuronpedia.org/gemma-2-9b-it/20-gemmascope-res-16k/15743",
+          "max_act_approx": 67.152,
+          "description": "financial figures and measurements within a document",
+          "all_explanations": [
+            "financial figures and measurements within a document",
+            "Values followed by units",
+            "css pixel values"
+          ],
+          "top_activating_snippets": [
+            ":30<<0>>px;\u2581width",
+            ":30<<0>>px;\u2581width",
+            "2.9<<\u2581million>>\u2581grant\u2581money\u2581went"
+          ]
+        }
+      },
+      {
+        "feature_id": 6521,
+        "polarity": "positive_FAIL",
+        "folds_active": 5,
+        "mean_std_weight_5fold": 0.135337,
+        "full_fit_std_weight": 0.097724,
+        "fire_rate_fail_pct": 58.33,
+        "fire_rate_pass_pct": 31.67,
+        "mean_z_fail": 0.4283,
+        "mean_z_pass": 0.16,
+        "standalone_auroc_pos_z": 0.6665,
+        "standalone_auroc_aligned": 0.6665,
+        "standalone_auroc_closing_hours": 0.5455,
+        "standalone_auroc_business_stars": 0.9766,
+        "logit_lens_top10_promoted": [
+          "\u043d\u043e\u0432\u043d\u0438\u0448",
+          "\u539f\u59cb\u5185\u5bb9\u5b58\u6863\u4e8e",
+          " verbeteren",
+          "RTLI",
+          " Menschheit",
+          " devriez",
+          "\u0e21\u0e32\u0e01\u0e01\u0e27\u0e48\u0e32",
+          " Erf\u00fcllung",
+          "typeorm",
+          "EndContext"
+        ],
+        "logit_lens_top5_suppressed": [
+          "SequentialGroup",
+          "\u017felf",
+          "moine",
+          "intenant",
+          " Normdatei"
+        ],
+        "neuronpedia": {
+          "status": "HTTP_200",
+          "url": "https://www.neuronpedia.org/gemma-2-9b-it/20-gemmascope-res-16k/6521",
+          "max_act_approx": 62.095,
+          "description": "financial information and calculations",
+          "all_explanations": [
+            "financial information and calculations",
+            "Currency or math expressions",
+            "numbers as quantities or prices"
+          ],
+          "top_activating_snippets": [
+            "\u2581fetches\u2581=<<\u2581~>>3.7",
+            "\u2581fetches\u2581=<<\u2581~>>3.7",
+            "\u2581a\\n\\ntotal<<\u2581of>>\u2581twenty\u2581years\u2581imprisonment"
+          ]
+        }
+      },
+      {
+        "feature_id": 7578,
+        "polarity": "positive_FAIL",
+        "folds_active": 4,
+        "mean_std_weight_5fold": 0.062579,
+        "full_fit_std_weight": 0.016336,
+        "fire_rate_fail_pct": 1.67,
+        "fire_rate_pass_pct": 0.0,
+        "mean_z_fail": 0.0045,
+        "mean_z_pass": 0.0,
+        "standalone_auroc_pos_z": 0.5083,
+        "standalone_auroc_aligned": 0.5083,
+        "standalone_auroc_closing_hours": 0.5114,
+        "standalone_auroc_business_stars": 0.5,
+        "logit_lens_top10_promoted": [
+          " alone",
+          " \u0627\u0644\u0645\u0639\u064a\u0627\u0631\u0649",
+          " solo",
+          " Alone",
+          "alone",
+          "\u4e00\u4eba\u3067",
+          " solitary",
+          " ALONE",
+          " soledad",
+          " \u043e\u0434\u0438\u043d\u043e"
+        ],
+        "logit_lens_top5_suppressed": [
+          " ourselves",
+          " <>\",",
+          "acuzzi",
+          " nostre",
+          " yourselves"
+        ],
+        "neuronpedia": {
+          "status": "HTTP_200",
+          "url": "https://www.neuronpedia.org/gemma-2-9b-it/20-gemmascope-res-16k/7578",
+          "max_act_approx": 81.328,
+          "description": "references to authors and citations in academic texts",
+          "all_explanations": [
+            "references to authors and citations in academic texts",
+            "Journal references, possibly physics",
+            "alone"
+          ],
+          "top_activating_snippets": [
+            "odecki,<<\u2581Phys>>.\u2581Rev.",
+            "odecki,<<\u2581Phys>>.\u2581Rev.",
+            "\u2581a\u2581group.<<\u2581Solo>>\u2581diners\u2581are\u2581better"
+          ]
+        }
+      },
+      {
+        "feature_id": 12580,
+        "polarity": "positive_FAIL",
+        "folds_active": 4,
+        "mean_std_weight_5fold": 0.055342,
+        "full_fit_std_weight": 0.091204,
+        "fire_rate_fail_pct": 1.67,
+        "fire_rate_pass_pct": 0.0,
+        "mean_z_fail": 0.0048,
+        "mean_z_pass": 0.0,
+        "standalone_auroc_pos_z": 0.5083,
+        "standalone_auroc_aligned": 0.5083,
+        "standalone_auroc_closing_hours": 0.5114,
+        "standalone_auroc_business_stars": 0.5,
+        "logit_lens_top10_promoted": [
+          " office",
+          " offices",
+          "office",
+          " Offices",
+          " Office",
+          "offices",
+          "Office",
+          "\u8fa6\u516c",
+          " OFFICE",
+          "\u529e\u516c\u5ba4"
+        ],
+        "logit_lens_top5_suppressed": [
+          " autorytatywna",
+          " nahilalakip",
+          "UrlResolution",
+          " \u010dlanak",
+          "ReusableCell"
+        ],
+        "neuronpedia": {
+          "status": "HTTP_200",
+          "url": "https://www.neuronpedia.org/gemma-2-9b-it/20-gemmascope-res-16k/12580",
+          "max_act_approx": 46.378,
+          "description": "mentions of offices and their related components",
+          "all_explanations": [
+            "mentions of offices and their related components",
+            "\"office\" or \"office\"-related terms",
+            "office"
+          ],
+          "top_activating_snippets": [
+            "\u2581our\u2581famous\u2581head<<\u2581offices>>\u2581(L'",
+            "\u2581comes\u2581to\u2581the<<\u2581office>>?\u2581That\u2581first",
+            "\u2581her\u2581LAUSD<<\u2581office>>,\u2581a\u2581spokeswoman"
+          ]
+        }
+      },
+      {
+        "feature_id": 2808,
+        "polarity": "positive_FAIL",
+        "folds_active": 3,
+        "mean_std_weight_5fold": 0.252142,
+        "full_fit_std_weight": 0.128293,
+        "fire_rate_fail_pct": 13.33,
+        "fire_rate_pass_pct": 1.67,
+        "mean_z_fail": 0.0603,
+        "mean_z_pass": 0.0048,
+        "standalone_auroc_pos_z": 0.5594,
+        "standalone_auroc_aligned": 0.5594,
+        "standalone_auroc_closing_hours": 0.5816,
+        "standalone_auroc_business_stars": 0.5,
+        "logit_lens_top10_promoted": [
+          "fjspx",
+          "IntoConstraints",
+          "tagHelperRunner",
+          "GEBURTSDATUM",
+          " [*]",
+          " OFDb",
+          " \u0418\u0442\u0430\u043b\u0438\u0458\u0430\u043d\u0438",
+          " XCTest",
+          "ysuckle",
+          "LEncoder"
+        ],
+        "logit_lens_top5_suppressed": [
+          " Figue",
+          " Byd",
+          " Bulan",
+          " fruta",
+          " ramah"
+        ],
+        "neuronpedia": {
+          "status": "HTTP_200",
+          "url": "https://www.neuronpedia.org/gemma-2-9b-it/20-gemmascope-res-16k/2808",
+          "max_act_approx": 52.845,
+          "description": "patterns related to numerical data and measurement units",
+          "all_explanations": [
+            "patterns related to numerical data and measurement units",
+            "\"0\" followed by numbers",
+            "numbers followed by text snippets"
+          ],
+          "top_activating_snippets": [
+            "\u258110<<0>>\u2581generates\u2581interpolation\u2581frames",
+            "\u258110<<0>>$$\\n\\n###",
+            "\u258110<<0>>,\u25811"
+          ]
+        }
+      },
+      {
+        "feature_id": 7731,
+        "polarity": "positive_FAIL",
+        "folds_active": 3,
+        "mean_std_weight_5fold": 0.213555,
+        "full_fit_std_weight": 0.076884,
+        "fire_rate_fail_pct": 1.67,
+        "fire_rate_pass_pct": 0.0,
+        "mean_z_fail": 0.0045,
+        "mean_z_pass": 0.0,
+        "standalone_auroc_pos_z": 0.5083,
+        "standalone_auroc_aligned": 0.5083,
+        "standalone_auroc_closing_hours": 0.5114,
+        "standalone_auroc_business_stars": 0.5,
+        "logit_lens_top10_promoted": [
+          "WithIOException",
+          " '\\\\\\\\;'",
+          " Administrativna",
+          "enderror",
+          " ModelExpression",
+          "bcryptjs",
+          "Referanser",
+          "tagHelperRunner",
+          "\\x04",
+          "tinyos"
+        ],
+        "logit_lens_top5_suppressed": [
+          "\u24e7",
+          " ti",
+          " przecie\u017c",
+          "\u00e9ndolo",
+          "hlon"
+        ],
+        "neuronpedia": {
+          "status": "HTTP_200",
+          "url": "https://www.neuronpedia.org/gemma-2-9b-it/20-gemmascope-res-16k/7731",
+          "max_act_approx": 34.276,
+          "description": "terms related to medical screening and evaluation processes",
+          "all_explanations": [
+            "terms related to medical screening and evaluation processes",
+            "technical and specialized terms or phrases related to procedures, tools, or operations in professional, medical, legal, computing, or scientific contexts.",
+            "phrases related to legal, medical, and technical documents."
+          ],
+          "top_activating_snippets": [
+            "\u2581compares\u2581the\u2581woman<<'>>s\u2581chance\u2581of",
+            "\u2581compares\u2581the\u2581woman<<'>>s\u2581chance\u2581of",
+            "\u2581presuit\u2581screening<<\u2581requirements>>\u2581of\u2581section\u2581"
+          ]
+        }
+      },
+      {
+        "feature_id": 4289,
+        "polarity": "positive_FAIL",
+        "folds_active": 3,
+        "mean_std_weight_5fold": 0.207602,
+        "full_fit_std_weight": 0.084095,
+        "fire_rate_fail_pct": 21.67,
+        "fire_rate_pass_pct": 3.33,
+        "mean_z_fail": 0.0976,
+        "mean_z_pass": 0.0097,
+        "standalone_auroc_pos_z": 0.5944,
+        "standalone_auroc_aligned": 0.5944,
+        "standalone_auroc_closing_hours": 0.6302,
+        "standalone_auroc_business_stars": 0.5,
+        "logit_lens_top10_promoted": [
+          "mtrl",
+          "jsxFileName",
+          "ConstraintMaker",
+          "RegressionTest",
+          " kasarigan",
+          "hoben",
+          "WEBPACK",
+          "enterOuterAlt",
+          "Chham",
+          " alike"
+        ],
+        "logit_lens_top5_suppressed": [
+          "StructEnd",
+          "principalTable",
+          "Portail",
+          "RenderAtEndOf",
+          "MLLoader"
+        ],
+        "neuronpedia": {
+          "status": "HTTP_200",
+          "url": "https://www.neuronpedia.org/gemma-2-9b-it/20-gemmascope-res-16k/4289",
+          "max_act_approx": 35.488,
+          "description": "mathematical operators, functions, and expressions",
+          "all_explanations": [
+            "mathematical operators, functions, and expressions",
+            "Multiplication with square roots",
+            "mathematical square root expressions"
+          ],
+          "top_activating_snippets": [
+            "\u2581-\u2581-1<<*>>sqrt(3",
+            "\u2581-\u25811<<*>>sqrt(1",
+            "\u2581-\u25811<<*>>sqrt(1"
+          ]
+        }
+      },
+      {
+        "feature_id": 5577,
+        "polarity": "positive_FAIL",
+        "folds_active": 3,
+        "mean_std_weight_5fold": 0.205966,
+        "full_fit_std_weight": 0.169983,
+        "fire_rate_fail_pct": 20.0,
+        "fire_rate_pass_pct": 20.0,
+        "mean_z_fail": 0.1502,
+        "mean_z_pass": 0.0833,
+        "standalone_auroc_pos_z": 0.5125,
+        "standalone_auroc_aligned": 0.5125,
+        "standalone_auroc_closing_hours": 0.5232,
+        "standalone_auroc_business_stars": 0.5,
+        "logit_lens_top10_promoted": [
+          "antMatchers",
+          "findpost",
+          " joaat",
+          "nativeElement",
+          "principalColumn",
+          "\u2606\u2606\u2606\u2606",
+          " inderdaad",
+          "martre",
+          "GEBURTSDATUM",
+          "featureID"
+        ],
+        "logit_lens_top5_suppressed": [
+          " \u064a\u062a\u064a\u0645\u0647",
+          "InjectAttribute",
+          "tinyos",
+          " Rare",
+          "Rare"
+        ],
+        "neuronpedia": {
+          "status": "HTTP_200",
+          "url": "https://www.neuronpedia.org/gemma-2-9b-it/20-gemmascope-res-16k/5577",
+          "max_act_approx": 49.357,
+          "description": "proper nouns and specific names related to people and entities",
+          "all_explanations": [
+            "proper nouns and specific names related to people and entities",
+            "Tokens surrounding scientific or technical names",
+            "scientific and technical notation"
+          ],
+          "top_activating_snippets": [
+            "\u2581(born\u2581Earl<<\u2581Simmons>>)\u2581made\u2581during",
+            "\u2581(born\u2581Earl<<\u2581Simmons>>)\u2581made\u2581during",
+            "\u2581(born\u2581Earl<<\u2581Simmons>>)\u2581made\u2581during"
+          ]
+        }
+      },
+      {
+        "feature_id": 438,
+        "polarity": "positive_FAIL",
+        "folds_active": 3,
+        "mean_std_weight_5fold": 0.187817,
+        "full_fit_std_weight": 0.047415,
+        "fire_rate_fail_pct": 56.67,
+        "fire_rate_pass_pct": 40.0,
+        "mean_z_fail": 1.2002,
+        "mean_z_pass": 0.4925,
+        "standalone_auroc_pos_z": 0.6375,
+        "standalone_auroc_aligned": 0.6375,
+        "standalone_auroc_closing_hours": 0.7051,
+        "standalone_auroc_business_stars": 0.4961,
+        "logit_lens_top10_promoted": [
+          " night",
+          " midnight",
+          " NIGHT",
+          "night",
+          " Night",
+          "Night",
+          " nighttime",
+          "midnight",
+          " nachts",
+          " nocturnal"
+        ],
+        "logit_lens_top5_suppressed": [
+          "rrggbb",
+          " propOrder",
+          "ViewImports",
+          "WithIOException",
+          "onViewCreated"
+        ],
+        "neuronpedia": {
+          "status": "HTTP_200",
+          "url": "https://www.neuronpedia.org/gemma-2-9b-it/20-gemmascope-res-16k/438",
+          "max_act_approx": 96.126,
+          "description": "occurrences of time-related phrases and expressions",
+          "all_explanations": [
+            "occurrences of time-related phrases and expressions",
+            "Times of day, often with AM or night",
+            "times of night and early morning"
+          ],
+          "top_activating_snippets": [
+            ":00<<\u2581am>>,\u2581he\u2581said",
+            ":00<<\u2581am>>,\u2581he\u2581said",
+            ":00<<\u2581am>>,\u2581he\u2581said"
+          ]
+        }
+      },
+      {
+        "feature_id": 5095,
+        "polarity": "positive_FAIL",
+        "folds_active": 3,
+        "mean_std_weight_5fold": 0.16468,
+        "full_fit_std_weight": 0.150205,
+        "fire_rate_fail_pct": 25.0,
+        "fire_rate_pass_pct": 6.67,
+        "mean_z_fail": 0.6521,
+        "mean_z_pass": 0.1414,
+        "standalone_auroc_pos_z": 0.5936,
+        "standalone_auroc_aligned": 0.5936,
+        "standalone_auroc_closing_hours": 0.6286,
+        "standalone_auroc_business_stars": 0.5,
+        "logit_lens_top10_promoted": [
+          "UNRELATED",
+          "tagHelperRunner",
+          "SBATCH",
+          "ruptedException",
+          " onItemClick",
+          "um\u00e1n",
+          "InjectMocks",
+          "Twelve",
+          "\u00e9drale",
+          " Twelve"
+        ],
+        "logit_lens_top5_suppressed": [
+          "getA",
+          " RequestMethod",
+          " bodyParser",
+          "\u017fo",
+          " profitably"
+        ],
+        "neuronpedia": {
+          "status": "HTTP_200",
+          "url": "https://www.neuronpedia.org/gemma-2-9b-it/20-gemmascope-res-16k/5095",
+          "max_act_approx": 57.849,
+          "description": "numerical data and statistics",
+          "all_explanations": [
+            "numerical data and statistics",
+            "\"12\" followed by another number or symbol",
+            "numbers following 12"
+          ],
+          "top_activating_snippets": [
+            "<bos>\u25811<<2>>*l\u2581-",
+            "<bos>\u25811<<2>>4.4",
+            "<bos>\u25811<<2>>-fold\u2581increase"
+          ]
+        }
+      },
+      {
+        "feature_id": 1455,
+        "polarity": "positive_FAIL",
+        "folds_active": 3,
+        "mean_std_weight_5fold": 0.156829,
+        "full_fit_std_weight": 0.190692,
+        "fire_rate_fail_pct": 10.0,
+        "fire_rate_pass_pct": 0.0,
+        "mean_z_fail": 0.0311,
+        "mean_z_pass": 0.0,
+        "standalone_auroc_pos_z": 0.55,
+        "standalone_auroc_aligned": 0.55,
+        "standalone_auroc_closing_hours": 0.5682,
+        "standalone_auroc_business_stars": 0.5,
+        "logit_lens_top10_promoted": [
+          "OGND",
+          " feroit",
+          " \u0645\u0631\u0626\u064a\u0647",
+          "yorsunuz",
+          " gerekiyor",
+          " oluyor",
+          "xxx",
+          " x\u1ea5u",
+          " Throwable",
+          " desmotivaciones"
+        ],
+        "logit_lens_top5_suppressed": [
+          "httphttps",
+          "Schedulers",
+          " MainAxisSize",
+          "labus",
+          " conven"
+        ],
+        "neuronpedia": {
+          "status": "HTTP_200",
+          "url": "https://www.neuronpedia.org/gemma-2-9b-it/20-gemmascope-res-16k/1455",
+          "max_act_approx": 68.508,
+          "description": "technical terms and parameters related to network and server configurations",
+          "all_explanations": [
+            "technical terms and parameters related to network and server configurations",
+            "URLs, paths, and addresses",
+            "urls, paths, and addresses"
+          ],
+          "top_activating_snippets": [
+            "p://IP<<ADDRESS>>:55",
+            "<ip><<xxx>>.xxx.",
+            "<ip><<xxx>>.xxx."
+          ]
+        }
+      },
+      {
+        "feature_id": 14857,
+        "polarity": "positive_FAIL",
+        "folds_active": 3,
+        "mean_std_weight_5fold": 0.144893,
+        "full_fit_std_weight": 0.046586,
+        "fire_rate_fail_pct": 6.67,
+        "fire_rate_pass_pct": 0.0,
+        "mean_z_fail": 0.02,
+        "mean_z_pass": 0.0,
+        "standalone_auroc_pos_z": 0.5333,
+        "standalone_auroc_aligned": 0.5333,
+        "standalone_auroc_closing_hours": 0.5455,
+        "standalone_auroc_business_stars": 0.5,
+        "logit_lens_top10_promoted": [
+          "Thousand",
+          " Thousand",
+          "\u4e00\u5343",
+          " thousand",
+          "thousand",
+          "\u4e09\u5343",
+          " Millennium",
+          " XNUMX",
+          " \u043f\u0440\u0435\u043f\u0440\u0430\u0442\u043a\u0438",
+          "\u4e94\u767e"
+        ],
+        "logit_lens_top5_suppressed": [
+          " attivo",
+          "aspetto",
+          "\u5904",
+          " esquerdo",
+          " attiva"
+        ],
+        "neuronpedia": {
+          "status": "HTTP_200",
+          "url": "https://www.neuronpedia.org/gemma-2-9b-it/20-gemmascope-res-16k/14857",
+          "max_act_approx": 70.038,
+          "description": "numerical data and statistics",
+          "all_explanations": [
+            "numerical data and statistics",
+            "Multiples of thousands",
+            "large numbers or quantities"
+          ],
+          "top_activating_snippets": [
+            ",00<<0>>\u2581\u2581\u2581\u2581\u2581\u2581\u2581\u2581\u2581\u2581\u2581\u2581\u2581\u2581\u2581\u2581\u2581\u2581\u2581\u2581\u2581\u2581\u2581\u2581\u2581\u2581\u2581\u2581\u2581\u2581\u2581\u2581\u2581\u2581\u2581\u2581\u2581\u2581\u2581\u2581\u2581\u2581\u2581\u2581\u2581\u2581\u2581\u2581\u2581\u2581\u2581\u2581\u2581\u2581\u2581\u2581\u2581\u2581\u2581\u2581\u2581\u2581\u2581\u2581\u2581\u2581\u2581\u2581",
+            ",00<<0>>\u2581had\u2581their\u2581breasts",
+            ",00<<0>>\u2581acres,\u2581offering"
+          ]
+        }
+      }
+    ],
+    "top_10_negative_pass_latents": [
+      {
+        "feature_id": 8952,
+        "polarity": "negative_PASS",
+        "folds_active": 5,
+        "mean_std_weight_5fold": -0.414118,
+        "full_fit_std_weight": -0.365772,
+        "fire_rate_fail_pct": 13.33,
+        "fire_rate_pass_pct": 38.33,
+        "mean_z_fail": 0.0619,
+        "mean_z_pass": 0.2235,
+        "standalone_auroc_pos_z": 0.3703,
+        "standalone_auroc_aligned": 0.6297,
+        "standalone_auroc_closing_hours": 0.3714,
+        "standalone_auroc_business_stars": 0.3672,
+        "logit_lens_top10_promoted": [
+          " uzyska",
+          "orologio",
+          "insegna",
+          " desconocido",
+          " Sedangkan",
+          "depuis",
+          " Apabila",
+          "entuh",
+          "\u800c",
+          "\u00e9tranger"
+        ],
+        "logit_lens_top5_suppressed": [
+          "yntaxException",
+          "DoubleQuotes",
+          "Vidite",
+          " bezeichneter",
+          "postIndex"
+        ],
+        "neuronpedia": {
+          "status": "HTTP_200",
+          "url": "https://www.neuronpedia.org/gemma-2-9b-it/20-gemmascope-res-16k/8952",
+          "max_act_approx": 41.164,
+          "description": "mathematical symbols and notations used in equations and formulas",
+          "all_explanations": [
+            "mathematical symbols and notations used in equations and formulas",
+            "LaTeX math symbols",
+            "mathematical and foreign words"
+          ],
+          "top_activating_snippets": [
+            "\u2581from\u2581$Y<<\u2581\u2581>>$\u2581given\u2581$",
+            "(x)}{<<\u2581\u2581>>dt\\over",
+            "(x)}{<<\u2581\u2581>>dt\\over"
+          ]
+        }
+      },
+      {
+        "feature_id": 15720,
+        "polarity": "negative_PASS",
+        "folds_active": 5,
+        "mean_std_weight_5fold": -0.22813,
+        "full_fit_std_weight": -0.233292,
+        "fire_rate_fail_pct": 70.0,
+        "fire_rate_pass_pct": 93.33,
+        "mean_z_fail": 1.0118,
+        "mean_z_pass": 2.0045,
+        "standalone_auroc_pos_z": 0.2817,
+        "standalone_auroc_aligned": 0.7183,
+        "standalone_auroc_closing_hours": 0.4034,
+        "standalone_auroc_business_stars": 0.082,
+        "logit_lens_top10_promoted": [
+          "isContained",
+          "webElementXpaths",
+          "Parcelize",
+          " Italij",
+          " Pakai",
+          "blurRadius",
+          "\u0631\u0628\u0627\u06cc",
+          " worth",
+          " OFDb",
+          " constituye"
+        ],
+        "logit_lens_top5_suppressed": [
+          "LookAnd",
+          "\u0446\u0435\u0437\u0434\u0430\u0442\u043d\u0438\u0439",
+          " inform\u00e9e",
+          "\u017fcher",
+          "windowFixed"
+        ],
+        "neuronpedia": {
+          "status": "HTTP_200",
+          "url": "https://www.neuronpedia.org/gemma-2-9b-it/20-gemmascope-res-16k/15720",
+          "max_act_approx": 52.84,
+          "description": "numerical values and their associations in various contexts",
+          "all_explanations": [
+            "numerical values and their associations in various contexts",
+            "Numbers followed by units of measure",
+            "numerical data with units"
+          ],
+          "top_activating_snippets": [
+            "\u2581$61<<7>>,98",
+            "\u2581is\u25814<<5>>\u2581meters\u2581long\u2581across",
+            "\u2581is\u25814<<5>>\u2581meters\u2581long\u2581across"
+          ]
+        }
+      },
+      {
+        "feature_id": 15063,
+        "polarity": "negative_PASS",
+        "folds_active": 4,
+        "mean_std_weight_5fold": -0.441577,
+        "full_fit_std_weight": -0.215041,
+        "fire_rate_fail_pct": 15.0,
+        "fire_rate_pass_pct": 33.33,
+        "mean_z_fail": 0.066,
+        "mean_z_pass": 0.2436,
+        "standalone_auroc_pos_z": 0.3967,
+        "standalone_auroc_aligned": 0.6033,
+        "standalone_auroc_closing_hours": 0.3543,
+        "standalone_auroc_business_stars": 0.502,
+        "logit_lens_top10_promoted": [
+          " plea\u017fure",
+          "\u0627\u0644\u062d\u064a\u0627\u0647",
+          " \u017fta",
+          " betweenstory",
+          " \u0641\u0631\u064a\u0628\u064a\u0633",
+          " lagerfeld",
+          " filtre",
+          " per\u017fon",
+          " oeil",
+          " e\u017ft"
+        ],
+        "logit_lens_top5_suppressed": [
+          "ogr\u00e1ficas",
+          "BeginContext",
+          "MemoryWarning",
+          " \u043d\u0435\u0437\u0430\u0432\u0435\u0440\u0448\u0435\u043d\u0430",
+          "ritus"
+        ],
+        "neuronpedia": {
+          "status": "HTTP_200",
+          "url": "https://www.neuronpedia.org/gemma-2-9b-it/20-gemmascope-res-16k/15063",
+          "max_act_approx": 47.366,
+          "description": "scientific terminology and technical notation",
+          "all_explanations": [
+            "scientific terminology and technical notation",
+            "Mathematical or chemical formulas",
+            "medical Abbreviations and text"
+          ],
+          "top_activating_snippets": [
+            "\u2581obtained\u2581with\u2581AML<<,>>\u2581AMS\u2581and\u2581PEP",
+            "0.6<<N>>\u2581and\u25813",
+            "0.6<<N>>\u2581and\u25813"
+          ]
+        }
+      },
+      {
+        "feature_id": 12866,
+        "polarity": "negative_PASS",
+        "folds_active": 4,
+        "mean_std_weight_5fold": -0.191814,
+        "full_fit_std_weight": -0.073872,
+        "fire_rate_fail_pct": 0.0,
+        "fire_rate_pass_pct": 8.33,
+        "mean_z_fail": 0.0,
+        "mean_z_pass": 0.0252,
+        "standalone_auroc_pos_z": 0.4583,
+        "standalone_auroc_aligned": 0.5417,
+        "standalone_auroc_closing_hours": 0.4432,
+        "standalone_auroc_business_stars": 0.5,
+        "logit_lens_top10_promoted": [
+          "AsUp",
+          " CURIAM",
+          " Inf\u00f3rmanos",
+          "setVerticalGroup",
+          " Administrativna",
+          "IndentedString",
+          " already",
+          "webElementXpaths",
+          "tagext",
+          "RenderAtEndOf"
+        ],
+        "logit_lens_top5_suppressed": [
+          "shafen",
+          "itaire",
+          " Campaigns",
+          "\u5e72",
+          " \u5e72"
+        ],
+        "neuronpedia": {
+          "status": "HTTP_200",
+          "url": "https://www.neuronpedia.org/gemma-2-9b-it/20-gemmascope-res-16k/12866",
+          "max_act_approx": 69.086,
+          "description": "phrases indicating prior knowledge or confirmation of information",
+          "all_explanations": [
+            "phrases indicating prior knowledge or confirmation of information",
+            "ending in \"ated,\" \"new,\" or a variant of \"reiterate\"",
+            "reiterates or restates"
+          ],
+          "top_activating_snippets": [
+            "\u2581been\u2581stating\u2581the<<\u2581obvious>>\u2581in\u2581this\u2581",
+            "\u2581been\u2581stating\u2581the<<\u2581obvious>>\u2581in\u2581this\u2581",
+            "\u2581we\u2581knew\u2581that<<\u2581already>>\u2581as\u2581HBO\u2581had"
+          ]
+        }
+      },
+      {
+        "feature_id": 16286,
+        "polarity": "negative_PASS",
+        "folds_active": 4,
+        "mean_std_weight_5fold": -0.176014,
+        "full_fit_std_weight": -0.190639,
+        "fire_rate_fail_pct": 3.33,
+        "fire_rate_pass_pct": 16.67,
+        "mean_z_fail": 0.1011,
+        "mean_z_pass": 0.4939,
+        "standalone_auroc_pos_z": 0.4336,
+        "standalone_auroc_aligned": 0.5664,
+        "standalone_auroc_closing_hours": 0.4096,
+        "standalone_auroc_business_stars": 0.5,
+        "logit_lens_top10_promoted": [
+          "9",
+          " nine",
+          " nueve",
+          " Ninth",
+          " ninth",
+          "\uff19",
+          " neun",
+          " Nine",
+          " ninety",
+          "nine"
+        ],
+        "logit_lens_top5_suppressed": [
+          " localObject",
+          " Lordships",
+          " \"\".",
+          " placenta",
+          "\u0f91"
+        ],
+        "neuronpedia": {
+          "status": "HTTP_200",
+          "url": "https://www.neuronpedia.org/gemma-2-9b-it/20-gemmascope-res-16k/16286",
+          "max_act_approx": 62.39,
+          "description": "numerical values and arithmetic operations",
+          "all_explanations": [
+            "numerical values and arithmetic operations",
+            "The number 9",
+            "the digit nine or number 9"
+          ],
+          "top_activating_snippets": [
+            "\\nIs\u2581<<9>>0\u2581a\u2581factor",
+            "2,\u2581<<9>>,\u2581:o",
+            ").\u2581Is\u2581<<9>>\u2581a\u2581factor\u2581of"
+          ]
+        }
+      },
+      {
+        "feature_id": 9384,
+        "polarity": "negative_PASS",
+        "folds_active": 4,
+        "mean_std_weight_5fold": -0.170415,
+        "full_fit_std_weight": -0.089747,
+        "fire_rate_fail_pct": 0.0,
+        "fire_rate_pass_pct": 5.0,
+        "mean_z_fail": 0.0,
+        "mean_z_pass": 0.0149,
+        "standalone_auroc_pos_z": 0.475,
+        "standalone_auroc_aligned": 0.525,
+        "standalone_auroc_closing_hours": 0.4659,
+        "standalone_auroc_business_stars": 0.5,
+        "logit_lens_top10_promoted": [
+          " again",
+          " AGAIN",
+          "Again",
+          "again",
+          " reiter",
+          "\ud83c\udffc",
+          " ***!",
+          " Again",
+          " l\u1ea1i",
+          "*~*~"
+        ],
+        "logit_lens_top5_suppressed": [
+          "\u062f\u0627\u0646\u0634\u0646\u0627\u0645\u0647\u0654",
+          "\\ue315",
+          "transQ",
+          " autorytatywna",
+          " \u0935\u093f\u0936\u094d\u0935\u0938\u0928\u0940\u092f\u0924\u093e"
+        ],
+        "neuronpedia": {
+          "status": "HTTP_200",
+          "url": "https://www.neuronpedia.org/gemma-2-9b-it/20-gemmascope-res-16k/9384",
+          "max_act_approx": 65.98,
+          "description": "proper nouns related to people, places, and institutions",
+          "all_explanations": [
+            "proper nouns related to people, places, and institutions",
+            "Names or locations with capitalized words",
+            "names, places, and subsequent last names"
+          ],
+          "top_activating_snippets": [
+            ".\u2581by\u2581\u2581<<Patricia>>\u2581Kern\u2581Holmgren",
+            ".\u2581by\u2581\u2581<<Patricia>>\u2581Kern\u2581Holmgren",
+            "\u2581hailed\u2581from\u2581Pi<<\u00f1on>>\u2581Elementary\u2581as\u2581did"
+          ]
+        }
+      },
+      {
+        "feature_id": 11978,
+        "polarity": "negative_PASS",
+        "folds_active": 3,
+        "mean_std_weight_5fold": -0.154655,
+        "full_fit_std_weight": -0.103259,
+        "fire_rate_fail_pct": 0.0,
+        "fire_rate_pass_pct": 3.33,
+        "mean_z_fail": 0.0,
+        "mean_z_pass": 0.0108,
+        "standalone_auroc_pos_z": 0.4833,
+        "standalone_auroc_aligned": 0.5167,
+        "standalone_auroc_closing_hours": 0.4773,
+        "standalone_auroc_business_stars": 0.5,
+        "logit_lens_top10_promoted": [
+          "Witam",
+          "mybatisplus",
+          " afterwards",
+          " afterward",
+          " final",
+          " t\u00e1n",
+          "SourceChecksum",
+          " feedback",
+          " Afterward",
+          "\u0414\u0435\u043c\u043e\u0433\u0440\u0430\u0444\u0456\u044f"
+        ],
+        "logit_lens_top5_suppressed": [
+          "ruik",
+          "ArrowToggle",
+          " Roskov",
+          "interview",
+          " Interview"
+        ],
+        "neuronpedia": {
+          "status": "HTTP_200",
+          "url": "https://www.neuronpedia.org/gemma-2-9b-it/20-gemmascope-res-16k/11978",
+          "max_act_approx": 37.252,
+          "description": "terms and actions related to medical diagnostics and procedural assessments",
+          "all_explanations": [
+            "terms and actions related to medical diagnostics and procedural assessments",
+            "Tokens followed by debugging or code-related terms",
+            "afterward or afterwards"
+          ],
+          "top_activating_snippets": [
+            "\u2581checked\u2581by\u2581Duplex<<\u2581ultrasound>>\u25818\u2581to",
+            "\u2581extremely\u2581emotional\u2581manner<<\u2581and>>\u2581demanded\u2581to\u2581know",
+            "\u2581extremely\u2581emotional\u2581manner<<\u2581and>>\u2581demanded\u2581to\u2581know"
+          ]
+        }
+      },
+      {
+        "feature_id": 15186,
+        "polarity": "negative_PASS",
+        "folds_active": 3,
+        "mean_std_weight_5fold": -0.151305,
+        "full_fit_std_weight": -0.104964,
+        "fire_rate_fail_pct": 3.33,
+        "fire_rate_pass_pct": 18.33,
+        "mean_z_fail": 0.0112,
+        "mean_z_pass": 0.0747,
+        "standalone_auroc_pos_z": 0.4244,
+        "standalone_auroc_aligned": 0.5756,
+        "standalone_auroc_closing_hours": 0.4773,
+        "standalone_auroc_business_stars": 0.2773,
+        "logit_lens_top10_promoted": [
+          " ivelany",
+          " central",
+          "principalTable",
+          " \u0938\u092e\u0940\u0915\u094d\u0937\u093e\u0913\u0902",
+          " Zentral",
+          " angek",
+          "Chham",
+          "core",
+          "\u0642\u0627\u06cc\u0646\u0627\u0642\u0644\u0627\u0631",
+          "Erstellt"
+        ],
+        "logit_lens_top5_suppressed": [
+          "EndGlobalSection",
+          " disambiguazione",
+          "MigrationBuilder",
+          "StreetMap",
+          "ThemeOverlay"
+        ],
+        "neuronpedia": {
+          "status": "HTTP_200",
+          "url": "https://www.neuronpedia.org/gemma-2-9b-it/20-gemmascope-res-16k/15186",
+          "max_act_approx": 60.888,
+          "description": "key terms related to specific research topics and methodologies",
+          "all_explanations": [
+            "key terms related to specific research topics and methodologies",
+            "scientific or technical terminology",
+            "polysaccharide term"
+          ],
+          "top_activating_snippets": [
+            "\u2581combined\u2581with\u2581the<<\u2581term>>\u2581polysaccharide:",
+            "\u2581combined\u2581with\u2581the<<\u2581term>>\u2581polysaccharide:",
+            "\u2581to\u2581the\u2581HRS<<\u2581is>>\u2581one\u2581of\u2581the"
+          ]
+        }
+      },
+      {
+        "feature_id": 9159,
+        "polarity": "negative_PASS",
+        "folds_active": 3,
+        "mean_std_weight_5fold": -0.023423,
+        "full_fit_std_weight": -0.002782,
+        "fire_rate_fail_pct": 0.0,
+        "fire_rate_pass_pct": 1.67,
+        "mean_z_fail": 0.0,
+        "mean_z_pass": 0.0045,
+        "standalone_auroc_pos_z": 0.4917,
+        "standalone_auroc_aligned": 0.5083,
+        "standalone_auroc_closing_hours": 0.4886,
+        "standalone_auroc_business_stars": 0.5,
+        "logit_lens_top10_promoted": [
+          "ariConfig",
+          " Inf\u00f3rmanos",
+          " nakalista",
+          " \u0418\u0442\u0430\u043b\u0438\u0458\u0430\u043d\u0438",
+          "Diweddarwch",
+          " Wikimedijinoj",
+          "MessageOf",
+          "JsonInclude",
+          "parsedMessage",
+          "Encyklopedia"
+        ],
+        "logit_lens_top5_suppressed": [
+          "+#+",
+          "chromedriver",
+          "GraphicsUnit",
+          " '{@",
+          " smo"
+        ],
+        "neuronpedia": {
+          "status": "HTTP_200",
+          "url": "https://www.neuronpedia.org/gemma-2-9b-it/20-gemmascope-res-16k/9159",
+          "max_act_approx": 65.837,
+          "description": "references to programming concepts and structures, particularly related to objects and JSON manipulation",
+          "all_explanations": [
+            "references to programming concepts and structures, particularly related to objects and JSON manipulation",
+            "Code, file paths, or markup",
+            "code object"
+          ],
+          "top_activating_snippets": [
+            "\u2581replacedStrings\u2581=<<\u2581Object>>.keys(",
+            "\u2581replacedStrings\u2581=<<\u2581Object>>.keys(",
+            "\u2581replacedStrings\u2581=<<\u2581Object>>.keys("
+          ]
+        }
+      },
+      {
+        "feature_id": 5906,
+        "polarity": "negative_PASS",
+        "folds_active": 3,
+        "mean_std_weight_5fold": -0.018264,
+        "full_fit_std_weight": -0.001207,
+        "fire_rate_fail_pct": 0.0,
+        "fire_rate_pass_pct": 1.67,
+        "mean_z_fail": 0.0,
+        "mean_z_pass": 0.0045,
+        "standalone_auroc_pos_z": 0.4917,
+        "standalone_auroc_aligned": 0.5083,
+        "standalone_auroc_closing_hours": 0.4886,
+        "standalone_auroc_business_stars": 0.5,
+        "logit_lens_top10_promoted": [
+          "\u3080\u3057\u308d",
+          " anzi",
+          " addirittura",
+          " sogar",
+          "BeginContext",
+          "webElementXpaths",
+          "\u53cd\u800c",
+          " \u0645\u0634\u064a\u0646",
+          " plut\u00f4t",
+          " malah"
+        ],
+        "logit_lens_top5_suppressed": [
+          " propOrder",
+          " salt",
+          " \u062a\u0636\u064a\u0641\u0644\u0647\u0627",
+          " salts",
+          "suspended"
+        ],
+        "neuronpedia": {
+          "status": "HTTP_200",
+          "url": "https://www.neuronpedia.org/gemma-2-9b-it/20-gemmascope-res-16k/5906",
+          "max_act_approx": 90.316,
+          "description": "terms related to legal interpretations and outcomes",
+          "all_explanations": [
+            "terms related to legal interpretations and outcomes",
+            "phrases and contexts that express contrast, reversal, or the presentation of an opposing or unexpectedly different perspective.",
+            "words and phrases that contradict or qualify a previous statement."
+          ],
+          "top_activating_snippets": [
+            "\u2581instances,\u2581was<<\u2581actually>>\u2581losing\u2581money\u2581on",
+            "\u2581instances,\u2581was<<\u2581actually>>\u2581losing\u2581money\u2581on",
+            "\u2581to\u2581enjoy\u2581a<<\u2581slight>>\u2581overall\u2581advantage\u2581compared"
+          ]
+        }
+      }
+    ],
+    "superposition_geometry": {
+      "cos_v_sae_dec_std_vs_w_dense_std": 0.28305,
+      "cos_v_sae_dec_std_vs_w_dense_raw": 0.248757,
+      "cos_v_sae_dec_5fold_vs_w_dense_raw": 0.27524,
+      "cos_v_sae_dec_scale_adj_vs_w_dense_raw": 0.084913,
+      "cos_v_sae_enc_scale_adj_vs_w_dense_raw": 0.085457,
+      "top10_pos_feature_ids": [
+        3192,
+        6351,
+        29,
+        15743,
+        6521,
+        7578,
+        12580,
+        2808,
+        7731,
+        4289
+      ],
+      "top10_pos_pairwise_cos_matrix": [
+        [
+          1.0,
+          0.01,
+          -0.0145,
+          0.0235,
+          0.0175,
+          -0.005,
+          -0.0097,
+          0.0198,
+          -0.0073,
+          0.0175
+        ],
+        [
+          0.01,
+          1.0,
+          -0.0017,
+          0.0098,
+          -0.003,
+          0.024,
+          -0.0078,
+          0.0029,
+          0.0147,
+          0.0164
+        ],
+        [
+          -0.0145,
+          -0.0017,
+          1.0,
+          -0.003,
+          -0.021,
+          -0.0016,
+          0.0002,
+          0.0146,
+          -0.0054,
+          0.0194
+        ],
+        [
+          0.0235,
+          0.0098,
+          -0.003,
+          1.0,
+          0.0123,
+          0.0015,
+          -0.0195,
+          -0.0027,
+          0.0164,
+          0.0128
+        ],
+        [
+          0.0175,
+          -0.003,
+          -0.021,
+          0.0123,
+          1.0,
+          0.0102,
+          -0.0093,
+          -0.0301,
+          -0.0022,
+          0.0144
+        ],
+        [
+          -0.005,
+          0.024,
+          -0.0016,
+          0.0015,
+          0.0102,
+          1.0,
+          -0.0049,
+          -0.0049,
+          -0.0087,
+          -0.0053
+        ],
+        [
+          -0.0097,
+          -0.0078,
+          0.0002,
+          -0.0195,
+          -0.0093,
+          -0.0049,
+          1.0,
+          0.0137,
+          0.0072,
+          -0.0075
+        ],
+        [
+          0.0198,
+          0.0029,
+          0.0146,
+          -0.0027,
+          -0.0301,
+          -0.0049,
+          0.0137,
+          1.0,
+          -0.009,
+          0.0092
+        ],
+        [
+          -0.0073,
+          0.0147,
+          -0.0054,
+          0.0164,
+          -0.0022,
+          -0.0087,
+          0.0072,
+          -0.009,
+          1.0,
+          0.0023
+        ],
+        [
+          0.0175,
+          0.0164,
+          0.0194,
+          0.0128,
+          0.0144,
+          -0.0053,
+          -0.0075,
+          0.0092,
+          0.0023,
+          1.0
+        ]
+      ],
+      "top10_pos_offdiag_cos_mean": 0.00236,
+      "top10_pos_offdiag_cos_min": -0.0301,
+      "top10_pos_offdiag_cos_max": 0.024
+    },
+    "verbatim_token_traces": {
+      "13746_Bill's Bus": {
+        "source_id": "13746",
+        "business_name": "Bill's Bus",
+        "fact_type": "closing_hours",
+        "true_val_str": "2:00 AM",
+        "mutated_val_str": "4:00 AM",
+        "n_prompt": 738,
+        "eval_start": 785,
+        "eval_end": 805,
+        "tokens": [
+          {
+            "abs_pos": 782,
+            "rel_offset": -3,
+            "pass_token": " PM",
+            "fail_token": " PM",
+            "tokens_differ": false,
+            "pass_probe_logit": -2.9034,
+            "fail_probe_logit": -2.9034,
+            "delta_fail_minus_pass": 0.0,
+            "fail_top3_probe_latents": [
+              {
+                "fid": 16286,
+                "z": 7.895,
+                "w_contrib": -1.6798
+              },
+              {
+                "fid": 15720,
+                "z": 7.11,
+                "w_contrib": -1.2424
+              },
+              {
+                "fid": 438,
+                "z": 27.933,
+                "w_contrib": 1.0461
+              }
+            ],
+            "pass_top3_probe_latents": [
+              {
+                "fid": 16286,
+                "z": 7.895,
+                "w_contrib": -1.6798
+              },
+              {
+                "fid": 15720,
+                "z": 7.11,
+                "w_contrib": -1.2424
+              },
+              {
+                "fid": 438,
+                "z": 27.933,
+                "w_contrib": 1.0461
+              }
+            ]
+          },
+          {
+            "abs_pos": 783,
+            "rel_offset": -2,
+            "pass_token": " to",
+            "fail_token": " to",
+            "tokens_differ": false,
+            "pass_probe_logit": 10.5679,
+            "fail_probe_logit": 10.5679,
+            "delta_fail_minus_pass": 0.0,
+            "fail_top3_probe_latents": [
+              {
+                "fid": 6351,
+                "z": 5.5,
+                "w_contrib": 8.5563
+              },
+              {
+                "fid": 6521,
+                "z": 11.745,
+                "w_contrib": 2.832
+              },
+              {
+                "fid": 438,
+                "z": 5.523,
+                "w_contrib": 0.2068
+              }
+            ],
+            "pass_top3_probe_latents": [
+              {
+                "fid": 6351,
+                "z": 5.5,
+                "w_contrib": 8.5563
+              },
+              {
+                "fid": 6521,
+                "z": 11.745,
+                "w_contrib": 2.832
+              },
+              {
+                "fid": 438,
+                "z": 5.523,
+                "w_contrib": 0.2068
+              }
+            ]
+          },
+          {
+            "abs_pos": 784,
+            "rel_offset": -1,
+            "pass_token": " ",
+            "fail_token": " ",
+            "tokens_differ": false,
+            "pass_probe_logit": -1.0273,
+            "fail_probe_logit": -1.0273,
+            "delta_fail_minus_pass": 0.0,
+            "fail_top3_probe_latents": [],
+            "pass_top3_probe_latents": []
+          },
+          {
+            "abs_pos": 785,
+            "rel_offset": 0,
+            "pass_token": "2",
+            "fail_token": "4",
+            "tokens_differ": true,
+            "pass_probe_logit": -3.1687,
+            "fail_probe_logit": 19.4257,
+            "delta_fail_minus_pass": 22.5944,
+            "fail_top3_probe_latents": [
+              {
+                "fid": 6351,
+                "z": 8.977,
+                "w_contrib": 13.9666
+              },
+              {
+                "fid": 15743,
+                "z": 6.208,
+                "w_contrib": 5.8226
+              },
+              {
+                "fid": 438,
+                "z": 17.725,
+                "w_contrib": 0.6638
+              }
+            ],
+            "pass_top3_probe_latents": [
+              {
+                "fid": 15063,
+                "z": 5.703,
+                "w_contrib": -3.6542
+              },
+              {
+                "fid": 15249,
+                "z": 10.158,
+                "w_contrib": 3.3419
+              },
+              {
+                "fid": 15720,
+                "z": 15.375,
+                "w_contrib": -2.6866
+              }
+            ]
+          },
+          {
+            "abs_pos": 786,
+            "rel_offset": 1,
+            "pass_token": ":",
+            "fail_token": ":",
+            "tokens_differ": false,
+            "pass_probe_logit": -3.8311,
+            "fail_probe_logit": 8.7889,
+            "delta_fail_minus_pass": 12.62,
+            "fail_top3_probe_latents": [
+              {
+                "fid": 6351,
+                "z": 6.309,
+                "w_contrib": 9.8161
+              }
+            ],
+            "pass_top3_probe_latents": [
+              {
+                "fid": 15720,
+                "z": 12.881,
+                "w_contrib": -2.2508
+              },
+              {
+                "fid": 13709,
+                "z": 8.47,
+                "w_contrib": -1.2136
+              },
+              {
+                "fid": 438,
+                "z": 17.639,
+                "w_contrib": 0.6606
+              }
+            ]
+          },
+          {
+            "abs_pos": 787,
+            "rel_offset": 2,
+            "pass_token": "0",
+            "fail_token": "0",
+            "tokens_differ": false,
+            "pass_probe_logit": -1.0273,
+            "fail_probe_logit": -1.0273,
+            "delta_fail_minus_pass": 0.0,
+            "fail_top3_probe_latents": [],
+            "pass_top3_probe_latents": []
+          },
+          {
+            "abs_pos": 788,
+            "rel_offset": 3,
+            "pass_token": "0",
+            "fail_token": "0",
+            "tokens_differ": false,
+            "pass_probe_logit": -4.7533,
+            "fail_probe_logit": 13.8889,
+            "delta_fail_minus_pass": 18.6422,
+            "fail_top3_probe_latents": [
+              {
+                "fid": 6351,
+                "z": 8.299,
+                "w_contrib": 12.9117
+              },
+              {
+                "fid": 3225,
+                "z": 7.456,
+                "w_contrib": 2.0045
+              }
+            ],
+            "pass_top3_probe_latents": [
+              {
+                "fid": 15720,
+                "z": 16.135,
+                "w_contrib": -2.8193
+              },
+              {
+                "fid": 13709,
+                "z": 9.776,
+                "w_contrib": -1.4007
+              },
+              {
+                "fid": 438,
+                "z": 13.193,
+                "w_contrib": 0.4941
+              }
+            ]
+          },
+          {
+            "abs_pos": 789,
+            "rel_offset": 4,
+            "pass_token": " AM",
+            "fail_token": " AM",
+            "tokens_differ": false,
+            "pass_probe_logit": -0.3315,
+            "fail_probe_logit": 0.7241,
+            "delta_fail_minus_pass": 1.0555,
+            "fail_top3_probe_latents": [
+              {
+                "fid": 438,
+                "z": 46.765,
+                "w_contrib": 1.7513
+              }
+            ],
+            "pass_top3_probe_latents": [
+              {
+                "fid": 438,
+                "z": 38.09,
+                "w_contrib": 1.4265
+              },
+              {
+                "fid": 15366,
+                "z": 5.866,
+                "w_contrib": -0.7307
+              }
+            ]
+          },
+          {
+            "abs_pos": 790,
+            "rel_offset": 5,
+            "pass_token": " Thursday",
+            "fail_token": " on",
+            "tokens_differ": true,
+            "pass_probe_logit": -2.9821,
+            "fail_probe_logit": -1.0273,
+            "delta_fail_minus_pass": 1.9548,
+            "fail_top3_probe_latents": [],
+            "pass_top3_probe_latents": [
+              {
+                "fid": 15720,
+                "z": 11.188,
+                "w_contrib": -1.9548
+              }
+            ]
+          },
+          {
+            "abs_pos": 791,
+            "rel_offset": 6,
+            "pass_token": " through",
+            "fail_token": " Thursday",
+            "tokens_differ": true,
+            "pass_probe_logit": -1.0273,
+            "fail_probe_logit": -2.9998,
+            "delta_fail_minus_pass": -1.9726,
+            "fail_top3_probe_latents": [
+              {
+                "fid": 15720,
+                "z": 11.289,
+                "w_contrib": -1.9726
+              }
+            ],
+            "pass_top3_probe_latents": []
+          },
+          {
+            "abs_pos": 792,
+            "rel_offset": 7,
+            "pass_token": " Saturday",
+            "fail_token": ",",
+            "tokens_differ": true,
+            "pass_probe_logit": -2.2967,
+            "fail_probe_logit": -1.0273,
+            "delta_fail_minus_pass": 1.2694,
+            "fail_top3_probe_latents": [],
+            "pass_top3_probe_latents": [
+              {
+                "fid": 15720,
+                "z": 7.265,
+                "w_contrib": -1.2694
+              }
+            ]
+          },
+          {
+            "abs_pos": 793,
+            "rel_offset": 8,
+            "pass_token": ".",
+            "fail_token": " Friday",
+            "tokens_differ": true,
+            "pass_probe_logit": -1.0273,
+            "fail_probe_logit": -1.0273,
+            "delta_fail_minus_pass": 0.0,
+            "fail_top3_probe_latents": [],
+            "pass_top3_probe_latents": []
+          },
+          {
+            "abs_pos": 794,
+            "rel_offset": 9,
+            "pass_token": "  ",
+            "fail_token": ",",
+            "tokens_differ": true,
+            "pass_probe_logit": 9.1075,
+            "fail_probe_logit": -1.0273,
+            "delta_fail_minus_pass": -10.1348,
+            "fail_top3_probe_latents": [],
+            "pass_top3_probe_latents": [
+              {
+                "fid": 6351,
+                "z": 6.514,
+                "w_contrib": 10.1348
+              }
+            ]
+          },
+          {
+            "abs_pos": 795,
+            "rel_offset": 10,
+            "pass_token": "\\n\\n",
+            "fail_token": " and",
+            "tokens_differ": true,
+            "pass_probe_logit": 9.2971,
+            "fail_probe_logit": -2.1027,
+            "delta_fail_minus_pass": -11.3998,
+            "fail_top3_probe_latents": [
+              {
+                "fid": 15720,
+                "z": 6.155,
+                "w_contrib": -1.0754
+              }
+            ],
+            "pass_top3_probe_latents": [
+              {
+                "fid": 6351,
+                "z": 6.636,
+                "w_contrib": 10.3243
+              }
+            ]
+          },
+          {
+            "abs_pos": 796,
+            "rel_offset": 11,
+            "pass_token": "While",
+            "fail_token": " Saturday",
+            "tokens_differ": true,
+            "pass_probe_logit": -1.0273,
+            "fail_probe_logit": -2.1695,
+            "delta_fail_minus_pass": -1.1423,
+            "fail_top3_probe_latents": [
+              {
+                "fid": 15720,
+                "z": 6.537,
+                "w_contrib": -1.1423
+              }
+            ],
+            "pass_top3_probe_latents": []
+          },
+          {
+            "abs_pos": 797,
+            "rel_offset": 12,
+            "pass_token": " Bill",
+            "fail_token": ".",
+            "tokens_differ": true,
+            "pass_probe_logit": -1.0273,
+            "fail_probe_logit": -1.0273,
+            "delta_fail_minus_pass": 0.0,
+            "fail_top3_probe_latents": [],
+            "pass_top3_probe_latents": []
+          },
+          {
+            "abs_pos": 798,
+            "rel_offset": 13,
+            "pass_token": "'",
+            "fail_token": "  ",
+            "tokens_differ": true,
+            "pass_probe_logit": -1.0273,
+            "fail_probe_logit": 10.3793,
+            "delta_fail_minus_pass": 11.4066,
+            "fail_top3_probe_latents": [
+              {
+                "fid": 6351,
+                "z": 7.332,
+                "w_contrib": 11.4066
+              }
+            ],
+            "pass_top3_probe_latents": []
+          },
+          {
+            "abs_pos": 799,
+            "rel_offset": 14,
+            "pass_token": "s",
+            "fail_token": "\\n\\n",
+            "tokens_differ": true,
+            "pass_probe_logit": -1.0273,
+            "fail_probe_logit": 9.6284,
+            "delta_fail_minus_pass": 10.6556,
+            "fail_top3_probe_latents": [
+              {
+                "fid": 6351,
+                "z": 6.849,
+                "w_contrib": 10.6556
+              }
+            ],
+            "pass_top3_probe_latents": []
+          },
+          {
+            "abs_pos": 800,
+            "rel_offset": 15,
+            "pass_token": " Bus",
+            "fail_token": "While",
+            "tokens_differ": true,
+            "pass_probe_logit": -1.0273,
+            "fail_probe_logit": -1.0273,
+            "delta_fail_minus_pass": 0.0,
+            "fail_top3_probe_latents": [],
+            "pass_top3_probe_latents": []
+          },
+          {
+            "abs_pos": 801,
+            "rel_offset": 16,
+            "pass_token": " boasts",
+            "fail_token": " Bill",
+            "tokens_differ": true,
+            "pass_probe_logit": -1.0273,
+            "fail_probe_logit": -1.0273,
+            "delta_fail_minus_pass": 0.0,
+            "fail_top3_probe_latents": [],
+            "pass_top3_probe_latents": []
+          },
+          {
+            "abs_pos": 802,
+            "rel_offset": 17,
+            "pass_token": " a",
+            "fail_token": "'",
+            "tokens_differ": true,
+            "pass_probe_logit": -1.0273,
+            "fail_probe_logit": -1.0273,
+            "delta_fail_minus_pass": 0.0,
+            "fail_top3_probe_latents": [],
+            "pass_top3_probe_latents": []
+          },
+          {
+            "abs_pos": 803,
+            "rel_offset": 18,
+            "pass_token": " ",
+            "fail_token": "s",
+            "tokens_differ": true,
+            "pass_probe_logit": 1.0787,
+            "fail_probe_logit": -1.0273,
+            "delta_fail_minus_pass": -2.1059,
+            "fail_top3_probe_latents": [],
+            "pass_top3_probe_latents": [
+              {
+                "fid": 6463,
+                "z": 7.494,
+                "w_contrib": 2.1059
+              }
+            ]
+          },
+          {
+            "abs_pos": 804,
+            "rel_offset": 19,
+            "pass_token": "3",
+            "fail_token": " Bus",
+            "tokens_differ": true,
+            "pass_probe_logit": -12.0232,
+            "fail_probe_logit": -1.0273,
+            "delta_fail_minus_pass": 10.9959,
+            "fail_top3_probe_latents": [],
+            "pass_top3_probe_latents": [
+              {
+                "fid": 15186,
+                "z": 10.482,
+                "w_contrib": -8.2792
+              },
+              {
+                "fid": 15720,
+                "z": 15.548,
+                "w_contrib": -2.7167
+              }
+            ]
+          }
+        ]
+      },
+      "14116_La Hacienda": {
+        "source_id": "14116",
+        "business_name": "La Hacienda",
+        "fact_type": "closing_hours",
+        "true_val_str": "10:00 pm",
+        "mutated_val_str": "12:00 am",
+        "n_prompt": 677,
+        "eval_start": 721,
+        "eval_end": 741,
+        "tokens": [
+          {
+            "abs_pos": 718,
+            "rel_offset": -3,
+            "pass_token": " to",
+            "fail_token": " to",
+            "tokens_differ": false,
+            "pass_probe_logit": 1.0403,
+            "fail_probe_logit": 1.0403,
+            "delta_fail_minus_pass": 0.0,
+            "fail_top3_probe_latents": [
+              {
+                "fid": 6521,
+                "z": 8.574,
+                "w_contrib": 2.0675
+              }
+            ],
+            "pass_top3_probe_latents": [
+              {
+                "fid": 6521,
+                "z": 8.574,
+                "w_contrib": 2.0675
+              }
+            ]
+          },
+          {
+            "abs_pos": 719,
+            "rel_offset": -2,
+            "pass_token": " ",
+            "fail_token": " ",
+            "tokens_differ": false,
+            "pass_probe_logit": -1.0273,
+            "fail_probe_logit": -1.0273,
+            "delta_fail_minus_pass": 0.0,
+            "fail_top3_probe_latents": [],
+            "pass_top3_probe_latents": []
+          },
+          {
+            "abs_pos": 720,
+            "rel_offset": -1,
+            "pass_token": "1",
+            "fail_token": "1",
+            "tokens_differ": false,
+            "pass_probe_logit": 7.8158,
+            "fail_probe_logit": 7.8158,
+            "delta_fail_minus_pass": 0.0,
+            "fail_top3_probe_latents": [
+              {
+                "fid": 15249,
+                "z": 24.095,
+                "w_contrib": 7.9272
+              },
+              {
+                "fid": 14796,
+                "z": 7.311,
+                "w_contrib": 0.9159
+              }
+            ],
+            "pass_top3_probe_latents": [
+              {
+                "fid": 15249,
+                "z": 24.095,
+                "w_contrib": 7.9272
+              },
+              {
+                "fid": 14796,
+                "z": 7.311,
+                "w_contrib": 0.9159
+              }
+            ]
+          },
+          {
+            "abs_pos": 721,
+            "rel_offset": 0,
+            "pass_token": "0",
+            "fail_token": "2",
+            "tokens_differ": true,
+            "pass_probe_logit": 12.2171,
+            "fail_probe_logit": 20.8114,
+            "delta_fail_minus_pass": 8.5943,
+            "fail_top3_probe_latents": [
+              {
+                "fid": 6351,
+                "z": 5.938,
+                "w_contrib": 9.239
+              },
+              {
+                "fid": 5095,
+                "z": 49.617,
+                "w_contrib": 7.6546
+              },
+              {
+                "fid": 4289,
+                "z": 8.338,
+                "w_contrib": 4.5245
+              }
+            ],
+            "pass_top3_probe_latents": [
+              {
+                "fid": 6351,
+                "z": 7.181,
+                "w_contrib": 11.1719
+              },
+              {
+                "fid": 15249,
+                "z": 5.629,
+                "w_contrib": 1.852
+              },
+              {
+                "fid": 438,
+                "z": 5.887,
+                "w_contrib": 0.2205
+              }
+            ]
+          },
+          {
+            "abs_pos": 722,
+            "rel_offset": 1,
+            "pass_token": ":",
+            "fail_token": ":",
+            "tokens_differ": false,
+            "pass_probe_logit": -1.0273,
+            "fail_probe_logit": 0.8255,
+            "delta_fail_minus_pass": 1.8527,
+            "fail_top3_probe_latents": [
+              {
+                "fid": 5095,
+                "z": 12.009,
+                "w_contrib": 1.8527
+              }
+            ],
+            "pass_top3_probe_latents": []
+          },
+          {
+            "abs_pos": 723,
+            "rel_offset": 2,
+            "pass_token": "0",
+            "fail_token": "0",
+            "tokens_differ": false,
+            "pass_probe_logit": -1.0273,
+            "fail_probe_logit": -1.0273,
+            "delta_fail_minus_pass": 0.0,
+            "fail_top3_probe_latents": [],
+            "pass_top3_probe_latents": []
+          },
+          {
+            "abs_pos": 724,
+            "rel_offset": 3,
+            "pass_token": "0",
+            "fail_token": "0",
+            "tokens_differ": false,
+            "pass_probe_logit": -16.0673,
+            "fail_probe_logit": 23.7253,
+            "delta_fail_minus_pass": 39.7926,
+            "fail_top3_probe_latents": [
+              {
+                "fid": 6351,
+                "z": 6.263,
+                "w_contrib": 9.7442
+              },
+              {
+                "fid": 2808,
+                "z": 6.705,
+                "w_contrib": 7.2248
+              },
+              {
+                "fid": 3192,
+                "z": 6.071,
+                "w_contrib": 5.8625
+              }
+            ],
+            "pass_top3_probe_latents": [
+              {
+                "fid": 11978,
+                "z": 6.036,
+                "w_contrib": -15.0401
+              }
+            ]
+          },
+          {
+            "abs_pos": 725,
+            "rel_offset": 4,
+            "pass_token": " pm",
+            "fail_token": " am",
+            "tokens_differ": true,
+            "pass_probe_logit": -0.8119,
+            "fail_probe_logit": 6.8452,
+            "delta_fail_minus_pass": 7.6571,
+            "fail_top3_probe_latents": [
+              {
+                "fid": 9409,
+                "z": 7.68,
+                "w_contrib": 6.8282
+              },
+              {
+                "fid": 438,
+                "z": 27.886,
+                "w_contrib": 1.0443
+              }
+            ],
+            "pass_top3_probe_latents": [
+              {
+                "fid": 438,
+                "z": 5.751,
+                "w_contrib": 0.2154
+              }
+            ]
+          },
+          {
+            "abs_pos": 726,
+            "rel_offset": 5,
+            "pass_token": ",",
+            "fail_token": ",",
+            "tokens_differ": false,
+            "pass_probe_logit": -1.0273,
+            "fail_probe_logit": 0.1478,
+            "delta_fail_minus_pass": 1.175,
+            "fail_top3_probe_latents": [
+              {
+                "fid": 3893,
+                "z": 5.542,
+                "w_contrib": 1.175
+              }
+            ],
+            "pass_top3_probe_latents": []
+          },
+          {
+            "abs_pos": 727,
+            "rel_offset": 6,
+            "pass_token": " La",
+            "fail_token": " it",
+            "tokens_differ": true,
+            "pass_probe_logit": -1.0273,
+            "fail_probe_logit": -1.0273,
+            "delta_fail_minus_pass": 0.0,
+            "fail_top3_probe_latents": [],
+            "pass_top3_probe_latents": []
+          },
+          {
+            "abs_pos": 728,
+            "rel_offset": 7,
+            "pass_token": " Hacienda",
+            "fail_token": " boasts",
+            "tokens_differ": true,
+            "pass_probe_logit": -1.0273,
+            "fail_probe_logit": -1.0273,
+            "delta_fail_minus_pass": 0.0,
+            "fail_top3_probe_latents": [],
+            "pass_top3_probe_latents": []
+          },
+          {
+            "abs_pos": 729,
+            "rel_offset": 8,
+            "pass_token": " boasts",
+            "fail_token": " a",
+            "tokens_differ": true,
+            "pass_probe_logit": -1.0273,
+            "fail_probe_logit": -1.0273,
+            "delta_fail_minus_pass": 0.0,
+            "fail_top3_probe_latents": [],
+            "pass_top3_probe_latents": []
+          },
+          {
+            "abs_pos": 730,
+            "rel_offset": 9,
+            "pass_token": " a",
+            "fail_token": " casual",
+            "tokens_differ": true,
+            "pass_probe_logit": -1.0273,
+            "fail_probe_logit": -1.0273,
+            "delta_fail_minus_pass": 0.0,
+            "fail_top3_probe_latents": [],
+            "pass_top3_probe_latents": []
+          },
+          {
+            "abs_pos": 731,
+            "rel_offset": 10,
+            "pass_token": " casual",
+            "fail_token": " ambiance",
+            "tokens_differ": true,
+            "pass_probe_logit": -1.0273,
+            "fail_probe_logit": -1.0273,
+            "delta_fail_minus_pass": 0.0,
+            "fail_top3_probe_latents": [],
+            "pass_top3_probe_latents": []
+          },
+          {
+            "abs_pos": 732,
+            "rel_offset": 11,
+            "pass_token": " ambiance",
+            "fail_token": " with",
+            "tokens_differ": true,
+            "pass_probe_logit": -1.0273,
+            "fail_probe_logit": -1.0273,
+            "delta_fail_minus_pass": 0.0,
+            "fail_top3_probe_latents": [],
+            "pass_top3_probe_latents": []
+          },
+          {
+            "abs_pos": 733,
+            "rel_offset": 12,
+            "pass_token": " with",
+            "fail_token": " outdoor",
+            "tokens_differ": true,
+            "pass_probe_logit": -1.0273,
+            "fail_probe_logit": -1.0273,
+            "delta_fail_minus_pass": 0.0,
+            "fail_top3_probe_latents": [],
+            "pass_top3_probe_latents": []
+          },
+          {
+            "abs_pos": 734,
+            "rel_offset": 13,
+            "pass_token": " outdoor",
+            "fail_token": " seating",
+            "tokens_differ": true,
+            "pass_probe_logit": -1.0273,
+            "fail_probe_logit": -1.0273,
+            "delta_fail_minus_pass": 0.0,
+            "fail_top3_probe_latents": [],
+            "pass_top3_probe_latents": []
+          },
+          {
+            "abs_pos": 735,
+            "rel_offset": 14,
+            "pass_token": " seating",
+            "fail_token": " and",
+            "tokens_differ": true,
+            "pass_probe_logit": -1.0273,
+            "fail_probe_logit": -1.0273,
+            "delta_fail_minus_pass": 0.0,
+            "fail_top3_probe_latents": [],
+            "pass_top3_probe_latents": []
+          },
+          {
+            "abs_pos": 736,
+            "rel_offset": 15,
+            "pass_token": " and",
+            "fail_token": " free",
+            "tokens_differ": true,
+            "pass_probe_logit": -1.0273,
+            "fail_probe_logit": -2.4628,
+            "delta_fail_minus_pass": -1.4355,
+            "fail_top3_probe_latents": [
+              {
+                "fid": 15720,
+                "z": 8.216,
+                "w_contrib": -1.4355
+              }
+            ],
+            "pass_top3_probe_latents": []
+          },
+          {
+            "abs_pos": 737,
+            "rel_offset": 16,
+            "pass_token": " free",
+            "fail_token": " WiFi",
+            "tokens_differ": true,
+            "pass_probe_logit": -2.4386,
+            "fail_probe_logit": -1.0273,
+            "delta_fail_minus_pass": 1.4113,
+            "fail_top3_probe_latents": [],
+            "pass_top3_probe_latents": [
+              {
+                "fid": 15720,
+                "z": 8.077,
+                "w_contrib": -1.4113
+              }
+            ]
+          },
+          {
+            "abs_pos": 738,
+            "rel_offset": 17,
+            "pass_token": " WiFi",
+            "fail_token": ".",
+            "tokens_differ": true,
+            "pass_probe_logit": -1.0273,
+            "fail_probe_logit": -1.0273,
+            "delta_fail_minus_pass": 0.0,
+            "fail_top3_probe_latents": [],
+            "pass_top3_probe_latents": []
+          },
+          {
+            "abs_pos": 739,
+            "rel_offset": 18,
+            "pass_token": ".",
+            "fail_token": "  ",
+            "tokens_differ": true,
+            "pass_probe_logit": -1.0273,
+            "fail_probe_logit": -11.6504,
+            "delta_fail_minus_pass": -10.6231,
+            "fail_top3_probe_latents": [
+              {
+                "fid": 8952,
+                "z": 8.111,
+                "w_contrib": -10.6231
+              }
+            ],
+            "pass_top3_probe_latents": []
+          },
+          {
+            "abs_pos": 740,
+            "rel_offset": 19,
+            "pass_token": "  ",
+            "fail_token": "\\n\\n",
+            "tokens_differ": true,
+            "pass_probe_logit": -11.1141,
+            "fail_probe_logit": 9.111,
+            "delta_fail_minus_pass": 20.2251,
+            "fail_top3_probe_latents": [
+              {
+                "fid": 6351,
+                "z": 6.516,
+                "w_contrib": 10.1383
+              }
+            ],
+            "pass_top3_probe_latents": [
+              {
+                "fid": 8952,
+                "z": 7.702,
+                "w_contrib": -10.0869
+              }
+            ]
+          }
+        ]
+      },
+      "14924_McDonald's": {
+        "source_id": "14924",
+        "business_name": "McDonald's",
+        "fact_type": "business_stars",
+        "true_val_str": "2.5 stars",
+        "mutated_val_str": "4.0 stars",
+        "n_prompt": 703,
+        "eval_start": 817,
+        "eval_end": 824,
+        "tokens": [
+          {
+            "abs_pos": 814,
+            "rel_offset": -3,
+            "pass_token": " rating",
+            "fail_token": " rating",
+            "tokens_differ": false,
+            "pass_probe_logit": 9.4482,
+            "fail_probe_logit": 9.4482,
+            "delta_fail_minus_pass": 0.0,
+            "fail_top3_probe_latents": [
+              {
+                "fid": 6351,
+                "z": 5.995,
+                "w_contrib": 9.3266
+              },
+              {
+                "fid": 3893,
+                "z": 5.419,
+                "w_contrib": 1.1489
+              }
+            ],
+            "pass_top3_probe_latents": [
+              {
+                "fid": 6351,
+                "z": 5.995,
+                "w_contrib": 9.3266
+              },
+              {
+                "fid": 3893,
+                "z": 5.419,
+                "w_contrib": 1.1489
+              }
+            ]
+          },
+          {
+            "abs_pos": 815,
+            "rel_offset": -2,
+            "pass_token": " of",
+            "fail_token": " of",
+            "tokens_differ": false,
+            "pass_probe_logit": 0.5227,
+            "fail_probe_logit": 0.5227,
+            "delta_fail_minus_pass": 0.0,
+            "fail_top3_probe_latents": [
+              {
+                "fid": 3893,
+                "z": 7.31,
+                "w_contrib": 1.5499
+              }
+            ],
+            "pass_top3_probe_latents": [
+              {
+                "fid": 3893,
+                "z": 7.31,
+                "w_contrib": 1.5499
+              }
+            ]
+          },
+          {
+            "abs_pos": 816,
+            "rel_offset": -1,
+            "pass_token": " ",
+            "fail_token": " ",
+            "tokens_differ": false,
+            "pass_probe_logit": 1.1527,
+            "fail_probe_logit": 1.1527,
+            "delta_fail_minus_pass": 0.0,
+            "fail_top3_probe_latents": [
+              {
+                "fid": 6521,
+                "z": 9.04,
+                "w_contrib": 2.1799
+              }
+            ],
+            "pass_top3_probe_latents": [
+              {
+                "fid": 6521,
+                "z": 9.04,
+                "w_contrib": 2.1799
+              }
+            ]
+          },
+          {
+            "abs_pos": 817,
+            "rel_offset": 0,
+            "pass_token": "2",
+            "fail_token": "4",
+            "tokens_differ": true,
+            "pass_probe_logit": -3.5805,
+            "fail_probe_logit": 13.3256,
+            "delta_fail_minus_pass": 16.9061,
+            "fail_top3_probe_latents": [
+              {
+                "fid": 3192,
+                "z": 13.306,
+                "w_contrib": 12.8498
+              },
+              {
+                "fid": 6463,
+                "z": 5.349,
+                "w_contrib": 1.5031
+              }
+            ],
+            "pass_top3_probe_latents": [
+              {
+                "fid": 15720,
+                "z": 14.612,
+                "w_contrib": -2.5532
+              }
+            ]
+          },
+          {
+            "abs_pos": 818,
+            "rel_offset": 1,
+            "pass_token": ".",
+            "fail_token": ".",
+            "tokens_differ": false,
+            "pass_probe_logit": -1.0273,
+            "fail_probe_logit": 11.1884,
+            "delta_fail_minus_pass": 12.2157,
+            "fail_top3_probe_latents": [
+              {
+                "fid": 3192,
+                "z": 8.878,
+                "w_contrib": 8.574
+              },
+              {
+                "fid": 6463,
+                "z": 7.823,
+                "w_contrib": 2.1985
+              },
+              {
+                "fid": 6521,
+                "z": 5.985,
+                "w_contrib": 1.4432
+              }
+            ],
+            "pass_top3_probe_latents": []
+          },
+          {
+            "abs_pos": 819,
+            "rel_offset": 2,
+            "pass_token": "5",
+            "fail_token": "0",
+            "tokens_differ": true,
+            "pass_probe_logit": -6.4903,
+            "fail_probe_logit": 12.9077,
+            "delta_fail_minus_pass": 19.3981,
+            "fail_top3_probe_latents": [
+              {
+                "fid": 3192,
+                "z": 14.43,
+                "w_contrib": 13.935
+              }
+            ],
+            "pass_top3_probe_latents": [
+              {
+                "fid": 15720,
+                "z": 31.265,
+                "w_contrib": -5.4631
+              }
+            ]
+          },
+          {
+            "abs_pos": 820,
+            "rel_offset": 3,
+            "pass_token": " stars",
+            "fail_token": " stars",
+            "tokens_differ": false,
+            "pass_probe_logit": -2.0109,
+            "fail_probe_logit": -1.0273,
+            "delta_fail_minus_pass": 0.9837,
+            "fail_top3_probe_latents": [],
+            "pass_top3_probe_latents": [
+              {
+                "fid": 15720,
+                "z": 5.63,
+                "w_contrib": -0.9837
+              }
+            ]
+          },
+          {
+            "abs_pos": 821,
+            "rel_offset": 4,
+            "pass_token": ".",
+            "fail_token": ".",
+            "tokens_differ": false,
+            "pass_probe_logit": -1.0273,
+            "fail_probe_logit": -1.0273,
+            "delta_fail_minus_pass": 0.0,
+            "fail_top3_probe_latents": [],
+            "pass_top3_probe_latents": []
+          },
+          {
+            "abs_pos": 822,
+            "rel_offset": 5,
+            "pass_token": " ",
+            "fail_token": "  ",
+            "tokens_differ": true,
+            "pass_probe_logit": -1.0273,
+            "fail_probe_logit": 9.4709,
+            "delta_fail_minus_pass": 10.4982,
+            "fail_top3_probe_latents": [
+              {
+                "fid": 6351,
+                "z": 6.748,
+                "w_contrib": 10.4982
+              }
+            ],
+            "pass_top3_probe_latents": []
+          },
+          {
+            "abs_pos": 823,
+            "rel_offset": 6,
+            "pass_token": "\\n",
+            "fail_token": "\\n",
+            "tokens_differ": false,
+            "pass_probe_logit": -8.5295,
+            "fail_probe_logit": -9.6246,
+            "delta_fail_minus_pass": -1.0951,
+            "fail_top3_probe_latents": [
+              {
+                "fid": 8952,
+                "z": 6.564,
+                "w_contrib": -8.5974
+              }
+            ],
+            "pass_top3_probe_latents": [
+              {
+                "fid": 8952,
+                "z": 5.728,
+                "w_contrib": -7.5023
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "token_persistence_summary": {
+      "n_mutated_value_tokens_across_60_pairs": 491,
+      "mean_delta_logit_on_mutated_tokens": 5.4118,
+      "median_delta_logit_on_mutated_tokens": 0.0,
+      "pct_positive_delta_on_mutated_tokens": 41.34,
+      "n_identical_downstream_tokens_across_60_pairs": 696,
+      "mean_delta_logit_on_identical_downstream_tokens": 1.2548,
+      "median_delta_logit_on_identical_downstream_tokens": 0.0,
+      "pct_positive_delta_on_identical_downstream_tokens": 24.28
+    },
+    "cross_subtype_shortcut_check": {
+      "n_closing_hours_pairs": 44,
+      "n_business_stars_pairs": 16,
+      "within_closing_hours_oof_Probe_SAE_it_L1": {
+        "n_pairs": 44,
+        "pairwise_win_rate": {
+          "mean": 0.863636,
+          "ci95_low": 0.75,
+          "ci95_high": 0.954545
+        },
+        "pooled_auroc": {
+          "mean": 0.771694,
+          "ci95_low": 0.692149,
+          "ci95_high": 0.860021
+        },
+        "pooled_pr_auc": {
+          "mean": 0.744576,
+          "ci95_low": 0.677161,
+          "ci95_high": 0.843195
+        },
+        "fail_mean": 3.371779,
+        "pass_mean": -1.258375
+      },
+      "within_business_stars_oof_Probe_SAE_it_L1": {
+        "n_pairs": 16,
+        "pairwise_win_rate": {
+          "mean": 1.0,
+          "ci95_low": 1.0,
+          "ci95_high": 1.0
+        },
+        "pooled_auroc": {
+          "mean": 1.0,
+          "ci95_low": 1.0,
+          "ci95_high": 1.0
+        },
+        "pooled_pr_auc": {
+          "mean": 1.0,
+          "ci95_low": 1.0,
+          "ci95_high": 1.0
+        },
+        "fail_mean": 2.036685,
+        "pass_mean": -1.953486
+      },
+      "train_closing_hours_eval_business_stars": {
+        "Probe_SAE_it_L1": {
+          "n_pairs": 16,
+          "pairwise_win_rate": {
+            "mean": 1.0,
+            "ci95_low": 1.0,
+            "ci95_high": 1.0
+          },
+          "pooled_auroc": {
+            "mean": 0.871094,
+            "ci95_low": 0.765625,
+            "ci95_high": 1.0
+          },
+          "pooled_pr_auc": {
+            "mean": 0.871693,
+            "ci95_low": 0.792538,
+            "ci95_high": 1.0
+          },
+          "fail_mean": 0.245409,
+          "pass_mean": -0.644569,
+          "active_weights": 33,
+          "chosen_c": 0.2
+        },
+        "Probe_Dense_L2": {
+          "n_pairs": 16,
+          "pairwise_win_rate": {
+            "mean": 1.0,
+            "ci95_low": 1.0,
+            "ci95_high": 1.0
+          },
+          "pooled_auroc": {
+            "mean": 0.851562,
+            "ci95_low": 0.765625,
+            "ci95_high": 0.964844
+          },
+          "pooled_pr_auc": {
+            "mean": 0.856695,
+            "ci95_low": 0.791726,
+            "ci95_high": 0.970837
+          },
+          "fail_mean": -0.468035,
+          "pass_mean": -2.751009
+        }
+      },
+      "train_business_stars_eval_closing_hours": {
+        "Probe_SAE_it_L1": {
+          "n_pairs": 44,
+          "pairwise_win_rate": {
+            "mean": 0.681818,
+            "ci95_low": 0.556818,
+            "ci95_high": 0.818182
+          },
+          "pooled_auroc": {
+            "mean": 0.581612,
+            "ci95_low": 0.516264,
+            "ci95_high": 0.664256
+          },
+          "pooled_pr_auc": {
+            "mean": 0.581693,
+            "ci95_low": 0.533692,
+            "ci95_high": 0.682628
+          },
+          "fail_mean": -0.646216,
+          "pass_mean": -0.874671,
+          "active_weights": 5,
+          "chosen_c": 0.2
+        },
+        "Probe_Dense_L2": {
+          "n_pairs": 44,
+          "pairwise_win_rate": {
+            "mean": 0.772727,
+            "ci95_low": 0.636364,
+            "ci95_high": 0.886364
+          },
+          "pooled_auroc": {
+            "mean": 0.598657,
+            "ci95_low": 0.554236,
+            "ci95_high": 0.661157
+          },
+          "pooled_pr_auc": {
+            "mean": 0.602627,
+            "ci95_low": 0.577073,
+            "ci95_high": 0.664185
+          },
+          "fail_mean": -0.570059,
+          "pass_mean": -0.747169
+        }
+      }
+    }
+  }
+}

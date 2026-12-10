@@ -1,0 +1,2028 @@
+{
+  "audit": "Exp SAE-01 \u2014 Step 1 Local CPU Confounder Audit",
+  "gpu_spend_usd": 0.0,
+  "task1_positional_and_rope_alignment": {
+    "gemma2_max_position_embeddings": 8192,
+    "gemma2_sliding_window": 4096,
+    "gemma_scope_training_context_size": 1024,
+    "label_masking_semantics": {
+      "evaluated_windows": "Sliding 5-token suffixes input_ids[n-5 : n] for n in 64 .. seq_len (ending at 0-based token position end_tok = n - 1).",
+      "primary_y": "y = 0 for ts[end_tok] < t_inject; y = 1 for t_inject <= ts[end_tok] <= t_inject + 60s emitted by root_cause_service; y = -1 (MASKED OUT of PR-AUC and AUROC) for BOTH (i) non-root-cause tokens in [t_inject, t_inject + 60s] and (ii) all tokens > t_inject + 60s.",
+      "secondary_y_any_onset": "y_any_onset = 0 for ts[end_tok] < t_inject; y_any_onset = 1 for t_inject <= ts[end_tok] <= t_inject + 60s (any service); y_any_onset = -1 (MASKED OUT) for all tokens > t_inject + 60s.",
+      "structural_consequence": "In 30/30 traces, 100% of unmasked negatives (y = 0) lie at n < n_inject and 100% of positives (y = 1 and y_any_onset = 1) lie at n >= n_inject (max_n(y=0) < min_n(y=1) on all 30/30 traces)."
+    },
+    "base_rates": {
+      "P_y1_primary": {
+        "min": 0.006501,
+        "p25": 0.012019,
+        "median": 0.02615,
+        "p75": 0.043383,
+        "max": 0.085077,
+        "mean": 0.029834,
+        "std": 0.01984
+      },
+      "P_y_any_onset_1": {
+        "min": 0.249117,
+        "p25": 0.25108,
+        "median": 0.25148,
+        "p75": 0.251799,
+        "max": 0.253664,
+        "mean": 0.251422,
+        "std": 0.000926
+      },
+      "mean_masked_non_rc_onset_windows": 2460.3,
+      "mean_masked_post_60s_windows": 1306.4
+    },
+    "distributions": {
+      "seq_len": {
+        "min": 10879.0,
+        "p25": 12173.0,
+        "median": 12220.0,
+        "p75": 12234.25,
+        "max": 12246.0,
+        "mean": 12158.43,
+        "std": 241.63
+      },
+      "n_inject_tok0": {
+        "min": 8052.0,
+        "p25": 8122.75,
+        "median": 8152.5,
+        "p75": 8162.0,
+        "max": 8169.0,
+        "mean": 8139.43,
+        "std": 32.52
+      },
+      "n_onset_end_tok0": {
+        "min": 10750.0,
+        "p25": 10823.75,
+        "median": 10868.0,
+        "p75": 10880.0,
+        "max": 10886.0,
+        "mean": 10851.03,
+        "std": 40.08
+      },
+      "frac_y0_at_n_ge_8192": {
+        "min": 0.0,
+        "p25": 0.0,
+        "median": 0.0,
+        "p75": 0.0,
+        "max": 0.0,
+        "mean": 0.0,
+        "std": 0.0
+      },
+      "frac_y1_at_n_ge_8192": {
+        "min": 0.884146,
+        "p25": 1.0,
+        "median": 1.0,
+        "p75": 1.0,
+        "max": 1.0,
+        "mean": 0.992346,
+        "std": 0.028641
+      },
+      "frac_y_any_onset_1_at_n_ge_8192": {
+        "min": 0.948499,
+        "p25": 0.974699,
+        "median": 0.985843,
+        "p75": 0.989332,
+        "max": 0.9919,
+        "mean": 0.980964,
+        "std": 0.012048
+      }
+    },
+    "rope_8192_trace_counts": {
+      "n_traces_total": 30,
+      "strictly_monotonic_y0_before_y1": 30,
+      "n_inject_tok0_ge_8192": 0,
+      "n_inject_window_n_ge_8192": 0,
+      "y1_wholly_ge_8192": 28,
+      "y1_straddles_8192": 2,
+      "y1_straddles_or_exceeds_8192": 30,
+      "y1_wholly_below_8192": 0,
+      "any_y0_at_n_ge_8192": 0
+    }
+  },
+  "task2_odometer_comparison": [
+    {
+      "group": "Zero-Model",
+      "signal": "Odom_Linear",
+      "macro_pr_auc": {
+        "mean": 1.0,
+        "ci95_low": 1.0,
+        "ci95_high": 1.0
+      },
+      "macro_auroc": {
+        "mean": 1.0,
+        "ci95_low": 1.0,
+        "ci95_high": 1.0
+      },
+      "uuid_fpr_at_80r": {
+        "mean": 0.0,
+        "ci95_low": 0.0,
+        "ci95_high": 0.0
+      },
+      "any_onset_macro_pr_auc": {
+        "mean": 1.0,
+        "ci95_low": 1.0,
+        "ci95_high": 1.0
+      },
+      "any_onset_macro_auroc": {
+        "mean": 1.0,
+        "ci95_low": 1.0,
+        "ci95_high": 1.0
+      }
+    },
+    {
+      "group": "Zero-Model",
+      "signal": "Odom_Inverse",
+      "macro_pr_auc": {
+        "mean": 0.015197,
+        "ci95_low": 0.011722,
+        "ci95_high": 0.018727
+      },
+      "macro_auroc": {
+        "mean": 0.0,
+        "ci95_low": 0.0,
+        "ci95_high": 0.0
+      },
+      "uuid_fpr_at_80r": {
+        "mean": 1.0,
+        "ci95_low": 1.0,
+        "ci95_high": 1.0
+      },
+      "any_onset_macro_pr_auc": {
+        "mean": 0.137858,
+        "ci95_low": 0.137652,
+        "ci95_high": 0.138046
+      },
+      "any_onset_macro_auroc": {
+        "mean": 0.0,
+        "ci95_low": 0.0,
+        "ci95_high": 0.0
+      }
+    },
+    {
+      "group": "Zero-Model",
+      "signal": "Odom_RoPE8k",
+      "macro_pr_auc": {
+        "mean": 0.992499,
+        "ci95_low": 0.981283,
+        "ci95_high": 1.0
+      },
+      "macro_auroc": {
+        "mean": 0.996173,
+        "ci95_low": 0.99045,
+        "ci95_high": 1.0
+      },
+      "uuid_fpr_at_80r": {
+        "mean": 0.0,
+        "ci95_low": 0.0,
+        "ci95_high": 0.0
+      },
+      "any_onset_macro_pr_auc": {
+        "mean": 0.985479,
+        "ci95_low": 0.982058,
+        "ci95_high": 0.988149
+      },
+      "any_onset_macro_auroc": {
+        "mean": 0.990298,
+        "ci95_low": 0.988014,
+        "ci95_high": 0.992085
+      }
+    },
+    {
+      "group": "2B",
+      "signal": "D_err",
+      "macro_pr_auc": {
+        "mean": 0.255429,
+        "ci95_low": 0.197144,
+        "ci95_high": 0.316813
+      },
+      "macro_auroc": {
+        "mean": 0.840616,
+        "ci95_low": 0.81344,
+        "ci95_high": 0.871096
+      },
+      "uuid_fpr_at_80r": {
+        "mean": 0.115628,
+        "ci95_low": 0.065127,
+        "ci95_high": 0.17698
+      },
+      "any_onset_macro_pr_auc": {
+        "mean": 0.728279,
+        "ci95_low": 0.70932,
+        "ci95_high": 0.746238
+      },
+      "any_onset_macro_auroc": {
+        "mean": 0.870493,
+        "ci95_low": 0.86467,
+        "ci95_high": 0.876257
+      }
+    },
+    {
+      "group": "2B",
+      "signal": "B0",
+      "macro_pr_auc": {
+        "mean": 0.089388,
+        "ci95_low": 0.066767,
+        "ci95_high": 0.11283
+      },
+      "macro_auroc": {
+        "mean": 0.695494,
+        "ci95_low": 0.653671,
+        "ci95_high": 0.737546
+      },
+      "uuid_fpr_at_80r": {
+        "mean": 0.788612,
+        "ci95_low": 0.706472,
+        "ci95_high": 0.86675
+      },
+      "any_onset_macro_pr_auc": {
+        "mean": 0.485653,
+        "ci95_low": 0.47356,
+        "ci95_high": 0.497099
+      },
+      "any_onset_macro_auroc": {
+        "mean": 0.725398,
+        "ci95_low": 0.716411,
+        "ci95_high": 0.733745
+      }
+    },
+    {
+      "group": "2B",
+      "signal": "B1",
+      "macro_pr_auc": {
+        "mean": 0.02692,
+        "ci95_low": 0.021279,
+        "ci95_high": 0.032572
+      },
+      "macro_auroc": {
+        "mean": 0.471415,
+        "ci95_low": 0.431766,
+        "ci95_high": 0.518798
+      },
+      "uuid_fpr_at_80r": {
+        "mean": 0.982047,
+        "ci95_low": 0.964407,
+        "ci95_high": 0.994455
+      },
+      "any_onset_macro_pr_auc": {
+        "mean": 0.216673,
+        "ci95_low": 0.210815,
+        "ci95_high": 0.22246
+      },
+      "any_onset_macro_auroc": {
+        "mean": 0.462795,
+        "ci95_low": 0.446104,
+        "ci95_high": 0.480322
+      }
+    },
+    {
+      "group": "2B",
+      "signal": "S1",
+      "macro_pr_auc": {
+        "mean": 0.025015,
+        "ci95_low": 0.019825,
+        "ci95_high": 0.030258
+      },
+      "macro_auroc": {
+        "mean": 0.319824,
+        "ci95_low": 0.286918,
+        "ci95_high": 0.365461
+      },
+      "uuid_fpr_at_80r": {
+        "mean": 0.964941,
+        "ci95_low": 0.951088,
+        "ci95_high": 0.977947
+      },
+      "any_onset_macro_pr_auc": {
+        "mean": 0.206557,
+        "ci95_low": 0.205947,
+        "ci95_high": 0.207146
+      },
+      "any_onset_macro_auroc": {
+        "mean": 0.300161,
+        "ci95_low": 0.289582,
+        "ci95_high": 0.311878
+      }
+    },
+    {
+      "group": "2B",
+      "signal": "S2",
+      "macro_pr_auc": {
+        "mean": 0.030722,
+        "ci95_low": 0.024587,
+        "ci95_high": 0.036986
+      },
+      "macro_auroc": {
+        "mean": 0.462758,
+        "ci95_low": 0.433547,
+        "ci95_high": 0.501864
+      },
+      "uuid_fpr_at_80r": {
+        "mean": 0.893896,
+        "ci95_low": 0.867157,
+        "ci95_high": 0.912405
+      },
+      "any_onset_macro_pr_auc": {
+        "mean": 0.242397,
+        "ci95_low": 0.241605,
+        "ci95_high": 0.243256
+      },
+      "any_onset_macro_auroc": {
+        "mean": 0.435536,
+        "ci95_low": 0.429758,
+        "ci95_high": 0.442021
+      }
+    },
+    {
+      "group": "9B",
+      "signal": "D_err",
+      "macro_pr_auc": {
+        "mean": 0.198148,
+        "ci95_low": 0.153039,
+        "ci95_high": 0.241167
+      },
+      "macro_auroc": {
+        "mean": 0.82129,
+        "ci95_low": 0.795791,
+        "ci95_high": 0.846266
+      },
+      "uuid_fpr_at_80r": {
+        "mean": 0.292456,
+        "ci95_low": 0.230332,
+        "ci95_high": 0.356922
+      },
+      "any_onset_macro_pr_auc": {
+        "mean": 0.680213,
+        "ci95_low": 0.664822,
+        "ci95_high": 0.693621
+      },
+      "any_onset_macro_auroc": {
+        "mean": 0.852232,
+        "ci95_low": 0.845174,
+        "ci95_high": 0.858483
+      }
+    },
+    {
+      "group": "9B",
+      "signal": "B0",
+      "macro_pr_auc": {
+        "mean": 0.041374,
+        "ci95_low": 0.031791,
+        "ci95_high": 0.051996
+      },
+      "macro_auroc": {
+        "mean": 0.571819,
+        "ci95_low": 0.537051,
+        "ci95_high": 0.608315
+      },
+      "uuid_fpr_at_80r": {
+        "mean": 0.813887,
+        "ci95_low": 0.740603,
+        "ci95_high": 0.884314
+      },
+      "any_onset_macro_pr_auc": {
+        "mean": 0.273206,
+        "ci95_low": 0.265212,
+        "ci95_high": 0.281037
+      },
+      "any_onset_macro_auroc": {
+        "mean": 0.56654,
+        "ci95_low": 0.55627,
+        "ci95_high": 0.576678
+      }
+    },
+    {
+      "group": "9B",
+      "signal": "B1",
+      "macro_pr_auc": {
+        "mean": 0.027649,
+        "ci95_low": 0.020645,
+        "ci95_high": 0.035267
+      },
+      "macro_auroc": {
+        "mean": 0.410665,
+        "ci95_low": 0.368813,
+        "ci95_high": 0.454709
+      },
+      "uuid_fpr_at_80r": {
+        "mean": 0.998551,
+        "ci95_low": 0.995652,
+        "ci95_high": 1.0
+      },
+      "any_onset_macro_pr_auc": {
+        "mean": 0.213754,
+        "ci95_low": 0.2076,
+        "ci95_high": 0.220031
+      },
+      "any_onset_macro_auroc": {
+        "mean": 0.423038,
+        "ci95_low": 0.404516,
+        "ci95_high": 0.43959
+      }
+    },
+    {
+      "group": "9B",
+      "signal": "S1",
+      "macro_pr_auc": {
+        "mean": 0.02554,
+        "ci95_low": 0.020204,
+        "ci95_high": 0.031068
+      },
+      "macro_auroc": {
+        "mean": 0.286003,
+        "ci95_low": 0.252288,
+        "ci95_high": 0.330073
+      },
+      "uuid_fpr_at_80r": {
+        "mean": 0.90191,
+        "ci95_low": 0.845785,
+        "ci95_high": 0.940531
+      },
+      "any_onset_macro_pr_auc": {
+        "mean": 0.210069,
+        "ci95_low": 0.208715,
+        "ci95_high": 0.211254
+      },
+      "any_onset_macro_auroc": {
+        "mean": 0.257078,
+        "ci95_low": 0.247081,
+        "ci95_high": 0.266956
+      }
+    },
+    {
+      "group": "9B",
+      "signal": "S2",
+      "macro_pr_auc": {
+        "mean": 0.030331,
+        "ci95_low": 0.024174,
+        "ci95_high": 0.036589
+      },
+      "macro_auroc": {
+        "mean": 0.459561,
+        "ci95_low": 0.433229,
+        "ci95_high": 0.496136
+      },
+      "uuid_fpr_at_80r": {
+        "mean": 0.861702,
+        "ci95_low": 0.836844,
+        "ci95_high": 0.879583
+      },
+      "any_onset_macro_pr_auc": {
+        "mean": 0.241849,
+        "ci95_low": 0.241013,
+        "ci95_high": 0.242742
+      },
+      "any_onset_macro_auroc": {
+        "mean": 0.435575,
+        "ci95_low": 0.429802,
+        "ci95_high": 0.441844
+      }
+    }
+  ],
+  "task3_by_fault_type": {
+    "cpu": {
+      "n_traces": 4,
+      "Zero-Model": {
+        "Odom_Linear": {
+          "macro_pr_auc": 1.0,
+          "macro_auroc": 1.0,
+          "any_onset_pr_auc": 1.0
+        },
+        "Odom_Inverse": {
+          "macro_pr_auc": 0.025447,
+          "macro_auroc": 0.0,
+          "any_onset_pr_auc": 0.137725
+        },
+        "Odom_RoPE8k": {
+          "macro_pr_auc": 1.0,
+          "macro_auroc": 1.0,
+          "any_onset_pr_auc": 0.987976
+        }
+      },
+      "2B": {
+        "D_err": {
+          "macro_pr_auc": 0.358585,
+          "macro_auroc": 0.868148,
+          "any_onset_pr_auc": 0.705963
+        },
+        "B0": {
+          "macro_pr_auc": 0.153115,
+          "macro_auroc": 0.761062,
+          "any_onset_pr_auc": 0.508487
+        },
+        "B1": {
+          "macro_pr_auc": 0.043532,
+          "macro_auroc": 0.507938,
+          "any_onset_pr_auc": 0.221073
+        },
+        "S1": {
+          "macro_pr_auc": 0.040001,
+          "macro_auroc": 0.302841,
+          "any_onset_pr_auc": 0.206484
+        }
+      },
+      "9B": {
+        "D_err": {
+          "macro_pr_auc": 0.249914,
+          "macro_auroc": 0.803081,
+          "any_onset_pr_auc": 0.670377
+        },
+        "B0": {
+          "macro_pr_auc": 0.066491,
+          "macro_auroc": 0.614211,
+          "any_onset_pr_auc": 0.285964
+        },
+        "B1": {
+          "macro_pr_auc": 0.052323,
+          "macro_auroc": 0.47451,
+          "any_onset_pr_auc": 0.215806
+        },
+        "S1": {
+          "macro_pr_auc": 0.041756,
+          "macro_auroc": 0.25114,
+          "any_onset_pr_auc": 0.210028
+        }
+      }
+    },
+    "mem": {
+      "n_traces": 4,
+      "Zero-Model": {
+        "Odom_Linear": {
+          "macro_pr_auc": 1.0,
+          "macro_auroc": 1.0,
+          "any_onset_pr_auc": 1.0
+        },
+        "Odom_Inverse": {
+          "macro_pr_auc": 0.011526,
+          "macro_auroc": 0.0,
+          "any_onset_pr_auc": 0.137817
+        },
+        "Odom_RoPE8k": {
+          "macro_pr_auc": 0.972132,
+          "macro_auroc": 0.985778,
+          "any_onset_pr_auc": 0.98702
+        }
+      },
+      "2B": {
+        "D_err": {
+          "macro_pr_auc": 0.220364,
+          "macro_auroc": 0.838117,
+          "any_onset_pr_auc": 0.747067
+        },
+        "B0": {
+          "macro_pr_auc": 0.053546,
+          "macro_auroc": 0.637239,
+          "any_onset_pr_auc": 0.47986
+        },
+        "B1": {
+          "macro_pr_auc": 0.016181,
+          "macro_auroc": 0.368681,
+          "any_onset_pr_auc": 0.206103
+        },
+        "S1": {
+          "macro_pr_auc": 0.019108,
+          "macro_auroc": 0.258189,
+          "any_onset_pr_auc": 0.206363
+        }
+      },
+      "9B": {
+        "D_err": {
+          "macro_pr_auc": 0.200607,
+          "macro_auroc": 0.821954,
+          "any_onset_pr_auc": 0.693854
+        },
+        "B0": {
+          "macro_pr_auc": 0.022827,
+          "macro_auroc": 0.528338,
+          "any_onset_pr_auc": 0.268493
+        },
+        "B1": {
+          "macro_pr_auc": 0.014929,
+          "macro_auroc": 0.297373,
+          "any_onset_pr_auc": 0.214652
+        },
+        "S1": {
+          "macro_pr_auc": 0.019001,
+          "macro_auroc": 0.237793,
+          "any_onset_pr_auc": 0.209898
+        }
+      }
+    },
+    "disk": {
+      "n_traces": 6,
+      "Zero-Model": {
+        "Odom_Linear": {
+          "macro_pr_auc": 1.0,
+          "macro_auroc": 1.0,
+          "any_onset_pr_auc": 1.0
+        },
+        "Odom_Inverse": {
+          "macro_pr_auc": 0.016506,
+          "macro_auroc": 0.0,
+          "any_onset_pr_auc": 0.137609
+        },
+        "Odom_RoPE8k": {
+          "macro_pr_auc": 1.0,
+          "macro_auroc": 1.0,
+          "any_onset_pr_auc": 0.982772
+        }
+      },
+      "2B": {
+        "D_err": {
+          "macro_pr_auc": 0.362234,
+          "macro_auroc": 0.861464,
+          "any_onset_pr_auc": 0.727963
+        },
+        "B0": {
+          "macro_pr_auc": 0.142987,
+          "macro_auroc": 0.755741,
+          "any_onset_pr_auc": 0.504173
+        },
+        "B1": {
+          "macro_pr_auc": 0.029993,
+          "macro_auroc": 0.462228,
+          "any_onset_pr_auc": 0.220712
+        },
+        "S1": {
+          "macro_pr_auc": 0.026151,
+          "macro_auroc": 0.296689,
+          "any_onset_pr_auc": 0.205322
+        }
+      },
+      "9B": {
+        "D_err": {
+          "macro_pr_auc": 0.234548,
+          "macro_auroc": 0.82886,
+          "any_onset_pr_auc": 0.675123
+        },
+        "B0": {
+          "macro_pr_auc": 0.056486,
+          "macro_auroc": 0.630031,
+          "any_onset_pr_auc": 0.289624
+        },
+        "B1": {
+          "macro_pr_auc": 0.033237,
+          "macro_auroc": 0.419756,
+          "any_onset_pr_auc": 0.219036
+        },
+        "S1": {
+          "macro_pr_auc": 0.02662,
+          "macro_auroc": 0.263816,
+          "any_onset_pr_auc": 0.20819
+        }
+      }
+    },
+    "delay": {
+      "n_traces": 6,
+      "Zero-Model": {
+        "Odom_Linear": {
+          "macro_pr_auc": 1.0,
+          "macro_auroc": 1.0,
+          "any_onset_pr_auc": 1.0
+        },
+        "Odom_Inverse": {
+          "macro_pr_auc": 0.017966,
+          "macro_auroc": 0.0,
+          "any_onset_pr_auc": 0.137838
+        },
+        "Odom_RoPE8k": {
+          "macro_pr_auc": 1.0,
+          "macro_auroc": 1.0,
+          "any_onset_pr_auc": 0.986118
+        }
+      },
+      "2B": {
+        "D_err": {
+          "macro_pr_auc": 0.239818,
+          "macro_auroc": 0.836135,
+          "any_onset_pr_auc": 0.721469
+        },
+        "B0": {
+          "macro_pr_auc": 0.087167,
+          "macro_auroc": 0.692517,
+          "any_onset_pr_auc": 0.462133
+        },
+        "B1": {
+          "macro_pr_auc": 0.028331,
+          "macro_auroc": 0.450597,
+          "any_onset_pr_auc": 0.216147
+        },
+        "S1": {
+          "macro_pr_auc": 0.029027,
+          "macro_auroc": 0.306184,
+          "any_onset_pr_auc": 0.207525
+        }
+      },
+      "9B": {
+        "D_err": {
+          "macro_pr_auc": 0.219683,
+          "macro_auroc": 0.837049,
+          "any_onset_pr_auc": 0.696273
+        },
+        "B0": {
+          "macro_pr_auc": 0.040647,
+          "macro_auroc": 0.548905,
+          "any_onset_pr_auc": 0.261302
+        },
+        "B1": {
+          "macro_pr_auc": 0.028661,
+          "macro_auroc": 0.404078,
+          "any_onset_pr_auc": 0.213271
+        },
+        "S1": {
+          "macro_pr_auc": 0.029834,
+          "macro_auroc": 0.256988,
+          "any_onset_pr_auc": 0.212167
+        }
+      }
+    },
+    "loss": {
+      "n_traces": 5,
+      "Zero-Model": {
+        "Odom_Linear": {
+          "macro_pr_auc": 1.0,
+          "macro_auroc": 1.0,
+          "any_onset_pr_auc": 1.0
+        },
+        "Odom_Inverse": {
+          "macro_pr_auc": 0.008961,
+          "macro_auroc": 0.0,
+          "any_onset_pr_auc": 0.138029
+        },
+        "Odom_RoPE8k": {
+          "macro_pr_auc": 1.0,
+          "macro_auroc": 1.0,
+          "any_onset_pr_auc": 0.986956
+        }
+      },
+      "2B": {
+        "D_err": {
+          "macro_pr_auc": 0.194314,
+          "macro_auroc": 0.844932,
+          "any_onset_pr_auc": 0.749875
+        },
+        "B0": {
+          "macro_pr_auc": 0.043427,
+          "macro_auroc": 0.700006,
+          "any_onset_pr_auc": 0.482618
+        },
+        "B1": {
+          "macro_pr_auc": 0.024873,
+          "macro_auroc": 0.571655,
+          "any_onset_pr_auc": 0.215987
+        },
+        "S1": {
+          "macro_pr_auc": 0.018531,
+          "macro_auroc": 0.447938,
+          "any_onset_pr_auc": 0.206364
+        }
+      },
+      "9B": {
+        "D_err": {
+          "macro_pr_auc": 0.110188,
+          "macro_auroc": 0.783783,
+          "any_onset_pr_auc": 0.676086
+        },
+        "B0": {
+          "macro_pr_auc": 0.033403,
+          "macro_auroc": 0.601826,
+          "any_onset_pr_auc": 0.274943
+        },
+        "B1": {
+          "macro_pr_auc": 0.019657,
+          "macro_auroc": 0.47834,
+          "any_onset_pr_auc": 0.210026
+        },
+        "S1": {
+          "macro_pr_auc": 0.018703,
+          "macro_auroc": 0.41736,
+          "any_onset_pr_auc": 0.20876
+        }
+      }
+    },
+    "socket": {
+      "n_traces": 5,
+      "Zero-Model": {
+        "Odom_Linear": {
+          "macro_pr_auc": 1.0,
+          "macro_auroc": 1.0,
+          "any_onset_pr_auc": 1.0
+        },
+        "Odom_Inverse": {
+          "macro_pr_auc": 0.011276,
+          "macro_auroc": 0.0,
+          "any_onset_pr_auc": 0.138151
+        },
+        "Odom_RoPE8k": {
+          "macro_pr_auc": 0.97729,
+          "macro_auroc": 0.988415,
+          "any_onset_pr_auc": 0.983252
+        }
+      },
+      "2B": {
+        "D_err": {
+          "macro_pr_auc": 0.152636,
+          "macro_auroc": 0.796635,
+          "any_onset_pr_auc": 0.718053
+        },
+        "B0": {
+          "macro_pr_auc": 0.051386,
+          "macro_auroc": 0.616409,
+          "any_onset_pr_auc": 0.481052
+        },
+        "B1": {
+          "macro_pr_auc": 0.018888,
+          "macro_auroc": 0.460147,
+          "any_onset_pr_auc": 0.218076
+        },
+        "S1": {
+          "macro_pr_auc": 0.018057,
+          "macro_auroc": 0.298733,
+          "any_onset_pr_auc": 0.207285
+        }
+      },
+      "9B": {
+        "D_err": {
+          "macro_pr_auc": 0.173205,
+          "macro_auroc": 0.844842,
+          "any_onset_pr_auc": 0.668132
+        },
+        "B0": {
+          "macro_pr_auc": 0.026827,
+          "macro_auroc": 0.500327,
+          "any_onset_pr_auc": 0.259618
+        },
+        "B1": {
+          "macro_pr_auc": 0.018155,
+          "macro_auroc": 0.37954,
+          "any_onset_pr_auc": 0.209361
+        },
+        "S1": {
+          "macro_pr_auc": 0.018184,
+          "macro_auroc": 0.282545,
+          "any_onset_pr_auc": 0.211286
+        }
+      }
+    }
+  },
+  "task3_correlations": {
+    "2B": {
+      "D_err_AUROC_vs_n_inject": {
+        "pearson_r": 0.335734,
+        "pearson_p": 0.069707,
+        "spearman_rho": 0.178703,
+        "spearman_p": 0.344741
+      },
+      "D_err_AUROC_vs_frac_y1_ge_8192": {
+        "pearson_r": -0.051093,
+        "pearson_p": 0.788599,
+        "spearman_rho": -0.011315,
+        "spearman_p": 0.952678
+      },
+      "D_err_AUROC_vs_frac_y0_ge_8192": {
+        "pearson_r": null,
+        "pearson_p": null,
+        "spearman_rho": null,
+        "spearman_p": null
+      },
+      "D_err_AUROC_vs_P_y1": {
+        "pearson_r": 0.053662,
+        "pearson_p": 0.778224,
+        "spearman_rho": 0.16574,
+        "spearman_p": 0.381413
+      },
+      "D_err_AUROC_vs_Odom_RoPE8k_AUROC": {
+        "pearson_r": -0.051093,
+        "pearson_p": 0.788599,
+        "spearman_rho": -0.011315,
+        "spearman_p": 0.952678
+      },
+      "D_err_PRAUC_vs_n_inject": {
+        "pearson_r": 0.381551,
+        "pearson_p": 0.037481,
+        "spearman_rho": 0.329587,
+        "spearman_p": 0.075307
+      },
+      "D_err_PRAUC_vs_frac_y1_ge_8192": {
+        "pearson_r": 0.215901,
+        "pearson_p": 0.25185,
+        "spearman_rho": 0.201615,
+        "spearman_p": 0.285345
+      },
+      "D_err_PRAUC_vs_frac_y0_ge_8192": {
+        "pearson_r": null,
+        "pearson_p": null,
+        "spearman_rho": null,
+        "spearman_p": null
+      },
+      "D_err_PRAUC_vs_P_y1": {
+        "pearson_r": 0.471269,
+        "pearson_p": 0.00857,
+        "spearman_rho": 0.56307,
+        "spearman_p": 0.001197
+      },
+      "S1_AUROC_vs_n_inject": {
+        "pearson_r": 0.107001,
+        "pearson_p": 0.57358,
+        "spearman_rho": 0.143763,
+        "spearman_p": 0.448502
+      }
+    },
+    "9B": {
+      "D_err_AUROC_vs_n_inject": {
+        "pearson_r": 0.493227,
+        "pearson_p": 0.005614,
+        "spearman_rho": 0.325804,
+        "spearman_p": 0.078922
+      },
+      "D_err_AUROC_vs_frac_y1_ge_8192": {
+        "pearson_r": -0.200901,
+        "pearson_p": 0.287092,
+        "spearman_rho": -0.22836,
+        "spearman_p": 0.224844
+      },
+      "D_err_AUROC_vs_frac_y0_ge_8192": {
+        "pearson_r": null,
+        "pearson_p": null,
+        "spearman_rho": null,
+        "spearman_p": null
+      },
+      "D_err_AUROC_vs_P_y1": {
+        "pearson_r": 0.290473,
+        "pearson_p": 0.119429,
+        "spearman_rho": 0.31079,
+        "spearman_p": 0.094599
+      },
+      "D_err_AUROC_vs_Odom_RoPE8k_AUROC": {
+        "pearson_r": -0.200901,
+        "pearson_p": 0.287092,
+        "spearman_rho": -0.22836,
+        "spearman_p": 0.224844
+      },
+      "D_err_PRAUC_vs_n_inject": {
+        "pearson_r": 0.654342,
+        "pearson_p": 8.8e-05,
+        "spearman_rho": 0.580616,
+        "spearman_p": 0.000769
+      },
+      "D_err_PRAUC_vs_frac_y1_ge_8192": {
+        "pearson_r": -0.087764,
+        "pearson_p": 0.644678,
+        "spearman_rho": -0.028288,
+        "spearman_p": 0.882039
+      },
+      "D_err_PRAUC_vs_frac_y0_ge_8192": {
+        "pearson_r": null,
+        "pearson_p": null,
+        "spearman_rho": null,
+        "spearman_p": null
+      },
+      "D_err_PRAUC_vs_P_y1": {
+        "pearson_r": 0.791583,
+        "pearson_p": 0.0,
+        "spearman_rho": 0.815795,
+        "spearman_p": 0.0
+      },
+      "S1_AUROC_vs_n_inject": {
+        "pearson_r": 0.129763,
+        "pearson_p": 0.494331,
+        "spearman_rho": 0.130411,
+        "spearman_p": 0.492159
+      }
+    }
+  },
+  "task4_decoded_log_inspections": [
+    {
+      "role": "Top-1 Highest 2B D_err AUROC",
+      "trace_idx": 21,
+      "raw_case_name": "re2tt_ts-auth-service_disk_3",
+      "dataset": "RE2-TT",
+      "root_cause_service": "ts-auth-service",
+      "fault_type": "disk",
+      "seq_len": 12108,
+      "n_inject": 8092,
+      "frac_y0_n_ge_8192": 0.0,
+      "frac_y1_n_ge_8192": 1.0,
+      "2B_D_err_auroc": 0.9956,
+      "2B_D_err_pr_auc": 0.5242,
+      "9B_D_err_auroc": 0.9016,
+      "2B_B0_auroc": 0.9194,
+      "Odom_RoPE8k_auroc": 1.0,
+      "Odom_RoPE8k_pr_auc": 1.0,
+      "n_rc_pre_lines_total": 2,
+      "n_rc_post_lines_total": 1,
+      "pre_fault_rc_lines_just_before_inject": [
+        {
+          "tok_start": 3789,
+          "tok_end": 3892,
+          "n_start": 3790,
+          "n_end": 3893,
+          "raw_ts": "1706033363",
+          "container": "ts-auth-service",
+          "message": "2024-01-23 18:09:23.254  INFO 1 --- [io-12340-exec-7] auth.service.impl.TokenServiceImpl       : 4d2a46c7-71cb-4cf1-b5bb-b68406d9da6f   USER ID",
+          "full_line": "1706033363 ts-auth-service 2024-01-23 18:09:23.254  INFO 1 --- [io-12340-exec-7] auth.service.impl.TokenServiceImpl       : 4d2a46c7-71cb-4cf1-b5bb-b68406d9da6f   USER ID",
+          "is_rc": true,
+          "y_primary": 0,
+          "y_any_onset": 0
+        },
+        {
+          "tok_start": 7679,
+          "tok_end": 7782,
+          "n_start": 7680,
+          "n_end": 7783,
+          "raw_ts": "1706033425",
+          "container": "ts-auth-service",
+          "message": "2024-01-23 18:10:24.938  INFO 1 --- [io-12340-exec-3] auth.service.impl.TokenServiceImpl       : 4d2a46c7-71cb-4cf1-b5bb-b68406d9da6f   USER ID",
+          "full_line": "1706033425 ts-auth-service 2024-01-23 18:10:24.938  INFO 1 --- [io-12340-exec-3] auth.service.impl.TokenServiceImpl       : 4d2a46c7-71cb-4cf1-b5bb-b68406d9da6f   USER ID",
+          "is_rc": true,
+          "y_primary": 0,
+          "y_any_onset": 0
+        }
+      ],
+      "post_inject_rc_lines_in_onset": [
+        {
+          "tok_start": 10174,
+          "tok_end": 10252,
+          "n_start": 10175,
+          "n_end": 10253,
+          "raw_ts": "1706033485",
+          "container": "ts-auth-service",
+          "message": "2024-01-23 18:11:25.136  INFO 1 --- [o-12340-exec-13] auth.security.UserDetailsServiceImpl     : UsernamePasswordAuthenticationToken  username :fdse_microservice",
+          "full_line": "1706033485 ts-auth-service 2024-01-23 18:11:25.136  INFO 1 --- [o-12340-exec-13] auth.security.UserDetailsServiceImpl     : UsernamePasswordAuthenticationToken  username :fdse_microservice",
+          "is_rc": true,
+          "y_primary": 1,
+          "y_any_onset": 1
+        }
+      ],
+      "textual_shift_check": {
+        "pre_error_keywords": [],
+        "post_error_keywords": [],
+        "new_post_error_keywords": [],
+        "has_new_error_keywords": false
+      }
+    },
+    {
+      "role": "Top-2 Highest 2B D_err AUROC",
+      "trace_idx": 10,
+      "raw_case_name": "re2ss_carts_disk_3",
+      "dataset": "RE2-SS",
+      "root_cause_service": "carts",
+      "fault_type": "disk",
+      "seq_len": 12219,
+      "n_inject": 8149,
+      "frac_y0_n_ge_8192": 0.0,
+      "frac_y1_n_ge_8192": 1.0,
+      "2B_D_err_auroc": 0.9905,
+      "2B_D_err_pr_auc": 0.6544,
+      "9B_D_err_auroc": 0.957,
+      "2B_B0_auroc": 0.8445,
+      "Odom_RoPE8k_auroc": 1.0,
+      "Odom_RoPE8k_pr_auc": 1.0,
+      "n_rc_pre_lines_total": 14,
+      "n_rc_post_lines_total": 4,
+      "pre_fault_rc_lines_just_before_inject": [
+        {
+          "tok_start": 6210,
+          "tok_end": 6263,
+          "n_start": 6211,
+          "n_end": 6264,
+          "raw_ts": "1705720278",
+          "container": "carts",
+          "message": "\tat sun.net.www.protocol.http.HttpURLConnection.getOutputStream(HttpURLConnection.java:1317) ~[na:1.8.0_372]",
+          "full_line": "1705720278 carts \tat sun.net.www.protocol.http.HttpURLConnection.getOutputStream(HttpURLConnection.java:1317) ~[na:1.8.0_372]",
+          "is_rc": true,
+          "y_primary": 0,
+          "y_any_onset": 0
+        },
+        {
+          "tok_start": 7008,
+          "tok_end": 7057,
+          "n_start": 7009,
+          "n_end": 7058,
+          "raw_ts": "1705720295",
+          "container": "carts",
+          "message": "\tat sun.net.www.http.HttpClient.openServer(HttpClient.java:558) ~[na:1.8.0_372]",
+          "full_line": "1705720295 carts \tat sun.net.www.http.HttpClient.openServer(HttpClient.java:558) ~[na:1.8.0_372]",
+          "is_rc": true,
+          "y_primary": 0,
+          "y_any_onset": 0
+        },
+        {
+          "tok_start": 7525,
+          "tok_end": 7568,
+          "n_start": 7526,
+          "n_end": 7569,
+          "raw_ts": "1705720309",
+          "container": "carts",
+          "message": "\tat java.lang.Thread.run(Thread.java:750) [na:1.8.0_372]",
+          "full_line": "1705720309 carts \tat java.lang.Thread.run(Thread.java:750) [na:1.8.0_372]",
+          "is_rc": true,
+          "y_primary": 0,
+          "y_any_onset": 0
+        }
+      ],
+      "post_inject_rc_lines_in_onset": [
+        {
+          "tok_start": 9299,
+          "tok_end": 9375,
+          "n_start": 9300,
+          "n_end": 9376,
+          "raw_ts": "1705720345",
+          "container": "carts",
+          "message": "2024-01-20 03:12:25.497  WARN [carts,,,] 1 --- [tion/x-thrift})] z.r.AsyncReporter$BoundedAsyncReporter   : Dropped 2 spans due to UnknownHostException(zipkin)",
+          "full_line": "1705720345 carts 2024-01-20 03:12:25.497  WARN [carts,,,] 1 --- [tion/x-thrift})] z.r.AsyncReporter$BoundedAsyncReporter   : Dropped 2 spans due to UnknownHostException(zipkin)",
+          "is_rc": true,
+          "y_primary": 1,
+          "y_any_onset": 1
+        },
+        {
+          "tok_start": 9376,
+          "tok_end": 9430,
+          "n_start": 9377,
+          "n_end": 9431,
+          "raw_ts": "1705720345",
+          "container": "carts",
+          "message": "\tat sun.net.www.protocol.http.HttpURLConnection.getOutputStream0(HttpURLConnection.java:1342) ~[na:1.8.0_372]",
+          "full_line": "1705720345 carts \tat sun.net.www.protocol.http.HttpURLConnection.getOutputStream0(HttpURLConnection.java:1342) ~[na:1.8.0_372]",
+          "is_rc": true,
+          "y_primary": 1,
+          "y_any_onset": 1
+        },
+        {
+          "tok_start": 9913,
+          "tok_end": 9962,
+          "n_start": 9914,
+          "n_end": 9963,
+          "raw_ts": "1705720366",
+          "container": "carts",
+          "message": "\tat sun.net.www.http.HttpClient.openServer(HttpClient.java:558) ~[na:1.8.0_372]",
+          "full_line": "1705720366 carts \tat sun.net.www.http.HttpClient.openServer(HttpClient.java:558) ~[na:1.8.0_372]",
+          "is_rc": true,
+          "y_primary": 1,
+          "y_any_onset": 1
+        }
+      ],
+      "textual_shift_check": {
+        "pre_error_keywords": [],
+        "post_error_keywords": [
+          "exception",
+          "warn"
+        ],
+        "new_post_error_keywords": [
+          "exception",
+          "warn"
+        ],
+        "has_new_error_keywords": true
+      }
+    },
+    {
+      "role": "Bottom-2 Lowest 2B D_err AUROC",
+      "trace_idx": 23,
+      "raw_case_name": "re2tt_ts-order-service_disk_3",
+      "dataset": "RE2-TT",
+      "root_cause_service": "ts-order-service",
+      "fault_type": "disk",
+      "seq_len": 12080,
+      "n_inject": 8052,
+      "frac_y0_n_ge_8192": 0.0,
+      "frac_y1_n_ge_8192": 1.0,
+      "2B_D_err_auroc": 0.7097,
+      "2B_D_err_pr_auc": 0.0168,
+      "9B_D_err_auroc": 0.6176,
+      "2B_B0_auroc": 0.5008,
+      "Odom_RoPE8k_auroc": 1.0,
+      "Odom_RoPE8k_pr_auc": 1.0,
+      "n_rc_pre_lines_total": 3,
+      "n_rc_post_lines_total": 1,
+      "pre_fault_rc_lines_just_before_inject": [
+        {
+          "tok_start": 1163,
+          "tok_end": 1247,
+          "n_start": 1164,
+          "n_end": 1248,
+          "raw_ts": "1706061211",
+          "container": "ts-order-service",
+          "message": "2024-01-24 01:53:30.810  INFO 1 --- [io-12031-exec-2] order.service.OrderServiceImpl           : [Order Service][Query Order][Step 1] Get Orders Number of Account: 3",
+          "full_line": "1706061211 ts-order-service 2024-01-24 01:53:30.810  INFO 1 --- [io-12031-exec-2] order.service.OrderServiceImpl           : [Order Service][Query Order][Step 1] Get Orders Number of Account: 3",
+          "is_rc": true,
+          "y_primary": 0,
+          "y_any_onset": 0
+        },
+        {
+          "tok_start": 2927,
+          "tok_end": 3028,
+          "n_start": 2928,
+          "n_end": 3029,
+          "raw_ts": "1706061255",
+          "container": "ts-order-service",
+          "message": "2024-01-24 01:54:15.340  INFO 1 --- [io-12031-exec-1] order.service.OrderServiceImpl           : Name List is: Response(status=1, msg=Success, data=[Nan Jing, Shang Hai Hong Qiao, Shang Hai, Bei Jing, Shang Hai, Bei Jing])",
+          "full_line": "1706061255 ts-order-service 2024-01-24 01:54:15.340  INFO 1 --- [io-12031-exec-1] order.service.OrderServiceImpl           : Name List is: Response(status=1, msg=Success, data=[Nan Jing, Shang Hai Hong Qiao, Shang Hai, Bei Jing, Shang Hai, Bei Jing])",
+          "is_rc": true,
+          "y_primary": 0,
+          "y_any_onset": 0
+        },
+        {
+          "tok_start": 6396,
+          "tok_end": 6474,
+          "n_start": 6397,
+          "n_end": 6475,
+          "raw_ts": "1706061326",
+          "container": "ts-order-service",
+          "message": "2024-01-24 01:55:25.509  INFO 1 --- [io-12031-exec-2] order.service.OrderServiceImpl           : [Order Service][Query Order] Get order num: 3",
+          "full_line": "1706061326 ts-order-service 2024-01-24 01:55:25.509  INFO 1 --- [io-12031-exec-2] order.service.OrderServiceImpl           : [Order Service][Query Order] Get order num: 3",
+          "is_rc": true,
+          "y_primary": 0,
+          "y_any_onset": 0
+        }
+      ],
+      "post_inject_rc_lines_in_onset": [
+        {
+          "tok_start": 8617,
+          "tok_end": 8695,
+          "n_start": 8618,
+          "n_end": 8696,
+          "raw_ts": "1706061384",
+          "container": "ts-order-service",
+          "message": "2024-01-24 01:56:24.342  INFO 1 --- [io-12031-exec-2] order.service.OrderServiceImpl           : [Order Service][Query Order] Get order num: 3",
+          "full_line": "1706061384 ts-order-service 2024-01-24 01:56:24.342  INFO 1 --- [io-12031-exec-2] order.service.OrderServiceImpl           : [Order Service][Query Order] Get order num: 3",
+          "is_rc": true,
+          "y_primary": 1,
+          "y_any_onset": 1
+        }
+      ],
+      "textual_shift_check": {
+        "pre_error_keywords": [],
+        "post_error_keywords": [],
+        "new_post_error_keywords": [],
+        "has_new_error_keywords": false
+      }
+    },
+    {
+      "role": "Bottom-1 Lowest 2B D_err AUROC",
+      "trace_idx": 27,
+      "raw_case_name": "re2tt_ts-route-service_socket_1",
+      "dataset": "RE2-TT",
+      "root_cause_service": "ts-route-service",
+      "fault_type": "socket",
+      "seq_len": 12153,
+      "n_inject": 8110,
+      "frac_y0_n_ge_8192": 0.0,
+      "frac_y1_n_ge_8192": 1.0,
+      "2B_D_err_auroc": 0.6578,
+      "2B_D_err_pr_auc": 0.02,
+      "9B_D_err_auroc": 0.8058,
+      "2B_B0_auroc": 0.4395,
+      "Odom_RoPE8k_auroc": 1.0,
+      "Odom_RoPE8k_pr_auc": 1.0,
+      "n_rc_pre_lines_total": 3,
+      "n_rc_post_lines_total": 1,
+      "pre_fault_rc_lines_just_before_inject": [
+        {
+          "tok_start": 1020,
+          "tok_end": 1124,
+          "n_start": 1021,
+          "n_end": 1125,
+          "raw_ts": "1705991900",
+          "container": "ts-route-service",
+          "message": "2024-01-23 06:38:20.165  INFO 1 --- [o-11178-exec-19] route.controller.RouteController         : Route id: 0b23bd3e-876a-4af3-b920-c50a90c90b04",
+          "full_line": "1705991900 ts-route-service 2024-01-23 06:38:20.165  INFO 1 --- [o-11178-exec-19] route.controller.RouteController         : Route id: 0b23bd3e-876a-4af3-b920-c50a90c90b04",
+          "is_rc": true,
+          "y_primary": 0,
+          "y_any_onset": 0
+        },
+        {
+          "tok_start": 3501,
+          "tok_end": 3600,
+          "n_start": 3502,
+          "n_end": 3601,
+          "raw_ts": "1705991954",
+          "container": "ts-route-service",
+          "message": "2024-01-23 06:39:14.063  INFO 1 --- [io-11178-exec-8] route.controller.RouteController         : Route id: 92708982-77af-4318-be25-57ccb0ff69ad",
+          "full_line": "1705991954 ts-route-service 2024-01-23 06:39:14.063  INFO 1 --- [io-11178-exec-8] route.controller.RouteController         : Route id: 92708982-77af-4318-be25-57ccb0ff69ad",
+          "is_rc": true,
+          "y_primary": 0,
+          "y_any_onset": 0
+        },
+        {
+          "tok_start": 6193,
+          "tok_end": 6293,
+          "n_start": 6194,
+          "n_end": 6294,
+          "raw_ts": "1705992015",
+          "container": "ts-route-service",
+          "message": "2024-01-23 06:40:15.265  INFO 1 --- [io-11178-exec-6] route.controller.RouteController         : Route id: 20eb7122-3a11-423f-b10a-be0dc5bce7db",
+          "full_line": "1705992015 ts-route-service 2024-01-23 06:40:15.265  INFO 1 --- [io-11178-exec-6] route.controller.RouteController         : Route id: 20eb7122-3a11-423f-b10a-be0dc5bce7db",
+          "is_rc": true,
+          "y_primary": 0,
+          "y_any_onset": 0
+        }
+      ],
+      "post_inject_rc_lines_in_onset": [
+        {
+          "tok_start": 8633,
+          "tok_end": 8734,
+          "n_start": 8634,
+          "n_end": 8735,
+          "raw_ts": "1705992079",
+          "container": "ts-route-service",
+          "message": "2024-01-23 06:41:18.956  INFO 1 --- [o-11178-exec-16] route.controller.RouteController         : Route id: 20eb7122-3a11-423f-b10a-be0dc5bce7db",
+          "full_line": "1705992079 ts-route-service 2024-01-23 06:41:18.956  INFO 1 --- [o-11178-exec-16] route.controller.RouteController         : Route id: 20eb7122-3a11-423f-b10a-be0dc5bce7db",
+          "is_rc": true,
+          "y_primary": 1,
+          "y_any_onset": 1
+        }
+      ],
+      "textual_shift_check": {
+        "pre_error_keywords": [],
+        "post_error_keywords": [],
+        "new_post_error_keywords": [],
+        "has_new_error_keywords": false
+      }
+    },
+    {
+      "role": "Representative CPU/Delay Trace",
+      "trace_idx": 26,
+      "raw_case_name": "re2tt_ts-route-service_cpu_3",
+      "dataset": "RE2-TT",
+      "root_cause_service": "ts-route-service",
+      "fault_type": "cpu",
+      "seq_len": 12145,
+      "n_inject": 8134,
+      "frac_y0_n_ge_8192": 0.0,
+      "frac_y1_n_ge_8192": 1.0,
+      "2B_D_err_auroc": 0.9835,
+      "2B_D_err_pr_auc": 0.4199,
+      "9B_D_err_auroc": 0.7338,
+      "2B_B0_auroc": 0.8743,
+      "Odom_RoPE8k_auroc": 1.0,
+      "Odom_RoPE8k_pr_auc": 1.0,
+      "n_rc_pre_lines_total": 3,
+      "n_rc_post_lines_total": 1,
+      "pre_fault_rc_lines_just_before_inject": [
+        {
+          "tok_start": 1733,
+          "tok_end": 1836,
+          "n_start": 1734,
+          "n_end": 1837,
+          "raw_ts": "1706077556",
+          "container": "ts-route-service",
+          "message": "2024-01-24 06:25:56.411  INFO 1 --- [o-11178-exec-13] route.controller.RouteController         : Route id: 9fc9c261-3263-4bfa-82f8-bb44e06b2f52",
+          "full_line": "1706077556 ts-route-service 2024-01-24 06:25:56.411  INFO 1 --- [o-11178-exec-13] route.controller.RouteController         : Route id: 9fc9c261-3263-4bfa-82f8-bb44e06b2f52",
+          "is_rc": true,
+          "y_primary": 0,
+          "y_any_onset": 0
+        },
+        {
+          "tok_start": 3955,
+          "tok_end": 4059,
+          "n_start": 3956,
+          "n_end": 4060,
+          "raw_ts": "1706077617",
+          "container": "ts-route-service",
+          "message": "2024-01-24 06:26:56.700  INFO 1 --- [o-11178-exec-12] route.controller.RouteController         : Route id: 0b23bd3e-876a-4af3-b920-c50a90c90b04",
+          "full_line": "1706077617 ts-route-service 2024-01-24 06:26:56.700  INFO 1 --- [o-11178-exec-12] route.controller.RouteController         : Route id: 0b23bd3e-876a-4af3-b920-c50a90c90b04",
+          "is_rc": true,
+          "y_primary": 0,
+          "y_any_onset": 0
+        },
+        {
+          "tok_start": 6912,
+          "tok_end": 7014,
+          "n_start": 6913,
+          "n_end": 7015,
+          "raw_ts": "1706077674",
+          "container": "ts-route-service",
+          "message": "2024-01-24 06:27:54.296  INFO 1 --- [io-11178-exec-6] route.controller.RouteController         : Route id: 9fc9c261-3263-4bfa-82f8-bb44e06b2f52",
+          "full_line": "1706077674 ts-route-service 2024-01-24 06:27:54.296  INFO 1 --- [io-11178-exec-6] route.controller.RouteController         : Route id: 9fc9c261-3263-4bfa-82f8-bb44e06b2f52",
+          "is_rc": true,
+          "y_primary": 0,
+          "y_any_onset": 0
+        }
+      ],
+      "post_inject_rc_lines_in_onset": [
+        {
+          "tok_start": 9374,
+          "tok_end": 9475,
+          "n_start": 9375,
+          "n_end": 9476,
+          "raw_ts": "1706077737",
+          "container": "ts-route-service",
+          "message": "2024-01-24 06:28:56.749  INFO 1 --- [o-11178-exec-12] route.controller.RouteController         : Route id: f3d4d4ef-693b-4456-8eed-59c0d717dd08",
+          "full_line": "1706077737 ts-route-service 2024-01-24 06:28:56.749  INFO 1 --- [o-11178-exec-12] route.controller.RouteController         : Route id: f3d4d4ef-693b-4456-8eed-59c0d717dd08",
+          "is_rc": true,
+          "y_primary": 1,
+          "y_any_onset": 1
+        }
+      ],
+      "textual_shift_check": {
+        "pre_error_keywords": [],
+        "post_error_keywords": [],
+        "new_post_error_keywords": [],
+        "has_new_error_keywords": false
+      }
+    }
+  ],
+  "per_trace_joined": [
+    {
+      "trace_idx": 0,
+      "raw_case_name": "re2ob_checkoutservice_cpu_3",
+      "fault_type": "cpu",
+      "seq_len": 12238,
+      "n_inject": 8156,
+      "min_n_y1": 8362,
+      "max_n_y1": 10636,
+      "p_y1": 0.04055,
+      "frac_y0_ge_8192": 0.0,
+      "frac_y1_ge_8192": 1.0,
+      "Odom_RoPE8k_auroc": 1.0,
+      "Odom_RoPE8k_pr_auc": 1.0,
+      "2B_D_err_auroc": 0.8677,
+      "2B_D_err_pr_auc": 0.348,
+      "9B_D_err_auroc": 0.8981,
+      "9B_D_err_pr_auc": 0.3656,
+      "2B_S1_auroc": 0.3207,
+      "9B_S1_auroc": 0.2774
+    },
+    {
+      "trace_idx": 1,
+      "raw_case_name": "re2ob_checkoutservice_disk_2",
+      "fault_type": "disk",
+      "seq_len": 12221,
+      "n_inject": 8160,
+      "min_n_y1": 8355,
+      "max_n_y1": 10672,
+      "p_y1": 0.04087,
+      "frac_y0_ge_8192": 0.0,
+      "frac_y1_ge_8192": 1.0,
+      "Odom_RoPE8k_auroc": 1.0,
+      "Odom_RoPE8k_pr_auc": 1.0,
+      "2B_D_err_auroc": 0.8818,
+      "2B_D_err_pr_auc": 0.3858,
+      "9B_D_err_auroc": 0.8469,
+      "9B_D_err_pr_auc": 0.2967,
+      "2B_S1_auroc": 0.3217,
+      "9B_S1_auroc": 0.2962
+    },
+    {
+      "trace_idx": 2,
+      "raw_case_name": "re2ob_currencyservice_mem_3",
+      "fault_type": "mem",
+      "seq_len": 12230,
+      "n_inject": 8151,
+      "min_n_y1": 8166,
+      "max_n_y1": 10800,
+      "p_y1": 0.02023,
+      "frac_y0_ge_8192": 0.0,
+      "frac_y1_ge_8192": 0.8862,
+      "Odom_RoPE8k_auroc": 0.9431,
+      "Odom_RoPE8k_pr_auc": 0.8885,
+      "2B_D_err_auroc": 0.8748,
+      "2B_D_err_pr_auc": 0.1268,
+      "9B_D_err_auroc": 0.8955,
+      "9B_D_err_pr_auc": 0.2638,
+      "2B_S1_auroc": 0.3347,
+      "9B_S1_auroc": 0.2806
+    },
+    {
+      "trace_idx": 3,
+      "raw_case_name": "re2ob_currencyservice_socket_3",
+      "fault_type": "socket",
+      "seq_len": 12218,
+      "n_inject": 8147,
+      "min_n_y1": 8162,
+      "max_n_y1": 10868,
+      "p_y1": 0.01988,
+      "frac_y0_ge_8192": 0.0,
+      "frac_y1_ge_8192": 0.8841,
+      "Odom_RoPE8k_auroc": 0.9421,
+      "Odom_RoPE8k_pr_auc": 0.8864,
+      "2B_D_err_auroc": 0.8388,
+      "2B_D_err_pr_auc": 0.0806,
+      "9B_D_err_auroc": 0.8599,
+      "9B_D_err_pr_auc": 0.2173,
+      "2B_S1_auroc": 0.3014,
+      "9B_S1_auroc": 0.3436
+    },
+    {
+      "trace_idx": 4,
+      "raw_case_name": "re2ob_emailservice_delay_2",
+      "fault_type": "delay",
+      "seq_len": 12235,
+      "n_inject": 8163,
+      "min_n_y1": 8538,
+      "max_n_y1": 10659,
+      "p_y1": 0.02878,
+      "frac_y0_ge_8192": 0.0,
+      "frac_y1_ge_8192": 1.0,
+      "Odom_RoPE8k_auroc": 1.0,
+      "Odom_RoPE8k_pr_auc": 1.0,
+      "2B_D_err_auroc": 0.8705,
+      "2B_D_err_pr_auc": 0.1755,
+      "9B_D_err_auroc": 0.9071,
+      "9B_D_err_pr_auc": 0.2197,
+      "2B_S1_auroc": 0.341,
+      "9B_S1_auroc": 0.2698
+    },
+    {
+      "trace_idx": 5,
+      "raw_case_name": "re2ob_emailservice_socket_2",
+      "fault_type": "socket",
+      "seq_len": 12238,
+      "n_inject": 8158,
+      "min_n_y1": 8523,
+      "max_n_y1": 10660,
+      "p_y1": 0.02529,
+      "frac_y0_ge_8192": 0.0,
+      "frac_y1_ge_8192": 1.0,
+      "Odom_RoPE8k_auroc": 1.0,
+      "Odom_RoPE8k_pr_auc": 1.0,
+      "2B_D_err_auroc": 0.8396,
+      "2B_D_err_pr_auc": 0.1362,
+      "9B_D_err_auroc": 0.8953,
+      "9B_D_err_pr_auc": 0.1941,
+      "2B_S1_auroc": 0.3693,
+      "9B_S1_auroc": 0.294
+    },
+    {
+      "trace_idx": 6,
+      "raw_case_name": "re2ob_productcatalogservice_loss_1",
+      "fault_type": "loss",
+      "seq_len": 12229,
+      "n_inject": 8162,
+      "min_n_y1": 8549,
+      "max_n_y1": 8601,
+      "p_y1": 0.0065,
+      "frac_y0_ge_8192": 0.0,
+      "frac_y1_ge_8192": 1.0,
+      "Odom_RoPE8k_auroc": 1.0,
+      "Odom_RoPE8k_pr_auc": 1.0,
+      "2B_D_err_auroc": 0.7803,
+      "2B_D_err_pr_auc": 0.0254,
+      "9B_D_err_auroc": 0.7551,
+      "9B_D_err_pr_auc": 0.0285,
+      "2B_S1_auroc": 0.6897,
+      "9B_S1_auroc": 0.7175
+    },
+    {
+      "trace_idx": 7,
+      "raw_case_name": "re2ob_recommendationservice_cpu_3",
+      "fault_type": "cpu",
+      "seq_len": 12226,
+      "n_inject": 8154,
+      "min_n_y1": 8264,
+      "max_n_y1": 10766,
+      "p_y1": 0.06061,
+      "frac_y0_ge_8192": 0.0,
+      "frac_y1_ge_8192": 1.0,
+      "Odom_RoPE8k_auroc": 1.0,
+      "Odom_RoPE8k_pr_auc": 1.0,
+      "2B_D_err_auroc": 0.7804,
+      "2B_D_err_pr_auc": 0.1921,
+      "9B_D_err_auroc": 0.7534,
+      "9B_D_err_pr_auc": 0.2411,
+      "2B_S1_auroc": 0.3421,
+      "9B_S1_auroc": 0.2668
+    },
+    {
+      "trace_idx": 8,
+      "raw_case_name": "re2ob_recommendationservice_delay_1",
+      "fault_type": "delay",
+      "seq_len": 12243,
+      "n_inject": 8169,
+      "min_n_y1": 8252,
+      "max_n_y1": 10808,
+      "p_y1": 0.06039,
+      "frac_y0_ge_8192": 0.0,
+      "frac_y1_ge_8192": 1.0,
+      "Odom_RoPE8k_auroc": 1.0,
+      "Odom_RoPE8k_pr_auc": 1.0,
+      "2B_D_err_auroc": 0.7777,
+      "2B_D_err_pr_auc": 0.172,
+      "9B_D_err_auroc": 0.7942,
+      "9B_D_err_pr_auc": 0.2465,
+      "2B_S1_auroc": 0.3081,
+      "9B_S1_auroc": 0.2663
+    },
+    {
+      "trace_idx": 9,
+      "raw_case_name": "re2ob_recommendationservice_disk_3",
+      "fault_type": "disk",
+      "seq_len": 12232,
+      "n_inject": 8165,
+      "min_n_y1": 8271,
+      "max_n_y1": 10840,
+      "p_y1": 0.05406,
+      "frac_y0_ge_8192": 0.0,
+      "frac_y1_ge_8192": 1.0,
+      "Odom_RoPE8k_auroc": 1.0,
+      "Odom_RoPE8k_pr_auc": 1.0,
+      "2B_D_err_auroc": 0.8223,
+      "2B_D_err_pr_auc": 0.2094,
+      "9B_D_err_auroc": 0.8321,
+      "9B_D_err_pr_auc": 0.3165,
+      "2B_S1_auroc": 0.3155,
+      "9B_S1_auroc": 0.2565
+    },
+    {
+      "trace_idx": 10,
+      "raw_case_name": "re2ss_carts_disk_3",
+      "fault_type": "disk",
+      "seq_len": 12219,
+      "n_inject": 8149,
+      "min_n_y1": 9300,
+      "max_n_y1": 10007,
+      "p_y1": 0.02719,
+      "frac_y0_ge_8192": 0.0,
+      "frac_y1_ge_8192": 1.0,
+      "Odom_RoPE8k_auroc": 1.0,
+      "Odom_RoPE8k_pr_auc": 1.0,
+      "2B_D_err_auroc": 0.9905,
+      "2B_D_err_pr_auc": 0.6544,
+      "9B_D_err_auroc": 0.957,
+      "9B_D_err_pr_auc": 0.3583,
+      "2B_S1_auroc": 0.3632,
+      "9B_S1_auroc": 0.2919
+    },
+    {
+      "trace_idx": 11,
+      "raw_case_name": "re2ss_carts_loss_1",
+      "fault_type": "loss",
+      "seq_len": 12237,
+      "n_inject": 8165,
+      "min_n_y1": 8786,
+      "max_n_y1": 8978,
+      "p_y1": 0.02327,
+      "frac_y0_ge_8192": 0.0,
+      "frac_y1_ge_8192": 1.0,
+      "Odom_RoPE8k_auroc": 1.0,
+      "Odom_RoPE8k_pr_auc": 1.0,
+      "2B_D_err_auroc": 0.8468,
+      "2B_D_err_pr_auc": 0.1055,
+      "9B_D_err_auroc": 0.7825,
+      "9B_D_err_pr_auc": 0.0702,
+      "2B_S1_auroc": 0.3686,
+      "9B_S1_auroc": 0.3845
+    },
+    {
+      "trace_idx": 12,
+      "raw_case_name": "re2ss_catalogue_delay_2",
+      "fault_type": "delay",
+      "seq_len": 12242,
+      "n_inject": 8164,
+      "min_n_y1": 8295,
+      "max_n_y1": 10735,
+      "p_y1": 0.0504,
+      "frac_y0_ge_8192": 0.0,
+      "frac_y1_ge_8192": 1.0,
+      "Odom_RoPE8k_auroc": 1.0,
+      "Odom_RoPE8k_pr_auc": 1.0,
+      "2B_D_err_auroc": 0.8794,
+      "2B_D_err_pr_auc": 0.454,
+      "9B_D_err_auroc": 0.8829,
+      "9B_D_err_pr_auc": 0.3986,
+      "2B_S1_auroc": 0.2592,
+      "9B_S1_auroc": 0.221
+    },
+    {
+      "trace_idx": 13,
+      "raw_case_name": "re2ss_catalogue_delay_3",
+      "fault_type": "delay",
+      "seq_len": 12227,
+      "n_inject": 8156,
+      "min_n_y1": 8296,
+      "max_n_y1": 10878,
+      "p_y1": 0.04732,
+      "frac_y0_ge_8192": 0.0,
+      "frac_y1_ge_8192": 1.0,
+      "Odom_RoPE8k_auroc": 1.0,
+      "Odom_RoPE8k_pr_auc": 1.0,
+      "2B_D_err_auroc": 0.8818,
+      "2B_D_err_pr_auc": 0.4618,
+      "9B_D_err_auroc": 0.871,
+      "9B_D_err_pr_auc": 0.3558,
+      "2B_S1_auroc": 0.2241,
+      "9B_S1_auroc": 0.214
+    },
+    {
+      "trace_idx": 14,
+      "raw_case_name": "re2ss_orders_cpu_3",
+      "fault_type": "cpu",
+      "seq_len": 12217,
+      "n_inject": 8150,
+      "min_n_y1": 8451,
+      "max_n_y1": 10704,
+      "p_y1": 0.08508,
+      "frac_y0_ge_8192": 0.0,
+      "frac_y1_ge_8192": 1.0,
+      "Odom_RoPE8k_auroc": 1.0,
+      "Odom_RoPE8k_pr_auc": 1.0,
+      "2B_D_err_auroc": 0.841,
+      "2B_D_err_pr_auc": 0.4744,
+      "9B_D_err_auroc": 0.827,
+      "9B_D_err_pr_auc": 0.3516,
+      "2B_S1_auroc": 0.2672,
+      "9B_S1_auroc": 0.2301
+    },
+    {
+      "trace_idx": 15,
+      "raw_case_name": "re2ss_orders_disk_1",
+      "fault_type": "disk",
+      "seq_len": 10879,
+      "n_inject": 8162,
+      "min_n_y1": 8277,
+      "max_n_y1": 10879,
+      "p_y1": 0.05286,
+      "frac_y0_ge_8192": 0.0,
+      "frac_y1_ge_8192": 1.0,
+      "Odom_RoPE8k_auroc": 1.0,
+      "Odom_RoPE8k_pr_auc": 1.0,
+      "2B_D_err_auroc": 0.7689,
+      "2B_D_err_pr_auc": 0.3829,
+      "9B_D_err_auroc": 0.8179,
+      "9B_D_err_pr_auc": 0.2983,
+      "2B_S1_auroc": 0.2789,
+      "9B_S1_auroc": 0.2994
+    },
+    {
+      "trace_idx": 16,
+      "raw_case_name": "re2ss_payment_mem_1",
+      "fault_type": "mem",
+      "seq_len": 12218,
+      "n_inject": 8143,
+      "min_n_y1": 8544,
+      "max_n_y1": 10568,
+      "p_y1": 0.03384,
+      "frac_y0_ge_8192": 0.0,
+      "frac_y1_ge_8192": 1.0,
+      "Odom_RoPE8k_auroc": 1.0,
+      "Odom_RoPE8k_pr_auc": 1.0,
+      "2B_D_err_auroc": 0.8771,
+      "2B_D_err_pr_auc": 0.3903,
+      "9B_D_err_auroc": 0.8444,
+      "9B_D_err_pr_auc": 0.2358,
+      "2B_S1_auroc": 0.2269,
+      "9B_S1_auroc": 0.2568
+    },
+    {
+      "trace_idx": 17,
+      "raw_case_name": "re2ss_payment_mem_3",
+      "fault_type": "mem",
+      "seq_len": 12242,
+      "n_inject": 8167,
+      "min_n_y1": 8523,
+      "max_n_y1": 10628,
+      "p_y1": 0.02701,
+      "frac_y0_ge_8192": 0.0,
+      "frac_y1_ge_8192": 1.0,
+      "Odom_RoPE8k_auroc": 1.0,
+      "Odom_RoPE8k_pr_auc": 1.0,
+      "2B_D_err_auroc": 0.8392,
+      "2B_D_err_pr_auc": 0.3292,
+      "9B_D_err_auroc": 0.876,
+      "9B_D_err_pr_auc": 0.2827,
+      "2B_S1_auroc": 0.2217,
+      "9B_S1_auroc": 0.2092
+    },
+    {
+      "trace_idx": 18,
+      "raw_case_name": "re2ss_user_loss_2",
+      "fault_type": "loss",
+      "seq_len": 12231,
+      "n_inject": 8161,
+      "min_n_y1": 8276,
+      "max_n_y1": 10739,
+      "p_y1": 0.03927,
+      "frac_y0_ge_8192": 0.0,
+      "frac_y1_ge_8192": 1.0,
+      "Odom_RoPE8k_auroc": 1.0,
+      "Odom_RoPE8k_pr_auc": 1.0,
+      "2B_D_err_auroc": 0.8746,
+      "2B_D_err_pr_auc": 0.4571,
+      "9B_D_err_auroc": 0.8497,
+      "9B_D_err_pr_auc": 0.3306,
+      "2B_S1_auroc": 0.2388,
+      "9B_S1_auroc": 0.2133
+    },
+    {
+      "trace_idx": 19,
+      "raw_case_name": "re2ss_user_socket_1",
+      "fault_type": "socket",
+      "seq_len": 12246,
+      "n_inject": 8168,
+      "min_n_y1": 8201,
+      "max_n_y1": 10815,
+      "p_y1": 0.04422,
+      "frac_y0_ge_8192": 0.0,
+      "frac_y1_ge_8192": 1.0,
+      "Odom_RoPE8k_auroc": 1.0,
+      "Odom_RoPE8k_pr_auc": 1.0,
+      "2B_D_err_auroc": 0.9027,
+      "2B_D_err_pr_auc": 0.5067,
+      "9B_D_err_auroc": 0.8654,
+      "9B_D_err_pr_auc": 0.3372,
+      "2B_S1_auroc": 0.2751,
+      "9B_S1_auroc": 0.2511
+    },
+    {
+      "trace_idx": 20,
+      "raw_case_name": "re2tt_ts-auth-service_delay_1",
+      "fault_type": "delay",
+      "seq_len": 12129,
+      "n_inject": 8057,
+      "min_n_y1": 9009,
+      "max_n_y1": 9112,
+      "p_y1": 0.01284,
+      "frac_y0_ge_8192": 0.0,
+      "frac_y1_ge_8192": 1.0,
+      "Odom_RoPE8k_auroc": 1.0,
+      "Odom_RoPE8k_pr_auc": 1.0,
+      "2B_D_err_auroc": 0.7259,
+      "2B_D_err_pr_auc": 0.0394,
+      "9B_D_err_auroc": 0.7663,
+      "9B_D_err_pr_auc": 0.047,
+      "2B_S1_auroc": 0.2885,
+      "9B_S1_auroc": 0.2395
+    },
+    {
+      "trace_idx": 21,
+      "raw_case_name": "re2tt_ts-auth-service_disk_3",
+      "fault_type": "disk",
+      "seq_len": 12108,
+      "n_inject": 8092,
+      "min_n_y1": 10175,
+      "max_n_y1": 10253,
+      "p_y1": 0.00974,
+      "frac_y0_ge_8192": 0.0,
+      "frac_y1_ge_8192": 1.0,
+      "Odom_RoPE8k_auroc": 1.0,
+      "Odom_RoPE8k_pr_auc": 1.0,
+      "2B_D_err_auroc": 0.9956,
+      "2B_D_err_pr_auc": 0.5242,
+      "9B_D_err_auroc": 0.9016,
+      "9B_D_err_pr_auc": 0.1229,
+      "2B_S1_auroc": 0.2546,
+      "9B_S1_auroc": 0.2164
+    },
+    {
+      "trace_idx": 22,
+      "raw_case_name": "re2tt_ts-auth-service_socket_3",
+      "fault_type": "socket",
+      "seq_len": 12137,
+      "n_inject": 8073,
+      "min_n_y1": 8878,
+      "max_n_y1": 8951,
+      "p_y1": 0.00915,
+      "frac_y0_ge_8192": 0.0,
+      "frac_y1_ge_8192": 1.0,
+      "Odom_RoPE8k_auroc": 1.0,
+      "Odom_RoPE8k_pr_auc": 1.0,
+      "2B_D_err_auroc": 0.7442,
+      "2B_D_err_pr_auc": 0.0195,
+      "9B_D_err_auroc": 0.7978,
+      "9B_D_err_pr_auc": 0.063,
+      "2B_S1_auroc": 0.2928,
+      "9B_S1_auroc": 0.2954
+    },
+    {
+      "trace_idx": 23,
+      "raw_case_name": "re2tt_ts-order-service_disk_3",
+      "fault_type": "disk",
+      "seq_len": 12080,
+      "n_inject": 8052,
+      "min_n_y1": 8618,
+      "max_n_y1": 8696,
+      "p_y1": 0.00979,
+      "frac_y0_ge_8192": 0.0,
+      "frac_y1_ge_8192": 1.0,
+      "Odom_RoPE8k_auroc": 1.0,
+      "Odom_RoPE8k_pr_auc": 1.0,
+      "2B_D_err_auroc": 0.7097,
+      "2B_D_err_pr_auc": 0.0168,
+      "9B_D_err_auroc": 0.6176,
+      "9B_D_err_pr_auc": 0.0146,
+      "2B_S1_auroc": 0.2463,
+      "9B_S1_auroc": 0.2226
+    },
+    {
+      "trace_idx": 24,
+      "raw_case_name": "re2tt_ts-order-service_loss_1",
+      "fault_type": "loss",
+      "seq_len": 12193,
+      "n_inject": 8118,
+      "min_n_y1": 9810,
+      "max_n_y1": 9891,
+      "p_y1": 0.01008,
+      "frac_y0_ge_8192": 0.0,
+      "frac_y1_ge_8192": 1.0,
+      "Odom_RoPE8k_auroc": 1.0,
+      "Odom_RoPE8k_pr_auc": 1.0,
+      "2B_D_err_auroc": 0.9868,
+      "2B_D_err_pr_auc": 0.3668,
+      "9B_D_err_auroc": 0.839,
+      "9B_D_err_pr_auc": 0.0896,
+      "2B_S1_auroc": 0.2504,
+      "9B_S1_auroc": 0.1569
+    },
+    {
+      "trace_idx": 25,
+      "raw_case_name": "re2tt_ts-order-service_mem_2",
+      "fault_type": "mem",
+      "seq_len": 12179,
+      "n_inject": 8119,
+      "min_n_y1": 8702,
+      "max_n_y1": 8781,
+      "p_y1": 0.00983,
+      "frac_y0_ge_8192": 0.0,
+      "frac_y1_ge_8192": 1.0,
+      "Odom_RoPE8k_auroc": 1.0,
+      "Odom_RoPE8k_pr_auc": 1.0,
+      "2B_D_err_auroc": 0.7614,
+      "2B_D_err_pr_auc": 0.0351,
+      "9B_D_err_auroc": 0.672,
+      "9B_D_err_pr_auc": 0.0202,
+      "2B_S1_auroc": 0.2495,
+      "9B_S1_auroc": 0.2046
+    },
+    {
+      "trace_idx": 26,
+      "raw_case_name": "re2tt_ts-route-service_cpu_3",
+      "fault_type": "cpu",
+      "seq_len": 12145,
+      "n_inject": 8134,
+      "min_n_y1": 9375,
+      "max_n_y1": 9476,
+      "p_y1": 0.01248,
+      "frac_y0_ge_8192": 0.0,
+      "frac_y1_ge_8192": 1.0,
+      "Odom_RoPE8k_auroc": 1.0,
+      "Odom_RoPE8k_pr_auc": 1.0,
+      "2B_D_err_auroc": 0.9835,
+      "2B_D_err_pr_auc": 0.4199,
+      "9B_D_err_auroc": 0.7338,
+      "9B_D_err_pr_auc": 0.0413,
+      "2B_S1_auroc": 0.2814,
+      "9B_S1_auroc": 0.2302
+    },
+    {
+      "trace_idx": 27,
+      "raw_case_name": "re2tt_ts-route-service_socket_1",
+      "fault_type": "socket",
+      "seq_len": 12153,
+      "n_inject": 8110,
+      "min_n_y1": 8634,
+      "max_n_y1": 8735,
+      "p_y1": 0.01252,
+      "frac_y0_ge_8192": 0.0,
+      "frac_y1_ge_8192": 1.0,
+      "Odom_RoPE8k_auroc": 1.0,
+      "Odom_RoPE8k_pr_auc": 1.0,
+      "2B_D_err_auroc": 0.6578,
+      "2B_D_err_pr_auc": 0.02,
+      "9B_D_err_auroc": 0.8058,
+      "9B_D_err_pr_auc": 0.0544,
+      "2B_S1_auroc": 0.2551,
+      "9B_S1_auroc": 0.2286
+    },
+    {
+      "trace_idx": 28,
+      "raw_case_name": "re2tt_ts-train-service_delay_1",
+      "fault_type": "delay",
+      "seq_len": 12171,
+      "n_inject": 8141,
+      "min_n_y1": 8978,
+      "max_n_y1": 9074,
+      "p_y1": 0.01187,
+      "frac_y0_ge_8192": 0.0,
+      "frac_y1_ge_8192": 1.0,
+      "Odom_RoPE8k_auroc": 1.0,
+      "Odom_RoPE8k_pr_auc": 1.0,
+      "2B_D_err_auroc": 0.8816,
+      "2B_D_err_pr_auc": 0.1362,
+      "9B_D_err_auroc": 0.8007,
+      "9B_D_err_pr_auc": 0.0504,
+      "2B_S1_auroc": 0.4162,
+      "9B_S1_auroc": 0.3314
+    },
+    {
+      "trace_idx": 29,
+      "raw_case_name": "re2tt_ts-train-service_loss_1",
+      "fault_type": "loss",
+      "seq_len": 12190,
+      "n_inject": 8117,
+      "min_n_y1": 8271,
+      "max_n_y1": 8344,
+      "p_y1": 0.0091,
+      "frac_y0_ge_8192": 0.0,
+      "frac_y1_ge_8192": 1.0,
+      "Odom_RoPE8k_auroc": 1.0,
+      "Odom_RoPE8k_pr_auc": 1.0,
+      "2B_D_err_auroc": 0.7361,
+      "2B_D_err_pr_auc": 0.0168,
+      "9B_D_err_auroc": 0.6925,
+      "9B_D_err_pr_auc": 0.032,
+      "2B_S1_auroc": 0.6923,
+      "9B_S1_auroc": 0.6147
+    }
+  ]
+}

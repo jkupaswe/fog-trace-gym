@@ -1,0 +1,80 @@
+{
+  "experiment": "Exp SAE-01b",
+  "option": "Option A — Un-strided Raw-Log Signal Audit -> Conditional Stationary Run",
+  "seed": 20261210,
+  "verdict": "NO_GO_RCAEVAL_SILENT_LOGS",
+  "stage_a_kill_gate_triggered": true,
+  "stage_a_min_qualifying_required": 12,
+  "stage_a_scanned_total": 269,
+  "stage_a_qualifying_count_clean": 7,
+  "stage_a_qualifying_count_error_bearing": 1,
+  "paired_bundle_built": false,
+  "paired_bundle_abort_reason": "Hard Stage A Kill Gate triggered: only 7 / 269 (< 12 required) un-strided RE2 cases qualify across RE2-OB (90), RE2-SS (90), and RE2-TT (89), and only 1 / 269 contains actual error/warn/fault text within the first 450 post-inject tokens.",
+  "stage_b_executed": false,
+  "gpu_spend_usd": 0.0,
+  "qualifying_clean_cases": [
+    {
+      "case_id": "re2ob_emailservice_loss_1",
+      "system": "RE2-OB",
+      "root_cause_service": "emailservice",
+      "fault_type": "loss",
+      "pre_fault_tokens": 6540,
+      "first_clean_novel_token_offset": 420,
+      "first_error_token_offset": null
+    },
+    {
+      "case_id": "re2ob_emailservice_loss_3",
+      "system": "RE2-OB",
+      "root_cause_service": "emailservice",
+      "fault_type": "loss",
+      "pre_fault_tokens": 6780,
+      "first_clean_novel_token_offset": 100,
+      "first_error_token_offset": 190
+    },
+    {
+      "case_id": "re2ss_carts_delay_1",
+      "system": "RE2-SS",
+      "root_cause_service": "carts",
+      "fault_type": "delay",
+      "pre_fault_tokens": 15768,
+      "first_clean_novel_token_offset": 0,
+      "first_error_token_offset": null
+    },
+    {
+      "case_id": "re2ss_carts_delay_2",
+      "system": "RE2-SS",
+      "root_cause_service": "carts",
+      "fault_type": "delay",
+      "pre_fault_tokens": 16052,
+      "first_clean_novel_token_offset": 0,
+      "first_error_token_offset": null
+    },
+    {
+      "case_id": "re2ss_carts_disk_2",
+      "system": "RE2-SS",
+      "root_cause_service": "carts",
+      "fault_type": "disk",
+      "pre_fault_tokens": 15756,
+      "first_clean_novel_token_offset": 0,
+      "first_error_token_offset": null
+    },
+    {
+      "case_id": "re2ss_carts_loss_2",
+      "system": "RE2-SS",
+      "root_cause_service": "carts",
+      "fault_type": "loss",
+      "pre_fault_tokens": 16012,
+      "first_clean_novel_token_offset": 0,
+      "first_error_token_offset": null
+    },
+    {
+      "case_id": "re2ss_orders_disk_2",
+      "system": "RE2-SS",
+      "root_cause_service": "orders",
+      "fault_type": "disk",
+      "pre_fault_tokens": 60871,
+      "first_clean_novel_token_offset": 231,
+      "first_error_token_offset": 615
+    }
+  ]
+}
