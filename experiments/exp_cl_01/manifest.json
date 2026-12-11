@@ -1,0 +1,182 @@
+{
+  "experiment": "Exp_CL_01",
+  "title": "Typed-Ledger Symbolic Verification & Calibrated Kalman-Gain Gating vs. Matched-Budget Sampling on Unforced DROP Errors",
+  "seed": 20261210,
+  "model_id": "google/gemma-2-9b-it",
+  "source_parquet_path": "/home/antigravity/.cache/exp_sae_04/data/validation-00000-of-00001.parquet",
+  "source_parquet_sha256": "7f9a3bdbb1b5909abfa25cbab693f89f47568c98e6e03473500d604f044c8f68",
+  "dataset_bundle_path": "/home/antigravity/jkupaswe/fog-trace-gym/experiments/exp_cl_01/exp_cl_01_dataset.pt",
+  "dataset_bundle_sha256": "e804ea57fcb152556c6c88f8b97a2b6ba249b7d03b1bd0bcef62edc993218ac3",
+  "dataset_bundle_bytes": 1279657,
+  "passage_overlap_counts": {
+    "Cal_40_vs_Eval_Boundary_60": 0,
+    "Cal_40_vs_Eval_Unbiased_140": 0,
+    "Eval_Boundary_60_vs_Eval_Unbiased_140": 0
+  },
+  "splits": {
+    "Cal_40": {
+      "n_items": 40,
+      "n_unique_passages": 40,
+      "number_items": 30,
+      "span_items": 10,
+      "prose_prompt_tokens_min_med_max": [
+        281,
+        348.5,
+        555
+      ],
+      "ledger_prompt_tokens_min_med_max": [
+        540,
+        607.5,
+        814
+      ],
+      "split_manifest_sha256": "5f29537bae82b35b29989853e3910fd8075e32c7699262aa4c9ef273acc8f146"
+    },
+    "Eval_Boundary_60": {
+      "n_items": 60,
+      "n_unique_passages": 50,
+      "number_items": 50,
+      "span_items": 10,
+      "prose_prompt_tokens_min_med_max": [
+        287,
+        380.5,
+        779
+      ],
+      "ledger_prompt_tokens_min_med_max": [
+        546,
+        639.5,
+        1038
+      ],
+      "split_manifest_sha256": "90e2af3f96c64269942289c3cc3b500787aefc1384a423c7ca8ac25bade38ce6"
+    },
+    "Eval_Unbiased_140": {
+      "n_items": 140,
+      "n_unique_passages": 140,
+      "number_items": 105,
+      "span_items": 35,
+      "prose_prompt_tokens_min_med_max": [
+        280,
+        349.0,
+        694
+      ],
+      "ledger_prompt_tokens_min_med_max": [
+        539,
+        608.0,
+        953
+      ],
+      "split_manifest_sha256": "d1c060035dfd2d96cbdf9c3e9e69bfd7c202135cc006a5310ea40c980d85b9c6"
+    },
+    "N_eval_200_combined": {
+      "n_items": 200,
+      "n_unique_passages": 190,
+      "number_items": 155,
+      "span_items": 45,
+      "prose_prompt_tokens_min_med_max": [
+        280,
+        356.5,
+        779
+      ],
+      "ledger_prompt_tokens_min_med_max": [
+        539,
+        615.5,
+        1038
+      ],
+      "split_manifest_sha256": "31f90babb66bc11c7a01eaa4ec780cf64739fe2c4aff6cbf6919c3a98016a669"
+    }
+  },
+  "stage_a_verda_check": {
+    "active_vms": 0,
+    "active_volumes": 0
+  },
+  "stage_a_gates": {
+    "Gate_A1_Anti_Leakage_and_Passage_Disjointness_PASS": true,
+    "Gate_A2_Cohort_A_Recovery_and_False_Alarms_PASS": true,
+    "Gate_A3_Kalman_Calibration_and_Stagnation_PASS": true,
+    "Gate_A4_Token_Budget_Accounting_PASS": true,
+    "details": {
+      "Gate_A1": {
+        "passed": true,
+        "ast_functions_checked": 21,
+        "sensor_signatures": {
+          "y_exec": [
+            "passage",
+            "question",
+            "raw_model_output"
+          ],
+          "y_ground": [
+            "passage",
+            "question",
+            "raw_model_output"
+          ],
+          "y_cover": [
+            "passage",
+            "question",
+            "raw_model_output"
+          ],
+          "run_all_sensors": [
+            "passage",
+            "question",
+            "raw_model_output"
+          ]
+        },
+        "split_counts": {
+          "Cal_40": 40,
+          "Eval_Boundary_60": 60,
+          "Eval_Unbiased_140": 140
+        },
+        "unique_passages": {
+          "Cal_40": 40,
+          "Eval_Boundary_60": 50,
+          "Eval_Unbiased_140": 140
+        },
+        "cross_split_passage_overlaps": 0
+      },
+      "Gate_A2": {
+        "passed": true,
+        "pair0_lions_jaguars_override": {
+          "claimed": "7",
+          "y_exec_override": "6"
+        },
+        "pair1_harlem_crime": {
+          "ast_4800_1700_pct": 64.5833,
+          "incomplete_y_cover_flagged": [
+            "1981",
+            "32",
+            "6500",
+            "74.2"
+          ],
+          "argmin_override": "Rape"
+        },
+        "natural_false_alarm_test": {
+          "scored_twice_grounded": true,
+          "third_quarter_y_cover_false_alarm": true
+        }
+      },
+      "Gate_A3": {
+        "passed": true,
+        "calibrated_noise": {
+          "R_exec": 0.0,
+          "R_schema": 0.01,
+          "R_ground": 0.538462,
+          "R_cover": 2.272727,
+          "tau_star": 0.35
+        },
+        "low_p0_cover_damped_k": 0.031946,
+        "high_p0_ground_active_k": 0.546925,
+        "posterior_p_next": 0.344499,
+        "stagnation_inflated_p": 0.85
+      },
+      "Gate_A4": {
+        "passed": true,
+        "matched_k_star_test": {
+          "k_star": 12,
+          "arm1_gen_tokens_at_k_star": 110400,
+          "max_closed_loop_gen_tokens": 106400,
+          "heaviest_closed_loop_arm": "Arm_2b_3init",
+          "budget_assertion_passed": true
+        },
+        "underbudget_assertion_tested": true,
+        "verdict_engine_unit_test": "GO_KALMAN_GAIN_GATING_VALIDATED"
+      }
+    }
+  }
+}

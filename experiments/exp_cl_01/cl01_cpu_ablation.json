@@ -1,0 +1,1873 @@
+{
+  "stamp": "EXPLORATORY_POST_HOC_ABLATION",
+  "pre_registered_exp_cl_01_verdict_immutable": "NO_GO_BITTER_LESSON_SAMPLING_WINS",
+  "immutability_verification": {
+    "results_json_sha256": "77faab67396d6f6ef453ea65953bf5cbfb2fbed8f486a738723a9dc5cb1b05e0",
+    "report_md_sha256": "f7d41aa270b8bc21e1eda78e5c0a94d160e4477cdd640063bc20d9b7cbc6e2a4"
+  },
+  "verda_zero_spend_check": {
+    "active_vms": 0,
+    "active_volumes": 0
+  },
+  "seed": 20261210,
+  "column_provenance_inventory": {
+    "per_item_metrics_csv_columns": [
+      "prompt_id",
+      "split",
+      "answer_type",
+      "gold_norm",
+      "p0_prior",
+      "disagreement_d0",
+      "arm0_pred",
+      "arm0_em",
+      "arm1_kstar_pred",
+      "arm1_kstar_em",
+      "arm2a_1pass_pred",
+      "arm2a_1pass_em",
+      "arm2a_ens_pred",
+      "arm2a_ens_em",
+      "arm2b_1init_pred",
+      "arm2b_1init_em",
+      "arm2b_3init_t0_pred",
+      "arm2b_3init_pred",
+      "arm2b_3init_em",
+      "arm2b_3init_turns",
+      "arm3_t0_pred",
+      "arm3_pred",
+      "arm3_em",
+      "arm3_turns",
+      "arm3_damped_t0",
+      "arm3_cov_inflated"
+    ],
+    "exact_persisted_per_item_fields": [
+      "prompt_id, split, answer_type, gold_norm (plus gold_spans, n_prompt_prose, n_prompt_ledger in exp_cl_01_dataset.pt)",
+      "p0_prior, disagreement_d0 in {0.0, 0.333333, 0.666667, 1.0} (exact bijection: disagreement_d0 == 1.0 iff 0/3 initial ledgers passed y_exec schema validation; disagreement_d0 < 1.0 iff modal t=0 ledger passed y_exec schema validation)",
+      "arm0_pred, arm0_em (1-pass T=0.2 free-prose CoT) and arm1_kstar_pred, arm1_kstar_em (K*=15 T=0.7 free-prose majority vote)",
+      "arm2a_1pass_pred, arm2a_ens_pred, arm2b_1init_pred, arm2b_3init_t0_pred, arm2b_3init_pred, arm2b_3init_turns",
+      "arm3_t0_pred, arm3_pred, arm3_em, arm3_turns, arm3_damped_t0, arm3_cov_inflated"
+    ],
+    "non_persisted_ephemeral_fields_explicit_disclosure": [
+      "t=1 intermediate ledger string/answer was persisted verbatim for the 4 traces in decoded_closed_loop_traces.json, but not exported as a separate column in per_item_metrics.csv across the other 196 items. However, on Turn-1 answer-stagnant items (`ans_1 == ans_0`), `t=1` equals `arm3_t0_pred` by definition, AND `arm2b_3init_pred` provides the exact `T=0.2` non-inflated continuation (`arm2b_3init_pred == arm3_t0_pred` on 125/130 = 96.2% of inflated items). Both `t=0` (`arm3_t0_pred`, primary) and `T=0.2` continuation (`arm2b_3init_pred`, sensitivity check) are evaluated below.",
+      "Arm 1 individual per-item K=1..15 sample strings and Cal_40 per-item prose rollouts were aggregated on the ephemeral GPU VM into `results.json['arm1_scaling_curve']` and `arm1_kstar_pred` before VM deletion. Diagnostic C therefore reports (C1) the exact persisted pure-prose dispersion proxy `normalize_drop(arm0_pred) == normalize_drop(arm1_kstar_pred)` AND (C2) the exact persisted 2-call cross-modal dispersion gate `normalize_drop(arm0_pred) == normalize_drop(arm2a_1pass_pred)`."
+    ]
+  },
+  "diagnostic_a_turn2_covariance_inflation_audit": {
+    "total_within_loop_t0_to_final_thrashes_arm3": 14,
+    "thrashes_on_cov_inflated_items": 11,
+    "thrashes_on_schema_valid_highR_admitted_inflation_items": 11,
+    "thrashes_on_t0_schema_err_inflation_items": 0,
+    "thrashes_on_d0_zero_y_ground_inflation_items": 0,
+    "thrashes_where_T02_arm2b_3init_stayed_PASS": 13,
+    "verbatim_t1_trace_ids_used": [
+      "91fddb15-6c0e-405c-bc27-b6dee3d04072",
+      "f21fe404-554b-4982-9384-22ea5eb40db1"
+    ],
+    "estimated_turn2_gen_tokens_saved": 7171,
+    "partitions": [
+      {
+        "regime": "All_N_eval_200",
+        "n_items": 200,
+        "t0_modal_em_count": 104,
+        "t0_modal_em_rate": 0.52,
+        "arm2b_3init_em_count": 109,
+        "arm2b_3init_rec_vs_t0": 8,
+        "arm2b_3init_thrash_vs_t0": 3,
+        "arm3_em_count": 121,
+        "arm3_em_rate": 0.605,
+        "arm3_rec_vs_t0": 31,
+        "arm3_thrash_vs_t0": 14,
+        "arm3_net_gain_vs_t0": 17
+      },
+      {
+        "regime": "No_Cov_Inflation (N=70: 49 t0-damped + 21 non-stagnant/0-alarm)",
+        "n_items": 70,
+        "t0_modal_em_count": 30,
+        "t0_modal_em_rate": 0.428571,
+        "arm2b_3init_em_count": 34,
+        "arm2b_3init_rec_vs_t0": 6,
+        "arm2b_3init_thrash_vs_t0": 2,
+        "arm3_em_count": 32,
+        "arm3_em_rate": 0.457143,
+        "arm3_rec_vs_t0": 5,
+        "arm3_thrash_vs_t0": 3,
+        "arm3_net_gain_vs_t0": 2
+      },
+      {
+        "regime": "Cov_Inflated_All (N=130)",
+        "n_items": 130,
+        "t0_modal_em_count": 74,
+        "t0_modal_em_rate": 0.569231,
+        "arm2b_3init_em_count": 75,
+        "arm2b_3init_rec_vs_t0": 2,
+        "arm2b_3init_thrash_vs_t0": 1,
+        "arm3_em_count": 89,
+        "arm3_em_rate": 0.684615,
+        "arm3_rec_vs_t0": 26,
+        "arm3_thrash_vs_t0": 11,
+        "arm3_net_gain_vs_t0": 15
+      },
+      {
+        "regime": "Cov_Inflated & D0==1.0 [t0 exec_schema_err=True, R=0.01] (N=50)",
+        "n_items": 50,
+        "t0_modal_em_count": 38,
+        "t0_modal_em_rate": 0.76,
+        "arm2b_3init_em_count": 38,
+        "arm2b_3init_rec_vs_t0": 1,
+        "arm2b_3init_thrash_vs_t0": 1,
+        "arm3_em_count": 41,
+        "arm3_em_rate": 0.82,
+        "arm3_rec_vs_t0": 3,
+        "arm3_thrash_vs_t0": 0,
+        "arm3_net_gain_vs_t0": 3
+      },
+      {
+        "regime": "Cov_Inflated & D0==0.0 [3/3 unanimous + y_ground active] (N=5)",
+        "n_items": 5,
+        "t0_modal_em_count": 2,
+        "t0_modal_em_rate": 0.4,
+        "arm2b_3init_em_count": 2,
+        "arm2b_3init_rec_vs_t0": 0,
+        "arm2b_3init_thrash_vs_t0": 0,
+        "arm3_em_count": 5,
+        "arm3_em_rate": 1.0,
+        "arm3_rec_vs_t0": 3,
+        "arm3_thrash_vs_t0": 0,
+        "arm3_net_gain_vs_t0": 3
+      },
+      {
+        "regime": "Cov_Inflated & 0<D0<1.0 [t0 schema-valid, y_cover-admitted] (N=75)",
+        "n_items": 75,
+        "t0_modal_em_count": 34,
+        "t0_modal_em_rate": 0.453333,
+        "arm2b_3init_em_count": 35,
+        "arm2b_3init_rec_vs_t0": 1,
+        "arm2b_3init_thrash_vs_t0": 0,
+        "arm3_em_count": 43,
+        "arm3_em_rate": 0.573333,
+        "arm3_rec_vs_t0": 20,
+        "arm3_thrash_vs_t0": 11,
+        "arm3_net_gain_vs_t0": 9
+      },
+      {
+        "regime": "  -> Sub-bucket D0=0.333 [2/3 majority schema-valid] (N=37)",
+        "n_items": 37,
+        "t0_modal_em_count": 17,
+        "t0_modal_em_rate": 0.459459,
+        "arm2b_3init_em_count": 18,
+        "arm2b_3init_rec_vs_t0": 1,
+        "arm2b_3init_thrash_vs_t0": 0,
+        "arm3_em_count": 20,
+        "arm3_em_rate": 0.540541,
+        "arm3_rec_vs_t0": 11,
+        "arm3_thrash_vs_t0": 8,
+        "arm3_net_gain_vs_t0": 3
+      },
+      {
+        "regime": "  -> Sub-bucket D0=0.667 [1/3 split schema-valid] (N=38)",
+        "n_items": 38,
+        "t0_modal_em_count": 17,
+        "t0_modal_em_rate": 0.447368,
+        "arm2b_3init_em_count": 17,
+        "arm2b_3init_rec_vs_t0": 0,
+        "arm2b_3init_thrash_vs_t0": 0,
+        "arm3_em_count": 23,
+        "arm3_em_rate": 0.605263,
+        "arm3_rec_vs_t0": 9,
+        "arm3_thrash_vs_t0": 3,
+        "arm3_net_gain_vs_t0": 6
+      }
+    ],
+    "Arm_3_no_highR_inflate_primary": {
+      "eval_200": {
+        "n_items": 200,
+        "em": {
+          "mean": 0.56,
+          "ci95_low": 0.49,
+          "ci95_high": 0.63
+        },
+        "f1": {
+          "mean": 0.571429,
+          "ci95_low": 0.503095,
+          "ci95_high": 0.641202
+        },
+        "total_prompt_tokens": 500789,
+        "total_gen_tokens": 91928,
+        "total_tokens": 592717,
+        "mean_gen_tokens_per_item": 459.64,
+        "fail0_to_pass_recovery": {
+          "recovered": 34,
+          "total_fail0": 86,
+          "rate": 0.395349
+        },
+        "pass0_to_fail_thrashing": {
+          "thrashed": 36,
+          "total_pass0": 114,
+          "rate": 0.315789
+        },
+        "within_loop_t0_to_final": {
+          "t0_em_mean": 0.52,
+          "loop_recovered": 11,
+          "total_t0_fail": 96,
+          "loop_recovery_rate": 0.114583,
+          "loop_thrashed": 3,
+          "total_t0_pass": 104,
+          "loop_thrashing_rate": 0.028846
+        }
+      },
+      "eval_boundary_60": {
+        "n_items": 60,
+        "em": {
+          "mean": 0.433333,
+          "ci95_low": 0.3,
+          "ci95_high": 0.566667
+        },
+        "f1": {
+          "mean": 0.449206,
+          "ci95_low": 0.327738,
+          "ci95_high": 0.57621
+        },
+        "total_prompt_tokens": 150237,
+        "total_gen_tokens": 27578,
+        "total_tokens": 177815,
+        "mean_gen_tokens_per_item": 459.63,
+        "fail0_to_pass_recovery": {
+          "recovered": 8,
+          "total_fail0": 29,
+          "rate": 0.275862
+        },
+        "pass0_to_fail_thrashing": {
+          "thrashed": 13,
+          "total_pass0": 31,
+          "rate": 0.419355
+        },
+        "within_loop_t0_to_final": {
+          "t0_em_mean": 0.416667,
+          "loop_recovered": 4,
+          "total_t0_fail": 35,
+          "loop_recovery_rate": 0.114286,
+          "loop_thrashed": 3,
+          "total_t0_pass": 25,
+          "loop_thrashing_rate": 0.12
+        }
+      },
+      "eval_unbiased_140": {
+        "n_items": 140,
+        "em": {
+          "mean": 0.614286,
+          "ci95_low": 0.535536,
+          "ci95_high": 0.692857
+        },
+        "f1": {
+          "mean": 0.62381,
+          "ci95_low": 0.542857,
+          "ci95_high": 0.7
+        },
+        "total_prompt_tokens": 350552,
+        "total_gen_tokens": 64350,
+        "total_tokens": 414902,
+        "mean_gen_tokens_per_item": 459.64,
+        "fail0_to_pass_recovery": {
+          "recovered": 26,
+          "total_fail0": 57,
+          "rate": 0.45614
+        },
+        "pass0_to_fail_thrashing": {
+          "thrashed": 23,
+          "total_pass0": 83,
+          "rate": 0.277108
+        },
+        "within_loop_t0_to_final": {
+          "t0_em_mean": 0.564286,
+          "loop_recovered": 7,
+          "total_t0_fail": 61,
+          "loop_recovery_rate": 0.114754,
+          "loop_thrashed": 0,
+          "total_t0_pass": 79,
+          "loop_thrashing_rate": 0.0
+        }
+      }
+    },
+    "Arm_3_no_highR_inflate_T02_continuation_proxy": {
+      "eval_200": {
+        "n_items": 200,
+        "em": {
+          "mean": 0.565,
+          "ci95_low": 0.495,
+          "ci95_high": 0.635
+        },
+        "f1": {
+          "mean": 0.576429,
+          "ci95_low": 0.506661,
+          "ci95_high": 0.645024
+        },
+        "total_prompt_tokens": 500789,
+        "total_gen_tokens": 91928,
+        "total_tokens": 592717,
+        "mean_gen_tokens_per_item": 459.64,
+        "fail0_to_pass_recovery": {
+          "recovered": 34,
+          "total_fail0": 86,
+          "rate": 0.395349
+        },
+        "pass0_to_fail_thrashing": {
+          "thrashed": 35,
+          "total_pass0": 114,
+          "rate": 0.307018
+        },
+        "within_loop_t0_to_final": {
+          "t0_em_mean": 0.52,
+          "loop_recovered": 12,
+          "total_t0_fail": 96,
+          "loop_recovery_rate": 0.125,
+          "loop_thrashed": 3,
+          "total_t0_pass": 104,
+          "loop_thrashing_rate": 0.028846
+        }
+      },
+      "eval_boundary_60": {
+        "n_items": 60,
+        "em": {
+          "mean": 0.433333,
+          "ci95_low": 0.3,
+          "ci95_high": 0.566667
+        },
+        "f1": {
+          "mean": 0.449206,
+          "ci95_low": 0.327738,
+          "ci95_high": 0.57621
+        },
+        "total_prompt_tokens": 150237,
+        "total_gen_tokens": 27578,
+        "total_tokens": 177815,
+        "mean_gen_tokens_per_item": 459.63,
+        "fail0_to_pass_recovery": {
+          "recovered": 8,
+          "total_fail0": 29,
+          "rate": 0.275862
+        },
+        "pass0_to_fail_thrashing": {
+          "thrashed": 13,
+          "total_pass0": 31,
+          "rate": 0.419355
+        },
+        "within_loop_t0_to_final": {
+          "t0_em_mean": 0.416667,
+          "loop_recovered": 4,
+          "total_t0_fail": 35,
+          "loop_recovery_rate": 0.114286,
+          "loop_thrashed": 3,
+          "total_t0_pass": 25,
+          "loop_thrashing_rate": 0.12
+        }
+      },
+      "eval_unbiased_140": {
+        "n_items": 140,
+        "em": {
+          "mean": 0.621429,
+          "ci95_low": 0.542857,
+          "ci95_high": 0.7
+        },
+        "f1": {
+          "mean": 0.630952,
+          "ci95_low": 0.55,
+          "ci95_high": 0.707143
+        },
+        "total_prompt_tokens": 350552,
+        "total_gen_tokens": 64350,
+        "total_tokens": 414902,
+        "mean_gen_tokens_per_item": 459.64,
+        "fail0_to_pass_recovery": {
+          "recovered": 26,
+          "total_fail0": 57,
+          "rate": 0.45614
+        },
+        "pass0_to_fail_thrashing": {
+          "thrashed": 22,
+          "total_pass0": 83,
+          "rate": 0.26506
+        },
+        "within_loop_t0_to_final": {
+          "t0_em_mean": 0.564286,
+          "loop_recovered": 8,
+          "total_t0_fail": 61,
+          "loop_recovery_rate": 0.131148,
+          "loop_thrashed": 0,
+          "total_t0_pass": 79,
+          "loop_thrashing_rate": 0.0
+        }
+      }
+    },
+    "paired_diff_no_highR_minus_Arm3_eval200": {
+      "delta_mean": -0.045,
+      "ci95_low": -0.1,
+      "ci95_high": 0.005
+    },
+    "finding": "11/14 (78.6%) of Arm 3's within-loop t0->final thrashes occurred in the N=75 schema-valid `0 < D_0 < 1` inflation bucket (0 thrashes in N=50 `exec_schema_err` inflation and 0 thrashes in N=5 unanimous `y_ground` inflation). Suppressing Turn-2 inflation on those 75 items slashes within-loop thrashing 4.7x (`13.46% -> 2.88%`, `3/104`) and saves `~7,171` generated tokens, YET reduces overall Eval200 EM from `60.50%` to `56.00%` (`56.50%` under T=0.2 proxy) because the same `T=0.6` decomposition reset drove `20` genuine `FAIL->PASS` recoveries (`+20 - 11 = +9` net items)."
+  },
+  "diagnostic_b_prose_to_dsl_schema_tax_decomposition": {
+    "by_answer_type_eval200": {
+      "number_N155": {
+        "cohort": "Eval_200_number",
+        "n_items": 155,
+        "n_arm0_pass": 90,
+        "n_arm0_fail": 65,
+        "arms": {
+          "Arm_0": {
+            "em_mean": 0.580645,
+            "em_ci95": [
+              0.503226,
+              0.658065
+            ],
+            "f1_mean": 0.681183,
+            "fail0_to_pass": [
+              0,
+              65,
+              0.0
+            ],
+            "pass0_to_fail": [
+              0,
+              90,
+              0.0
+            ]
+          },
+          "Arm_1_at_K_star": {
+            "em_mean": 0.587097,
+            "em_ci95": [
+              0.509677,
+              0.664516
+            ],
+            "f1_mean": 0.680645,
+            "fail0_to_pass": [
+              3,
+              65,
+              0.046154
+            ],
+            "pass0_to_fail": [
+              2,
+              90,
+              0.022222
+            ]
+          },
+          "Arm_2a_1pass": {
+            "em_mean": 0.567742,
+            "em_ci95": [
+              0.490323,
+              0.645161
+            ],
+            "f1_mean": 0.567742,
+            "fail0_to_pass": [
+              30,
+              65,
+              0.461538
+            ],
+            "pass0_to_fail": [
+              32,
+              90,
+              0.355556
+            ]
+          },
+          "Arm_2a_ens": {
+            "em_mean": 0.535484,
+            "em_ci95": [
+              0.457903,
+              0.606452
+            ],
+            "f1_mean": 0.535484,
+            "fail0_to_pass": [
+              27,
+              65,
+              0.415385
+            ],
+            "pass0_to_fail": [
+              34,
+              90,
+              0.377778
+            ]
+          },
+          "Arm_2b_3init": {
+            "em_mean": 0.554839,
+            "em_ci95": [
+              0.477419,
+              0.625806
+            ],
+            "f1_mean": 0.554839,
+            "fail0_to_pass": [
+              27,
+              65,
+              0.415385
+            ],
+            "pass0_to_fail": [
+              31,
+              90,
+              0.344444
+            ]
+          },
+          "Arm_3": {
+            "em_mean": 0.625806,
+            "em_ci95": [
+              0.548387,
+              0.696774
+            ],
+            "f1_mean": 0.629032,
+            "fail0_to_pass": [
+              33,
+              65,
+              0.507692
+            ],
+            "pass0_to_fail": [
+              26,
+              90,
+              0.288889
+            ]
+          },
+          "Arm_3_no_highR_inflate": {
+            "em_mean": 0.567742,
+            "em_ci95": [
+              0.490323,
+              0.645161
+            ],
+            "f1_mean": 0.567742,
+            "fail0_to_pass": [
+              28,
+              65,
+              0.430769
+            ],
+            "pass0_to_fail": [
+              30,
+              90,
+              0.333333
+            ]
+          }
+        }
+      },
+      "span_N45": {
+        "cohort": "Eval_200_span",
+        "n_items": 45,
+        "n_arm0_pass": 24,
+        "n_arm0_fail": 21,
+        "arms": {
+          "Arm_0": {
+            "em_mean": 0.533333,
+            "em_ci95": [
+              0.4,
+              0.688889
+            ],
+            "f1_mean": 0.714468,
+            "fail0_to_pass": [
+              0,
+              21,
+              0.0
+            ],
+            "pass0_to_fail": [
+              0,
+              24,
+              0.0
+            ]
+          },
+          "Arm_1_at_K_star": {
+            "em_mean": 0.533333,
+            "em_ci95": [
+              0.377778,
+              0.666667
+            ],
+            "f1_mean": 0.706532,
+            "fail0_to_pass": [
+              2,
+              21,
+              0.095238
+            ],
+            "pass0_to_fail": [
+              2,
+              24,
+              0.083333
+            ]
+          },
+          "Arm_2a_1pass": {
+            "em_mean": 0.488889,
+            "em_ci95": [
+              0.355556,
+              0.622778
+            ],
+            "f1_mean": 0.533333,
+            "fail0_to_pass": [
+              5,
+              21,
+              0.238095
+            ],
+            "pass0_to_fail": [
+              7,
+              24,
+              0.291667
+            ]
+          },
+          "Arm_2a_ens": {
+            "em_mean": 0.511111,
+            "em_ci95": [
+              0.377778,
+              0.644444
+            ],
+            "f1_mean": 0.555556,
+            "fail0_to_pass": [
+              6,
+              21,
+              0.285714
+            ],
+            "pass0_to_fail": [
+              7,
+              24,
+              0.291667
+            ]
+          },
+          "Arm_2b_3init": {
+            "em_mean": 0.511111,
+            "em_ci95": [
+              0.377778,
+              0.644444
+            ],
+            "f1_mean": 0.555556,
+            "fail0_to_pass": [
+              6,
+              21,
+              0.285714
+            ],
+            "pass0_to_fail": [
+              7,
+              24,
+              0.291667
+            ]
+          },
+          "Arm_3": {
+            "em_mean": 0.533333,
+            "em_ci95": [
+              0.377778,
+              0.666667
+            ],
+            "f1_mean": 0.617003,
+            "fail0_to_pass": [
+              5,
+              21,
+              0.238095
+            ],
+            "pass0_to_fail": [
+              5,
+              24,
+              0.208333
+            ]
+          },
+          "Arm_3_no_highR_inflate": {
+            "em_mean": 0.533333,
+            "em_ci95": [
+              0.377778,
+              0.666667
+            ],
+            "f1_mean": 0.584127,
+            "fail0_to_pass": [
+              6,
+              21,
+              0.285714
+            ],
+            "pass0_to_fail": [
+              6,
+              24,
+              0.25
+            ]
+          }
+        }
+      }
+    },
+    "by_split_and_answer_type": {
+      "Boundary_60_number_N50": {
+        "cohort": "Boundary_60_number",
+        "n_items": 50,
+        "n_arm0_pass": 28,
+        "n_arm0_fail": 22,
+        "arms": {
+          "Arm_0": {
+            "em_mean": 0.56,
+            "em_ci95": [
+              0.42,
+              0.7
+            ],
+            "f1_mean": 0.6,
+            "fail0_to_pass": [
+              0,
+              22,
+              0.0
+            ],
+            "pass0_to_fail": [
+              0,
+              28,
+              0.0
+            ]
+          },
+          "Arm_1_at_K_star": {
+            "em_mean": 0.6,
+            "em_ci95": [
+              0.46,
+              0.74
+            ],
+            "f1_mean": 0.626667,
+            "fail0_to_pass": [
+              2,
+              22,
+              0.090909
+            ],
+            "pass0_to_fail": [
+              0,
+              28,
+              0.0
+            ]
+          },
+          "Arm_2a_1pass": {
+            "em_mean": 0.46,
+            "em_ci95": [
+              0.32,
+              0.62
+            ],
+            "f1_mean": 0.46,
+            "fail0_to_pass": [
+              8,
+              22,
+              0.363636
+            ],
+            "pass0_to_fail": [
+              13,
+              28,
+              0.464286
+            ]
+          },
+          "Arm_2a_ens": {
+            "em_mean": 0.46,
+            "em_ci95": [
+              0.32,
+              0.62
+            ],
+            "f1_mean": 0.46,
+            "fail0_to_pass": [
+              8,
+              22,
+              0.363636
+            ],
+            "pass0_to_fail": [
+              13,
+              28,
+              0.464286
+            ]
+          },
+          "Arm_2b_3init": {
+            "em_mean": 0.46,
+            "em_ci95": [
+              0.32,
+              0.6
+            ],
+            "f1_mean": 0.46,
+            "fail0_to_pass": [
+              7,
+              22,
+              0.318182
+            ],
+            "pass0_to_fail": [
+              12,
+              28,
+              0.428571
+            ]
+          },
+          "Arm_3": {
+            "em_mean": 0.5,
+            "em_ci95": [
+              0.36,
+              0.64
+            ],
+            "f1_mean": 0.5,
+            "fail0_to_pass": [
+              10,
+              22,
+              0.454545
+            ],
+            "pass0_to_fail": [
+              13,
+              28,
+              0.464286
+            ]
+          },
+          "Arm_3_no_highR_inflate": {
+            "em_mean": 0.48,
+            "em_ci95": [
+              0.34,
+              0.62
+            ],
+            "f1_mean": 0.48,
+            "fail0_to_pass": [
+              7,
+              22,
+              0.318182
+            ],
+            "pass0_to_fail": [
+              11,
+              28,
+              0.392857
+            ]
+          }
+        }
+      },
+      "Boundary_60_span_N10": {
+        "cohort": "Boundary_60_span",
+        "n_items": 10,
+        "n_arm0_pass": 3,
+        "n_arm0_fail": 7,
+        "arms": {
+          "Arm_0": {
+            "em_mean": 0.3,
+            "em_ci95": [
+              0.1,
+              0.6
+            ],
+            "f1_mean": 0.388889,
+            "fail0_to_pass": [
+              0,
+              7,
+              0.0
+            ],
+            "pass0_to_fail": [
+              0,
+              3,
+              0.0
+            ]
+          },
+          "Arm_1_at_K_star": {
+            "em_mean": 0.2,
+            "em_ci95": [
+              0.0,
+              0.5
+            ],
+            "f1_mean": 0.355556,
+            "fail0_to_pass": [
+              0,
+              7,
+              0.0
+            ],
+            "pass0_to_fail": [
+              1,
+              3,
+              0.333333
+            ]
+          },
+          "Arm_2a_1pass": {
+            "em_mean": 0.2,
+            "em_ci95": [
+              0.0,
+              0.4
+            ],
+            "f1_mean": 0.266667,
+            "fail0_to_pass": [
+              0,
+              7,
+              0.0
+            ],
+            "pass0_to_fail": [
+              1,
+              3,
+              0.333333
+            ]
+          },
+          "Arm_2a_ens": {
+            "em_mean": 0.3,
+            "em_ci95": [
+              0.1,
+              0.6
+            ],
+            "f1_mean": 0.366667,
+            "fail0_to_pass": [
+              1,
+              7,
+              0.142857
+            ],
+            "pass0_to_fail": [
+              1,
+              3,
+              0.333333
+            ]
+          },
+          "Arm_2b_3init": {
+            "em_mean": 0.3,
+            "em_ci95": [
+              0.1,
+              0.6
+            ],
+            "f1_mean": 0.366667,
+            "fail0_to_pass": [
+              1,
+              7,
+              0.142857
+            ],
+            "pass0_to_fail": [
+              1,
+              3,
+              0.333333
+            ]
+          },
+          "Arm_3": {
+            "em_mean": 0.1,
+            "em_ci95": [
+              0.0,
+              0.3
+            ],
+            "f1_mean": 0.226007,
+            "fail0_to_pass": [
+              0,
+              7,
+              0.0
+            ],
+            "pass0_to_fail": [
+              2,
+              3,
+              0.666667
+            ]
+          },
+          "Arm_3_no_highR_inflate": {
+            "em_mean": 0.2,
+            "em_ci95": [
+              0.0,
+              0.4
+            ],
+            "f1_mean": 0.295238,
+            "fail0_to_pass": [
+              1,
+              7,
+              0.142857
+            ],
+            "pass0_to_fail": [
+              2,
+              3,
+              0.666667
+            ]
+          }
+        }
+      },
+      "Unbiased_140_number_N105": {
+        "cohort": "Unbiased_140_number",
+        "n_items": 105,
+        "n_arm0_pass": 62,
+        "n_arm0_fail": 43,
+        "arms": {
+          "Arm_0": {
+            "em_mean": 0.590476,
+            "em_ci95": [
+              0.495238,
+              0.67619
+            ],
+            "f1_mean": 0.719841,
+            "fail0_to_pass": [
+              0,
+              43,
+              0.0
+            ],
+            "pass0_to_fail": [
+              0,
+              62,
+              0.0
+            ]
+          },
+          "Arm_1_at_K_star": {
+            "em_mean": 0.580952,
+            "em_ci95": [
+              0.485714,
+              0.67619
+            ],
+            "f1_mean": 0.706349,
+            "fail0_to_pass": [
+              1,
+              43,
+              0.023256
+            ],
+            "pass0_to_fail": [
+              2,
+              62,
+              0.032258
+            ]
+          },
+          "Arm_2a_1pass": {
+            "em_mean": 0.619048,
+            "em_ci95": [
+              0.52381,
+              0.714286
+            ],
+            "f1_mean": 0.619048,
+            "fail0_to_pass": [
+              22,
+              43,
+              0.511628
+            ],
+            "pass0_to_fail": [
+              19,
+              62,
+              0.306452
+            ]
+          },
+          "Arm_2a_ens": {
+            "em_mean": 0.571429,
+            "em_ci95": [
+              0.47619,
+              0.666667
+            ],
+            "f1_mean": 0.571429,
+            "fail0_to_pass": [
+              19,
+              43,
+              0.44186
+            ],
+            "pass0_to_fail": [
+              21,
+              62,
+              0.33871
+            ]
+          },
+          "Arm_2b_3init": {
+            "em_mean": 0.6,
+            "em_ci95": [
+              0.504762,
+              0.704762
+            ],
+            "f1_mean": 0.6,
+            "fail0_to_pass": [
+              20,
+              43,
+              0.465116
+            ],
+            "pass0_to_fail": [
+              19,
+              62,
+              0.306452
+            ]
+          },
+          "Arm_3": {
+            "em_mean": 0.685714,
+            "em_ci95": [
+              0.590476,
+              0.771667
+            ],
+            "f1_mean": 0.690476,
+            "fail0_to_pass": [
+              23,
+              43,
+              0.534884
+            ],
+            "pass0_to_fail": [
+              13,
+              62,
+              0.209677
+            ]
+          },
+          "Arm_3_no_highR_inflate": {
+            "em_mean": 0.609524,
+            "em_ci95": [
+              0.504762,
+              0.705
+            ],
+            "f1_mean": 0.609524,
+            "fail0_to_pass": [
+              21,
+              43,
+              0.488372
+            ],
+            "pass0_to_fail": [
+              19,
+              62,
+              0.306452
+            ]
+          }
+        }
+      },
+      "Unbiased_140_span_N35": {
+        "cohort": "Unbiased_140_span",
+        "n_items": 35,
+        "n_arm0_pass": 21,
+        "n_arm0_fail": 14,
+        "arms": {
+          "Arm_0": {
+            "em_mean": 0.6,
+            "em_ci95": [
+              0.457143,
+              0.742857
+            ],
+            "f1_mean": 0.807491,
+            "fail0_to_pass": [
+              0,
+              14,
+              0.0
+            ],
+            "pass0_to_fail": [
+              0,
+              21,
+              0.0
+            ]
+          },
+          "Arm_1_at_K_star": {
+            "em_mean": 0.628571,
+            "em_ci95": [
+              0.457143,
+              0.771429
+            ],
+            "f1_mean": 0.806811,
+            "fail0_to_pass": [
+              2,
+              14,
+              0.142857
+            ],
+            "pass0_to_fail": [
+              1,
+              21,
+              0.047619
+            ]
+          },
+          "Arm_2a_1pass": {
+            "em_mean": 0.571429,
+            "em_ci95": [
+              0.427857,
+              0.742857
+            ],
+            "f1_mean": 0.609524,
+            "fail0_to_pass": [
+              5,
+              14,
+              0.357143
+            ],
+            "pass0_to_fail": [
+              6,
+              21,
+              0.285714
+            ]
+          },
+          "Arm_2a_ens": {
+            "em_mean": 0.571429,
+            "em_ci95": [
+              0.427857,
+              0.742857
+            ],
+            "f1_mean": 0.609524,
+            "fail0_to_pass": [
+              5,
+              14,
+              0.357143
+            ],
+            "pass0_to_fail": [
+              6,
+              21,
+              0.285714
+            ]
+          },
+          "Arm_2b_3init": {
+            "em_mean": 0.571429,
+            "em_ci95": [
+              0.427857,
+              0.742857
+            ],
+            "f1_mean": 0.609524,
+            "fail0_to_pass": [
+              5,
+              14,
+              0.357143
+            ],
+            "pass0_to_fail": [
+              6,
+              21,
+              0.285714
+            ]
+          },
+          "Arm_3": {
+            "em_mean": 0.657143,
+            "em_ci95": [
+              0.514286,
+              0.8
+            ],
+            "f1_mean": 0.728716,
+            "fail0_to_pass": [
+              5,
+              14,
+              0.357143
+            ],
+            "pass0_to_fail": [
+              3,
+              21,
+              0.142857
+            ]
+          },
+          "Arm_3_no_highR_inflate": {
+            "em_mean": 0.628571,
+            "em_ci95": [
+              0.485714,
+              0.771429
+            ],
+            "f1_mean": 0.666667,
+            "fail0_to_pass": [
+              5,
+              14,
+              0.357143
+            ],
+            "pass0_to_fail": [
+              4,
+              21,
+              0.190476
+            ]
+          }
+        }
+      }
+    },
+    "by_t0_modal_schema_validity_eval200": {
+      "t0_modal_schema_valid_D0_lt_1_N142": {
+        "cohort": "t0_Modal_Schema_Valid",
+        "n_items": 142,
+        "n_arm0_pass": 80,
+        "n_arm0_fail": 62,
+        "arms": {
+          "Arm_0": {
+            "em_mean": 0.56338,
+            "em_ci95": [
+              0.478873,
+              0.640845
+            ],
+            "f1_mean": 0.655293,
+            "fail0_to_pass": [
+              0,
+              62,
+              0.0
+            ],
+            "pass0_to_fail": [
+              0,
+              80,
+              0.0
+            ]
+          },
+          "Arm_1_at_K_star": {
+            "em_mean": 0.577465,
+            "em_ci95": [
+              0.492958,
+              0.65493
+            ],
+            "f1_mean": 0.655712,
+            "fail0_to_pass": [
+              4,
+              62,
+              0.064516
+            ],
+            "pass0_to_fail": [
+              2,
+              80,
+              0.025
+            ]
+          },
+          "Arm_2a_1pass": {
+            "em_mean": 0.478873,
+            "em_ci95": [
+              0.394366,
+              0.56338
+            ],
+            "f1_mean": 0.483568,
+            "fail0_to_pass": [
+              21,
+              62,
+              0.33871
+            ],
+            "pass0_to_fail": [
+              33,
+              80,
+              0.4125
+            ]
+          },
+          "Arm_2a_ens": {
+            "em_mean": 0.450704,
+            "em_ci95": [
+              0.380282,
+              0.528169
+            ],
+            "f1_mean": 0.455399,
+            "fail0_to_pass": [
+              19,
+              62,
+              0.306452
+            ],
+            "pass0_to_fail": [
+              35,
+              80,
+              0.4375
+            ]
+          },
+          "Arm_2b_3init": {
+            "em_mean": 0.464789,
+            "em_ci95": [
+              0.387324,
+              0.542254
+            ],
+            "f1_mean": 0.469484,
+            "fail0_to_pass": [
+              19,
+              62,
+              0.306452
+            ],
+            "pass0_to_fail": [
+              33,
+              80,
+              0.4125
+            ]
+          },
+          "Arm_3": {
+            "em_mean": 0.542254,
+            "em_ci95": [
+              0.457746,
+              0.619718
+            ],
+            "f1_mean": 0.560888,
+            "fail0_to_pass": [
+              23,
+              62,
+              0.370968
+            ],
+            "pass0_to_fail": [
+              26,
+              80,
+              0.325
+            ]
+          },
+          "Arm_3_no_highR_inflate": {
+            "em_mean": 0.478873,
+            "em_ci95": [
+              0.408275,
+              0.56338
+            ],
+            "f1_mean": 0.483568,
+            "fail0_to_pass": [
+              19,
+              62,
+              0.306452
+            ],
+            "pass0_to_fail": [
+              31,
+              80,
+              0.3875
+            ]
+          }
+        }
+      },
+      "t0_all3_schema_err_D0_eq_1_N58": {
+        "cohort": "t0_All3_Schema_Err",
+        "n_items": 58,
+        "n_arm0_pass": 34,
+        "n_arm0_fail": 24,
+        "arms": {
+          "Arm_0": {
+            "em_mean": 0.586207,
+            "em_ci95": [
+              0.465517,
+              0.724138
+            ],
+            "f1_mean": 0.770394,
+            "fail0_to_pass": [
+              0,
+              24,
+              0.0
+            ],
+            "pass0_to_fail": [
+              0,
+              34,
+              0.0
+            ]
+          },
+          "Arm_1_at_K_star": {
+            "em_mean": 0.568966,
+            "em_ci95": [
+              0.448276,
+              0.706897
+            ],
+            "f1_mean": 0.761773,
+            "fail0_to_pass": [
+              1,
+              24,
+              0.041667
+            ],
+            "pass0_to_fail": [
+              2,
+              34,
+              0.058824
+            ]
+          },
+          "Arm_2a_1pass": {
+            "em_mean": 0.724138,
+            "em_ci95": [
+              0.603448,
+              0.844828
+            ],
+            "f1_mean": 0.747126,
+            "fail0_to_pass": [
+              14,
+              24,
+              0.583333
+            ],
+            "pass0_to_fail": [
+              6,
+              34,
+              0.176471
+            ]
+          },
+          "Arm_2a_ens": {
+            "em_mean": 0.724138,
+            "em_ci95": [
+              0.603448,
+              0.844828
+            ],
+            "f1_mean": 0.747126,
+            "fail0_to_pass": [
+              14,
+              24,
+              0.583333
+            ],
+            "pass0_to_fail": [
+              6,
+              34,
+              0.176471
+            ]
+          },
+          "Arm_2b_3init": {
+            "em_mean": 0.741379,
+            "em_ci95": [
+              0.62069,
+              0.844828
+            ],
+            "f1_mean": 0.764368,
+            "fail0_to_pass": [
+              14,
+              24,
+              0.583333
+            ],
+            "pass0_to_fail": [
+              5,
+              34,
+              0.147059
+            ]
+          },
+          "Arm_3": {
+            "em_mean": 0.758621,
+            "em_ci95": [
+              0.655172,
+              0.862069
+            ],
+            "f1_mean": 0.786535,
+            "fail0_to_pass": [
+              15,
+              24,
+              0.625
+            ],
+            "pass0_to_fail": [
+              5,
+              34,
+              0.147059
+            ]
+          },
+          "Arm_3_no_highR_inflate": {
+            "em_mean": 0.758621,
+            "em_ci95": [
+              0.655172,
+              0.862069
+            ],
+            "f1_mean": 0.786535,
+            "fail0_to_pass": [
+              15,
+              24,
+              0.625
+            ],
+            "pass0_to_fail": [
+              5,
+              34,
+              0.147059
+            ]
+          }
+        }
+      }
+    },
+    "pass0_to_fail_31_decomposition_in_Arm3": {
+      "total_pass0_to_fail": 31,
+      "from_span_items": 5,
+      "from_number_items": 26,
+      "from_t0_schema_valid_items": 26,
+      "from_t0_all3_schema_err_items": 5,
+      "from_Eval_Boundary_60": 15,
+      "from_Eval_Unbiased_140": 16
+    },
+    "finding": "Span/entity extraction accounts for `5 / 31` (`16.1%`) of Arm 3's `PASS_0->FAIL` losses (cratering to `10.0%` [1/10] on `Eval_Boundary_60` `span`), while `26 / 31` (`83.9%`) occur on `number` items\u2014and crucially `26 / 31` (`83.9%`) occur on items whose `t=0` modal JSON ledger PASSED `y_exec` schema validation (`D_0 < 1.0`, EM `54.23%`), whereas `0/3` schema-err items (`D_0 == 1.0`, N=58) achieved `75.86%` EM (`+18.97%` over `Arm 1@15`). Thus the `27.2%` translation tax is primarily *semantic DSL formulation loss* (valid JSON encoding an over-inclusive category or wrong operator on multi-clause conditions), NOT JSON syntax failure."
+  },
+  "diagnostic_c_asymmetric_dispersion_routing": {
+    "prose_overconfidence_diagnosis": {
+      "arm0_equals_arm1_kstar_count": 188,
+      "arm0_equals_arm1_kstar_pct": 0.94,
+      "arm0_failures_total": 86,
+      "arm0_failures_where_arm1_kstar_repeats_same_wrong_answer": 78,
+      "arm0_failures_caught_by_cross_modal_1prose_vs_1ledger_disagreement": 71
+    },
+    "C1_Router_ProseDispersion_Proxy_to_Arm3": {
+      "provenance": "normalize_drop(arm0_pred) == normalize_drop(arm1_kstar_pred); 3-prose base budget (22,006 gen tok) + Arm 3 on D_prose > 0 subset",
+      "n_routed_to_arm3": 12,
+      "n_kept_prose_consensus": 188,
+      "token_matched_arm1_comparison": {
+        "k_eq": 4,
+        "arm1_gen_tokens_at_k_eq": 29297,
+        "arm1_eval_200_em": 0.555,
+        "arm1_boundary_60_em": 0.516667,
+        "arm1_unbiased_140_em": 0.571429
+      },
+      "metrics": {
+        "eval_200": {
+          "n_items": 200,
+          "em": {
+            "mean": 0.58,
+            "ci95_low": 0.51,
+            "ci95_high": 0.65
+          },
+          "f1": {
+            "mean": 0.682591,
+            "ci95_low": 0.623202,
+            "ci95_high": 0.741519
+          },
+          "total_prompt_tokens": 261339,
+          "total_gen_tokens": 27982,
+          "total_tokens": 289321,
+          "mean_gen_tokens_per_item": 139.91,
+          "fail0_to_pass_recovery": {
+            "recovered": 2,
+            "total_fail0": 86,
+            "rate": 0.023256
+          },
+          "pass0_to_fail_thrashing": {
+            "thrashed": 0,
+            "total_pass0": 114,
+            "rate": 0.0
+          }
+        },
+        "eval_boundary_60": {
+          "n_items": 60,
+          "em": {
+            "mean": 0.533333,
+            "ci95_low": 0.416667,
+            "ci95_high": 0.666667
+          },
+          "f1": {
+            "mean": 0.575499,
+            "ci95_low": 0.457397,
+            "ci95_high": 0.692628
+          },
+          "total_prompt_tokens": 78402,
+          "total_gen_tokens": 8395,
+          "total_tokens": 86797,
+          "mean_gen_tokens_per_item": 139.92,
+          "fail0_to_pass_recovery": {
+            "recovered": 1,
+            "total_fail0": 29,
+            "rate": 0.034483
+          },
+          "pass0_to_fail_thrashing": {
+            "thrashed": 0,
+            "total_pass0": 31,
+            "rate": 0.0
+          }
+        },
+        "eval_unbiased_140": {
+          "n_items": 140,
+          "em": {
+            "mean": 0.6,
+            "ci95_low": 0.514286,
+            "ci95_high": 0.671429
+          },
+          "f1": {
+            "mean": 0.728488,
+            "ci95_low": 0.660352,
+            "ci95_high": 0.793315
+          },
+          "total_prompt_tokens": 182937,
+          "total_gen_tokens": 19587,
+          "total_tokens": 202524,
+          "mean_gen_tokens_per_item": 139.91,
+          "fail0_to_pass_recovery": {
+            "recovered": 1,
+            "total_fail0": 57,
+            "rate": 0.017544
+          },
+          "pass0_to_fail_thrashing": {
+            "thrashed": 0,
+            "total_pass0": 83,
+            "rate": 0.0
+          }
+        }
+      },
+      "metrics_no_highR_inflate": {
+        "eval_200": {
+          "n_items": 200,
+          "em": {
+            "mean": 0.575,
+            "ci95_low": 0.505,
+            "ci95_high": 0.645
+          },
+          "f1": {
+            "mean": 0.676053,
+            "ci95_low": 0.617354,
+            "ci95_high": 0.733119
+          },
+          "total_prompt_tokens": 255339,
+          "total_gen_tokens": 27694,
+          "total_tokens": 283033,
+          "mean_gen_tokens_per_item": 138.47,
+          "fail0_to_pass_recovery": {
+            "recovered": 1,
+            "total_fail0": 86,
+            "rate": 0.011628
+          },
+          "pass0_to_fail_thrashing": {
+            "thrashed": 0,
+            "total_pass0": 114,
+            "rate": 0.0
+          }
+        },
+        "eval_boundary_60": {
+          "n_items": 60,
+          "em": {
+            "mean": 0.516667,
+            "ci95_low": 0.4,
+            "ci95_high": 0.65
+          },
+          "f1": {
+            "mean": 0.553704,
+            "ci95_low": 0.431481,
+            "ci95_high": 0.672222
+          },
+          "total_prompt_tokens": 76602,
+          "total_gen_tokens": 8308,
+          "total_tokens": 84910,
+          "mean_gen_tokens_per_item": 138.47,
+          "fail0_to_pass_recovery": {
+            "recovered": 0,
+            "total_fail0": 29,
+            "rate": 0.0
+          },
+          "pass0_to_fail_thrashing": {
+            "thrashed": 0,
+            "total_pass0": 31,
+            "rate": 0.0
+          }
+        },
+        "eval_unbiased_140": {
+          "n_items": 140,
+          "em": {
+            "mean": 0.6,
+            "ci95_low": 0.514286,
+            "ci95_high": 0.671429
+          },
+          "f1": {
+            "mean": 0.728488,
+            "ci95_low": 0.660352,
+            "ci95_high": 0.793315
+          },
+          "total_prompt_tokens": 178737,
+          "total_gen_tokens": 19386,
+          "total_tokens": 198123,
+          "mean_gen_tokens_per_item": 138.47,
+          "fail0_to_pass_recovery": {
+            "recovered": 1,
+            "total_fail0": 57,
+            "rate": 0.017544
+          },
+          "pass0_to_fail_thrashing": {
+            "thrashed": 0,
+            "total_pass0": 83,
+            "rate": 0.0
+          }
+        }
+      },
+      "paired_diff_vs_Arm1_K_star_eval200": {
+        "delta_mean": 0.005,
+        "ci95_low": -0.02,
+        "ci95_high": 0.03
+      }
+    },
+    "C2_Router_CrossModal_Prose1_Ledger1_to_Arm3": {
+      "provenance": "normalize_drop(arm0_pred) == normalize_drop(arm2a_1pass_pred); 1 prose (7,301 tok) + 1 initial ledger (38,223 tok) on all 200 + remaining Arm 3 budget ONLY on cross-modal disagreement subset",
+      "n_routed_to_arm3": 110,
+      "n_kept_cross_modal_consensus": 90,
+      "consensus_subset_accuracy": 0.833333,
+      "token_matched_arm1_comparison": {
+        "k_eq": 12,
+        "arm1_gen_tokens_at_k_eq": 87728,
+        "arm1_eval_200_em": 0.56,
+        "arm1_boundary_60_em": 0.516667,
+        "arm1_unbiased_140_em": 0.578571
+      },
+      "metrics": {
+        "eval_200": {
+          "n_items": 200,
+          "em": {
+            "mean": 0.645,
+            "ci95_low": 0.575,
+            "ci95_high": 0.71
+          },
+          "f1": {
+            "mean": 0.666326,
+            "ci95_low": 0.602035,
+            "ci95_high": 0.729491
+          },
+          "total_prompt_tokens": 561935,
+          "total_gen_tokens": 87324,
+          "total_tokens": 649259,
+          "mean_gen_tokens_per_item": 436.62,
+          "fail0_to_pass_recovery": {
+            "recovered": 36,
+            "total_fail0": 86,
+            "rate": 0.418605
+          },
+          "pass0_to_fail_thrashing": {
+            "thrashed": 21,
+            "total_pass0": 114,
+            "rate": 0.184211
+          }
+        },
+        "eval_boundary_60": {
+          "n_items": 60,
+          "em": {
+            "mean": 0.5,
+            "ci95_low": 0.383333,
+            "ci95_high": 0.617083
+          },
+          "f1": {
+            "mean": 0.521001,
+            "ci95_low": 0.39871,
+            "ci95_high": 0.648353
+          },
+          "total_prompt_tokens": 168580,
+          "total_gen_tokens": 26197,
+          "total_tokens": 194777,
+          "mean_gen_tokens_per_item": 436.62,
+          "fail0_to_pass_recovery": {
+            "recovered": 8,
+            "total_fail0": 29,
+            "rate": 0.275862
+          },
+          "pass0_to_fail_thrashing": {
+            "thrashed": 9,
+            "total_pass0": 31,
+            "rate": 0.290323
+          }
+        },
+        "eval_unbiased_140": {
+          "n_items": 140,
+          "em": {
+            "mean": 0.707143,
+            "ci95_low": 0.621429,
+            "ci95_high": 0.778571
+          },
+          "f1": {
+            "mean": 0.728608,
+            "ci95_low": 0.648404,
+            "ci95_high": 0.796117
+          },
+          "total_prompt_tokens": 393354,
+          "total_gen_tokens": 61127,
+          "total_tokens": 454481,
+          "mean_gen_tokens_per_item": 436.62,
+          "fail0_to_pass_recovery": {
+            "recovered": 28,
+            "total_fail0": 57,
+            "rate": 0.491228
+          },
+          "pass0_to_fail_thrashing": {
+            "thrashed": 12,
+            "total_pass0": 83,
+            "rate": 0.144578
+          }
+        }
+      },
+      "metrics_no_highR_inflate": {
+        "eval_200": {
+          "n_items": 200,
+          "em": {
+            "mean": 0.585,
+            "ci95_low": 0.519875,
+            "ci95_high": 0.655
+          },
+          "f1": {
+            "mean": 0.596429,
+            "ci95_low": 0.529256,
+            "ci95_high": 0.663095
+          },
+          "total_prompt_tokens": 506935,
+          "total_gen_tokens": 82716,
+          "total_tokens": 589651,
+          "mean_gen_tokens_per_item": 413.58,
+          "fail0_to_pass_recovery": {
+            "recovered": 34,
+            "total_fail0": 86,
+            "rate": 0.395349
+          },
+          "pass0_to_fail_thrashing": {
+            "thrashed": 31,
+            "total_pass0": 114,
+            "rate": 0.27193
+          }
+        },
+        "eval_boundary_60": {
+          "n_items": 60,
+          "em": {
+            "mean": 0.466667,
+            "ci95_low": 0.35,
+            "ci95_high": 0.6
+          },
+          "f1": {
+            "mean": 0.48254,
+            "ci95_low": 0.36498,
+            "ci95_high": 0.610337
+          },
+          "total_prompt_tokens": 152080,
+          "total_gen_tokens": 24815,
+          "total_tokens": 176895,
+          "mean_gen_tokens_per_item": 413.58,
+          "fail0_to_pass_recovery": {
+            "recovered": 8,
+            "total_fail0": 29,
+            "rate": 0.275862
+          },
+          "pass0_to_fail_thrashing": {
+            "thrashed": 11,
+            "total_pass0": 31,
+            "rate": 0.354839
+          }
+        },
+        "eval_unbiased_140": {
+          "n_items": 140,
+          "em": {
+            "mean": 0.635714,
+            "ci95_low": 0.557143,
+            "ci95_high": 0.707143
+          },
+          "f1": {
+            "mean": 0.645238,
+            "ci95_low": 0.561905,
+            "ci95_high": 0.719107
+          },
+          "total_prompt_tokens": 354854,
+          "total_gen_tokens": 57901,
+          "total_tokens": 412755,
+          "mean_gen_tokens_per_item": 413.58,
+          "fail0_to_pass_recovery": {
+            "recovered": 26,
+            "total_fail0": 57,
+            "rate": 0.45614
+          },
+          "pass0_to_fail_thrashing": {
+            "thrashed": 20,
+            "total_pass0": 83,
+            "rate": 0.240964
+          }
+        }
+      },
+      "paired_diff_vs_Arm1_K_star_eval200": {
+        "delta_mean": 0.07,
+        "ci95_low": -0.01,
+        "ci95_high": 0.14
+      }
+    }
+  }
+}

@@ -1,0 +1,201 @@
+prompt_id,split,answer_type,gold_norm,p0_prior,disagreement_d0,arm0_pred,arm0_em,arm1_kstar_pred,arm1_kstar_em,arm2a_1pass_pred,arm2a_1pass_em,arm2a_ens_pred,arm2a_ens_em,arm2b_1init_pred,arm2b_1init_em,arm2b_3init_t0_pred,arm2b_3init_pred,arm2b_3init_em,arm2b_3init_turns,arm3_t0_pred,arm3_pred,arm3_em,arm3_turns,arm3_damped_t0,arm3_cov_inflated
+23057dbd-a603-4154-9972-f3da6d1704f7,Eval_Boundary_60,number,6,0.050778,0.0,9,0,9,0,4,0,4,0,4,0,4,4,0,2,4,4,0,0,True,False
+91fddb15-6c0e-405c-bc27-b6dee3d04072,Eval_Boundary_60,span,rape,0.329215,0.333333,Robbery,0,Robbery,0,9.03,0,rape,1,9.03,0,rape,rape,1,2,rape,robbery,0,2,False,True
+b638a315-48dd-4177-bf0b-7fa1f0b4d129,Eval_Boundary_60,number,2,0.586099,0.666667,We cannot determine how many cities had underground mines,0,The passage does not say how many cities had underground mines,0,unknown,0,1,0,unknown,0,1,1,0,2,1,The passage does not provide the number of cities with underground mines.,0,2,False,True
+b06d3130-f65d-4da9-b87e-a20a62dd8191,Eval_Boundary_60,number,14500,0.323885,0.333333,"12,000",0,"14,500",1,-29000,0,-14500,0,-29000,0,-14500,-29000,0,2,-14500,-29000,0,2,False,False
+dee73fb7-4353-4cdb-8649-4ace887b3d41,Eval_Boundary_60,number,48,0.061218,0.0,48%,1,48%,1,-48,0,-48,0,-48,0,-48,-48,0,2,-48,-48,0,0,True,False
+336ba303-8394-469b-878c-4c23736ca6f2,Eval_Boundary_60,number,23,0.603103,0.666667,23,1,23,1,27,0,27,0,23,1,27,23,1,2,27,23,1,2,False,False
+4acd12c4-6394-40a2-a929-2ea6f0a7f340,Eval_Boundary_60,number,3,0.334496,0.333333,4,0,4,0,3,1,3,1,3,1,3,3,1,2,3,3,1,2,False,True
+ed4c439e-9904-4e4e-b58b-d22ba2811d00,Eval_Boundary_60,number,6,0.853208,1.0,6,1,6,1,87,0,87,0,87,0,133,87,0,2,133,87,0,2,False,False
+eaa88ab7-e8f6-4038-8918-c9a13d6c5256,Eval_Boundary_60,number,8,0.858207,1.0,8,1,8,1,8,1,8,1,8,1,8,8,1,2,8,8,1,2,False,True
+9680fb92-96bc-4a7f-9600-9f4998e4869f,Eval_Boundary_60,number,20,0.055491,0.0,20-30 percentage points,0,20-30 percentage points,0,-30,0,-30,0,-30,0,-30,-30,0,2,-30,-30,0,0,True,False
+b850f9f1-16e0-4030-a087-4cce3add601a,Eval_Boundary_60,number,2,0.590776,0.666667,12,0,12,0,1,0,1,0,1,0,1,1,0,2,1,13,0,2,False,True
+3a08de20-518d-4b30-a210-5af3b163a639,Eval_Boundary_60,number,2,0.58918,0.666667,3,0,3,0,2,1,2,1,3,0,2,3,0,2,2,3,0,2,False,False
+f26e5eb2-d484-441d-965d-5dfe7e8abe05,Eval_Boundary_60,number,2,0.055554,0.0,3,0,3,0,2,1,2,1,2,1,2,2,1,2,2,2,1,0,True,False
+f82d79f5-87e2-47b6-a434-974f2e1bfe99,Eval_Boundary_60,span,saints,0.860775,1.0,The Saints,1,The Saints,1,Saints,1,Saints,1,Saints,1,Saints,Saints,1,2,Saints,49ers,0,2,False,False
+ced7f1bc-5f49-4f2e-9ec5-a251ad1a020e,Eval_Boundary_60,number,5,0.588508,0.666667,5,1,5,1,5,1,5,1,5,1,5,5,1,2,5,5,1,2,False,True
+958bdcf2-7ad2-4ec4-96cb-f89e03867742,Eval_Boundary_60,number,1,0.058383,0.0,1,1,1,1,2,0,2,0,2,0,2,2,0,2,2,2,0,0,True,False
+a2ea2d15-157c-495e-8078-7634045e0643,Eval_Boundary_60,number,1600000,0.32187,0.333333,1.6 million,0,1.6 million,0,1.6,0,1.6,0,1.6,0,1.6,1.6,0,2,1.6,1.6 million,0,2,False,True
+2f55bf24-9983-4fc2-b2d6-c3fc98f930f9,Eval_Boundary_60,span,broncos,0.873144,1.0,Broncos,1,Denver Broncos,0,Broncos,1,Broncos,1,Broncos,1,Broncos,Broncos,1,2,Broncos,Broncos,1,2,False,True
+f21fe404-554b-4982-9384-22ea5eb40db1,Eval_Boundary_60,number,105,0.321797,0.333333,105 yards,0,105,1,150,0,150,0,150,0,150,150,0,2,150,105,1,2,False,True
+7b27e940-046f-43d2-a54f-797282273faf,Eval_Boundary_60,number,1,0.052409,0.0,2,0,2,0,2,0,2,0,3,0,2,3,0,2,2,2,0,0,True,False
+3af77762-24fc-4ec4-a88a-e40a3e109c63,Eval_Boundary_60,number,14.3,0.05,0.0,14.3%,0,14.3%,0,14.3,1,14.3,1,14.3,1,14.3,14.3,1,2,14.3,14.3,1,0,True,False
+34ac0bcc-e0c7-4560-8477-ce50903944f9,Eval_Boundary_60,span,2008–09,0.877541,1.0,2008-09,0,2008-09,0,2008-09,0,2008-09,0,2008-09,0,2008-09,2008-09,0,2,2008-09,2008-09,0,2,False,True
+9798c780-39ff-424f-bc5e-36905cf4eda0,Eval_Boundary_60,number,3,0.318229,0.333333,3,1,3,1,3,1,3,1,3,1,3,3,1,2,3,2,0,2,False,True
+f5a4293d-90f7-4d48-9b04-1529be09fe97,Eval_Boundary_60,number,3,0.592143,0.666667,2,0,2,0,2,0,1,0,2,0,1,2,0,2,1,2,0,2,False,False
+3aa778d5-c0c4-42da-a6bf-903e33df05a8,Eval_Boundary_60,number,43,0.05,0.0,43,1,43,1,1,0,1,0,1,0,1,1,0,2,1,1,0,0,True,False
+299138f8-42c0-4511-b266-361c1a8c7bde,Eval_Boundary_60,number,40,0.852081,1.0,40,1,40,1,33,0,33,0,33,0,33,33,0,2,33,33,0,2,False,True
+1e0c7bd3-b49b-47d1-9e2a-a28e562c7322,Eval_Boundary_60,number,1,0.850154,1.0,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1,1,1,2,False,True
+3a854d10-be1f-4f8a-9ef1-0d00ad2f48ed,Eval_Boundary_60,number,3,0.852991,1.0,3,1,3,1,3,1,3,1,3,1,2,3,1,2,2,2,0,2,False,True
+94ad8f6c-d46c-4ca1-8200-4c6b94e1add0,Eval_Boundary_60,number,10,0.850027,1.0,10,1,10,1,10,1,10,1,10,1,13,10,1,2,13,10,1,2,False,False
+688c05f6-5906-4a65-9c7a-9a510bf15408,Eval_Boundary_60,span,2005–06,0.31928,0.333333,2005–06,1,2005–06,1,2005-06 FA Cup,0,2005-06 FA Cup,0,2005-06 FA Cup,0,2005-06 FA Cup,2005-06 FA Cup,0,2,2005-06 FA Cup,2005-06 FA Cup,0,2,False,True
+686f8c83-8fb8-4f94-9417-6c2b7bfd7087,Eval_Boundary_60,number,97,0.050509,0.0,97,1,97,1,97,1,97,1,126,0,97,126,0,2,97,97,1,0,True,False
+dfa7133b-69af-4778-8dd2-61ae666a9e45,Eval_Boundary_60,number,20,0.850046,1.0,20,1,20,1,40,0,40,0,20,1,20,20,1,2,20,40,0,1,False,False
+9331c727-3b46-4ecc-817c-ceb7b587fd2d,Eval_Boundary_60,number,104,0.322167,0.333333,94 yards,0,94 yards,0,3,0,104,1,3,0,104,104,1,2,104,79,0,2,False,True
+d8363614-161a-447a-b681-32d4edacdf2a,Eval_Boundary_60,number,1,0.319419,0.333333,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1,2,0,2,False,True
+a87ccdc9-852a-4279-bcc5-b2f63b05ac5b,Eval_Boundary_60,span,miami,0.856857,1.0,Miami Dolphins,0,Miami Dolphins,0,Miami Dolphins,0,Miami Dolphins,0,Miami Dolphins,0,Miami Dolphins,Miami Dolphins,0,2,Miami Dolphins,Miami Dolphins,0,2,False,True
+9fc8e12b-fe92-4de1-b841-5be50f2e1df8,Eval_Boundary_60,span,game 3,0.859994,1.0,7,0,7,0,7,0,7,0,7,0,21,7,0,2,21,7,0,2,False,False
+02f7db07-618b-4bac-903f-8d885b09f59d,Eval_Boundary_60,number,3,0.050557,0.0,3,1,3,1,3,1,3,1,3,1,3,3,1,2,3,3,1,0,True,False
+cc09df7e-cd9e-47fc-a67a-23d3e426e3f6,Eval_Boundary_60,span,martellus bennett,0.859378,1.0,Nick Folk,0,Nick Folk,0,Nick Folk,0,Nick Folk,0,Nick Folk,0,Nick Folk,Nick Folk,0,2,Nick Folk,Nick Folk,0,2,False,True
+36b981ff-8cd4-4741-b6ca-a2dffee744ba,Eval_Boundary_60,number,62,0.062696,0.0,62%,1,62%,1,-57,0,-57,0,-62,0,-57,-62,0,2,-57,62%,1,2,False,True
+a791a161-0f48-444f-9650-51346300a7d0,Eval_Boundary_60,number,3,0.057619,0.0,3,1,3,1,3,1,3,1,3,1,3,3,1,2,3,3,1,0,True,False
+a929d4a2-7659-4aad-86a7-6eecf9324d8c,Eval_Boundary_60,number,1,0.320204,0.333333,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1,0,0,2,False,True
+2a170199-836f-4837-b71a-de970a53ef77,Eval_Boundary_60,number,102,0.589964,0.666667,102 yards,0,102 yards,0,102,1,102,1,102,1,102,102,1,2,102,102,1,2,False,True
+0323c3e8-0b60-4800-a8f4-cd209c60c114,Eval_Boundary_60,number,125,0.320034,0.333333,125,1,125,1,99,0,99,0,99,0,99,99,0,2,99,90,0,2,False,True
+5fae6900-60a2-4ea6-8e45-b7ef4644104f,Eval_Boundary_60,number,0,0.585058,0.666667,1,0,1,0,1,0,1,0,1,0,1,2,0,2,1,2,0,2,False,False
+cc4975e6-b322-492c-a6bd-11d68f60abdf,Eval_Boundary_60,number,1,0.053624,0.0,2,0,2,0,1,1,1,1,1,1,1,1,1,2,1,1,1,0,True,False
+6fabe697-1ef3-4c86-9983-3045b754b3df,Eval_Boundary_60,span,david akers,0.588549,0.666667,They tied with two field goals each,0,They both scored the same number of field goals,0,2,0,2,0,2,0,2,2,0,2,2,David Akers and John Potter scored the same number of field goals.,0,2,False,True
+4e36d590-d170-4cd0-aad5-39da6c224673,Eval_Boundary_60,number,90000,0.589829,0.666667,"90,000",1,"90,000",1,90000,1,90000,1,90000,1,90000,90000,1,2,90000,140000,0,2,False,True
+1510e0de-12ad-45f0-aff8-44ed5b81e29d,Eval_Boundary_60,number,25179,0.057576,0.0,"25,179",1,"25,179",1,25179,1,25179,1,25179,1,25179,25179,1,2,25179,25179,1,2,False,True
+e0263687-e0f1-4867-933c-636f5c94d929,Eval_Boundary_60,number,28,0.3265,0.333333,28,1,28,1,6000,0,-28,0,6000,0,-28,-28,0,2,-28,6000,0,2,False,True
+5ba24f17-a279-43a8-bd43-09740171bf6f,Eval_Boundary_60,number,14,0.322768,0.333333,14,1,14,1,1,0,1,0,1,0,1,1,0,2,1,14,1,2,False,True
+aa484e8a-bb40-47f9-aacf-70af65c9c74e,Eval_Boundary_60,number,38222903,0.051357,0.0,"38,222,903",1,"38,222,903",1,38222903,1,38222903,1,38222903,1,38222903,38222903,1,2,38222903,38222903,1,0,True,False
+79abcc79-1f09-4dc4-9630-7e2c9d059b71,Eval_Boundary_60,number,83600,0.319598,0.333333,"84,000",0,"84,000",0,84000,0,84000,0,84000,0,84000,84000,0,2,84000,84000,0,2,False,True
+e41d6b5f-bd2f-4dbd-b99f-0cf525c84c74,Eval_Boundary_60,number,3,0.319135,0.333333,5,0,5,0,5,0,5,0,5,0,5,5,0,2,5,3,1,2,False,True
+55b21398-8d0c-429b-97fd-a2e5c6b9efb7,Eval_Boundary_60,span,london,0.858149,1.0,Bangkok is less popular among tourists than London,0,Bangkok is less popular among tourists than London,0,Bangkok,0,Bangkok,0,Bangkok,0,Bangkok,Bangkok,0,2,Bangkok,Bangkok is more popular than London,0,2,False,True
+aff05348-9682-4cd7-89a0-160073a7da73,Eval_Boundary_60,number,1,0.850315,1.0,1,1,1,1,2,0,2,0,2,0,1,2,0,2,1,1,1,2,False,True
+77ece169-c55b-4974-9ff1-078b780b9149,Eval_Boundary_60,number,900,0.340586,0.333333,900,1,900,1,1,0,1,0,1,0,1,1,0,2,1,900,1,2,False,True
+e40d8839-db88-4ebc-b811-e6847e3b8313,Eval_Boundary_60,number,80,0.05,0.0,80,1,80,1,80,1,80,1,80,1,80,80,1,2,80,80,1,0,True,False
+546d133d-0730-41d3-8f1d-986a8020b747,Eval_Boundary_60,number,8,0.851637,1.0,8 days,0,8 days,0,8,1,8,1,8,1,7,8,1,2,7,8,1,2,False,False
+28a3b3a4-6c9d-45d1-97dd-be5e1d8a28c1,Eval_Boundary_60,number,14000,0.320336,0.333333,"-14,000",0,"-14,000",0,-14000,0,-14000,0,-14000,0,-14000,-14000,0,2,-14000,14000,1,2,False,True
+ee3903f8-7c8c-40be-855e-59cd0c184796,Eval_Boundary_60,number,3,0.58887,0.666667,2,0,2,0,3,1,2,0,3,1,2,2,0,2,2,3,1,2,False,True
+00cdb3e0-94d7-48c3-a98c-274c16867e49,Eval_Unbiased_140,number,87.9,0.873511,1.0,87.9%,0,87.9%,0,87.9,1,87.9,1,87.9,1,87.9,87.9,1,2,87.9,87.9,1,2,False,True
+01c356f9-878d-4433-844c-d004ee91738b,Eval_Unbiased_140,number,3,0.05578,0.0,3 years,0,3 years,0,3,1,3,1,3,1,3,3,1,2,3,3,1,0,True,False
+0229f3f9-3950-4d41-8ff5-96f47f1ceeb6,Eval_Unbiased_140,span,guarani,0.319808,0.333333,The Guarani,1,The Guarani,1,1507,0,1507,0,1507,0,1507,1507,0,2,1507,Guarani,1,2,False,True
+024b8125-0e4a-495b-8bfa-99cacce192fb,Eval_Unbiased_140,span,saintdizier,0.852368,1.0,Luxembourg,0,Luxembourg,0,Luxembourg,0,Luxembourg,0,Luxembourg,0,Luxembourg,Luxembourg,0,2,Luxembourg,Luxembourg,0,2,False,True
+0361511d-f9ac-4fce-9097-eadaf3d41042,Eval_Unbiased_140,number,20000,0.317029,0.333333,"20,000",1,"20,000",1,-20000,0,-20000,0,-20000,0,-20000,-20000,0,2,-20000,20000,1,2,False,True
+0495420f-6d2c-452a-8dfc-cda645ee02b6,Eval_Unbiased_140,span,diet of worms,0.587516,0.666667,The Diet of Worms happened first,0,The Diet of Worms happened first,0,Diet of Worms,1,Diet of Worms,1,Diet of Worms,1,Diet of Worms,Diet of Worms,1,0,Diet of Worms,Diet of Worms,1,0,False,False
+0553158a-164d-48eb-9480-7ee3bbd472d6,Eval_Unbiased_140,span,prince edmund,0.856567,1.0,Prince Edmund left first,0,Prince Edmund left first,0,Prince Edmund,1,Prince Edmund,1,Prince Edmund,1,Prince Edmund,Prince Edmund,1,2,Prince Edmund,Prince Edmund,1,2,False,True
+05854245-89f2-47fe-8494-e4379a84f6b8,Eval_Unbiased_140,number,1,0.858461,1.0,1 month,0,1 month,0,6,0,6,0,6,0,6,6,0,2,6,1,1,2,False,True
+05ba9454-e70c-4098-b87e-b114ec0a0c06,Eval_Unbiased_140,span,matt ryan,0.850351,1.0,Matt Ryan,1,Matt Ryan,1,2,0,2,0,2,0,2,2,0,2,2,Matt Ryan,1,2,False,True
+060c47c9-5bb4-41c7-8a17-1bb8034b0f4c,Eval_Unbiased_140,number,97,0.324432,0.333333,97%,1,97%,1,97,1,97,1,97,1,97,97,1,0,97,97,1,0,False,False
+06280003-e884-4d3d-b59f-0be02b0adcc0,Eval_Unbiased_140,number,35.8,0.589639,0.666667,35.8%,0,35.8%,0,35.8,1,35.8,1,35.8,1,35.8,35.8,1,2,35.8,34.1,0,2,False,True
+06ddbb40-8f15-4ee6-98a0-93da477abddd,Eval_Unbiased_140,number,3,0.856929,1.0,3,1,3,1,3,1,3,1,3,1,3,3,1,2,3,3,1,2,False,True
+089dada8-7cd9-4bc8-b482-37ec2f986763,Eval_Unbiased_140,span,browns,0.59015,0.666667,Browns,1,Browns,1,13,0,1,0,13,0,1,1,0,2,1,Browns,1,2,False,True
+0a1e6fa5-aa0f-4568-bab1-04f41220c589,Eval_Unbiased_140,span,french,0.857253,1.0,The French army was bigger,0,The French army was bigger,0,French,1,French,1,French,1,Dutch,French,1,2,Dutch,French,1,2,False,False
+0a6f9fb6-d0d3-4818-9645-50ec699c69a9,Eval_Unbiased_140,number,827,0.05,0.0,827,1,827,1,827,1,827,1,827,1,827,827,1,2,827,827,1,0,True,False
+0a96451d-5046-4bf9-bee7-1925b146e8fd,Eval_Unbiased_140,number,9,0.064224,0.0,10,0,10,0,1,0,1,0,1,0,1,1,0,2,1,1,0,0,True,False
+0de78c49-1b9e-46b9-8f7b-6517067a8658,Eval_Unbiased_140,number,32,0.054362,0.0,There are more congregations,0,There are more congregations,0,1,0,1,0,1,0,1,1,0,2,1,1,0,0,True,False
+1536f438-514a-4989-a485-7e89dad72b1a,Eval_Unbiased_140,number,32692,0.584925,0.666667,"32,692",1,"32,692",1,32692,1,32692,1,32692,1,32692,32692,1,2,32692,32692,1,2,False,True
+1642500a-f34c-404e-931f-a2b43db14ba2,Eval_Unbiased_140,span,inheritance treaty,0.85029,1.0,Inheritance treaty,1,Inheritance treaty,1,inheritance treaty,1,inheritance treaty,1,inheritance treaty,1,inheritance treaty,inheritance treaty,1,2,inheritance treaty,inheritance treaty,1,2,False,True
+181ed706-ed82-49bb-9d14-6db9dd5131e3,Eval_Unbiased_140,span,hernán peraza,0.860618,1.0,Hernán Peraza,1,Hernán Peraza,1,Hernán Peraza,1,Hernán Peraza,1,Hernán Peraza,1,Hernán Peraza,Hernán Peraza,1,2,Hernán Peraza,Hernán Peraza,1,2,False,True
+18fb4ce7-ad8d-4232-942a-bdb65ffc4294,Eval_Unbiased_140,number,2,0.855129,1.0,2 years,0,2 years,0,2,1,2,1,2,1,2,2,1,2,2,2,1,2,False,True
+1c915af2-074a-4848-be41-4c74a66f0ae2,Eval_Unbiased_140,number,26,0.330174,0.333333,26,1,26,1,26,1,26,1,26,1,26,26,1,2,26,26,1,2,False,True
+20042d43-c7c5-40e1-801d-51b8edf7db43,Eval_Unbiased_140,number,24,0.050059,0.0,24,1,24,1,24,1,24,1,24,1,24,24,1,2,24,24,1,0,True,False
+20c0f7da-a9aa-498a-b7ec-1159177fccf0,Eval_Unbiased_140,number,5,0.587238,0.666667,5,1,5,1,4,0,4,0,4,0,4,4,0,2,4,6,0,2,False,True
+21ba2dea-ddbf-41a4-9269-265cb3b2ea7b,Eval_Unbiased_140,span,yankees,0.858403,1.0,The Yankees,1,The New York Yankees,0,Yankees,1,Yankees,1,Yankees,1,Yankees,Yankees,1,2,Yankees,Yankees,1,2,False,True
+25293bf7-6e8c-4362-8a37-1078142e5be1,Eval_Unbiased_140,number,55,0.588126,0.666667,55 yards,0,55 yards,0,55,1,55,1,55,1,55,55,1,2,55,55,1,2,False,True
+253fca31-5fb8-4023-bd5f-948d9d5214f4,Eval_Unbiased_140,span,arkhangelsk,0.853476,1.0,Arkhangelsk,1,Arkhangelsk,1,Arkhangelsk,1,Arkhangelsk,1,Arkhangelsk,1,Arkhangelsk,Arkhangelsk,1,2,Arkhangelsk,Arkhangelsk,1,2,False,True
+256a7939-557b-425f-b311-f4e517fcbdd3,Eval_Unbiased_140,number,14.4,0.052197,0.0,US$14.4 billion,0,US$14.4 billion,0,-14.4,0,-14.4,0,-14.4,0,-14.4,-14.4,0,2,-14.4,14.4,1,2,False,True
+26aa7b96-cef9-407f-900c-6eac6f6b95ba,Eval_Unbiased_140,number,8,0.056199,0.0,8,1,8,1,8,1,8,1,8,1,8,8,1,2,8,8,1,0,True,False
+2b1c8df4-a2e4-4102-8f2b-fceffbd30a92,Eval_Unbiased_140,number,89.7,0.06001,0.0,89.7%,0,89.7%,0,66600,0,66600,0,66600,0,66600,66600,0,2,66600,66600,0,0,True,False
+2e82b6a6-8afa-4c30-8bf7-8bd101f9e16e,Eval_Unbiased_140,span,chargers,0.052287,0.0,The Chargers,1,The Chargers,1,2,0,2,0,2,0,2,2,0,2,2,Chargers,1,2,False,True
+31081a5d-b5c6-483a-8ae5-b10335719b5c,Eval_Unbiased_140,number,3843316,0.318856,0.333333,"3,843,316",1,"3,843,316",1,3843316,1,3843316,1,3843316,1,3843316,3843316,1,2,3843316,3843316,1,2,False,True
+328a87e5-c0f4-4e5b-8c3a-cea166acb481,Eval_Unbiased_140,number,2,0.064152,0.0,2,1,2,1,2,1,2,1,2,1,2,2,1,2,2,2,1,2,False,True
+338ff8cd-b220-4539-9a66-2ce0de50aafa,Eval_Unbiased_140,number,10,0.863419,1.0,10,1,10,1,10,1,10,1,10,1,10,10,1,2,10,10,1,2,False,True
+3680fe67-1794-47a9-b04c-64bb9d0b94bf,Eval_Unbiased_140,number,3,0.852647,1.0,3,1,3,1,3,1,3,1,3,1,3,3,1,2,3,3,1,2,False,True
+39527a28-c34d-4117-b30b-ab0dac4ec4c5,Eval_Unbiased_140,number,4,0.851669,1.0,4 years,0,4 years,0,4,1,4,1,4,1,4,4,1,2,4,4,1,2,False,True
+3a3b2a33-d548-47f0-97a6-7f4a4f6fc60c,Eval_Unbiased_140,number,51,0.32461,0.333333,51,1,51,1,51,1,51,1,51,1,51,51,1,2,51,31,0,2,False,True
+3a61104e-e20d-4436-ab16-b3e6a6da604c,Eval_Unbiased_140,number,7,0.054641,0.0,6,0,6,0,-7,0,-7,0,-7,0,-7,-7,0,2,-7,-7,0,0,True,False
+3a69ca13-45bf-4e63-8819-fa3d9ebbda5b,Eval_Unbiased_140,number,0.09,0.055284,0.0,0.09,1,0.09,1,-0.09,0,-0.09,0,-0.09,0,-0.09,-0.09,0,2,-0.09,-0.09,0,0,True,False
+3c8a9f23-66dd-4207-bbd4-2214bf792e52,Eval_Unbiased_140,number,5595,0.053491,0.0,"5,595",1,"5,595",1,5595,1,5595,1,5595,1,5595,5595,1,2,5595,5595,1,0,True,False
+3ffc2ddf-d381-42b5-a663-245640f3f24f,Eval_Unbiased_140,span,somali forces,0.851827,1.0,The Somali forces,1,The Somali forces,1,Somali forces,1,Somali forces,1,Somali forces,1,Somali forces,Somali forces,1,2,Somali forces,Somali forces,1,2,False,True
+40755691-5970-4b4b-9b75-61905cc25c92,Eval_Unbiased_140,number,77,0.590183,0.666667,77,1,77,1,77,1,77,1,77,1,77,77,1,2,77,77,1,2,False,True
+44263272-2505-427d-b9db-01280f2e8b64,Eval_Unbiased_140,number,3,0.857456,1.0,3 months,0,3 months,0,3,1,3,1,3,1,3,3,1,2,3,3,1,2,False,True
+451fa52b-2739-4440-81a1-ce4cf1438ec9,Eval_Unbiased_140,number,1,0.588386,0.666667,1 minute,0,1 minute,0,1,1,1,1,1,1,1,1,1,2,1,1,1,2,False,True
+48a25222-1139-44e3-9bc6-ef7eedd8b364,Eval_Unbiased_140,number,4604,0.053854,0.0,"4,604",1,"4,604",1,4604,1,4604,1,4604,1,4604,4604,1,2,4604,4604,1,0,True,False
+48badfee-532b-43d3-999e-106e90ac463c,Eval_Unbiased_140,number,4,0.05451,0.0,4,1,4,1,4,1,4,1,4,1,4,4,1,2,4,4,1,0,True,False
+4939d0a6-1db0-4836-8ce7-0e7cd1346a12,Eval_Unbiased_140,number,3,0.857928,1.0,3,1,3,1,3,1,3,1,3,1,3,3,1,2,3,3,1,2,False,True
+4ab6b3e5-ff2a-4548-bfe2-b10a2fd125ad,Eval_Unbiased_140,number,33.25,0.589346,0.666667,33.25%,0,33.25%,0,50.4,0,50.4,0,50.4,0,50.4,50.4,0,2,50.4,0.3325,0,2,False,True
+4e6faed1-4377-481e-9b18-7b339468c003,Eval_Unbiased_140,number,96.28,0.862757,1.0,96.28%,0,96.28%,0,96.28,1,96.28,1,96.28,1,96.28,96.28,1,2,96.28,96.28,1,2,False,True
+50218fe4-9d85-46c3-8496-c3ac7ed16370,Eval_Unbiased_140,number,41,0.32451,0.333333,41,1,41,1,41,1,41,1,41,1,41,41,1,2,41,41,1,2,False,True
+514d5731-d4f5-4986-a41f-c0b8e9db48a5,Eval_Unbiased_140,number,43,0.052307,0.0,43%,1,43%,1,-43,0,-43,0,-43,0,-43,-43,0,2,-43,-43,0,0,True,False
+552dabbe-133c-4fb5-869e-6c25932922b1,Eval_Unbiased_140,number,4,0.855731,1.0,4,1,4,1,4,1,4,1,4,1,4,4,1,2,4,4,1,2,False,True
+55d1795b-612d-40c9-bf1e-fffdd16f8532,Eval_Unbiased_140,span,3rd earl of antrim,0.852805,1.0,Alexander MacDonnell was the 3rd Earl of Antrim,0,Alexander MacDonnell was the 3rd Earl of Antrim,0,3rd Earl of Antrim,1,3rd Earl of Antrim,1,3rd Earl of Antrim,1,3rd Earl of Antrim,3rd Earl of Antrim,1,2,3rd Earl of Antrim,3rd Earl of Antrim,1,2,False,True
+5ac475b9-32ef-43ee-baea-dce35f151c40,Eval_Unbiased_140,number,2,0.05,0.0,1,0,1,0,1,0,1,0,2,1,1,2,1,2,1,1,0,0,True,False
+5deadbd9-2096-404f-a45a-a90baf8217ff,Eval_Unbiased_140,number,2,0.322738,0.333333,2,1,2,1,2,1,2,1,2,1,2,2,1,2,2,2,1,2,False,True
+5e719f21-c01c-48fe-9d21-6234fbd6385e,Eval_Unbiased_140,number,3,0.583679,0.666667,3,1,3,1,3,1,3,1,3,1,3,3,1,2,3,3,1,2,False,True
+632caee3-20af-4b29-824c-29f1fe6e795c,Eval_Unbiased_140,number,46,0.586013,0.666667,46 yards,0,46 yards,0,46,1,46,1,46,1,46,46,1,2,46,46,1,2,False,True
+63afba1a-f826-43c2-be8f-72759864dd6e,Eval_Unbiased_140,number,17,0.593191,0.666667,15 months,0,15 months,0,15,0,1,0,15,0,1,15,0,2,1,15,0,2,False,False
+64de62f9-320e-4742-9fda-b3ae51e0ddce,Eval_Unbiased_140,span,permanent housing,0.323104,0.333333,Fewer settlers were living in permanent housing,0,Fewer settlers were living in permanent housing,0,1,0,1,0,1,0,1,1,0,2,1,fewer settlers were living in permanent housing,0,2,False,True
+657ca449-2fcb-48d9-92cd-00a334755486,Eval_Unbiased_140,number,35,0.05,0.0,35 yards,0,35 yards,0,35,1,35,1,35,1,35,35,1,2,35,35,1,0,True,False
+65c3863e-f318-4c87-a959-eae6c60f57a7,Eval_Unbiased_140,number,2,0.853697,1.0,2,1,2,1,2,1,2,1,2,1,2,2,1,2,2,2,1,2,False,True
+66c679a9-eb1f-4534-a30f-2f3357d31fe0,Eval_Unbiased_140,number,16,0.321998,0.333333,16,1,16,1,1,0,1,0,1,0,1,1,0,2,1,16,1,2,False,True
+67568761-a7fa-48a7-8c66-401eb023758d,Eval_Unbiased_140,number,99.85,0.592192,0.666667,99.85%,0,99.85%,0,99.85,1,-99.85,0,99.85,1,-99.85,-99.85,0,2,-99.85,-99.85,0,2,False,True
+6a18fdeb-b9b5-4ae6-a0d5-7ac04060448c,Eval_Unbiased_140,span,moss,0.318235,0.333333,Randy Moss,0,Randy Moss,0,Randy Moss,0,Randy Moss,0,Randy Moss,0,Randy Moss,Randy Moss,0,2,Randy Moss,Randy Moss,0,2,False,True
+6b24b7c2-246c-4481-aa5c-9f473fb2285d,Eval_Unbiased_140,number,3,0.591497,0.666667,3 years,0,2 years,0,1,0,1,0,0,0,1,0,0,2,1,0,0,2,False,False
+6b404a98-2726-46b6-8e9a-07a7955a7db9,Eval_Unbiased_140,number,2,0.852838,1.0,2 years,0,2 years,0,2,1,2,1,2,1,2,2,1,2,2,2,1,2,False,True
+712c661f-513a-4d8d-8d04-82f758065abe,Eval_Unbiased_140,number,7,0.603389,0.666667,7,1,7,1,7,1,7,1,7,1,7,7,1,2,7,7,1,2,False,True
+71ca99e1-2a4f-4cde-b0a3-3b823554a5ca,Eval_Unbiased_140,number,14,0.050614,0.0,14,1,14,1,14,1,14,1,14,1,14,14,1,2,14,14,1,0,True,False
+71f2e34f-87a5-4e3f-8c30-74a9343b8550,Eval_Unbiased_140,number,0,0.853476,1.0,0,1,0,1,1,0,1,0,1,0,1,1,0,2,1,0,1,2,False,True
+74f0250f-d6f4-4744-a8a2-c750ff0823e1,Eval_Unbiased_140,number,172,0.053195,0.0,172,1,172,1,172,1,172,1,172,1,172,172,1,2,172,172,1,0,True,False
+753043bf-7239-4494-a658-629f73d87c33,Eval_Unbiased_140,number,5,0.59014,0.666667,5 years,0,5 years,0,5,1,-5,0,5,1,-5,-5,0,2,-5,5,1,2,False,True
+7939f4a5-9e4e-4d3c-8f6f-51deb26d5471,Eval_Unbiased_140,number,14,0.853765,1.0,14 years,0,14 years,0,14,1,14,1,14,1,14,14,1,2,14,14,1,2,False,True
+798df016-56c2-440d-acdc-31ab7e5875e7,Eval_Unbiased_140,span,devin hester,0.852737,1.0,Devin Hester,1,Devin Hester,1,Devin Hester,1,Devin Hester,1,Devin Hester,1,Devin Hester,Devin Hester,1,2,Devin Hester,Devin Hester,1,2,False,True
+7b789a04-3324-47ea-a5f9-4b3a5bb44157,Eval_Unbiased_140,number,3,0.852547,1.0,3 years,0,3 years,0,3,1,3,1,3,1,3,3,1,2,3,3,1,2,False,True
+7b83ff8b-36c8-4b85-80e0-40e3ad25d010,Eval_Unbiased_140,number,3400,0.05161,0.0,3400,1,Grey de Wilton had 3400 more troops,0,3400,1,3400,1,3400,1,3400,3400,1,2,3400,3400,1,0,True,False
+7c0264d4-da92-4cdf-8243-039fb884d2db,Eval_Unbiased_140,number,6,0.051803,0.0,6,1,6,1,6,1,6,1,6,1,6,6,1,2,6,6,1,0,True,False
+800d3b41-91bf-4af2-b460-7d92437433c2,Eval_Unbiased_140,number,2000,0.587797,0.666667,The total fertility rate was higher in 2000,0,The total fertility rate was higher in 2000,0,4.8,0,4.8,0,4.8,0,4.8,4.8,0,2,4.8,higher in 2000,0,2,False,True
+824a7d43-260b-4bd0-800b-20cf3a1e32c6,Eval_Unbiased_140,number,3,0.064201,0.0,Three generations,0,Three generations,0,1,0,1,0,1,0,1,1,0,2,1,1,0,0,True,False
+843d85c6-888b-4c64-bd2c-feca777b23d2,Eval_Unbiased_140,span,mark sanchez,0.591432,0.666667,It was a tie,0,It was a tie,0,,0,5,0,,0,5,4,0,2,5,4,0,2,False,False
+879826a9-e97c-4137-83ad-5392f0d7cc68,Eval_Unbiased_140,number,2,0.589417,0.666667,3,0,3,0,2,1,2,1,2,1,2,2,1,2,2,2,1,2,False,True
+8831a0fd-0ac0-4924-85e5-943606ce4472,Eval_Unbiased_140,number,17,0.050801,0.0,17%,1,17%,1,54.84,0,54.84,0,54.84,0,54.84,54.84,0,2,54.84,54.84,0,0,True,False
+886fad12-d18d-44cf-b83f-dc31de276144,Eval_Unbiased_140,span,74yard,0.850328,1.0,74 yards,0,74 yards,0,Flacco,0,Flacco,0,Flacco,0,74 yards,Flacco,0,2,74 yards,Flacco,0,2,False,False
+89463758-c1d4-4889-ab68-ddd529b76c48,Eval_Unbiased_140,number,6,0.323104,0.333333,6,1,6,1,66,0,66,0,66,0,66,66,0,2,66,6,1,2,False,True
+8f564542-246e-47f6-8507-9710e4a1d398,Eval_Unbiased_140,number,2,0.598701,0.666667,2,1,2,1,-2,0,-2,0,-2,0,-2,-2,0,2,-2,2,1,2,False,True
+914e72c2-22fe-43f1-8fec-a05ac470ac4d,Eval_Unbiased_140,number,4,0.859661,1.0,4 years,0,4 years,0,four,0,four,0,four,0,four,four,0,2,four,four,0,2,False,True
+91ca52fd-453a-4461-a94d-86a0fc781c78,Eval_Unbiased_140,number,2,0.320934,0.333333,2,1,2,1,1,0,2,1,2,1,2,2,1,2,2,2,1,2,False,True
+92796a0d-6161-4bed-a3de-25c990d1b983,Eval_Unbiased_140,span,españa ran aground,0.597791,0.666667,España ran aground second,0,España ran aground,1,had retaken their major fort,0,2,0,had retaken their major fort,0,2,The Spanish retaken their major fort happened first,0,2,2,The Spanish retaken their major fort happened first,0,2,False,False
+95d0095c-de3e-4bd2-8a8f-bd4070af1a69,Eval_Unbiased_140,span,large rowing boats,0.054448,0.0,Large rowing boats,1,Large rowing boats,1,2,0,2,0,2,0,2,2,0,2,2,2,0,0,True,False
+97960ba9-8e9f-4e03-b977-45f7f768455a,Eval_Unbiased_140,number,43,0.852188,1.0,43,1,43,1,43,1,43,1,43,1,43,43,1,2,43,43,1,2,False,True
+97cc2e18-690a-48c0-8ae4-2c67cbd8c974,Eval_Unbiased_140,number,15,0.593142,0.666667,15 years,0,15 years,0,15,1,-15,0,15,1,-15,-15,0,2,-15,15,1,2,False,True
+a020601d-e5f6-435b-8c62-ebf60e528177,Eval_Unbiased_140,span,colonel cabrera,0.324578,0.333333,Colonel Cabrera,1,Colonel Cabrera,1,Colonel Cabrera,1,Colonel Cabrera,1,Colonel Cabrera,1,Colonel Cabrera,Colonel Cabrera,1,2,Colonel Cabrera,General Pintos,0,2,False,True
+a5077654-4d8a-4a15-a2af-75ab0e79750b,Eval_Unbiased_140,span,donovan mcnabb,0.05286,0.0,Donovan McNabb,1,Donovan McNabb,1,Donovan McNabb,1,Donovan McNabb,1,Donovan McNabb,1,Donovan McNabb,Donovan McNabb,1,2,Donovan McNabb,Donovan McNabb,1,0,True,False
+a80d530b-8d25-44d3-815e-c9dd05693f82,Eval_Unbiased_140,number,13.5,0.31819,0.333333,13.5%,0,13.5%,0,-13.5,0,-13.5,0,-13.5,0,-13.5,-13.5,0,2,-13.5,13.5,1,2,False,True
+a8c4a16a-52ff-4def-a175-c723dcbd115e,Eval_Unbiased_140,number,2392,0.32195,0.333333,2188,0,2188,0,2392,1,2392,1,2392,1,2392,2392,1,2,2392,3325,0,2,False,True
+a8ed5ea3-1464-4bc8-9ae9-f3dc79c5953a,Eval_Unbiased_140,number,82.9,0.586696,0.666667,82.9%,0,82.9%,0,157581,0,157581,0,157581,0,157581,157581,0,2,157581,157581,0,2,False,True
+ad5d6e9e-411d-4cdc-ab25-a8e2f58d9cec,Eval_Unbiased_140,number,43468.2,0.593132,0.666667,"43,468.2 tons",0,"43,468.2 tons",0,46378.2,0,46378.2,0,46378.2,0,46378.2,46378.2,0,2,46378.2,46378.2,0,2,False,True
+ad8dc1c4-bd39-44e8-99c6-9046f2fd6f5f,Eval_Unbiased_140,number,2,0.853575,1.0,2,1,2,1,2,1,2,1,2,1,2,2,1,2,2,2,1,2,False,True
+ada9211f-db29-416f-8cba-8011e38b898e,Eval_Unbiased_140,number,19922,0.591572,0.666667,"15,557 people and 4,365 families",0,"15,557 people and 4,365 families",0,1,0,1,0,1,0,1,1,0,2,1,"The census reported 15,557 people and 4,365 families.",0,2,False,True
+aebce66f-abea-4475-aba2-6748cb73bd6d,Eval_Unbiased_140,number,3,0.859697,1.0,3 yards,0,3 yards,0,3,1,3,1,3,1,3,3,1,2,3,3,1,2,False,True
+b261ca22-01fe-4064-b7db-fd06460fbdd2,Eval_Unbiased_140,span,asian,0.585107,0.666667,Asian,1,Asian,1,Asian,1,Asian,1,Asian,1,Asian,Asian,1,2,Asian,Two or more races,0,2,False,True
+b58bd29a-c0d6-4693-82f4-1b2a10e23cf1,Eval_Unbiased_140,number,5,0.85,1.0,5 yards,0,5,1,5,1,5,1,5,1,5,5,1,2,5,5,1,2,False,True
+b8a456d7-5b16-4ff9-8fe6-1773ba7265d2,Eval_Unbiased_140,number,85,0.05314,0.0,85,1,85,1,58,0,58,0,58,0,58,58,0,2,58,58,0,0,True,False
+b8bc0d40-8e44-4159-a506-8dd03e20109a,Eval_Unbiased_140,span,3,0.585224,0.666667,3,1,3,1,3,1,3,1,3,1,3,3,1,2,3,3,1,2,False,True
+ba7a7980-4522-4237-ac5b-b320f0b8aecb,Eval_Unbiased_140,number,2,0.591184,0.666667,2,1,2,1,2,1,2,1,2,1,2,2,1,2,2,2,1,2,False,True
+bdf5020a-ec3e-49fb-925c-4a967b6bb911,Eval_Unbiased_140,span,dallas,0.85,1.0,Dallas Cowboys,0,Dallas Cowboys,0,Dallas Cowboys,0,Dallas Cowboys,0,Dallas Cowboys,0,Dallas Cowboys,Dallas Cowboys,0,2,Dallas Cowboys,Dallas Cowboys,0,2,False,True
+bec01988-4bde-4354-9068-064f0af500e7,Eval_Unbiased_140,number,7,0.593321,0.666667,7,1,7,1,-7,0,-7,0,-7,0,-7,-7,0,2,-7,7,1,2,False,True
+bf2ae813-57e7-4e74-8cd2-4541ccddff72,Eval_Unbiased_140,number,85,0.051527,0.0,85,1,85,1,1,0,1,0,1,0,1,1,0,2,1,1,0,0,True,False
+c07b9f0d-657a-4b8d-936f-20a6d5758686,Eval_Unbiased_140,number,28,0.586786,0.666667,28,1,28,1,28,1,-28,0,28,1,-28,-28,0,2,-28,28,1,2,False,True
+c2f31947-a701-4ce9-8993-0fe76b205518,Eval_Unbiased_140,number,2,0.326409,0.333333,2,1,2,1,1,0,1,0,2,1,1,2,1,2,1,2,1,2,False,False
+c3061d02-9549-4398-97bd-9d16cbfb8246,Eval_Unbiased_140,number,4,0.590917,0.666667,4,1,4,1,2,0,2,0,2,0,2,2,0,2,2,3,0,2,False,True
+c332ce10-fd67-4bc5-b609-81c5efdbeb03,Eval_Unbiased_140,number,3,0.051318,0.0,3,1,3,1,-3,0,-3,0,-3,0,-3,-3,0,2,-3,-3,0,0,True,False
+c5b24d93-73cb-4d86-ab38-4e2b6f07d5ba,Eval_Unbiased_140,number,2,0.05606,0.0,2,1,2,1,2,1,2,1,2,1,2,2,1,2,2,2,1,0,True,False
+c5fe1a8b-0166-4ed1-b013-834ca7b48e15,Eval_Unbiased_140,number,6.39,0.32906,0.333333,6.39,1,6.39,1,6.39,1,6.39,1,6.39,1,6.39,6.39,1,2,6.39,6.39,1,2,False,True
+c686e5fc-104c-4214-8a4d-b1d9ba1c7b02,Eval_Unbiased_140,span,90 to 99,0.594047,0.666667,90 to 99 years old,0,90 to 99 years old,0,90 to 99,1,90 to 99,1,90 to 99,1,90 to 99,90 to 99,1,2,90 to 99,90 to 99,1,2,False,True
+c850e59d-6581-4571-bba3-5cfab55d4728,Eval_Unbiased_140,number,2,0.874529,1.0,2,1,2,1,2,1,2,1,2,1,2,2,1,2,2,2,1,2,False,True
+c972ff7f-e811-42f9-b314-f6da2d70964c,Eval_Unbiased_140,number,6,0.585639,0.666667,6,1,6,1,6,1,-6,0,6,1,-6,-6,0,0,-6,-6,0,0,False,False
+cab8c6e8-35b8-4293-8d08-dbb343e3d2b7,Eval_Unbiased_140,span,cardinals,0.05405,0.0,Arizona Cardinals,0,Cardinals,1,3,0,3,0,2,0,3,2,0,2,3,3,0,0,True,False
+cc1b975e-374f-435e-8977-f10fb9458c72,Eval_Unbiased_140,number,2,0.593723,0.666667,2,1,2,1,2,1,-2,0,2,1,-2,-2,0,2,-2,2,1,2,False,True
+cc8f1f4e-c827-4bdb-ae2e-491a1118c0e4,Eval_Unbiased_140,span,french,0.859041,1.0,French,1,French,1,French,1,French,1,French,1,French,French,1,2,French,French,1,2,False,True
+cf766ebf-3941-4ced-af5a-e6ace671f8b7,Eval_Unbiased_140,number,7,0.856492,1.0,7,1,7,1,7,1,7,1,7,1,7,7,1,2,7,7,1,2,False,True
+d06dff8c-f730-4a3b-b6f7-af4957c830ee,Eval_Unbiased_140,span,between 20 and 40,0.32402,0.333333,There were more people between 20 and 40,0,There were more people between 20 and 40,0,61275,0,61275,0,61275,0,61275,61275,0,2,61275,More people were between 20 and 40,0,2,False,True
+d167d8d2-4501-4f47-bdd7-7e386f21dd1f,Eval_Unbiased_140,number,1,0.586429,0.666667,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1,1,1,2,False,True
+d22155ea-80d0-4038-8e59-505a1fac3025,Eval_Unbiased_140,number,95.48,0.331324,0.333333,95.48%,0,95.48%,0,-95.48,0,-95.48,0,-95.48,0,-95.48,-95.48,0,2,-95.48,95.48,1,2,False,True
+d3bc8fe2-0916-469f-9e72-59c0b020441a,Eval_Unbiased_140,span,first azov campaign,0.857746,1.0,The first Azov campaign,1,The first Azov campaign,1,first Azov campaign,1,first Azov campaign,1,first Azov campaign,1,The first Azov campaign,first Azov campaign,1,2,The first Azov campaign,first Azov campaign,1,2,False,True
+d85f61e1-3e19-4985-9d6f-49ec7eb87351,Eval_Unbiased_140,number,69,0.868866,1.0,69%,1,69%,1,69%,1,69%,1,69%,1,69%,69%,1,2,69%,69,1,2,False,True
+d97750fe-b469-435c-9234-b059093bbcf3,Eval_Unbiased_140,span,bills,0.861343,1.0,The Bills,1,The Bills,1,Bills,1,Bills,1,Bills,1,Bills,Bills,1,2,Bills,Bills,1,2,False,True
+d9c96bbf-e83f-4aa3-9beb-9a8220bf0263,Eval_Unbiased_140,number,7000,0.060137,0.0,"-1,000",0,"-1,000",0,-1000,0,-1000,0,-1000,0,-1000,-1000,0,2,-1000,-1000,0,0,True,False
+d9e5daa2-2e48-4225-b420-ffc113776147,Eval_Unbiased_140,number,19737,0.069112,0.0,"19,737",1,"19,737",1,1,0,1,0,2,0,1,2,0,2,1,1,0,0,True,False
+dcf87e24-fcb5-4046-a0b4-579b6d002d1b,Eval_Unbiased_140,number,196,0.051995,0.0,196,1,196,1,1,0,1,0,1,0,1,1,0,2,1,1,0,0,True,False
+e1c0558d-fe69-4a29-abeb-6f723ea243e9,Eval_Unbiased_140,span,falcons,0.857453,1.0,Falcons,1,Falcons,1,Falcons,1,Falcons,1,Falcons,1,Falcons,Falcons,1,2,Falcons,Falcons,1,2,False,True
+e7556b6a-a9ce-47c7-9472-6669ca21fccd,Eval_Unbiased_140,span,josh scobee,0.852021,1.0,Josh Scobee,1,Josh Scobee,1,Josh Scobee,1,Josh Scobee,1,Josh Scobee,1,Josh Scobee,Josh Scobee,1,2,Josh Scobee,Josh Scobee,1,2,False,True
+ec08b357-1380-4243-8bf2-8d051457208f,Eval_Unbiased_140,number,3.9,0.055162,0.0,3.9%,0,3.9%,0,5.16,0,5.16,0,5.16,0,5.16,5.16,0,2,5.16,5.16,0,0,True,False
+edf700c6-341d-429e-b6ad-75b24e0a0574,Eval_Unbiased_140,number,60,0.324028,0.333333,60 years,0,60 years,0,60,1,60,1,60,1,60,60,1,2,60,60,1,2,False,True
+f1548d82-2e60-48f8-8f72-e33ae3efe373,Eval_Unbiased_140,number,2,0.334678,0.333333,2,1,2,1,1,0,1,0,2,1,1,2,1,2,1,1,0,2,False,True
+f20a1ffb-741a-4a2d-8c71-0bfda7978c81,Eval_Unbiased_140,number,1,0.056551,0.0,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1,1,1,0,True,False
+f62a11b1-7dbe-43a0-9d68-ec419904e770,Eval_Unbiased_140,number,6,0.05,0.0,6,1,6 yards,0,6,1,6,1,6,1,6,6,1,2,6,6,1,0,True,False
+f71257df-ef5d-4d01-a4ed-2aab2dfa5dd3,Eval_Unbiased_140,span,fort motte,0.587444,0.666667,Fort Motte,1,Fort Motte,1,2,0,2,0,2,0,2,2,0,2,2,Fort Motte,1,2,False,True
+f932a6aa-583c-4f46-9d37-934f8e931364,Eval_Unbiased_140,number,7,0.591801,0.666667,5,0,5,0,17,0,1597,0,17,0,1597,1597,0,2,1597,5,0,2,False,True
+fa1cb100-d66a-48c1-bbee-b4ddc538c415,Eval_Unbiased_140,number,1389257,0.326343,0.333333,"1,389,257",1,"1,389,257",1,1389257,1,1389257,1,1389257,1,1389257,1389257,1,2,1389257,1389257,1,2,False,True
+fa8cad65-4668-4d3e-af96-65e6926324fb,Eval_Unbiased_140,number,3,0.05512,0.0,3,1,3,1,3,1,3,1,3,1,3,3,1,2,3,3,1,0,True,False

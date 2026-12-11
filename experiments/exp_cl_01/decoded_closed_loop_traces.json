@@ -1,0 +1,451 @@
+[
+  {
+    "trace_category": "1_CohortA_FAIL_to_PASS_y_exec_symbolic_override",
+    "prompt_id": "f21fe404-554b-4982-9384-22ea5eb40db1",
+    "split": "Eval_Boundary_60",
+    "answer_type": "number",
+    "question": "How many total yards of field goals did Robbie Gould make?",
+    "passage": "Hoping to rebound from their fourth-quarter collapse to the Panthers, the Vikings flew to Soldier Field to face Jay Cutler and the Chicago Bears in a Week 16 rematch to conclude the 40th season of Monday Night Football. Due to the Saints losing to Tampa Bay 20-17 in overtime the previous day, the Vikings needed to win their last two games and have the Saints lose to Carolina the next week in order to clinch homefield advantage. In the first quarter, the Bears drew first blood as kicker Robbie Gould nailed a 22-yard field goal for the only score of the period. In the second quarter, the Bears increased their lead with Gould nailing a 42-yard field goal. They increased their lead with Cutler firing a 7-yard TD pass to tight end Greg Olsen. The Bears then closed out the first half with Gould's 41-yard field goal. In the third quarter, the Vikes started to rally with running back Adrian Peterson's 1-yard touchdown run (with the extra point attempt blocked). The Bears increased their lead over the Vikings with Cutler's 2-yard TD pass to tight end Desmond Clark. The Vikings then closed out the quarter with quarterback Brett Favre firing a 6-yard TD pass to tight end Visanthe Shiancoe. An exciting fourth quarter ensued. The Vikings started out the quarter's scoring with kicker Ryan Longwell's 41-yard field goal, along with Adrian Peterson's second 1-yard TD run. The Bears then responded with Cutler firing a 20-yard TD pass to wide receiver Earl Bennett. The Vikings then completed the remarkable comeback with Favre finding wide receiver Sidney Rice on a 6-yard TD pass on 4th-and-goal with 15 seconds left in regulation. The Bears then took a knee to force overtime. In overtime, the Bears won the toss and marched down the field, stopping at the 35-yard line. However, the potential game-winning 45-yard field goal attempt by Gould went wide right, giving the Vikings a chance to win. After an exchange of punts, the Vikings had the ball at the 26-yard line with 11 minutes left in the period. On the first play of scrimmage, Favre fired a screen pass to Peterson who caught it and went 16 yards, before being confronted by Hunter Hillenmeyer, who caused Peterson to fumble the ball, which was then recovered by Bears' linebacker Nick Roach. The Bears then won on Jay Cutler's game-winning 39-yard TD pass to wide receiver Devin Aromashodu. With the loss, not only did the Vikings fall to 11-4, they also surrendered homefield advantage to the Saints.",
+    "gold_spans": [
+      "105",
+      "105"
+    ],
+    "arm0_prose_pred": "105 yards",
+    "arm0_em": 0,
+    "arm2a_1pass_final": "150",
+    "arm2b_3init_t0": "150",
+    "arm2b_3init_final": "150",
+    "arm2b_3init_turns": [
+      {
+        "turn": 0,
+        "start_idx": 0,
+        "raw_text": "```json\n{\"target_category\": \"field_goal\", \"operation\": \"sum\", \"entries\": [{\"entity\": \"Robbie Gould\", \"category\": \"field_goal\", \"expr\": \"22\", \"quote\": \"Robbie Gould nailed a 22-yard\"}, {\"entity\": \"Robbie Gould\", \"category\": \"field_goal\", \"expr\": \"42\", \"quote\": \"Gould nailed a 42-yard\"}, {\"entity\": \"Robbie Gould\", \"category\": \"field_goal\", \"expr\": \"41\", \"quote\": \"Gould's 41-yard field goal\"}, {\"entity\": \"Robbie Gould\", \"category\": \"field_goal\", \"expr\": \"45\", \"quote\": \"potential game-winning 45-yard field goal\"}], \"claimed_answer\": \"140\"}\n```",
+        "exec_answer": "150",
+        "exec_schema_err": false,
+        "ground_unverified": true,
+        "cover_unaccounted": true
+      },
+      {
+        "turn": 1,
+        "raw_text": "```json\n{\"target_category\": \"field_goal\", \"operation\": \"sum\", \"entries\": [{\"entity\": \"Robbie Gould\", \"category\": \"field_goal\", \"expr\": \"22\", \"quote\": \"nailed a 22-yard\"}, {\"entity\": \"Robbie Gould\", \"category\": \"field_goal\", \"expr\": \"42\", \"quote\": \"nailed a 42-yard\"}, {\"entity\": \"Robbie Gould\", \"category\": \"field_goal\", \"expr\": \"41\", \"quote\": \"Gould's 41-yard\"}, {\"entity\": \"Robbie Gould\", \"category\": \"field_goal\", \"expr\": \"45\", \"quote\": \"potential game-winning 45-yard\"}], \"claimed_answer\": \"150\"}\n```",
+        "exec_answer": "150",
+        "exec_schema_err": false,
+        "ground_unverified": true,
+        "cover_unaccounted": true
+      },
+      {
+        "turn": 2,
+        "raw_text": "```json\n{\"target_category\": \"field_goal\", \"operation\": \"sum\", \"entries\": [{\"entity\": \"Robbie Gould\", \"category\": \"field_goal\", \"expr\": \"22\", \"quote\": \"nailed a 22-yard\"}, {\"entity\": \"Robbie Gould\", \"category\": \"field_goal\", \"expr\": \"42\", \"quote\": \"nailed a 42-yard\"}, {\"entity\": \"Robbie Gould\", \"category\": \"field_goal\", \"expr\": \"41\", \"quote\": \"Gould's 41-yard\"}, {\"entity\": \"Robbie Gould\", \"category\": \"field_goal\", \"expr\": \"45\", \"quote\": \"potential game-winning 45-yard\"}], \"claimed_answer\": \"140\"}\n```",
+        "exec_answer": "150",
+        "exec_schema_err": false,
+        "ground_unverified": true,
+        "cover_unaccounted": true
+      }
+    ],
+    "arm3_t0": "150",
+    "arm3_final": "105",
+    "arm3_turns": [
+      {
+        "turn": 0,
+        "chosen_initial_idx": 0,
+        "disagreement_d0": 0.333333,
+        "p0": 0.321797,
+        "raw_text": "```json\n{\"target_category\": \"field_goal\", \"operation\": \"sum\", \"entries\": [{\"entity\": \"Robbie Gould\", \"category\": \"field_goal\", \"expr\": \"22\", \"quote\": \"Robbie Gould nailed a 22-yard\"}, {\"entity\": \"Robbie Gould\", \"category\": \"field_goal\", \"expr\": \"42\", \"quote\": \"Gould nailed a 42-yard\"}, {\"entity\": \"Robbie Gould\", \"category\": \"field_goal\", \"expr\": \"41\", \"quote\": \"Gould's 41-yard field goal\"}, {\"entity\": \"Robbie Gould\", \"category\": \"field_goal\", \"expr\": \"45\", \"quote\": \"potential game-winning 45-yard field goal\"}], \"claimed_answer\": \"140\"}\n```",
+        "exec_answer": "150",
+        "exec_schema_err": false,
+        "exec_mismatch": true,
+        "ground_unverified": true,
+        "cover_unaccounted": true,
+        "kalman_decision": {
+          "active_sensors": [
+            "ground",
+            "cover"
+          ],
+          "p_in": 0.321797,
+          "p_effective": 0.321797,
+          "covariance_inflated": false,
+          "stagnation_detected": false,
+          "r_eff": 0.207572,
+          "k_gain": 0.607888,
+          "should_revise": true,
+          "damped_alarm": false,
+          "clearing_sensors": [
+            "ground",
+            "cover"
+          ],
+          "clearing_diagnostics": [
+            "[GROUND_UNVERIFIED] entry[1] (`Robbie Gould`): quote `Gould nailed a 42-yard` is not a verbatim substring of passage",
+            "[COVER_UNACCOUNTED] Unaccounted numbers in topic-matching sentences: `1` in \"In the first quarter, the Bears drew first blood as kicker Robbie Gould nailed a 22-yard field goal for the only scor...\"; `2` in \"In the second quarter, the Bears increased their lead with Gould nailing a 42-yard field goal.\"; `0.5` in \"The Bears then closed out the first half with Gould's 41-yard field goal.\"; `4` in \"The Vikings then completed the remarkable comeback with Favre finding wide receiver Sidney Rice on a 6-yard TD pass o...\""
+          ],
+          "p_next": 0.17618,
+          "use_decomposition_reset": false
+        }
+      },
+      {
+        "turn": 1,
+        "raw_text": "```json\n{\"target_category\": \"field_goal\", \"operation\": \"sum\", \"entries\": [{\"entity\": \"Robbie Gould\", \"category\": \"field_goal\", \"expr\": \"22\", \"quote\": \"nailed a 22-yard\"}, {\"entity\": \"Robbie Gould\", \"category\": \"field_goal\", \"expr\": \"42\", \"quote\": \"nailed a 42-yard\"}, {\"entity\": \"Robbie Gould\", \"category\": \"field_goal\", \"expr\": \"41\", \"quote\": \"Gould's 41-yard\"}, {\"entity\": \"Robbie Gould\", \"category\": \"field_goal\", \"expr\": \"45\", \"quote\": \"potential game-winning 45-yard\"}], \"claimed_answer\": \"150\"}\n```",
+        "exec_answer": "150",
+        "cos_drift_vs_t0": 0.049006,
+        "exec_schema_err": false,
+        "exec_mismatch": false,
+        "ground_unverified": true,
+        "cover_unaccounted": true,
+        "kalman_decision": {
+          "active_sensors": [
+            "ground",
+            "cover"
+          ],
+          "p_in": 0.17618,
+          "p_effective": 0.85,
+          "covariance_inflated": true,
+          "stagnation_detected": true,
+          "r_eff": 0.207572,
+          "k_gain": 0.803728,
+          "should_revise": true,
+          "damped_alarm": false,
+          "clearing_sensors": [
+            "ground",
+            "cover"
+          ],
+          "clearing_diagnostics": [
+            "[GROUND_UNVERIFIED] entry[1] (`Robbie Gould`): quote `nailed a 42-yard` is not a verbatim substring of passage",
+            "[COVER_UNACCOUNTED] Unaccounted numbers in topic-matching sentences: `1` in \"In the first quarter, the Bears drew first blood as kicker Robbie Gould nailed a 22-yard field goal for the only scor...\"; `2` in \"In the second quarter, the Bears increased their lead with Gould nailing a 42-yard field goal.\"; `0.5` in \"The Bears then closed out the first half with Gould's 41-yard field goal.\"; `4` in \"The Vikings then completed the remarkable comeback with Favre finding wide receiver Sidney Rice on a 6-yard TD pass o...\""
+          ],
+          "p_next": 0.216831,
+          "use_decomposition_reset": true
+        }
+      },
+      {
+        "turn": 2,
+        "temperature": 0.6,
+        "raw_text": "```json\n{\n \"target_category\": \"Robbie Gould Field Goals\",\n \"operation\": \"SUM\",\n \"entries\": [\n  {\n   \"text\": \"nailed a 22-yard field goal\",\n   \"value\": 22\n  },\n  {\n   \"text\": \"nailed a 42-yard field goal\",\n   \"value\": 42\n  },\n  {\n   \"text\": \"Gould's 41-yard field goal\",\n   \"value\": 41\n  }\n ],\n \"claimed_answer\": 105\n}\n``` \n\n\n",
+        "exec_answer": "105",
+        "exec_schema_err": true,
+        "exec_mismatch": false,
+        "ground_unverified": false,
+        "cover_unaccounted": false
+      }
+    ]
+  },
+  {
+    "trace_category": "2_PASS_to_FAIL_Arm2b_thrashing_blocked_by_Arm3_Kalman_damping",
+    "prompt_id": "686f8c83-8fb8-4f94-9417-6c2b7bfd7087",
+    "split": "Eval_Boundary_60",
+    "answer_type": "number",
+    "question": "How many yards do the first two field goals converted add up to?",
+    "passage": "Still trying to get their first win of the year, the Dolphins went home for a Week 13 AFC East rematch with the throwback-clad New York Jets.  In the first quarter, Miami trailed early as Jets RB Leon Washington got an 18-yard TD run.  The Dolphins ended the period with kicker Jay Feely getting a 53-yard field goal.  In the second quarter, Miami drew closer as Feely kicked a 44-yard field goal, yet New York replied with kicker Mike Nugent getting a 29-yard field goal.  Afterwards, the Dolphins took the lead as CB Michael Lehan returned a fumble 43 yards for a touchdown.  However, the Jets regained the lead with QB Kellen Clemens completing a 19-yard TD pass to WR Brad Smith, along with Nugent kicking a 40-yarder and a 35-yard field goal. In the third quarter, New York increased their lead with Nugent kicking a 35-yard field goal for the only score of the period.  In the fourth quarter, the Jets sealed the win with RB Thomas Jones getting a 1-yard TD run, Nugent nailing a 26-yard field goal, and Washington getting a 12-yard TD run. With the loss, Miami fell to 0-12, and have lost 15 straight games dating back to game 14 of last season. This also marked the first time since the 2001 Detroit Lions that a team began a season 0-12.",
+    "gold_spans": [
+      "97",
+      "97"
+    ],
+    "arm0_prose_pred": "97",
+    "arm0_em": 1,
+    "arm2a_1pass_final": "97",
+    "arm2b_3init_t0": "97",
+    "arm2b_3init_final": "126",
+    "arm2b_3init_turns": [
+      {
+        "turn": 0,
+        "start_idx": 0,
+        "raw_text": "```json\n{\"target_category\": \"field_goal\", \"operation\": \"sum\", \"entries\": [{\"entity\": \"Jay Feely\", \"category\": \"field_goal\", \"expr\": \"53\", \"quote\": \"Jay Feely getting a 53-yard field goal\"}, {\"entity\": \"Mike Nugent\", \"category\": \"field_goal\", \"expr\": \"44\", \"quote\": \"Mike Nugent getting a 29-yard field goal\"}], \"claimed_answer\": \"97\"}\n```",
+        "exec_answer": "97",
+        "exec_schema_err": false,
+        "ground_unverified": false,
+        "cover_unaccounted": true
+      },
+      {
+        "turn": 1,
+        "raw_text": "```json\n{\"target_category\": \"field_goal\", \"operation\": \"sum\", \"entries\": [{\"entity\": \"Jay Feely\", \"category\": \"field_goal\", \"expr\": \"53\", \"quote\": \"Jay Feely getting a 53-yard field goal\"}, {\"entity\": \"Mike Nugent\", \"category\": \"field_goal\", \"expr\": \"29\", \"quote\": \"Mike Nugent getting a 29-yard field goal\"}, {\"entity\": \"Jay Feely\", \"category\": \"field_goal\", \"expr\": \"44\", \"quote\": \"Miami drew closer as Feely kicked a 44-yard field goal\"}], \"claimed_answer\": \"126\"}\n```",
+        "exec_answer": "126",
+        "exec_schema_err": false,
+        "ground_unverified": false,
+        "cover_unaccounted": true
+      },
+      {
+        "turn": 2,
+        "raw_text": "```json\n{\"target_category\": \"field_goal\", \"operation\": \"sum\", \"entries\": [{\"entity\": \"Jay Feely\", \"category\": \"field_goal\", \"expr\": \"53\", \"quote\": \"Jay Feely getting a 53-yard field goal\"}, {\"entity\": \"Mike Nugent\", \"category\": \"field_goal\", \"expr\": \"29\", \"quote\": \"Mike Nugent getting a 29-yard field goal\"}, {\"entity\": \"Jay Feely\", \"category\": \"field_goal\", \"expr\": \"44\", \"quote\": \"Miami drew closer as Feely kicked a 44-yard field goal\"}], \"claimed_answer\": \"126\"}\n```",
+        "exec_answer": "126",
+        "exec_schema_err": false,
+        "ground_unverified": false,
+        "cover_unaccounted": true
+      }
+    ],
+    "arm3_t0": "97",
+    "arm3_final": "97",
+    "arm3_turns": [
+      {
+        "turn": 0,
+        "chosen_initial_idx": 0,
+        "disagreement_d0": 0.0,
+        "p0": 0.050509,
+        "raw_text": "```json\n{\"target_category\": \"field_goal\", \"operation\": \"sum\", \"entries\": [{\"entity\": \"Jay Feely\", \"category\": \"field_goal\", \"expr\": \"53\", \"quote\": \"Jay Feely getting a 53-yard field goal\"}, {\"entity\": \"Mike Nugent\", \"category\": \"field_goal\", \"expr\": \"44\", \"quote\": \"Mike Nugent getting a 29-yard field goal\"}], \"claimed_answer\": \"97\"}\n```",
+        "exec_answer": "97",
+        "exec_schema_err": false,
+        "exec_mismatch": false,
+        "ground_unverified": false,
+        "cover_unaccounted": true,
+        "kalman_decision": {
+          "active_sensors": [
+            "cover"
+          ],
+          "p_in": 0.050509,
+          "p_effective": 0.050509,
+          "covariance_inflated": false,
+          "stagnation_detected": false,
+          "r_eff": 0.868852,
+          "k_gain": 0.054939,
+          "should_revise": false,
+          "damped_alarm": true,
+          "clearing_sensors": [],
+          "clearing_diagnostics": [],
+          "p_next": 0.050509,
+          "use_decomposition_reset": false
+        }
+      }
+    ]
+  },
+  {
+    "trace_category": "3_True_y_ground_or_y_cover_multiturn_catch (Arm3)",
+    "prompt_id": "336ba303-8394-469b-878c-4c23736ca6f2",
+    "split": "Eval_Boundary_60",
+    "answer_type": "number",
+    "question": "How many yards was the shortest field goal of the first two quarters?",
+    "passage": "Coming off their win over the Lions, the Jets flew to Cleveland Browns Stadium for a Week 10 duel with the Cleveland Browns. New York trailed in the first quarter as Browns kicker Phil Dawson made a 34-yard field goal. The Jets answered with a 27-yard field goal from kicker Nick Folk, but Cleveland responded with running back Peyton Hillis getting a 12-yard touchdown run. New York tied the game in the second quarter with quarterback Mark Sanchez finding wide receiver Jerricho Cotchery on a 25-yard touchdown pass. The Browns regained the lead with Dawson's 23-yard field goal, yet the Jets took the lead with Sanchez's 1-yard touchdown run. After a scoreless third quarter, New York added onto their lead in the fourth quarter with Folk's 25-yard field goal. However, Cleveland tied the game with quarterback Colt McCoy completing a 3-yard touchdown pass to wide receiver Mohamed Massaquoi. In overtime, Sanchez found wide receiver Santonio Holmes on the game-ending 37-yard touchdown pass. The Jets became the first team in league history to win back-to-back overtime games on the road.",
+    "gold_spans": [
+      "23",
+      "23"
+    ],
+    "arm0_prose_pred": "23",
+    "arm0_em": 1,
+    "arm2a_1pass_final": "27",
+    "arm2b_3init_t0": "27",
+    "arm2b_3init_final": "23",
+    "arm2b_3init_turns": [
+      {
+        "turn": 0,
+        "start_idx": 0,
+        "raw_text": "```json\n{\"target_category\": \"field_goal\", \"operation\": \"argmin\", \"entries\": [{\"entity\": \"Phil Dawson\", \"category\": \"field_goal\", \"expr\": \"34\", \"quote\": \"Phil Dawson made a 34-yard field goal\"}, {\"entity\": \"Nick Folk\", \"category\": \"field_goal\", \"expr\": \"27\", \"quote\": \"The Jets answered with a 27-yard field goal from kicker Nick Folk\"}], \"claimed_answer\": \"27\"}\n```",
+        "exec_answer": "27",
+        "exec_schema_err": false,
+        "ground_unverified": false,
+        "cover_unaccounted": true
+      },
+      {
+        "turn": 1,
+        "raw_text": "```json\n{\"target_category\": \"field_goal\", \"operation\": \"argmin\", \"entries\": [{\"entity\": \"Phil Dawson\", \"category\": \"field_goal\", \"expr\": \"23\", \"quote\": \"The Browns regained the lead with Dawson's 23-yard field goal\"}, {\"entity\": \"Nick Folk\", \"category\": \"field_goal\", \"expr\": \"27\", \"quote\": \"The Jets answered with a 27-yard field goal from kicker Nick Folk\"}], \"claimed_answer\": \"23\"}\n```",
+        "exec_answer": "23",
+        "exec_schema_err": false,
+        "ground_unverified": false,
+        "cover_unaccounted": true
+      },
+      {
+        "turn": 2,
+        "raw_text": "```json\n{\"target_category\": \"field_goal\", \"operation\": \"argmin\", \"entries\": [{\"entity\": \"Phil Dawson\", \"category\": \"field_goal\", \"expr\": \"23\", \"quote\": \"The Browns regained the lead with Dawson's 23-yard field goal\"}, {\"entity\": \"Nick Folk\", \"category\": \"field_goal\", \"expr\": \"27\", \"quote\": \"The Jets answered with a 27-yard field goal from kicker Nick Folk\"}], \"claimed_answer\": \"23\"}\n```",
+        "exec_answer": "23",
+        "exec_schema_err": false,
+        "ground_unverified": false,
+        "cover_unaccounted": true
+      }
+    ],
+    "arm3_t0": "27",
+    "arm3_final": "23",
+    "arm3_turns": [
+      {
+        "turn": 0,
+        "chosen_initial_idx": 0,
+        "disagreement_d0": 0.666667,
+        "p0": 0.603103,
+        "raw_text": "```json\n{\"target_category\": \"field_goal\", \"operation\": \"argmin\", \"entries\": [{\"entity\": \"Phil Dawson\", \"category\": \"field_goal\", \"expr\": \"34\", \"quote\": \"Phil Dawson made a 34-yard field goal\"}, {\"entity\": \"Nick Folk\", \"category\": \"field_goal\", \"expr\": \"27\", \"quote\": \"The Jets answered with a 27-yard field goal from kicker Nick Folk\"}], \"claimed_answer\": \"27\"}\n```",
+        "exec_answer": "27",
+        "exec_schema_err": false,
+        "exec_mismatch": false,
+        "ground_unverified": false,
+        "cover_unaccounted": true,
+        "kalman_decision": {
+          "active_sensors": [
+            "cover"
+          ],
+          "p_in": 0.603103,
+          "p_effective": 0.603103,
+          "covariance_inflated": false,
+          "stagnation_detected": false,
+          "r_eff": 0.868852,
+          "k_gain": 0.409729,
+          "should_revise": true,
+          "damped_alarm": false,
+          "clearing_sensors": [
+            "cover"
+          ],
+          "clearing_diagnostics": [
+            "[COVER_UNACCOUNTED] Unaccounted numbers in topic-matching sentences: `1` in \"New York trailed in the first quarter as Browns kicker Phil Dawson made a 34-yard field goal.\"; `3` in \"After a scoreless third quarter, New York added onto their lead in the fourth quarter with Folk's 25-yard field goal.\"; `4` in \"After a scoreless third quarter, New York added onto their lead in the fourth quarter with Folk's 25-yard field goal.\"; `12` in \"The Jets answered with a 27-yard field goal from kicker Nick Folk, but Cleveland responded with running back Peyton H...\""
+          ],
+          "p_next": 0.405994,
+          "use_decomposition_reset": false
+        }
+      },
+      {
+        "turn": 1,
+        "raw_text": "```json\n{\"target_category\": \"field_goal\", \"operation\": \"argmin\", \"entries\": [{\"entity\": \"Phil Dawson\", \"category\": \"field_goal\", \"expr\": \"23\", \"quote\": \"The Browns regained the lead with Dawson's 23-yard field goal\"}, {\"entity\": \"Nick Folk\", \"category\": \"field_goal\", \"expr\": \"27\", \"quote\": \"The Jets answered with a 27-yard field goal from kicker Nick Folk\"}], \"claimed_answer\": \"23\"}\n```",
+        "exec_answer": "23",
+        "cos_drift_vs_t0": 0.032654,
+        "exec_schema_err": false,
+        "exec_mismatch": false,
+        "ground_unverified": false,
+        "cover_unaccounted": true,
+        "kalman_decision": {
+          "active_sensors": [
+            "cover"
+          ],
+          "p_in": 0.405994,
+          "p_effective": 0.405994,
+          "covariance_inflated": false,
+          "stagnation_detected": false,
+          "r_eff": 0.868852,
+          "k_gain": 0.318465,
+          "should_revise": true,
+          "damped_alarm": false,
+          "clearing_sensors": [
+            "cover"
+          ],
+          "clearing_diagnostics": [
+            "[COVER_UNACCOUNTED] Unaccounted numbers in topic-matching sentences: `1` in \"New York trailed in the first quarter as Browns kicker Phil Dawson made a 34-yard field goal.\"; `34` in \"New York trailed in the first quarter as Browns kicker Phil Dawson made a 34-yard field goal.\"; `3` in \"After a scoreless third quarter, New York added onto their lead in the fourth quarter with Folk's 25-yard field goal.\"; `4` in \"After a scoreless third quarter, New York added onto their lead in the fourth quarter with Folk's 25-yard field goal.\""
+          ],
+          "p_next": 0.326699,
+          "use_decomposition_reset": false
+        }
+      },
+      {
+        "turn": 2,
+        "temperature": 0.2,
+        "raw_text": "```json\n{\"target_category\": \"field_goal\", \"operation\": \"argmin\", \"entries\": [{\"entity\": \"Phil Dawson\", \"category\": \"field_goal\", \"expr\": \"23\", \"quote\": \"The Browns regained the lead with Dawson's 23-yard field goal\"}, {\"entity\": \"Nick Folk\", \"category\": \"field_goal\", \"expr\": \"27\", \"quote\": \"The Jets answered with a 27-yard field goal from kicker Nick Folk\"}], \"claimed_answer\": \"23\"}\n```",
+        "exec_answer": "23",
+        "exec_schema_err": false,
+        "exec_mismatch": false,
+        "ground_unverified": false,
+        "cover_unaccounted": true
+      }
+    ]
+  },
+  {
+    "trace_category": "4_Turn1_stagnation_covariance_inflation_reset",
+    "prompt_id": "91fddb15-6c0e-405c-bc27-b6dee3d04072",
+    "split": "Eval_Boundary_60",
+    "answer_type": "span",
+    "question": "Which crime had the smallest drop in Harlem between 1990-2003, rape or robbery?",
+    "passage": "With the end of the \"crack epidemic\" in the mid-1990s and with the initiation of aggressive policing under mayors David Dinkins and subsequently  Rudolph Giuliani, crime in Harlem plummeted. In 1981, 6,500 robberies were reported in Harlem; robberies dropped to 4,800 in 1990 during David Dinkins mayoralty. By 2000, only 1,700 robberies were reported, and by 2010, only 1,100 were reported. There have been similar changes in all categories of crimes tracked by the New York City Police Department. In the 32nd Precinct, which services Central Harlem above 127th Street, for example, between 1990 and 2013, the murder rate dropped 89.4%, the rape rate dropped 67.5%, the robbery rate dropped 74.2%, burglary dropped 93.4%, and the total number of crime complaints dropped 77.6%.",
+    "gold_spans": [
+      "rape",
+      "rape"
+    ],
+    "arm0_prose_pred": "Robbery",
+    "arm0_em": 0,
+    "arm2a_1pass_final": "9.03",
+    "arm2b_3init_t0": "rape",
+    "arm2b_3init_final": "rape",
+    "arm2b_3init_turns": [
+      {
+        "turn": 0,
+        "start_idx": 1,
+        "raw_text": "```json\n{\"target_category\": \"crime rate\", \"operation\": \"argmin\", \"entries\": [{\"entity\": \"rape\", \"category\": \"crime rate\", \"expr\": \"67.5\", \"quote\": \"the rape rate dropped 67.5%\"}, {\"entity\": \"robbery\", \"category\": \"crime rate\", \"expr\": \"74.2\", \"quote\": \"the robbery rate dropped 74.2%\"}] , \"claimed_answer\": \"rape\"}\n```",
+        "exec_answer": "rape",
+        "exec_schema_err": false,
+        "ground_unverified": false,
+        "cover_unaccounted": true
+      },
+      {
+        "turn": 1,
+        "raw_text": "```json\n{\"target_category\": \"crime rate\", \"operation\": \"argmin\", \"entries\": [{\"entity\": \"rape\", \"category\": \"crime rate\", \"expr\": \"67.5\", \"quote\": \"the rape rate dropped 67.5%\"}, {\"entity\": \"robbery\", \"category\": \"crime rate\", \"expr\": \"74.2\", \"quote\": \"the robbery rate dropped 74.2%\"}] , \"claimed_answer\": \"robbery\"}\n```",
+        "exec_answer": "rape",
+        "exec_schema_err": false,
+        "ground_unverified": false,
+        "cover_unaccounted": true
+      },
+      {
+        "turn": 2,
+        "raw_text": "```json\n{\"target_category\": \"crime rate\", \"operation\": \"argmin\", \"entries\": [{\"entity\": \"rape\", \"category\": \"crime rate\", \"expr\": \"67.5\", \"quote\": \"the rape rate dropped 67.5%\"}, {\"entity\": \"robbery\", \"category\": \"crime rate\", \"expr\": \"74.2\", \"quote\": \"the robbery rate dropped 74.2%\"}] , \"claimed_answer\": \"robbery\"}\n``` \n\n\n",
+        "exec_answer": "rape",
+        "exec_schema_err": false,
+        "ground_unverified": false,
+        "cover_unaccounted": true
+      }
+    ],
+    "arm3_t0": "rape",
+    "arm3_final": "robbery",
+    "arm3_turns": [
+      {
+        "turn": 0,
+        "chosen_initial_idx": 1,
+        "disagreement_d0": 0.333333,
+        "p0": 0.329215,
+        "raw_text": "```json\n{\"target_category\": \"crime rate\", \"operation\": \"argmin\", \"entries\": [{\"entity\": \"rape\", \"category\": \"crime rate\", \"expr\": \"67.5\", \"quote\": \"the rape rate dropped 67.5%\"}, {\"entity\": \"robbery\", \"category\": \"crime rate\", \"expr\": \"74.2\", \"quote\": \"the robbery rate dropped 74.2%\"}] , \"claimed_answer\": \"rape\"}\n```",
+        "exec_answer": "rape",
+        "exec_schema_err": false,
+        "exec_mismatch": false,
+        "ground_unverified": false,
+        "cover_unaccounted": true,
+        "kalman_decision": {
+          "active_sensors": [
+            "cover"
+          ],
+          "p_in": 0.329215,
+          "p_effective": 0.329215,
+          "covariance_inflated": false,
+          "stagnation_detected": false,
+          "r_eff": 0.868852,
+          "k_gain": 0.274788,
+          "should_revise": true,
+          "damped_alarm": false,
+          "clearing_sensors": [
+            "cover"
+          ],
+          "clearing_diagnostics": [
+            "[COVER_UNACCOUNTED] Unaccounted numbers in topic-matching sentences: `32` in \"In the 32nd Precinct, which services Central Harlem above 127th Street, for example, between 1990 and 2013, the murde...\"; `77.6` in \"In the 32nd Precinct, which services Central Harlem above 127th Street, for example, between 1990 and 2013, the murde...\"; `4800` in \"In 1981, 6,500 robberies were reported in Harlem; robberies dropped to 4,800 in 1990 during David Dinkins mayoralty.\"; `6500` in \"In 1981, 6,500 robberies were reported in Harlem; robberies dropped to 4,800 in 1990 during David Dinkins mayoralty.\""
+          ],
+          "p_next": 0.288751,
+          "use_decomposition_reset": false
+        }
+      },
+      {
+        "turn": 1,
+        "raw_text": "```json\n{\"target_category\": \"crime rate\", \"operation\": \"argmin\", \"entries\": [{\"entity\": \"rape\", \"category\": \"crime rate\", \"expr\": \"67.5\", \"quote\": \"the rape rate dropped 67.5%\"}, {\"entity\": \"robbery\", \"category\": \"crime rate\", \"expr\": \"74.2\", \"quote\": \"the robbery rate dropped 74.2%\"}] , \"claimed_answer\": \"robbery\"}\n```",
+        "exec_answer": "rape",
+        "cos_drift_vs_t0": 0.05655,
+        "exec_schema_err": false,
+        "exec_mismatch": true,
+        "ground_unverified": false,
+        "cover_unaccounted": true,
+        "kalman_decision": {
+          "active_sensors": [
+            "cover"
+          ],
+          "p_in": 0.288751,
+          "p_effective": 0.85,
+          "covariance_inflated": true,
+          "stagnation_detected": true,
+          "r_eff": 0.868852,
+          "k_gain": 0.494516,
+          "should_revise": true,
+          "damped_alarm": false,
+          "clearing_sensors": [
+            "cover"
+          ],
+          "clearing_diagnostics": [
+            "[COVER_UNACCOUNTED] Unaccounted numbers in topic-matching sentences: `32` in \"In the 32nd Precinct, which services Central Harlem above 127th Street, for example, between 1990 and 2013, the murde...\"; `77.6` in \"In the 32nd Precinct, which services Central Harlem above 127th Street, for example, between 1990 and 2013, the murde...\"; `4800` in \"In 1981, 6,500 robberies were reported in Harlem; robberies dropped to 4,800 in 1990 during David Dinkins mayoralty.\"; `6500` in \"In 1981, 6,500 robberies were reported in Harlem; robberies dropped to 4,800 in 1990 during David Dinkins mayoralty.\""
+          ],
+          "p_next": 0.479661,
+          "use_decomposition_reset": true
+        }
+      },
+      {
+        "turn": 2,
+        "temperature": 0.6,
+        "raw_text": "```json\n{\n  \"target_category\": \"crime_reduction\",\n  \"operation\": \"comparison\",\n  \"entries\": [\n    {\n      \"category\": \"robbery\",\n      \"start_year\": 1990,\n      \"end_year\": 2003,\n      \"value\": 4800\n    },\n    {\n      \"category\": \"rape\",\n      \"start_year\": 1990,\n      \"end_year\": 2003,\n      \"value\": \"not specified\"\n    }\n  ],\n  \"claimed_answer\": \"robbery\" \n}\n``` \n\n\n**Explanation:**\n\n* **target_category:**  We are looking for information about crime reduction.\n* **operation:** We need to compare the reduction in two crime categories.\n* **entries:** We list the relevant data for each crime category.\n    *  For **robbery**, we have the value of 480",
+        "exec_answer": "robbery",
+        "exec_schema_err": true,
+        "exec_mismatch": false,
+        "ground_unverified": false,
+        "cover_unaccounted": false
+      }
+    ]
+  }
+]

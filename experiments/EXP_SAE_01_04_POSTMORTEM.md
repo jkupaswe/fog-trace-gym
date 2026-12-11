@@ -87,3 +87,5 @@ All code, SHA-256 dataset manifests, CSV scorecards, billing receipts, and unit 
 - **Reusable Zero-Orphan Cloud & Low-RAM CPU Tooling:**
   - `experiments/exp_sae_04/{orchestrate_verda_stage_b_04.py,run_stage_b_04_with_trap.sh,collect_and_teardown_04.py}` — Detached remote `nohup` runner + `30-min` remote `poweroff` failsafe + `try/finally` & POSIX `trap` Verda MCP VM/volume deletion (`HF_HUB_DISABLE_XET=1`, `os_volume_size_gb=100`).
   - `experiments/exp_sae_04/inspect_sae04_l1_latents.py` — Downloads only `Gemma-2-9B-it` layers `0..20` (`3/4` shards), streams a packed prefix-tree KV cache in `float32` AVX2 MKL with atomic per-layer checkpoints (`< 6 GB` RAM, `$0.00` GPU spend), runs selective `714`-feature Logit-Lens + Neuronpedia lookups, and auto-purges temporary weight shards.
+- **Closed-Loop Follow-Up (`Exp CL-01` — Typed-Ledger Symbolic Verification & Calibrated Kalman-Gain Gating on `DROP`):** `experiments/EXP_CL_01_POSTMORTEM.md` and `experiments/exp_cl_01/`.
+
