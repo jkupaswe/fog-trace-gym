@@ -2,7 +2,8 @@
 
 **Date:** 2026-12-10  
 **Seed:** `20261210` (pre-locked across all cohorts, stratified splits, and 1,000-bootstrap 95% CIs)  
-**Instruments Tested:** `google/gemma-2-2b` + `gemma-scope-2b-pt-res-canonical` (`layer_12/width_16k/canonical`), `google/gemma-2-9b` + `gemma-scope-9b-pt-res-canonical` (`layer_20/width_16k/canonical`), and on-policy congruent `google/gemma-2-9b-it` + `gemma-scope-9b-it-res-canonical` (`layer_20/width_16k/canonical`, `average_l0_91`).
+**Instruments Tested:** `google/gemma-2-2b` + `gemma-scope-2b-pt-res-canonical` (`layer_12/width_16k/canonical`), `google/gemma-2-9b` + `gemma-scope-9b-pt-res-canonical` (`layer_20/width_16k/canonical`), and on-policy congruent `google/gemma-2-9b-it` + `gemma-scope-9b-it-res-canonical` (`layer_20/width_16k/canonical`, `average_l0_91`).  
+**Series Index:** [`CAMPAIGN_SYNTHESIS.md`](CAMPAIGN_SYNTHESIS.md) | [`EXP_CL_01_POSTMORTEM.md`](EXP_CL_01_POSTMORTEM.md) | [`EXP_CL_02_POSTMORTEM.md`](EXP_CL_02_POSTMORTEM.md)
 
 ---
 

@@ -1,0 +1,38 @@
+{
+  "R_public": 0.0,
+  "R_fuzz": 1.074074,
+  "R_spec": 2.021277,
+  "tau_star": 0.5,
+  "Q_proc": 0.05,
+  "inflated_P": 0.85,
+  "counts_on_cal50_public_passing": {
+    "n_total_records": 150,
+    "n_public_passing_records": 108,
+    "fuzz_false_alarms": 14,
+    "fuzz_true_catches": 13,
+    "spec_false_alarms": 47,
+    "spec_true_catches": 23
+  },
+  "tau_grid_on_cal50": {
+    "0.15": {
+      "tau": 0.15,
+      "cal50_mbpp_plus": 0.54,
+      "cal50_gen_tokens": 18435
+    },
+    "0.25": {
+      "tau": 0.25,
+      "cal50_mbpp_plus": 0.54,
+      "cal50_gen_tokens": 17946
+    },
+    "0.35": {
+      "tau": 0.35,
+      "cal50_mbpp_plus": 0.54,
+      "cal50_gen_tokens": 17517
+    },
+    "0.50": {
+      "tau": 0.5,
+      "cal50_mbpp_plus": 0.54,
+      "cal50_gen_tokens": 16822
+    }
+  }
+}

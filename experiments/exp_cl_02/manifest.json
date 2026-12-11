@@ -1,0 +1,247 @@
+{
+  "experiment": "Exp_CL_02",
+  "title": "Kalman-Gain Gated & Metropolis-Accepted Code Repair vs. Matched-Budget MBR-Exec Sampling on evalplus/mbppplus",
+  "seed": 20261210,
+  "model_id": "google/gemma-2-9b-it",
+  "source_dataset": "evalplus/mbppplus",
+  "source_parquet_path": "/home/antigravity/.cache/mbppplus_cl02/data/test-00000-of-00001-d5781c9c51e02795.parquet",
+  "source_parquet_sha256": "dc20030b3788fccf617444edcb34138ef13d7e4fafd17bfcb8c1279dbb12399b",
+  "dataset_bundle_path": "/home/antigravity/jkupaswe/fog-trace-gym/experiments/exp_cl_02/exp_cl_02_dataset.pt",
+  "dataset_bundle_sha256": "56b6c1791b106d8df02129900fae8449817823b35cb06a4018424f76349ac353",
+  "dataset_bundle_bytes": 3652457,
+  "canonical_verification_census": {
+    "total_parquet_rows": 378,
+    "verified_unique_pool": 358,
+    "rejected_counts": {
+      "missing_entry_point": 0,
+      "invalid_public_assert_ast": 0,
+      "prompt_over_320_tokens": 0,
+      "canonical_failed_public_or_plus_1_5s": 15,
+      "duplicate_entry_point_name": 5
+    }
+  },
+  "overlap_checks": {
+    "Cal_50_vs_Eval_200_task_id_overlap": 0,
+    "Cal_50_vs_Eval_200_entry_point_overlap": 0
+  },
+  "splits": {
+    "Cal_50": {
+      "n_tasks": 50,
+      "n_unique_task_ids": 50,
+      "n_unique_entry_points": 50,
+      "extractable_public_args_rate": 1.0,
+      "fuzz_probes_min_med_max": [
+        2,
+        7.0,
+        10
+      ],
+      "code_prompt_tokens_min_med_max": [
+        97,
+        111.0,
+        204
+      ],
+      "blind_spec_prompt_tokens_min_med_max": [
+        103,
+        120.0,
+        212
+      ],
+      "split_manifest_sha256": "6556b00fdf612d476040ff4701f7f7625c9d944b83d11594690ceb9b517844f8"
+    },
+    "Eval_200": {
+      "n_tasks": 200,
+      "n_unique_task_ids": 200,
+      "n_unique_entry_points": 200,
+      "extractable_public_args_rate": 1.0,
+      "fuzz_probes_min_med_max": [
+        2,
+        7.0,
+        10
+      ],
+      "code_prompt_tokens_min_med_max": [
+        93,
+        116.0,
+        247
+      ],
+      "blind_spec_prompt_tokens_min_med_max": [
+        99,
+        125.0,
+        256
+      ],
+      "split_manifest_sha256": "ccddc1c495c6e92879d8397dd1b7db29b08fa49de6e5c55c69fb9dc79eebd536"
+    }
+  },
+  "stage_a_verda_check": {
+    "active_vms": 0,
+    "active_volumes": 0
+  },
+  "stage_a_gates": {
+    "Gate_A1_AST_Anti_Leakage_and_Split_Disjointness_PASS": true,
+    "Gate_A2_Canonical_250_MBPP_Plus_and_Sensor_Discrimination_PASS": true,
+    "Gate_A3_Kalman_Gain_Metropolis_and_NonStationary_Inflation_PASS": true,
+    "Gate_A4_Eager_Gemma2_Dry_Run_and_Token_Budget_Lock_PASS": true,
+    "gate_details": {
+      "Gate_A1": {
+        "passed": true,
+        "ast_nodes_audited": {
+          "cl02_sensors.py": 3429,
+          "cl02_controller.py": 2111,
+          "cl02_sandbox.py": 609
+        },
+        "sensor_signatures_verified": {
+          "build_blind_spec_prompt": [
+            "prompt",
+            "entry_point"
+          ],
+          "build_code_initial_prompt": [
+            "prompt",
+            "entry_point",
+            "public_assert"
+          ],
+          "build_code_repair_prompt": [
+            "prompt",
+            "entry_point",
+            "candidate_code",
+            "clearing_diagnostics",
+            "is_reset_turn"
+          ],
+          "evaluate_candidate_sensors": [
+            "prompt",
+            "entry_point",
+            "public_assert",
+            "candidate_code",
+            "blind_spec_asserts"
+          ],
+          "extract_public_call_args": [
+            "public_assert",
+            "entry_point"
+          ],
+          "extract_python_code": [
+            "candidate_code",
+            "entry_point"
+          ],
+          "parse_blind_spec_asserts": [
+            "raw_spec_output",
+            "entry_point",
+            "public_assert"
+          ],
+          "synthesize_fuzz_probes": [
+            "public_assert",
+            "entry_point",
+            "target_max"
+          ],
+          "y_fuzz": [
+            "prompt",
+            "entry_point",
+            "public_assert",
+            "candidate_code"
+          ],
+          "y_public": [
+            "prompt",
+            "entry_point",
+            "public_assert",
+            "candidate_code"
+          ],
+          "y_spec": [
+            "prompt",
+            "entry_point",
+            "public_assert",
+            "candidate_code",
+            "blind_spec_asserts"
+          ]
+        },
+        "controller_signatures_verified": {
+          "compute_sensor_energy": [
+            "sensor_rep",
+            "r_params"
+          ],
+          "kalman_code_step": [
+            "p_t",
+            "d0_functional",
+            "curr_rep",
+            "r_params",
+            "tau_star",
+            "step_idx",
+            "prev_rep",
+            "last_proposal_rep"
+          ],
+          "metropolis_accept": [
+            "curr_energy",
+            "prop_energy",
+            "eps"
+          ],
+          "select_matched_budget_k_star": [
+            "arm1_cum_gen_tokens_by_k",
+            "closed_loop_gen_tokens_by_arm"
+          ],
+          "select_mbr_exec_candidate": [
+            "sensor_reports",
+            "mean_nlls"
+          ],
+          "select_modal_code_candidate": [
+            "sensor_reports",
+            "mean_nlls"
+          ],
+          "select_public_first_candidate": [
+            "sensor_reports"
+          ]
+        },
+        "cal_50_count": 50,
+        "eval_200_count": 200,
+        "task_id_overlap": 0,
+        "entry_point_overlap": 0,
+        "max_code_prompt_tokens": 247
+      },
+      "Gate_A2": {
+        "passed": true,
+        "canonical_250_y_public_pass": "250/250 (100.0%)",
+        "canonical_250_mbpp_base_pass": "250/250 (100.0%)",
+        "canonical_250_mbpp_plus_pass": "250/250 (100.0%)",
+        "canonical_verification_wall_sec": 13.62,
+        "synthetic_bug_catches_verified": [
+          "empty_list_ZeroDivisionError_caught_by_y_fuzz",
+          "in_place_input_mutation_caught_by_y_fuzz",
+          "boundary_off_by_one_caught_by_y_spec"
+        ],
+        "synthetic_false_alarms_verified": [
+          "valid_domain_ValueError_triggers_natural_y_fuzz_noise",
+          "hallucinated_y_spec_expected_value_triggers_natural_y_spec_noise"
+        ],
+        "sandbox_timeout_and_768MB_rlimit_verified": true
+      },
+      "Gate_A3": {
+        "passed": true,
+        "synthetic_calibrated_R_fuzz": 0.263158,
+        "synthetic_calibrated_R_spec": 2.555556,
+        "energy_ordering": [
+          0.0,
+          0.1304,
+          0.76,
+          10000.0
+        ],
+        "static_yspec_inflation_blocked": true,
+        "nonstationary_crash_inflation_triggered": true
+      },
+      "Gate_A4": {
+        "passed": true,
+        "eager_gemma2_cpu_forward_and_generate_ok": true,
+        "markdown_fence_and_selftest_strip_ok": true,
+        "yspec_token_charging_verified": true,
+        "matched_budget_lock_test": {
+          "k_star": 5,
+          "arm1_gen_tokens_at_k_star": 72500,
+          "max_closed_loop_gen_tokens": 69500,
+          "heaviest_closed_loop_arm": "Arm_2b",
+          "closed_loop_budgets_all": {
+            "Arm_2a_1pass": 21000,
+            "Arm_2a_ens": 44000,
+            "Arm_2b": 69500,
+            "Arm_3": 61200
+          },
+          "budget_assertion_passed": true
+        },
+        "stage_c_verdict_smoke_test": "GO_KALMAN_CODE_CONTROL_VALIDATED"
+      }
+    },
+    "unit_test_wall_sec": 18.08
+  }
+}

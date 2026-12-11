@@ -1,0 +1,384 @@
+[
+  {
+    "trace_category": "1_Arm3_edge_case_FAIL_to_PASS_rescue_missed_by_Arm2a_ens",
+    "task_id": "Mbpp/439",
+    "entry_point": "multiple_to_single",
+    "prompt": "Write a function to join a list of multiple integers into a single integer.\n\nExample:\nassert multiple_to_single([11, 33, 50])==113350",
+    "blind_spec_asserts": [
+      "assert multiple_to_single([0, 1, 2, 3]) == 1230",
+      "assert multiple_to_single([-5, -2, 0]) == -520",
+      "assert multiple_to_single([100]) == 100"
+    ],
+    "arm0_mbpp_plus": 0,
+    "arm1_mbr_exec_mbpp_plus": 0,
+    "arm1_mbr_exec_code": "def multiple_to_single(nums):\n  result = 0\n  for num in nums:\n    result = result * 10 + num\n  return result",
+    "arm2a_ens_mbpp_plus": 0,
+    "arm2a_ens_code": "def multiple_to_single(nums):\n  result = 0\n  for num in nums:\n    result = result * 10 + num\n  return result",
+    "arm2b_mbpp_plus": 0,
+    "arm2b_turns": [
+      {
+        "turn": 0,
+        "code": "def multiple_to_single(nums):\n  result = 0\n  for num in nums:\n    result = result * 10 + num\n  return result",
+        "public_fail": true,
+        "fuzz_fail": false,
+        "spec_fail": true
+      },
+      {
+        "turn": 1,
+        "overwrote": true,
+        "code": "def multiple_to_single(nums):\n  result = 0\n  for num in nums:\n    result = result * 10 + num\n  return result",
+        "public_fail": true,
+        "fuzz_fail": false,
+        "spec_fail": true
+      },
+      {
+        "turn": 2,
+        "overwrote": true,
+        "code": "def multiple_to_single(nums):\n  result = 0\n  for num in nums:\n    result = result * 10 + num\n  return result",
+        "public_fail": true,
+        "fuzz_fail": false,
+        "spec_fail": true
+      }
+    ],
+    "arm3_t0_mbpp_plus": 0,
+    "arm3_final_mbpp_plus": 1,
+    "arm3_metropolis_rejects": 1,
+    "arm3_turns": [
+      {
+        "turn": 0,
+        "chosen_idx": 0,
+        "d0_functional": 1.0,
+        "p0": 0.851323,
+        "energy": 10000.164912,
+        "code": "def multiple_to_single(nums):\n  result = 0\n  for num in nums:\n    result = result * 10 + num\n  return result",
+        "public_fail": true,
+        "fuzz_fail": false,
+        "fuzz_fail_frac": 0.0,
+        "spec_fail": true,
+        "spec_fail_frac": 0.333333,
+        "kalman_decision": {
+          "active_sensors": [
+            "public",
+            "spec"
+          ],
+          "p_in": 0.851323,
+          "p_effective": 0.851323,
+          "covariance_inflated": false,
+          "r_eff": 0.0,
+          "k_gain": 1.0,
+          "should_revise": true,
+          "damped_alarm": false,
+          "clearing_sensors": [
+            "public"
+          ],
+          "clearing_diagnostics": [
+            "[PUBLIC_FAIL] Public test `assert multiple_to_single([11, 33, 50])==113350` failed: AssertionError"
+          ],
+          "p_next": 0.05,
+          "use_reset_temp": false
+        }
+      },
+      {
+        "turn": 1,
+        "proposal_code": "def multiple_to_single(nums):\n  result = 0\n  for num in nums:\n    result = result * 10 + num\n  return result",
+        "proposal_energy": 10000.164912,
+        "accepted": false,
+        "active_code_after_turn": "def multiple_to_single(nums):\n  result = 0\n  for num in nums:\n    result = result * 10 + num\n  return result",
+        "energy_after_turn": 10000.164912,
+        "public_fail": true,
+        "fuzz_fail": false,
+        "spec_fail": true,
+        "kalman_decision": {
+          "active_sensors": [
+            "public",
+            "spec"
+          ],
+          "p_in": 0.05,
+          "p_effective": 0.85,
+          "covariance_inflated": true,
+          "r_eff": 0.0,
+          "k_gain": 1.0,
+          "should_revise": true,
+          "damped_alarm": false,
+          "clearing_sensors": [
+            "public"
+          ],
+          "clearing_diagnostics": [
+            "[PUBLIC_FAIL] Public test `assert multiple_to_single([11, 33, 50])==113350` failed: AssertionError"
+          ],
+          "p_next": 0.05,
+          "use_reset_temp": true
+        }
+      },
+      {
+        "turn": 2,
+        "temperature": 0.6,
+        "proposal_code": "def multiple_to_single(nums):\n  return int(\"\".join(str(num) for num in nums))",
+        "proposal_energy": 0.595834,
+        "accepted": true,
+        "active_code_after_turn": "def multiple_to_single(nums):\n  return int(\"\".join(str(num) for num in nums))",
+        "energy_after_turn": 0.595834,
+        "public_fail": false,
+        "fuzz_fail": true,
+        "spec_fail": true
+      }
+    ]
+  },
+  {
+    "trace_category": "3_Arm3_rescues_systematic_edge_case_missed_by_MBR_Exec_at_K_star",
+    "task_id": "Mbpp/99",
+    "entry_point": "decimal_to_binary",
+    "prompt": "Write a function to convert the given decimal number to its binary equivalent, represented as a string with no leading zeros.\n\nExample:\nassert decimal_to_binary(8) == '1000'",
+    "blind_spec_asserts": [
+      "assert decimal_to_binary(0) == '0'",
+      "assert decimal_to_binary(1) == '1'",
+      "assert decimal_to_binary(127) == '1111111'"
+    ],
+    "arm0_mbpp_plus": 1,
+    "arm1_mbr_exec_mbpp_plus": 0,
+    "arm1_mbr_exec_code": "def decimal_to_binary(decimal):\n  if decimal == 0:\n    return '0'\n  binary = ''\n  while decimal > 0:\n    remainder = decimal % 2\n    binary = str(remainder) + binary\n    decimal //= 2\n  return binary",
+    "arm2a_ens_mbpp_plus": 1,
+    "arm2a_ens_code": "def decimal_to_binary(decimal):\n  if decimal == 0:\n    return '0'\n  if decimal < 0:\n    return '-' + decimal_to_binary(-decimal)\n  binary = ''\n  while decimal > 0:\n    remainder = decimal % 2\n    binary = str(remainder) + binary\n    decimal //= 2\n  return binary",
+    "arm2b_mbpp_plus": 1,
+    "arm2b_turns": [
+      {
+        "turn": 0,
+        "code": "def decimal_to_binary(decimal):\n  if decimal == 0:\n    return '0'\n  if decimal < 0:\n    return '-' + decimal_to_binary(-decimal)\n  binary = ''\n  while decimal > 0:\n    remainder = decimal % 2\n    binary = str(remainder) + binary\n    decimal //= 2\n  return binary",
+        "public_fail": false,
+        "fuzz_fail": false,
+        "spec_fail": false
+      }
+    ],
+    "arm3_t0_mbpp_plus": 1,
+    "arm3_final_mbpp_plus": 1,
+    "arm3_metropolis_rejects": 0,
+    "arm3_turns": [
+      {
+        "turn": 0,
+        "chosen_idx": 0,
+        "d0_functional": 0.0,
+        "p0": 0.050806,
+        "energy": 0.0,
+        "code": "def decimal_to_binary(decimal):\n  if decimal == 0:\n    return '0'\n  if decimal < 0:\n    return '-' + decimal_to_binary(-decimal)\n  binary = ''\n  while decimal > 0:\n    remainder = decimal % 2\n    binary = str(remainder) + binary\n    decimal //= 2\n  return binary",
+        "public_fail": false,
+        "fuzz_fail": false,
+        "fuzz_fail_frac": 0.0,
+        "spec_fail": false,
+        "spec_fail_frac": 0.0,
+        "kalman_decision": {
+          "active_sensors": [],
+          "p_in": 0.050806,
+          "p_effective": 0.050806,
+          "covariance_inflated": false,
+          "r_eff": null,
+          "k_gain": 0.0,
+          "should_revise": false,
+          "damped_alarm": false,
+          "clearing_sensors": [],
+          "clearing_diagnostics": [],
+          "p_next": 0.050806,
+          "use_reset_temp": false
+        }
+      }
+    ]
+  },
+  {
+    "trace_category": "4_Metropolis_energy_gate_rejects_degraded_proposal_preserving_PASS",
+    "task_id": "Mbpp/224",
+    "entry_point": "count_Set_Bits",
+    "prompt": "Write a python function to count the number of set bits (binary digits with value 1) in a given number.\n\nExample:\nassert count_Set_Bits(2) == 1",
+    "blind_spec_asserts": [
+      "assert count_Set_Bits(0) == 0",
+      "assert count_Set_Bits(15) == 4",
+      "assert count_Set_Bits(-1) == 32"
+    ],
+    "arm0_mbpp_plus": 1,
+    "arm1_mbr_exec_mbpp_plus": 1,
+    "arm1_mbr_exec_code": "def count_Set_Bits(n):\n  if n == 0:\n    return 0\n  count = 0\n  while n:\n    count += n & 1\n    n >>= 1\n  return count",
+    "arm2a_ens_mbpp_plus": 1,
+    "arm2a_ens_code": "def count_Set_Bits(n):\n  if n == 0:\n    return 0\n  count = 0\n  while n:\n    count += n & 1\n    n >>= 1\n  return count",
+    "arm2b_mbpp_plus": 1,
+    "arm2b_turns": [
+      {
+        "turn": 0,
+        "code": "def count_Set_Bits(n):\n  if n == 0:\n    return 0\n  count = 0\n  while n:\n    count += n & 1\n    n >>= 1\n  return count",
+        "public_fail": true,
+        "fuzz_fail": false,
+        "spec_fail": false
+      },
+      {
+        "turn": 1,
+        "overwrote": true,
+        "code": "def count_Set_Bits(n):\n  if n == 0:\n    return 0\n  count = 0\n  while n:\n    count += n & 1\n    n >>= 1\n  return count",
+        "public_fail": true,
+        "fuzz_fail": false,
+        "spec_fail": false
+      },
+      {
+        "turn": 2,
+        "overwrote": true,
+        "code": "def count_Set_Bits(n):\n  if n == 0:\n    return 0\n  count = 0\n  while n:\n    count += n & 1\n    n >>= 1\n  return count",
+        "public_fail": true,
+        "fuzz_fail": false,
+        "spec_fail": false
+      }
+    ],
+    "arm3_t0_mbpp_plus": 1,
+    "arm3_final_mbpp_plus": 1,
+    "arm3_metropolis_rejects": 2,
+    "arm3_turns": [
+      {
+        "turn": 0,
+        "chosen_idx": 0,
+        "d0_functional": 1.0,
+        "p0": 0.855954,
+        "energy": 10000.0,
+        "code": "def count_Set_Bits(n):\n  if n == 0:\n    return 0\n  count = 0\n  while n:\n    count += n & 1\n    n >>= 1\n  return count",
+        "public_fail": true,
+        "fuzz_fail": false,
+        "fuzz_fail_frac": 0.0,
+        "spec_fail": false,
+        "spec_fail_frac": 0.0,
+        "kalman_decision": {
+          "active_sensors": [
+            "public"
+          ],
+          "p_in": 0.855954,
+          "p_effective": 0.855954,
+          "covariance_inflated": false,
+          "r_eff": 0.0,
+          "k_gain": 1.0,
+          "should_revise": true,
+          "damped_alarm": false,
+          "clearing_sensors": [
+            "public"
+          ],
+          "clearing_diagnostics": [
+            "[PUBLIC_FAIL] TimeoutError: execution exceeded 1.5s limit."
+          ],
+          "p_next": 0.05,
+          "use_reset_temp": false
+        }
+      },
+      {
+        "turn": 1,
+        "proposal_code": "def count_Set_Bits(n):\n  if n == 0:\n    return 0\n  count = 0\n  while n:\n    count += n & 1\n    n >>= 1\n  return count",
+        "proposal_energy": 10000.0,
+        "accepted": false,
+        "active_code_after_turn": "def count_Set_Bits(n):\n  if n == 0:\n    return 0\n  count = 0\n  while n:\n    count += n & 1\n    n >>= 1\n  return count",
+        "energy_after_turn": 10000.0,
+        "public_fail": true,
+        "fuzz_fail": false,
+        "spec_fail": false,
+        "kalman_decision": {
+          "active_sensors": [
+            "public"
+          ],
+          "p_in": 0.05,
+          "p_effective": 0.85,
+          "covariance_inflated": true,
+          "r_eff": 0.0,
+          "k_gain": 1.0,
+          "should_revise": true,
+          "damped_alarm": false,
+          "clearing_sensors": [
+            "public"
+          ],
+          "clearing_diagnostics": [
+            "[PUBLIC_FAIL] TimeoutError: execution exceeded 1.5s limit."
+          ],
+          "p_next": 0.05,
+          "use_reset_temp": true
+        }
+      },
+      {
+        "turn": 2,
+        "temperature": 0.6,
+        "proposal_code": "def count_Set_Bits(n):\n  count = 0\n  while n:\n    count += n & 1\n    n >>= 1\n  return count",
+        "proposal_energy": 10000.0,
+        "accepted": false,
+        "active_code_after_turn": "def count_Set_Bits(n):\n  if n == 0:\n    return 0\n  count = 0\n  while n:\n    count += n & 1\n    n >>= 1\n  return count",
+        "energy_after_turn": 10000.0,
+        "public_fail": true,
+        "fuzz_fail": false,
+        "spec_fail": false
+      }
+    ]
+  },
+  {
+    "trace_category": "4_Additional_diagnostic_trace_4",
+    "task_id": "Mbpp/11",
+    "entry_point": "remove_Occ",
+    "prompt": "Write a python function to remove first and last occurrence of a given character from the string.\n\nExample:\nassert remove_Occ(\"hello\",\"l\") == \"heo\"",
+    "blind_spec_asserts": [
+      "assert remove_Occ(\"a\", \"a\") == \"\"",
+      "assert remove_Occ(\"abbc\", \"b\") == \"aac\"",
+      "assert remove_Occ(\"programming\", \"g\") == \"programing\""
+    ],
+    "arm0_mbpp_plus": 0,
+    "arm1_mbr_exec_mbpp_plus": 1,
+    "arm1_mbr_exec_code": "def remove_Occ(string, char):\n  if not string:\n    return string\n  first_index = string.find(char)\n  last_index = string.rfind(char)\n  if first_index == -1 or last_index == -1:\n    return string\n  return string[:first_index] + string[first_index + 1:last_index] + string[last_index + 1:]",
+    "arm2a_ens_mbpp_plus": 1,
+    "arm2a_ens_code": "def remove_Occ(string, char):\n  if not string or not char:\n    return string\n  first_index = string.find(char)\n  last_index = string.rfind(char)\n  if first_index == -1 or last_index == -1:\n    return string\n  return string[:first_index] + string[first_index + 1:last_index] + string[last_index + 1:]",
+    "arm2b_mbpp_plus": 1,
+    "arm2b_turns": [
+      {
+        "turn": 0,
+        "code": "def remove_Occ(string, char):\n  if not string or not char:\n    return string\n  first_index = string.find(char)\n  last_index = string.rfind(char)\n  if first_index == -1 or last_index == -1:\n    return string\n  return string[:first_index] + string[first_index + 1:last_index] + string[last_index + 1:]",
+        "public_fail": false,
+        "fuzz_fail": false,
+        "spec_fail": true
+      },
+      {
+        "turn": 1,
+        "overwrote": true,
+        "code": "def remove_Occ(string, char):\n  if not string or not char:\n    return string\n  first_index = string.find(char)\n  last_index = string.rfind(char)\n  if first_index == -1 or last_index == -1:\n    return string\n  return string[:first_index] + string[first_index + 1:last_index] + string[last_index + 1:]",
+        "public_fail": false,
+        "fuzz_fail": false,
+        "spec_fail": true
+      },
+      {
+        "turn": 2,
+        "overwrote": true,
+        "code": "def remove_Occ(string, char):\n  if not string or not char:\n    return string\n  first_index = string.find(char)\n  last_index = string.rfind(char)\n  if first_index == -1 or last_index == -1:\n    return string\n  return string[:first_index] + string[first_index + 1:last_index] + string[last_index + 1:]",
+        "public_fail": false,
+        "fuzz_fail": false,
+        "spec_fail": true
+      }
+    ],
+    "arm3_t0_mbpp_plus": 1,
+    "arm3_final_mbpp_plus": 1,
+    "arm3_metropolis_rejects": 0,
+    "arm3_turns": [
+      {
+        "turn": 0,
+        "chosen_idx": 2,
+        "d0_functional": 0.666667,
+        "p0": 0.586897,
+        "energy": 0.329825,
+        "code": "def remove_Occ(string, char):\n  if not string or not char:\n    return string\n  first_index = string.find(char)\n  last_index = string.rfind(char)\n  if first_index == -1 or last_index == -1:\n    return string\n  return string[:first_index] + string[first_index + 1:last_index] + string[last_index + 1:]",
+        "public_fail": false,
+        "fuzz_fail": false,
+        "fuzz_fail_frac": 0.0,
+        "spec_fail": true,
+        "spec_fail_frac": 0.666667,
+        "kalman_decision": {
+          "active_sensors": [
+            "spec"
+          ],
+          "p_in": 0.586897,
+          "p_effective": 0.586897,
+          "covariance_inflated": false,
+          "r_eff": 2.021277,
+          "k_gain": 0.225022,
+          "should_revise": false,
+          "damped_alarm": true,
+          "clearing_sensors": [],
+          "clearing_diagnostics": [],
+          "p_next": 0.586897,
+          "use_reset_temp": false
+        }
+      }
+    ]
+  }
+]
