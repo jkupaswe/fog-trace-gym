@@ -1,0 +1,178 @@
+{
+  "experiment": "Exp_STREAM_01",
+  "title": "In-Place 2D mRoPE Spatial KV Register & Innovation-Gated Wakeup vs. Dense Frame Streaming and Pixel-Diff Snapshots",
+  "seed": 20261214,
+  "model_id": "Qwen/Qwen2.5-VL-7B-Instruct",
+  "canvas_resolution": "1008x560",
+  "merged_visual_grid": "36x20=720",
+  "total_streams": 160,
+  "total_streamed_frames": 960,
+  "qwen25_vl_http_206_preflight": {
+    "config.json": 206,
+    "preprocessor_config.json": 206,
+    "model.safetensors.index.json": 206
+  },
+  "local_cache_dir": "/home/antigravity/.cache/exp_stream_01",
+  "local_cache_size_mb": 354.37,
+  "local_cache_under_1_5_gb": true,
+  "bundle_path": "/home/antigravity/jkupaswe/fog-trace-gym/experiments/exp_stream_01/exp_stream_01_bundle.pt",
+  "bundle_bytes": 127872571,
+  "bundle_sha256": "eae1aea1e489f5d3295827ed8b19422a0d6e9790329bd9ff2ca63948690fbb3f",
+  "cohort_g_screenspot_v2": {
+    "n_items": 80,
+    "n_icon": 40,
+    "n_text": 40,
+    "n_desktop": 40,
+    "n_web": 40,
+    "screenspot_desktop_json_sha256": "96f494e0b28eead9187c67794b02bde63350b9cb753acc5fc0384fa77c7182a4",
+    "screenspot_web_json_sha256": "3e89e245d69f56a8e8f430917dc02f95b6fc36f8c8f2836c2cafe4dad10e823d",
+    "f5_halo_dirty_frac_min_med_max": [
+      0.0556,
+      0.1361,
+      0.2639
+    ],
+    "localized_update_count": 80
+  },
+  "cohort_m_multimodal_mind2web": {
+    "n_transitions": 80,
+    "n_distinct_tasks": 34,
+    "op_distribution": {
+      "CLICK": 67,
+      "TYPE": 12,
+      "SELECT": 1
+    },
+    "mind2web_shard_path": "/home/antigravity/.cache/exp_stream_01/mind2web_raw/data/test_task-00000-of-00005-431389419142b606.parquet",
+    "mind2web_shard_sha256": "6487be3e5b7cb77794cfa941bb92e2b36f02f4605785e7c07a25801124a7c22d",
+    "native_dom_hash_changed_count": 73,
+    "f5_halo_dirty_frac_min_med_max": [
+      0.0167,
+      0.8958,
+      1.0
+    ],
+    "localized_update_count": 23
+  },
+  "total_localized_updates_across_160": 103,
+  "stage_a_verda_check": {
+    "active_vms": 0,
+    "active_volumes": 0
+  },
+  "stage_a_gates": {
+    "Gate_A1_Zero_Leakage_Signature_Audit_PASS": true,
+    "Gate_A2_Exact_Equivalence_and_O1_mRoPE_Scatter_PASS": true,
+    "Gate_A3_Coordinate_Collapse_Contrast_PASS": true,
+    "Gate_A4_S0T_Clutter_vs_Causal_Innovation_PASS": true,
+    "gate_details": {
+      "Gate_A1": {
+        "passed": true,
+        "ast_nodes_audited": 4583,
+        "functions_and_methods_verified": 13,
+        "forbidden_tokens_checked": [
+          "target_bbox",
+          "pos_candidates",
+          "gold_operation",
+          "gold_bbox",
+          "gold_op",
+          "gold_value"
+        ]
+      },
+      "Gate_A2": {
+        "passed": true,
+        "full_dirty_max_logit_abs_diff": 2.4e-07,
+        "zero_dirty_layers_executed": 0,
+        "p_vis": 15,
+        "n_vis": 100,
+        "o1_kv_lengths_across_6_updates": [
+          115,
+          115,
+          115,
+          115,
+          115,
+          115
+        ],
+        "staleness_schedule_across_6_updates": [
+          false,
+          false,
+          false,
+          false,
+          true,
+          false
+        ],
+        "sample_preserved_2d_mrope_coords": [
+          [
+            15,
+            15,
+            22
+          ],
+          [
+            15,
+            15,
+            23
+          ],
+          [
+            15,
+            16,
+            22
+          ],
+          [
+            15,
+            16,
+            23
+          ]
+        ]
+      },
+      "Gate_A3": {
+        "passed": true,
+        "arm1_packed_vis_tokens": 12,
+        "arm1_first_last_coords_collapsed_1d": [
+          [
+            15,
+            15,
+            15
+          ],
+          [
+            26,
+            26,
+            26
+          ]
+        ],
+        "arm4_first_last_coords_preserved_2d": [
+          [
+            15,
+            22,
+            21
+          ],
+          [
+            15,
+            24,
+            24
+          ]
+        ]
+      },
+      "Gate_A4": {
+        "passed": true,
+        "five_item_gate_test": {
+          "n_streams": 5,
+          "n_frames": 30,
+          "pixel_diff_wakeups": "30/30",
+          "pixel_diff_false_wakeup_rate": 1.0,
+          "pixel_diff_missed_transition_rate": 0.0,
+          "innovation_wakeups": "5/30",
+          "innovation_false_wakeup_rate": 0.0,
+          "innovation_missed_transition_rate": 0.0
+        },
+        "full_160_stream_preaudit": {
+          "n_streams": 160,
+          "n_frames": 960,
+          "pixel_diff_wakeups": "960/960",
+          "pixel_diff_false_wakeup_rate": 1.0,
+          "pixel_diff_missed_transition_rate": 0.0,
+          "innovation_wakeups": "156/960",
+          "innovation_false_wakeup_rate": 0.0,
+          "innovation_missed_transition_rate": 0.025
+        },
+        "parser_and_scorer_unit_test_ok": true
+      }
+    },
+    "unit_test_wall_sec": 28.53
+  }
+}

@@ -3,7 +3,7 @@
 **Date:** 2026-12-10  
 **Seed:** `20261210` (pre-locked across verified task splits, rollouts, and 1,000-bootstrap 95% CIs)  
 **Backbone & Benchmark:** `google/gemma-2-9b-it` (`bfloat16`, `attn_implementation="eager"`) on `evalplus/mbppplus` (`Cal_50` + `Eval_200`)  
-**Series Index:** [`CAMPAIGN_SYNTHESIS.md`](CAMPAIGN_SYNTHESIS.md) | [`EXP_SAE_01_04_POSTMORTEM.md`](EXP_SAE_01_04_POSTMORTEM.md) | [`EXP_CL_01_POSTMORTEM.md`](EXP_CL_01_POSTMORTEM.md)
+**Series Index:** [`CAMPAIGN_SYNTHESIS.md`](CAMPAIGN_SYNTHESIS.md) | [`EXP_SAE_01_04_POSTMORTEM.md`](EXP_SAE_01_04_POSTMORTEM.md) | [`EXP_CL_01_POSTMORTEM.md`](EXP_CL_01_POSTMORTEM.md) | [`EXP_STREAM_01_POSTMORTEM.md`](EXP_STREAM_01_POSTMORTEM.md)
 
 ---
 
@@ -67,7 +67,7 @@ Across $\tau \in \{0.15, 0.25, 0.35, 0.50\}$ on `Cal_50`, all four gain threshol
 
 ## 4. Artifact Index (`experiments/exp_cl_02/`)
 
-- **Isolated `768 MB` Fork-Server Sandbox & Air-Gapped Evaluator:** `experiments/exp_cl_02/{cl02_sandbox.py,cl02_ground_truth_eval.py}`
-- **Zero-Leakage Code Sensors, Kalman/Metropolis Controller & CPU Gate Tests:** `experiments/exp_cl_02/{cl02_sensors.py,cl02_controller.py,cl02_scoring.py,test_exp_cl_02_cpu.py}`
-- **Dataset Builder, Stage B GPU Runner & Verda MCP Orchestrator:** `experiments/exp_cl_02/{stage_a_prepare_cl02.py,run_exp_cl_02_gpu.py,orchestrate_verda_stage_b_cl02.py,run_stage_b_cl02_with_trap.sh}`
-- **Immutable Pre-Registered Deliverables & Traces:** `experiments/exp_cl_02/{manifest.json,stage_a_audit.md,calibration_fit.json,per_task_metrics.csv,decoded_code_traces.json,results.json,report.md,stage_b_billing.json}`
+- **Isolated `768 MB` Fork-Server Sandbox & Air-Gapped Evaluator:** [`cl02_sandbox.py`](exp_cl_02/cl02_sandbox.py), [`cl02_ground_truth_eval.py`](exp_cl_02/cl02_ground_truth_eval.py)
+- **Zero-Leakage Code Sensors, Kalman/Metropolis Controller & CPU Gate Tests:** [`cl02_sensors.py`](exp_cl_02/cl02_sensors.py), [`cl02_controller.py`](exp_cl_02/cl02_controller.py), [`cl02_scoring.py`](exp_cl_02/cl02_scoring.py), [`test_exp_cl_02_cpu.py`](exp_cl_02/test_exp_cl_02_cpu.py)
+- **Dataset Builder, Stage B GPU Runner & Verda MCP Orchestrator:** [`stage_a_prepare_cl02.py`](exp_cl_02/stage_a_prepare_cl02.py), [`run_exp_cl_02_gpu.py`](exp_cl_02/run_exp_cl_02_gpu.py), [`orchestrate_verda_stage_b_cl02.py`](exp_cl_02/orchestrate_verda_stage_b_cl02.py), [`run_stage_b_cl02_with_trap.sh`](exp_cl_02/run_stage_b_cl02_with_trap.sh)
+- **Immutable Pre-Registered Deliverables & Traces:** [`manifest.json`](exp_cl_02/manifest.json), [`stage_a_audit.md`](exp_cl_02/stage_a_audit.md), [`calibration_fit.json`](exp_cl_02/calibration_fit.json), [`per_task_metrics.csv`](exp_cl_02/per_task_metrics.csv), [`decoded_code_traces.json`](exp_cl_02/decoded_code_traces.json), [`results.json`](exp_cl_02/results.json), [`report.md`](exp_cl_02/report.md), [`stage_b_billing.json`](exp_cl_02/stage_b_billing.json)

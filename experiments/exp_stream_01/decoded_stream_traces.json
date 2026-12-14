@@ -1,0 +1,2082 @@
+[
+  {
+    "trace_category": "1_CohortG_ScreenSpot_2D_mRoPE_Register_Hit_vs_Arm1_1D_Collapse",
+    "item_id": "G_000_desktop_icon",
+    "cohort": "G",
+    "benchmark": "OS-Copilot/ScreenSpot-v2",
+    "instruction": "choose language for windows",
+    "compact_history_tape": "Step 0: CLICK(450, 200)",
+    "gold_bbox_xyxy": [
+      480.9,
+      137.93,
+      955.5,
+      175.26
+    ],
+    "gold_op": "CLICK",
+    "gold_value": "",
+    "f5_halo_dirty_frac": 0.166667,
+    "is_localized_update": true,
+    "arms": {
+      "Arm_0": {
+        "hit": 0,
+        "l2_error_px": 271.69,
+        "op_f1": 1.0,
+        "pred_raw_text": "CLICK(450, 200)",
+        "pred_xy": [
+          450.0,
+          200.0
+        ],
+        "pred_op": "CLICK",
+        "pred_value": "",
+        "false_wakeups": 5,
+        "missed_transitions": 0,
+        "llm_prefill_tokens_step": 4698,
+        "peak_kv_tokens": 5145,
+        "gpu_latency_ms_step": 2966.421,
+        "per_frame_trace": [
+          {
+            "frame_idx": 1,
+            "role": "ego_cursor_transit_1",
+            "nu_t": 0,
+            "woke": true,
+            "reason": "uncompressed_dense_stream",
+            "dirty_frac": 1.0,
+            "staleness_reset": false,
+            "prefill_tokens": 783,
+            "pred_text": "CLICK(512, 200)"
+          },
+          {
+            "frame_idx": 2,
+            "role": "ego_cursor_transit_2",
+            "nu_t": 0,
+            "woke": true,
+            "reason": "uncompressed_dense_stream",
+            "dirty_frac": 1.0,
+            "staleness_reset": false,
+            "prefill_tokens": 783,
+            "pred_text": "CLICK(512, 200)"
+          },
+          {
+            "frame_idx": 3,
+            "role": "spinner_banner_clutter_1",
+            "nu_t": 0,
+            "woke": true,
+            "reason": "uncompressed_dense_stream",
+            "dirty_frac": 1.0,
+            "staleness_reset": false,
+            "prefill_tokens": 783,
+            "pred_text": "CLICK(450, 200)"
+          },
+          {
+            "frame_idx": 4,
+            "role": "spinner_banner_clutter_2",
+            "nu_t": 0,
+            "woke": true,
+            "reason": "uncompressed_dense_stream",
+            "dirty_frac": 1.0,
+            "staleness_reset": false,
+            "prefill_tokens": 783,
+            "pred_text": "CLICK(590, 200)"
+          },
+          {
+            "frame_idx": 5,
+            "role": "causal_ui_state_transition",
+            "nu_t": 1,
+            "woke": true,
+            "reason": "uncompressed_dense_stream",
+            "dirty_frac": 1.0,
+            "staleness_reset": false,
+            "prefill_tokens": 783,
+            "pred_text": "CLICK(450, 200)"
+          },
+          {
+            "frame_idx": 6,
+            "role": "post_transition_idle_caret",
+            "nu_t": 0,
+            "woke": true,
+            "reason": "uncompressed_dense_stream",
+            "dirty_frac": 1.0,
+            "staleness_reset": false,
+            "prefill_tokens": 783,
+            "pred_text": "CLICK(450, 200)"
+          }
+        ]
+      },
+      "Arm_1": {
+        "hit": 0,
+        "l2_error_px": 271.69,
+        "op_f1": 1.0,
+        "pred_raw_text": "CLICK(450, 200)",
+        "pred_xy": [
+          450.0,
+          200.0
+        ],
+        "pred_op": "CLICK",
+        "pred_value": "",
+        "false_wakeups": 5,
+        "missed_transitions": 0,
+        "llm_prefill_tokens_step": 760,
+        "peak_kv_tokens": 244,
+        "gpu_latency_ms_step": 2534.327,
+        "per_frame_trace": [
+          {
+            "frame_idx": 1,
+            "role": "ego_cursor_transit_1",
+            "nu_t": 0,
+            "woke": true,
+            "reason": "pixel_diff",
+            "dirty_frac": 0.031944,
+            "staleness_reset": false,
+            "prefill_tokens": 105,
+            "pred_text": "CLICK(450, 200)"
+          },
+          {
+            "frame_idx": 2,
+            "role": "ego_cursor_transit_2",
+            "nu_t": 0,
+            "woke": true,
+            "reason": "pixel_diff",
+            "dirty_frac": 0.031944,
+            "staleness_reset": false,
+            "prefill_tokens": 105,
+            "pred_text": "CLICK(450, 200)"
+          },
+          {
+            "frame_idx": 3,
+            "role": "spinner_banner_clutter_1",
+            "nu_t": 0,
+            "woke": true,
+            "reason": "pixel_diff",
+            "dirty_frac": 0.043056,
+            "staleness_reset": false,
+            "prefill_tokens": 113,
+            "pred_text": "CLICK(450, 200)"
+          },
+          {
+            "frame_idx": 4,
+            "role": "spinner_banner_clutter_2",
+            "nu_t": 0,
+            "woke": true,
+            "reason": "pixel_diff",
+            "dirty_frac": 0.043056,
+            "staleness_reset": false,
+            "prefill_tokens": 113,
+            "pred_text": "CLICK(450, 200)"
+          },
+          {
+            "frame_idx": 5,
+            "role": "causal_ui_state_transition",
+            "nu_t": 1,
+            "woke": true,
+            "reason": "pixel_diff",
+            "dirty_frac": 0.209722,
+            "staleness_reset": false,
+            "prefill_tokens": 233,
+            "pred_text": "CLICK(450, 200)"
+          },
+          {
+            "frame_idx": 6,
+            "role": "post_transition_idle_caret",
+            "nu_t": 0,
+            "woke": true,
+            "reason": "pixel_diff",
+            "dirty_frac": 0.0125,
+            "staleness_reset": false,
+            "prefill_tokens": 91,
+            "pred_text": "CLICK(450, 200)"
+          }
+        ]
+      },
+      "Arm_2": {
+        "hit": 1,
+        "l2_error_px": 130.21,
+        "op_f1": 1.0,
+        "pred_raw_text": "CLICK(588, 155)",
+        "pred_xy": [
+          588.0,
+          155.0
+        ],
+        "pred_op": "CLICK",
+        "pred_value": "",
+        "false_wakeups": 5,
+        "missed_transitions": 0,
+        "llm_prefill_tokens_step": 4812,
+        "peak_kv_tokens": 813,
+        "gpu_latency_ms_step": 2717.665,
+        "per_frame_trace": [
+          {
+            "frame_idx": 1,
+            "role": "ego_cursor_transit_1",
+            "nu_t": 0,
+            "woke": true,
+            "reason": "pixel_diff",
+            "dirty_frac": 0.031944,
+            "staleness_reset": false,
+            "prefill_tokens": 802,
+            "pred_text": "CLICK(540, 200)"
+          },
+          {
+            "frame_idx": 2,
+            "role": "ego_cursor_transit_2",
+            "nu_t": 0,
+            "woke": true,
+            "reason": "pixel_diff",
+            "dirty_frac": 0.031944,
+            "staleness_reset": false,
+            "prefill_tokens": 802,
+            "pred_text": "CLICK(500, 132)"
+          },
+          {
+            "frame_idx": 3,
+            "role": "spinner_banner_clutter_1",
+            "nu_t": 0,
+            "woke": true,
+            "reason": "pixel_diff",
+            "dirty_frac": 0.043056,
+            "staleness_reset": false,
+            "prefill_tokens": 802,
+            "pred_text": "CLICK(500, 199)"
+          },
+          {
+            "frame_idx": 4,
+            "role": "spinner_banner_clutter_2",
+            "nu_t": 0,
+            "woke": true,
+            "reason": "pixel_diff",
+            "dirty_frac": 0.043056,
+            "staleness_reset": false,
+            "prefill_tokens": 802,
+            "pred_text": "CLICK(500, 200)"
+          },
+          {
+            "frame_idx": 5,
+            "role": "causal_ui_state_transition",
+            "nu_t": 1,
+            "woke": true,
+            "reason": "pixel_diff",
+            "dirty_frac": 0.209722,
+            "staleness_reset": false,
+            "prefill_tokens": 802,
+            "pred_text": "CLICK(588, 155)"
+          },
+          {
+            "frame_idx": 6,
+            "role": "post_transition_idle_caret",
+            "nu_t": 0,
+            "woke": true,
+            "reason": "pixel_diff",
+            "dirty_frac": 0.0125,
+            "staleness_reset": false,
+            "prefill_tokens": 802,
+            "pred_text": "CLICK(596, 155)"
+          }
+        ]
+      },
+      "Arm_3": {
+        "hit": 1,
+        "l2_error_px": 168.22,
+        "op_f1": 1.0,
+        "pred_raw_text": "CLICK(550, 154)",
+        "pred_xy": [
+          550.0,
+          154.0
+        ],
+        "pred_op": "CLICK",
+        "pred_value": "",
+        "false_wakeups": 5,
+        "missed_transitions": 0,
+        "llm_prefill_tokens_step": 1209,
+        "peak_kv_tokens": 813,
+        "gpu_latency_ms_step": 2745.565,
+        "per_frame_trace": [
+          {
+            "frame_idx": 1,
+            "role": "ego_cursor_transit_1",
+            "nu_t": 0,
+            "woke": true,
+            "reason": "pixel_diff",
+            "dirty_frac": 0.031944,
+            "staleness_reset": false,
+            "prefill_tokens": 85,
+            "pred_text": "CLICK(510, 152)"
+          },
+          {
+            "frame_idx": 2,
+            "role": "ego_cursor_transit_2",
+            "nu_t": 0,
+            "woke": true,
+            "reason": "pixel_diff",
+            "dirty_frac": 0.031944,
+            "staleness_reset": false,
+            "prefill_tokens": 85,
+            "pred_text": "CLICK(500, 130)"
+          },
+          {
+            "frame_idx": 3,
+            "role": "spinner_banner_clutter_1",
+            "nu_t": 0,
+            "woke": true,
+            "reason": "pixel_diff",
+            "dirty_frac": 0.043056,
+            "staleness_reset": false,
+            "prefill_tokens": 93,
+            "pred_text": "CLICK(500, 130)"
+          },
+          {
+            "frame_idx": 4,
+            "role": "spinner_banner_clutter_2",
+            "nu_t": 0,
+            "woke": true,
+            "reason": "pixel_diff",
+            "dirty_frac": 0.043056,
+            "staleness_reset": false,
+            "prefill_tokens": 93,
+            "pred_text": "CLICK(500, 130)"
+          },
+          {
+            "frame_idx": 5,
+            "role": "causal_ui_state_transition",
+            "nu_t": 1,
+            "woke": true,
+            "reason": "pixel_diff",
+            "dirty_frac": 0.209722,
+            "staleness_reset": true,
+            "prefill_tokens": 782,
+            "pred_text": "CLICK(550, 154)"
+          },
+          {
+            "frame_idx": 6,
+            "role": "post_transition_idle_caret",
+            "nu_t": 0,
+            "woke": true,
+            "reason": "pixel_diff",
+            "dirty_frac": 0.0125,
+            "staleness_reset": false,
+            "prefill_tokens": 71,
+            "pred_text": "CLICK(593, 155)"
+          }
+        ]
+      },
+      "Arm_4": {
+        "hit": 1,
+        "l2_error_px": 130.21,
+        "op_f1": 1.0,
+        "pred_raw_text": "CLICK(588, 155)",
+        "pred_xy": [
+          588.0,
+          155.0
+        ],
+        "pred_op": "CLICK",
+        "pred_value": "",
+        "false_wakeups": 0,
+        "missed_transitions": 0,
+        "llm_prefill_tokens_step": 194,
+        "peak_kv_tokens": 813,
+        "gpu_latency_ms_step": 463.592,
+        "per_frame_trace": [
+          {
+            "frame_idx": 1,
+            "role": "ego_cursor_transit_1",
+            "nu_t": 0,
+            "woke": false,
+            "reason": "suppressed_s0t_clutter",
+            "dirty_frac": 0.0,
+            "prefill_tokens": 0,
+            "pred_text": ""
+          },
+          {
+            "frame_idx": 2,
+            "role": "ego_cursor_transit_2",
+            "nu_t": 0,
+            "woke": false,
+            "reason": "suppressed_s0t_clutter",
+            "dirty_frac": 0.0,
+            "prefill_tokens": 0,
+            "pred_text": ""
+          },
+          {
+            "frame_idx": 3,
+            "role": "spinner_banner_clutter_1",
+            "nu_t": 0,
+            "woke": false,
+            "reason": "suppressed_s0t_clutter",
+            "dirty_frac": 0.0,
+            "prefill_tokens": 0,
+            "pred_text": ""
+          },
+          {
+            "frame_idx": 4,
+            "role": "spinner_banner_clutter_2",
+            "nu_t": 0,
+            "woke": false,
+            "reason": "suppressed_s0t_clutter",
+            "dirty_frac": 0.0,
+            "prefill_tokens": 0,
+            "pred_text": ""
+          },
+          {
+            "frame_idx": 5,
+            "role": "causal_ui_state_transition",
+            "nu_t": 1,
+            "woke": true,
+            "reason": "dom_mutation",
+            "dirty_frac": 0.183333,
+            "staleness_reset": false,
+            "prefill_tokens": 194,
+            "pred_text": "CLICK(588, 155)"
+          },
+          {
+            "frame_idx": 6,
+            "role": "post_transition_idle_caret",
+            "nu_t": 0,
+            "woke": false,
+            "reason": "suppressed_s0t_clutter",
+            "dirty_frac": 0.0,
+            "prefill_tokens": 0,
+            "pred_text": ""
+          }
+        ]
+      },
+      "Arm_4_fullframe": {
+        "hit": 1,
+        "l2_error_px": 130.21,
+        "op_f1": 1.0,
+        "pred_raw_text": "CLICK(588, 155)",
+        "pred_xy": [
+          588.0,
+          155.0
+        ],
+        "pred_op": "CLICK",
+        "pred_value": "",
+        "false_wakeups": 0,
+        "missed_transitions": 0,
+        "llm_prefill_tokens_step": 802,
+        "peak_kv_tokens": 813,
+        "gpu_latency_ms_step": 466.436,
+        "per_frame_trace": [
+          {
+            "frame_idx": 1,
+            "role": "ego_cursor_transit_1",
+            "nu_t": 0,
+            "woke": false,
+            "reason": "suppressed_s0t_clutter",
+            "dirty_frac": 0.0,
+            "prefill_tokens": 0,
+            "pred_text": ""
+          },
+          {
+            "frame_idx": 2,
+            "role": "ego_cursor_transit_2",
+            "nu_t": 0,
+            "woke": false,
+            "reason": "suppressed_s0t_clutter",
+            "dirty_frac": 0.0,
+            "prefill_tokens": 0,
+            "pred_text": ""
+          },
+          {
+            "frame_idx": 3,
+            "role": "spinner_banner_clutter_1",
+            "nu_t": 0,
+            "woke": false,
+            "reason": "suppressed_s0t_clutter",
+            "dirty_frac": 0.0,
+            "prefill_tokens": 0,
+            "pred_text": ""
+          },
+          {
+            "frame_idx": 4,
+            "role": "spinner_banner_clutter_2",
+            "nu_t": 0,
+            "woke": false,
+            "reason": "suppressed_s0t_clutter",
+            "dirty_frac": 0.0,
+            "prefill_tokens": 0,
+            "pred_text": ""
+          },
+          {
+            "frame_idx": 5,
+            "role": "causal_ui_state_transition",
+            "nu_t": 1,
+            "woke": true,
+            "reason": "dom_mutation",
+            "dirty_frac": 0.183333,
+            "staleness_reset": false,
+            "prefill_tokens": 802,
+            "pred_text": "CLICK(588, 155)"
+          },
+          {
+            "frame_idx": 6,
+            "role": "post_transition_idle_caret",
+            "nu_t": 0,
+            "woke": false,
+            "reason": "suppressed_s0t_clutter",
+            "dirty_frac": 0.0,
+            "prefill_tokens": 0,
+            "pred_text": ""
+          }
+        ]
+      }
+    }
+  },
+  {
+    "trace_category": "2_CohortM_Mind2Web_Innovation_Gate_Zero_Clutter_Wakeup_Hit",
+    "item_id": "M_017_jetblue_s1",
+    "cohort": "M",
+    "benchmark": "osunlp/Multimodal-Mind2Web",
+    "instruction": "Look for a business class flight to Paris from Salt Lake City on June 2, with a return on June 7, and checkout",
+    "compact_history_tape": "S1:TYPE(238,281,\"SALT LAKE CITY\")",
+    "gold_bbox_xyxy": [
+      330.69,
+      259.44,
+      510.18,
+      303.54
+    ],
+    "gold_op": "TYPE",
+    "gold_value": "PARIS",
+    "f5_halo_dirty_frac": 0.155556,
+    "is_localized_update": true,
+    "arms": {
+      "Arm_0": {
+        "hit": 0,
+        "l2_error_px": 182.436,
+        "op_f1": 0.0,
+        "pred_raw_text": "SELECT(238,281,\"SALT LAKE CITY\")",
+        "pred_xy": [
+          238.0,
+          281.0
+        ],
+        "pred_op": "SELECT",
+        "pred_value": "SALT LAKE CITY",
+        "false_wakeups": 5,
+        "missed_transitions": 0,
+        "llm_prefill_tokens_step": 5040,
+        "peak_kv_tokens": 5207,
+        "gpu_latency_ms_step": 4600.417,
+        "per_frame_trace": [
+          {
+            "frame_idx": 1,
+            "role": "ego_cursor_transit_1",
+            "nu_t": 0,
+            "woke": true,
+            "reason": "uncompressed_dense_stream",
+            "dirty_frac": 1.0,
+            "staleness_reset": false,
+            "prefill_tokens": 840,
+            "pred_text": "SELECT(200,238,216,248, \"One Way\")"
+          },
+          {
+            "frame_idx": 2,
+            "role": "ego_cursor_transit_2",
+            "nu_t": 0,
+            "woke": true,
+            "reason": "uncompressed_dense_stream",
+            "dirty_frac": 1.0,
+            "staleness_reset": false,
+            "prefill_tokens": 840,
+            "pred_text": "SELECT(200,238,216,248, \"One Way\")"
+          },
+          {
+            "frame_idx": 3,
+            "role": "spinner_banner_clutter_1",
+            "nu_t": 0,
+            "woke": true,
+            "reason": "uncompressed_dense_stream",
+            "dirty_frac": 1.0,
+            "staleness_reset": false,
+            "prefill_tokens": 840,
+            "pred_text": "SELECT(200,238,216,248, \"One way\")"
+          },
+          {
+            "frame_idx": 4,
+            "role": "spinner_banner_clutter_2",
+            "nu_t": 0,
+            "woke": true,
+            "reason": "uncompressed_dense_stream",
+            "dirty_frac": 1.0,
+            "staleness_reset": false,
+            "prefill_tokens": 840,
+            "pred_text": "SELECT(200,238,215,248, \"One way\")"
+          },
+          {
+            "frame_idx": 5,
+            "role": "causal_ui_state_transition",
+            "nu_t": 1,
+            "woke": true,
+            "reason": "uncompressed_dense_stream",
+            "dirty_frac": 1.0,
+            "staleness_reset": false,
+            "prefill_tokens": 840,
+            "pred_text": "SELECT(238,281,\"SALT LAKE CITY\")"
+          },
+          {
+            "frame_idx": 6,
+            "role": "post_transition_idle_caret",
+            "nu_t": 0,
+            "woke": true,
+            "reason": "uncompressed_dense_stream",
+            "dirty_frac": 1.0,
+            "staleness_reset": false,
+            "prefill_tokens": 840,
+            "pred_text": "TYPE(238,281,\"SALT LAKE CITY\")"
+          }
+        ]
+      },
+      "Arm_1": {
+        "hit": 1,
+        "l2_error_px": 72.437,
+        "op_f1": 1.0,
+        "pred_raw_text": "TYPE(348,281,\"PARIS\")",
+        "pred_xy": [
+          348.0,
+          281.0
+        ],
+        "pred_op": "TYPE",
+        "pred_value": "PARIS",
+        "false_wakeups": 5,
+        "missed_transitions": 0,
+        "llm_prefill_tokens_step": 1089,
+        "peak_kv_tokens": 306,
+        "gpu_latency_ms_step": 3356.73,
+        "per_frame_trace": [
+          {
+            "frame_idx": 1,
+            "role": "ego_cursor_transit_1",
+            "nu_t": 0,
+            "woke": true,
+            "reason": "pixel_diff",
+            "dirty_frac": 0.008333,
+            "staleness_reset": false,
+            "prefill_tokens": 145,
+            "pred_text": "TYPE(238,281,\"SALT LAKE CITY\")"
+          },
+          {
+            "frame_idx": 2,
+            "role": "ego_cursor_transit_2",
+            "nu_t": 0,
+            "woke": true,
+            "reason": "pixel_diff",
+            "dirty_frac": 0.008333,
+            "staleness_reset": false,
+            "prefill_tokens": 145,
+            "pred_text": "TYPE(238,281,\"SALT LAKE CITY\")"
+          },
+          {
+            "frame_idx": 3,
+            "role": "spinner_banner_clutter_1",
+            "nu_t": 0,
+            "woke": true,
+            "reason": "pixel_diff",
+            "dirty_frac": 0.05,
+            "staleness_reset": false,
+            "prefill_tokens": 175,
+            "pred_text": "SELECT(137,52,\"SALT LAKE CITY\")"
+          },
+          {
+            "frame_idx": 4,
+            "role": "spinner_banner_clutter_2",
+            "nu_t": 0,
+            "woke": true,
+            "reason": "pixel_diff",
+            "dirty_frac": 0.056944,
+            "staleness_reset": false,
+            "prefill_tokens": 180,
+            "pred_text": "SELECT(137,81,\"SALT LAKE CITY\")"
+          },
+          {
+            "frame_idx": 5,
+            "role": "causal_ui_state_transition",
+            "nu_t": 1,
+            "woke": true,
+            "reason": "pixel_diff",
+            "dirty_frac": 0.213889,
+            "staleness_reset": false,
+            "prefill_tokens": 293,
+            "pred_text": "TYPE(348,281,\"PARIS\")"
+          },
+          {
+            "frame_idx": 6,
+            "role": "post_transition_idle_caret",
+            "nu_t": 0,
+            "woke": true,
+            "reason": "pixel_diff",
+            "dirty_frac": 0.016667,
+            "staleness_reset": false,
+            "prefill_tokens": 151,
+            "pred_text": "TYPE(238,281,\"SALT LAKE CITY\")"
+          }
+        ]
+      },
+      "Arm_2": {
+        "hit": 1,
+        "l2_error_px": 43.276,
+        "op_f1": 1.0,
+        "pred_raw_text": "TYPE(378,273, \"Paris\")",
+        "pred_xy": [
+          378.0,
+          273.0
+        ],
+        "pred_op": "TYPE",
+        "pred_value": "Paris",
+        "false_wakeups": 5,
+        "missed_transitions": 0,
+        "llm_prefill_tokens_step": 5154,
+        "peak_kv_tokens": 875,
+        "gpu_latency_ms_step": 3539.658,
+        "per_frame_trace": [
+          {
+            "frame_idx": 1,
+            "role": "ego_cursor_transit_1",
+            "nu_t": 0,
+            "woke": true,
+            "reason": "pixel_diff",
+            "dirty_frac": 0.008333,
+            "staleness_reset": false,
+            "prefill_tokens": 859,
+            "pred_text": "TYPE(238,281,\"SALT LAKE CITY\")"
+          },
+          {
+            "frame_idx": 2,
+            "role": "ego_cursor_transit_2",
+            "nu_t": 0,
+            "woke": true,
+            "reason": "pixel_diff",
+            "dirty_frac": 0.008333,
+            "staleness_reset": false,
+            "prefill_tokens": 859,
+            "pred_text": "TYPE(238,281,\"SALT LAKE CITY\")"
+          },
+          {
+            "frame_idx": 3,
+            "role": "spinner_banner_clutter_1",
+            "nu_t": 0,
+            "woke": true,
+            "reason": "pixel_diff",
+            "dirty_frac": 0.05,
+            "staleness_reset": false,
+            "prefill_tokens": 859,
+            "pred_text": "TYPE(238,281,\"SALT LAKE CITY\")"
+          },
+          {
+            "frame_idx": 4,
+            "role": "spinner_banner_clutter_2",
+            "nu_t": 0,
+            "woke": true,
+            "reason": "pixel_diff",
+            "dirty_frac": 0.056944,
+            "staleness_reset": false,
+            "prefill_tokens": 859,
+            "pred_text": "TYPE(238,281,\"SALT LAKE CITY\")"
+          },
+          {
+            "frame_idx": 5,
+            "role": "causal_ui_state_transition",
+            "nu_t": 1,
+            "woke": true,
+            "reason": "pixel_diff",
+            "dirty_frac": 0.213889,
+            "staleness_reset": false,
+            "prefill_tokens": 859,
+            "pred_text": "TYPE(378,273, \"Paris\")"
+          },
+          {
+            "frame_idx": 6,
+            "role": "post_transition_idle_caret",
+            "nu_t": 0,
+            "woke": true,
+            "reason": "pixel_diff",
+            "dirty_frac": 0.016667,
+            "staleness_reset": false,
+            "prefill_tokens": 859,
+            "pred_text": "TYPE(378,273, \"Paris\")"
+          }
+        ]
+      },
+      "Arm_3": {
+        "hit": 1,
+        "l2_error_px": 43.276,
+        "op_f1": 1.0,
+        "pred_raw_text": "TYPE(378,273, \"Paris\")",
+        "pred_xy": [
+          378.0,
+          273.0
+        ],
+        "pred_op": "TYPE",
+        "pred_value": "Paris",
+        "false_wakeups": 5,
+        "missed_transitions": 0,
+        "llm_prefill_tokens_step": 1535,
+        "peak_kv_tokens": 875,
+        "gpu_latency_ms_step": 3450.136,
+        "per_frame_trace": [
+          {
+            "frame_idx": 1,
+            "role": "ego_cursor_transit_1",
+            "nu_t": 0,
+            "woke": true,
+            "reason": "pixel_diff",
+            "dirty_frac": 0.008333,
+            "staleness_reset": false,
+            "prefill_tokens": 125,
+            "pred_text": "TYPE(238,281,\"SALT LAKE CITY\")"
+          },
+          {
+            "frame_idx": 2,
+            "role": "ego_cursor_transit_2",
+            "nu_t": 0,
+            "woke": true,
+            "reason": "pixel_diff",
+            "dirty_frac": 0.008333,
+            "staleness_reset": false,
+            "prefill_tokens": 125,
+            "pred_text": "TYPE(238,281,\"SALT LAKE CITY\")"
+          },
+          {
+            "frame_idx": 3,
+            "role": "spinner_banner_clutter_1",
+            "nu_t": 0,
+            "woke": true,
+            "reason": "pixel_diff",
+            "dirty_frac": 0.05,
+            "staleness_reset": false,
+            "prefill_tokens": 155,
+            "pred_text": "TYPE(238,281,\"SALT LAKE CITY\")"
+          },
+          {
+            "frame_idx": 4,
+            "role": "spinner_banner_clutter_2",
+            "nu_t": 0,
+            "woke": true,
+            "reason": "pixel_diff",
+            "dirty_frac": 0.056944,
+            "staleness_reset": false,
+            "prefill_tokens": 160,
+            "pred_text": "TYPE(238,281,\"SALT LAKE CITY\")"
+          },
+          {
+            "frame_idx": 5,
+            "role": "causal_ui_state_transition",
+            "nu_t": 1,
+            "woke": true,
+            "reason": "pixel_diff",
+            "dirty_frac": 0.213889,
+            "staleness_reset": true,
+            "prefill_tokens": 839,
+            "pred_text": "TYPE(378,273, \"Paris\")"
+          },
+          {
+            "frame_idx": 6,
+            "role": "post_transition_idle_caret",
+            "nu_t": 0,
+            "woke": true,
+            "reason": "pixel_diff",
+            "dirty_frac": 0.016667,
+            "staleness_reset": false,
+            "prefill_tokens": 131,
+            "pred_text": "TYPE(378,273, \"Paris\")"
+          }
+        ]
+      },
+      "Arm_4": {
+        "hit": 1,
+        "l2_error_px": 31.119,
+        "op_f1": 1.0,
+        "pred_raw_text": "TYPE(390,275, \"Paris\")",
+        "pred_xy": [
+          390.0,
+          275.0
+        ],
+        "pred_op": "TYPE",
+        "pred_value": "Paris",
+        "false_wakeups": 0,
+        "missed_transitions": 0,
+        "llm_prefill_tokens_step": 237,
+        "peak_kv_tokens": 872,
+        "gpu_latency_ms_step": 519.1,
+        "per_frame_trace": [
+          {
+            "frame_idx": 1,
+            "role": "ego_cursor_transit_1",
+            "nu_t": 0,
+            "woke": false,
+            "reason": "suppressed_s0t_clutter",
+            "dirty_frac": 0.0,
+            "prefill_tokens": 0,
+            "pred_text": ""
+          },
+          {
+            "frame_idx": 2,
+            "role": "ego_cursor_transit_2",
+            "nu_t": 0,
+            "woke": false,
+            "reason": "suppressed_s0t_clutter",
+            "dirty_frac": 0.0,
+            "prefill_tokens": 0,
+            "pred_text": ""
+          },
+          {
+            "frame_idx": 3,
+            "role": "spinner_banner_clutter_1",
+            "nu_t": 0,
+            "woke": false,
+            "reason": "suppressed_s0t_clutter",
+            "dirty_frac": 0.0,
+            "prefill_tokens": 0,
+            "pred_text": ""
+          },
+          {
+            "frame_idx": 4,
+            "role": "spinner_banner_clutter_2",
+            "nu_t": 0,
+            "woke": false,
+            "reason": "suppressed_s0t_clutter",
+            "dirty_frac": 0.0,
+            "prefill_tokens": 0,
+            "pred_text": ""
+          },
+          {
+            "frame_idx": 5,
+            "role": "causal_ui_state_transition",
+            "nu_t": 1,
+            "woke": true,
+            "reason": "dom_mutation",
+            "dirty_frac": 0.163889,
+            "staleness_reset": false,
+            "prefill_tokens": 237,
+            "pred_text": "TYPE(390,275, \"Paris\")"
+          },
+          {
+            "frame_idx": 6,
+            "role": "post_transition_idle_caret",
+            "nu_t": 0,
+            "woke": false,
+            "reason": "suppressed_s0t_clutter",
+            "dirty_frac": 0.0,
+            "prefill_tokens": 0,
+            "pred_text": ""
+          }
+        ]
+      },
+      "Arm_4_fullframe": {
+        "hit": 1,
+        "l2_error_px": 43.276,
+        "op_f1": 1.0,
+        "pred_raw_text": "TYPE(378,273, \"Paris\")",
+        "pred_xy": [
+          378.0,
+          273.0
+        ],
+        "pred_op": "TYPE",
+        "pred_value": "Paris",
+        "false_wakeups": 0,
+        "missed_transitions": 0,
+        "llm_prefill_tokens_step": 859,
+        "peak_kv_tokens": 872,
+        "gpu_latency_ms_step": 523.291,
+        "per_frame_trace": [
+          {
+            "frame_idx": 1,
+            "role": "ego_cursor_transit_1",
+            "nu_t": 0,
+            "woke": false,
+            "reason": "suppressed_s0t_clutter",
+            "dirty_frac": 0.0,
+            "prefill_tokens": 0,
+            "pred_text": ""
+          },
+          {
+            "frame_idx": 2,
+            "role": "ego_cursor_transit_2",
+            "nu_t": 0,
+            "woke": false,
+            "reason": "suppressed_s0t_clutter",
+            "dirty_frac": 0.0,
+            "prefill_tokens": 0,
+            "pred_text": ""
+          },
+          {
+            "frame_idx": 3,
+            "role": "spinner_banner_clutter_1",
+            "nu_t": 0,
+            "woke": false,
+            "reason": "suppressed_s0t_clutter",
+            "dirty_frac": 0.0,
+            "prefill_tokens": 0,
+            "pred_text": ""
+          },
+          {
+            "frame_idx": 4,
+            "role": "spinner_banner_clutter_2",
+            "nu_t": 0,
+            "woke": false,
+            "reason": "suppressed_s0t_clutter",
+            "dirty_frac": 0.0,
+            "prefill_tokens": 0,
+            "pred_text": ""
+          },
+          {
+            "frame_idx": 5,
+            "role": "causal_ui_state_transition",
+            "nu_t": 1,
+            "woke": true,
+            "reason": "dom_mutation",
+            "dirty_frac": 0.163889,
+            "staleness_reset": false,
+            "prefill_tokens": 859,
+            "pred_text": "TYPE(378,273, \"Paris\")"
+          },
+          {
+            "frame_idx": 6,
+            "role": "post_transition_idle_caret",
+            "nu_t": 0,
+            "woke": false,
+            "reason": "suppressed_s0t_clutter",
+            "dirty_frac": 0.0,
+            "prefill_tokens": 0,
+            "pred_text": ""
+          }
+        ]
+      }
+    }
+  },
+  {
+    "trace_category": "3_Arm3_Staleness_Cycle_vs_Arm4_Single_Hop_KV_Scatter",
+    "item_id": "G_001_desktop_icon",
+    "cohort": "G",
+    "benchmark": "OS-Copilot/ScreenSpot-v2",
+    "instruction": "check the date and time menu",
+    "compact_history_tape": "Step 0: CLICK(780, 478)",
+    "gold_bbox_xyxy": [
+      897.75,
+      513.33,
+      977.55,
+      560.0
+    ],
+    "gold_op": "CLICK",
+    "gold_value": "",
+    "f5_halo_dirty_frac": 0.084722,
+    "is_localized_update": true,
+    "arms": {
+      "Arm_0": {
+        "hit": 0,
+        "l2_error_px": 62.778,
+        "op_f1": 1.0,
+        "pred_raw_text": "CLICK(960, 478)",
+        "pred_xy": [
+          960.0,
+          478.0
+        ],
+        "pred_op": "CLICK",
+        "pred_value": "",
+        "false_wakeups": 5,
+        "missed_transitions": 0,
+        "llm_prefill_tokens_step": 4710,
+        "peak_kv_tokens": 5147,
+        "gpu_latency_ms_step": 2863.167,
+        "per_frame_trace": [
+          {
+            "frame_idx": 1,
+            "role": "ego_cursor_transit_1",
+            "nu_t": 0,
+            "woke": true,
+            "reason": "uncompressed_dense_stream",
+            "dirty_frac": 1.0,
+            "staleness_reset": false,
+            "prefill_tokens": 785,
+            "pred_text": "CLICK(958, 10)"
+          },
+          {
+            "frame_idx": 2,
+            "role": "ego_cursor_transit_2",
+            "nu_t": 0,
+            "woke": true,
+            "reason": "uncompressed_dense_stream",
+            "dirty_frac": 1.0,
+            "staleness_reset": false,
+            "prefill_tokens": 785,
+            "pred_text": "CLICK(958, 10)"
+          },
+          {
+            "frame_idx": 3,
+            "role": "spinner_banner_clutter_1",
+            "nu_t": 0,
+            "woke": true,
+            "reason": "uncompressed_dense_stream",
+            "dirty_frac": 1.0,
+            "staleness_reset": false,
+            "prefill_tokens": 785,
+            "pred_text": "CLICK(952, 10)"
+          },
+          {
+            "frame_idx": 4,
+            "role": "spinner_banner_clutter_2",
+            "nu_t": 0,
+            "woke": true,
+            "reason": "uncompressed_dense_stream",
+            "dirty_frac": 1.0,
+            "staleness_reset": false,
+            "prefill_tokens": 785,
+            "pred_text": "CLICK(952, 10)"
+          },
+          {
+            "frame_idx": 5,
+            "role": "causal_ui_state_transition",
+            "nu_t": 1,
+            "woke": true,
+            "reason": "uncompressed_dense_stream",
+            "dirty_frac": 1.0,
+            "staleness_reset": false,
+            "prefill_tokens": 785,
+            "pred_text": "CLICK(960, 478)"
+          },
+          {
+            "frame_idx": 6,
+            "role": "post_transition_idle_caret",
+            "nu_t": 0,
+            "woke": true,
+            "reason": "uncompressed_dense_stream",
+            "dirty_frac": 1.0,
+            "staleness_reset": false,
+            "prefill_tokens": 785,
+            "pred_text": "CLICK(990, 478)"
+          }
+        ]
+      },
+      "Arm_1": {
+        "hit": 0,
+        "l2_error_px": 151.731,
+        "op_f1": 1.0,
+        "pred_raw_text": "CLICK(968, 388)",
+        "pred_xy": [
+          968.0,
+          388.0
+        ],
+        "pred_op": "CLICK",
+        "pred_value": "",
+        "false_wakeups": 5,
+        "missed_transitions": 0,
+        "llm_prefill_tokens_step": 749,
+        "peak_kv_tokens": 185,
+        "gpu_latency_ms_step": 2478.67,
+        "per_frame_trace": [
+          {
+            "frame_idx": 1,
+            "role": "ego_cursor_transit_1",
+            "nu_t": 0,
+            "woke": true,
+            "reason": "pixel_diff",
+            "dirty_frac": 0.047222,
+            "staleness_reset": false,
+            "prefill_tokens": 118,
+            "pred_text": "CLICK(940, 10)"
+          },
+          {
+            "frame_idx": 2,
+            "role": "ego_cursor_transit_2",
+            "nu_t": 0,
+            "woke": true,
+            "reason": "pixel_diff",
+            "dirty_frac": 0.044444,
+            "staleness_reset": false,
+            "prefill_tokens": 116,
+            "pred_text": "CLICK(958, 10)"
+          },
+          {
+            "frame_idx": 3,
+            "role": "spinner_banner_clutter_1",
+            "nu_t": 0,
+            "woke": true,
+            "reason": "pixel_diff",
+            "dirty_frac": 0.05,
+            "staleness_reset": false,
+            "prefill_tokens": 120,
+            "pred_text": "CLICK(954, 484)"
+          },
+          {
+            "frame_idx": 4,
+            "role": "spinner_banner_clutter_2",
+            "nu_t": 0,
+            "woke": true,
+            "reason": "pixel_diff",
+            "dirty_frac": 0.056944,
+            "staleness_reset": false,
+            "prefill_tokens": 125,
+            "pred_text": "CLICK(952, 426)"
+          },
+          {
+            "frame_idx": 5,
+            "role": "causal_ui_state_transition",
+            "nu_t": 1,
+            "woke": true,
+            "reason": "pixel_diff",
+            "dirty_frac": 0.125,
+            "staleness_reset": false,
+            "prefill_tokens": 174,
+            "pred_text": "CLICK(968, 388)"
+          },
+          {
+            "frame_idx": 6,
+            "role": "post_transition_idle_caret",
+            "nu_t": 0,
+            "woke": true,
+            "reason": "pixel_diff",
+            "dirty_frac": 0.016667,
+            "staleness_reset": false,
+            "prefill_tokens": 96,
+            "pred_text": "CLICK(735, 138)"
+          }
+        ]
+      },
+      "Arm_2": {
+        "hit": 1,
+        "l2_error_px": 10.684,
+        "op_f1": 1.0,
+        "pred_raw_text": "CLICK(946, 530)",
+        "pred_xy": [
+          946.0,
+          530.0
+        ],
+        "pred_op": "CLICK",
+        "pred_value": "",
+        "false_wakeups": 5,
+        "missed_transitions": 0,
+        "llm_prefill_tokens_step": 4824,
+        "peak_kv_tokens": 815,
+        "gpu_latency_ms_step": 2635.514,
+        "per_frame_trace": [
+          {
+            "frame_idx": 1,
+            "role": "ego_cursor_transit_1",
+            "nu_t": 0,
+            "woke": true,
+            "reason": "pixel_diff",
+            "dirty_frac": 0.047222,
+            "staleness_reset": false,
+            "prefill_tokens": 804,
+            "pred_text": "CLICK(960, 10)"
+          },
+          {
+            "frame_idx": 2,
+            "role": "ego_cursor_transit_2",
+            "nu_t": 0,
+            "woke": true,
+            "reason": "pixel_diff",
+            "dirty_frac": 0.044444,
+            "staleness_reset": false,
+            "prefill_tokens": 804,
+            "pred_text": "CLICK(960, 10)"
+          },
+          {
+            "frame_idx": 3,
+            "role": "spinner_banner_clutter_1",
+            "nu_t": 0,
+            "woke": true,
+            "reason": "pixel_diff",
+            "dirty_frac": 0.05,
+            "staleness_reset": false,
+            "prefill_tokens": 804,
+            "pred_text": "CLICK(952, 10)"
+          },
+          {
+            "frame_idx": 4,
+            "role": "spinner_banner_clutter_2",
+            "nu_t": 0,
+            "woke": true,
+            "reason": "pixel_diff",
+            "dirty_frac": 0.056944,
+            "staleness_reset": false,
+            "prefill_tokens": 804,
+            "pred_text": "CLICK(952, 510)"
+          },
+          {
+            "frame_idx": 5,
+            "role": "causal_ui_state_transition",
+            "nu_t": 1,
+            "woke": true,
+            "reason": "pixel_diff",
+            "dirty_frac": 0.125,
+            "staleness_reset": false,
+            "prefill_tokens": 804,
+            "pred_text": "CLICK(946, 530)"
+          },
+          {
+            "frame_idx": 6,
+            "role": "post_transition_idle_caret",
+            "nu_t": 0,
+            "woke": true,
+            "reason": "pixel_diff",
+            "dirty_frac": 0.016667,
+            "staleness_reset": false,
+            "prefill_tokens": 804,
+            "pred_text": "CLICK(946, 532)"
+          }
+        ]
+      },
+      "Arm_3": {
+        "hit": 1,
+        "l2_error_px": 10.684,
+        "op_f1": 1.0,
+        "pred_raw_text": "CLICK(946, 530)",
+        "pred_xy": [
+          946.0,
+          530.0
+        ],
+        "pred_op": "CLICK",
+        "pred_value": "",
+        "false_wakeups": 5,
+        "missed_transitions": 0,
+        "llm_prefill_tokens_step": 1259,
+        "peak_kv_tokens": 815,
+        "gpu_latency_ms_step": 2691.055,
+        "per_frame_trace": [
+          {
+            "frame_idx": 1,
+            "role": "ego_cursor_transit_1",
+            "nu_t": 0,
+            "woke": true,
+            "reason": "pixel_diff",
+            "dirty_frac": 0.047222,
+            "staleness_reset": false,
+            "prefill_tokens": 98,
+            "pred_text": "CLICK(960, 10)"
+          },
+          {
+            "frame_idx": 2,
+            "role": "ego_cursor_transit_2",
+            "nu_t": 0,
+            "woke": true,
+            "reason": "pixel_diff",
+            "dirty_frac": 0.044444,
+            "staleness_reset": false,
+            "prefill_tokens": 96,
+            "pred_text": "CLICK(960, 10)"
+          },
+          {
+            "frame_idx": 3,
+            "role": "spinner_banner_clutter_1",
+            "nu_t": 0,
+            "woke": true,
+            "reason": "pixel_diff",
+            "dirty_frac": 0.05,
+            "staleness_reset": false,
+            "prefill_tokens": 100,
+            "pred_text": "CLICK(953, 512)"
+          },
+          {
+            "frame_idx": 4,
+            "role": "spinner_banner_clutter_2",
+            "nu_t": 0,
+            "woke": true,
+            "reason": "pixel_diff",
+            "dirty_frac": 0.056944,
+            "staleness_reset": false,
+            "prefill_tokens": 105,
+            "pred_text": "CLICK(952, 510)"
+          },
+          {
+            "frame_idx": 5,
+            "role": "causal_ui_state_transition",
+            "nu_t": 1,
+            "woke": true,
+            "reason": "pixel_diff",
+            "dirty_frac": 0.125,
+            "staleness_reset": true,
+            "prefill_tokens": 784,
+            "pred_text": "CLICK(946, 530)"
+          },
+          {
+            "frame_idx": 6,
+            "role": "post_transition_idle_caret",
+            "nu_t": 0,
+            "woke": true,
+            "reason": "pixel_diff",
+            "dirty_frac": 0.016667,
+            "staleness_reset": false,
+            "prefill_tokens": 76,
+            "pred_text": "CLICK(946, 532)"
+          }
+        ]
+      },
+      "Arm_4": {
+        "hit": 1,
+        "l2_error_px": 13.787,
+        "op_f1": 1.0,
+        "pred_raw_text": "CLICK(945, 525)",
+        "pred_xy": [
+          945.0,
+          525.0
+        ],
+        "pred_op": "CLICK",
+        "pred_value": "",
+        "false_wakeups": 0,
+        "missed_transitions": 0,
+        "llm_prefill_tokens_step": 139,
+        "peak_kv_tokens": 815,
+        "gpu_latency_ms_step": 461.018,
+        "per_frame_trace": [
+          {
+            "frame_idx": 1,
+            "role": "ego_cursor_transit_1",
+            "nu_t": 0,
+            "woke": false,
+            "reason": "suppressed_s0t_clutter",
+            "dirty_frac": 0.0,
+            "prefill_tokens": 0,
+            "pred_text": ""
+          },
+          {
+            "frame_idx": 2,
+            "role": "ego_cursor_transit_2",
+            "nu_t": 0,
+            "woke": false,
+            "reason": "suppressed_s0t_clutter",
+            "dirty_frac": 0.0,
+            "prefill_tokens": 0,
+            "pred_text": ""
+          },
+          {
+            "frame_idx": 3,
+            "role": "spinner_banner_clutter_1",
+            "nu_t": 0,
+            "woke": false,
+            "reason": "suppressed_s0t_clutter",
+            "dirty_frac": 0.0,
+            "prefill_tokens": 0,
+            "pred_text": ""
+          },
+          {
+            "frame_idx": 4,
+            "role": "spinner_banner_clutter_2",
+            "nu_t": 0,
+            "woke": false,
+            "reason": "suppressed_s0t_clutter",
+            "dirty_frac": 0.0,
+            "prefill_tokens": 0,
+            "pred_text": ""
+          },
+          {
+            "frame_idx": 5,
+            "role": "causal_ui_state_transition",
+            "nu_t": 1,
+            "woke": true,
+            "reason": "dom_mutation",
+            "dirty_frac": 0.104167,
+            "staleness_reset": false,
+            "prefill_tokens": 139,
+            "pred_text": "CLICK(945, 525)"
+          },
+          {
+            "frame_idx": 6,
+            "role": "post_transition_idle_caret",
+            "nu_t": 0,
+            "woke": false,
+            "reason": "suppressed_s0t_clutter",
+            "dirty_frac": 0.0,
+            "prefill_tokens": 0,
+            "pred_text": ""
+          }
+        ]
+      },
+      "Arm_4_fullframe": {
+        "hit": 1,
+        "l2_error_px": 10.684,
+        "op_f1": 1.0,
+        "pred_raw_text": "CLICK(946, 530)",
+        "pred_xy": [
+          946.0,
+          530.0
+        ],
+        "pred_op": "CLICK",
+        "pred_value": "",
+        "false_wakeups": 0,
+        "missed_transitions": 0,
+        "llm_prefill_tokens_step": 804,
+        "peak_kv_tokens": 815,
+        "gpu_latency_ms_step": 465.08,
+        "per_frame_trace": [
+          {
+            "frame_idx": 1,
+            "role": "ego_cursor_transit_1",
+            "nu_t": 0,
+            "woke": false,
+            "reason": "suppressed_s0t_clutter",
+            "dirty_frac": 0.0,
+            "prefill_tokens": 0,
+            "pred_text": ""
+          },
+          {
+            "frame_idx": 2,
+            "role": "ego_cursor_transit_2",
+            "nu_t": 0,
+            "woke": false,
+            "reason": "suppressed_s0t_clutter",
+            "dirty_frac": 0.0,
+            "prefill_tokens": 0,
+            "pred_text": ""
+          },
+          {
+            "frame_idx": 3,
+            "role": "spinner_banner_clutter_1",
+            "nu_t": 0,
+            "woke": false,
+            "reason": "suppressed_s0t_clutter",
+            "dirty_frac": 0.0,
+            "prefill_tokens": 0,
+            "pred_text": ""
+          },
+          {
+            "frame_idx": 4,
+            "role": "spinner_banner_clutter_2",
+            "nu_t": 0,
+            "woke": false,
+            "reason": "suppressed_s0t_clutter",
+            "dirty_frac": 0.0,
+            "prefill_tokens": 0,
+            "pred_text": ""
+          },
+          {
+            "frame_idx": 5,
+            "role": "causal_ui_state_transition",
+            "nu_t": 1,
+            "woke": true,
+            "reason": "dom_mutation",
+            "dirty_frac": 0.104167,
+            "staleness_reset": false,
+            "prefill_tokens": 804,
+            "pred_text": "CLICK(946, 530)"
+          },
+          {
+            "frame_idx": 6,
+            "role": "post_transition_idle_caret",
+            "nu_t": 0,
+            "woke": false,
+            "reason": "suppressed_s0t_clutter",
+            "dirty_frac": 0.0,
+            "prefill_tokens": 0,
+            "pred_text": ""
+          }
+        ]
+      }
+    }
+  },
+  {
+    "trace_category": "4_CohortM_Structured_Action_or_Boundary_Case",
+    "item_id": "M_001_foxsports_s2",
+    "cohort": "M",
+    "benchmark": "osunlp/Multimodal-Mind2Web",
+    "instruction": "Add formula 1 to my followed sports.",
+    "compact_history_tape": "S1:CLICK(263,59)",
+    "gold_bbox_xyxy": [
+      164.75,
+      50.67,
+      367.23,
+      67.18
+    ],
+    "gold_op": "TYPE",
+    "gold_value": "formula 1",
+    "f5_halo_dirty_frac": 0.602778,
+    "is_localized_update": false,
+    "arms": {
+      "Arm_0": {
+        "hit": 0,
+        "l2_error_px": 328.088,
+        "op_f1": 0.0,
+        "pred_raw_text": "SELECT(580,154,620,167, \"NFL\")",
+        "pred_xy": [
+          580.0,
+          154.0
+        ],
+        "pred_op": "SELECT",
+        "pred_value": "620,167, \"NFL",
+        "false_wakeups": 5,
+        "missed_transitions": 0,
+        "llm_prefill_tokens_step": 4884,
+        "peak_kv_tokens": 5186,
+        "gpu_latency_ms_step": 4787.783,
+        "per_frame_trace": [
+          {
+            "frame_idx": 1,
+            "role": "ego_cursor_transit_1",
+            "nu_t": 0,
+            "woke": true,
+            "reason": "uncompressed_dense_stream",
+            "dirty_frac": 1.0,
+            "staleness_reset": false,
+            "prefill_tokens": 814,
+            "pred_text": "SELECT(515,154,565,166, \"NASCAR\")"
+          },
+          {
+            "frame_idx": 2,
+            "role": "ego_cursor_transit_2",
+            "nu_t": 0,
+            "woke": true,
+            "reason": "uncompressed_dense_stream",
+            "dirty_frac": 1.0,
+            "staleness_reset": false,
+            "prefill_tokens": 814,
+            "pred_text": "SELECT(518,154,565,166, \"NASCAR\")"
+          },
+          {
+            "frame_idx": 3,
+            "role": "spinner_banner_clutter_1",
+            "nu_t": 0,
+            "woke": true,
+            "reason": "uncompressed_dense_stream",
+            "dirty_frac": 1.0,
+            "staleness_reset": false,
+            "prefill_tokens": 814,
+            "pred_text": "SELECT(518,155,565,166, \"NASCAR\")"
+          },
+          {
+            "frame_idx": 4,
+            "role": "spinner_banner_clutter_2",
+            "nu_t": 0,
+            "woke": true,
+            "reason": "uncompressed_dense_stream",
+            "dirty_frac": 1.0,
+            "staleness_reset": false,
+            "prefill_tokens": 814,
+            "pred_text": "SELECT(520,154,565,167, \"NASCAR\")"
+          },
+          {
+            "frame_idx": 5,
+            "role": "causal_ui_state_transition",
+            "nu_t": 1,
+            "woke": true,
+            "reason": "uncompressed_dense_stream",
+            "dirty_frac": 1.0,
+            "staleness_reset": false,
+            "prefill_tokens": 814,
+            "pred_text": "SELECT(580,154,620,167, \"NFL\")"
+          },
+          {
+            "frame_idx": 6,
+            "role": "post_transition_idle_caret",
+            "nu_t": 0,
+            "woke": true,
+            "reason": "uncompressed_dense_stream",
+            "dirty_frac": 1.0,
+            "staleness_reset": false,
+            "prefill_tokens": 814,
+            "pred_text": "SELECT(562,154,620,170, \"NFL\")"
+          }
+        ]
+      },
+      "Arm_1": {
+        "hit": 1,
+        "l2_error_px": 2.991,
+        "op_f1": 0.0,
+        "pred_raw_text": "SELECT(263, 59, \"FS1\")",
+        "pred_xy": [
+          263.0,
+          59.0
+        ],
+        "pred_op": "SELECT",
+        "pred_value": "FS1",
+        "false_wakeups": 5,
+        "missed_transitions": 0,
+        "llm_prefill_tokens_step": 1220,
+        "peak_kv_tokens": 588,
+        "gpu_latency_ms_step": 2577.365,
+        "per_frame_trace": [
+          {
+            "frame_idx": 1,
+            "role": "ego_cursor_transit_1",
+            "nu_t": 0,
+            "woke": true,
+            "reason": "pixel_diff",
+            "dirty_frac": 0.008333,
+            "staleness_reset": false,
+            "prefill_tokens": 119,
+            "pred_text": "CLICK(850, 10)"
+          },
+          {
+            "frame_idx": 2,
+            "role": "ego_cursor_transit_2",
+            "nu_t": 0,
+            "woke": true,
+            "reason": "pixel_diff",
+            "dirty_frac": 0.008333,
+            "staleness_reset": false,
+            "prefill_tokens": 119,
+            "pred_text": "CLICK(870,10)"
+          },
+          {
+            "frame_idx": 3,
+            "role": "spinner_banner_clutter_1",
+            "nu_t": 0,
+            "woke": true,
+            "reason": "pixel_diff",
+            "dirty_frac": 0.0375,
+            "staleness_reset": false,
+            "prefill_tokens": 140,
+            "pred_text": "CLICK(908,250)"
+          },
+          {
+            "frame_idx": 4,
+            "role": "spinner_banner_clutter_2",
+            "nu_t": 0,
+            "woke": true,
+            "reason": "pixel_diff",
+            "dirty_frac": 0.045833,
+            "staleness_reset": false,
+            "prefill_tokens": 146,
+            "pred_text": "CLICK(875,300)"
+          },
+          {
+            "frame_idx": 5,
+            "role": "causal_ui_state_transition",
+            "nu_t": 1,
+            "woke": true,
+            "reason": "pixel_diff",
+            "dirty_frac": 0.640278,
+            "staleness_reset": false,
+            "prefill_tokens": 574,
+            "pred_text": "SELECT(263, 59, \"FS1\")"
+          },
+          {
+            "frame_idx": 6,
+            "role": "post_transition_idle_caret",
+            "nu_t": 0,
+            "woke": true,
+            "reason": "pixel_diff",
+            "dirty_frac": 0.0125,
+            "staleness_reset": false,
+            "prefill_tokens": 122,
+            "pred_text": "SELECT(178,14), \"ITA\""
+          }
+        ]
+      },
+      "Arm_2": {
+        "hit": 0,
+        "l2_error_px": 299.501,
+        "op_f1": 0.0,
+        "pred_raw_text": "SELECT(550,154,590,165, \"NASCAR\")",
+        "pred_xy": [
+          550.0,
+          154.0
+        ],
+        "pred_op": "SELECT",
+        "pred_value": "590,165, \"NASCAR",
+        "false_wakeups": 5,
+        "missed_transitions": 0,
+        "llm_prefill_tokens_step": 4998,
+        "peak_kv_tokens": 856,
+        "gpu_latency_ms_step": 4518.368,
+        "per_frame_trace": [
+          {
+            "frame_idx": 1,
+            "role": "ego_cursor_transit_1",
+            "nu_t": 0,
+            "woke": true,
+            "reason": "pixel_diff",
+            "dirty_frac": 0.008333,
+            "staleness_reset": false,
+            "prefill_tokens": 833,
+            "pred_text": "SELECT(550,154,585,165, \"NASCAR\")"
+          },
+          {
+            "frame_idx": 2,
+            "role": "ego_cursor_transit_2",
+            "nu_t": 0,
+            "woke": true,
+            "reason": "pixel_diff",
+            "dirty_frac": 0.008333,
+            "staleness_reset": false,
+            "prefill_tokens": 833,
+            "pred_text": "SELECT(540,154,570,165, \"NASCAR\")"
+          },
+          {
+            "frame_idx": 3,
+            "role": "spinner_banner_clutter_1",
+            "nu_t": 0,
+            "woke": true,
+            "reason": "pixel_diff",
+            "dirty_frac": 0.0375,
+            "staleness_reset": false,
+            "prefill_tokens": 833,
+            "pred_text": "SELECT(550,154,592,165, \"NFL\")"
+          },
+          {
+            "frame_idx": 4,
+            "role": "spinner_banner_clutter_2",
+            "nu_t": 0,
+            "woke": true,
+            "reason": "pixel_diff",
+            "dirty_frac": 0.045833,
+            "staleness_reset": false,
+            "prefill_tokens": 833,
+            "pred_text": "SELECT(550,155,590,165, \"NFL\")"
+          },
+          {
+            "frame_idx": 5,
+            "role": "causal_ui_state_transition",
+            "nu_t": 1,
+            "woke": true,
+            "reason": "pixel_diff",
+            "dirty_frac": 0.640278,
+            "staleness_reset": false,
+            "prefill_tokens": 833,
+            "pred_text": "SELECT(550,154,590,165, \"NASCAR\")"
+          },
+          {
+            "frame_idx": 6,
+            "role": "post_transition_idle_caret",
+            "nu_t": 0,
+            "woke": true,
+            "reason": "pixel_diff",
+            "dirty_frac": 0.0125,
+            "staleness_reset": false,
+            "prefill_tokens": 833,
+            "pred_text": "SELECT(552,154,592,166, \"NASCAR\")"
+          }
+        ]
+      },
+      "Arm_3": {
+        "hit": 0,
+        "l2_error_px": 299.501,
+        "op_f1": 0.0,
+        "pred_raw_text": "SELECT(550,154,592,166, \"NASCAR\")",
+        "pred_xy": [
+          550.0,
+          154.0
+        ],
+        "pred_op": "SELECT",
+        "pred_value": "592,166, \"NASCAR",
+        "false_wakeups": 5,
+        "missed_transitions": 0,
+        "llm_prefill_tokens_step": 1359,
+        "peak_kv_tokens": 856,
+        "gpu_latency_ms_step": 4575.711,
+        "per_frame_trace": [
+          {
+            "frame_idx": 1,
+            "role": "ego_cursor_transit_1",
+            "nu_t": 0,
+            "woke": true,
+            "reason": "pixel_diff",
+            "dirty_frac": 0.008333,
+            "staleness_reset": false,
+            "prefill_tokens": 99,
+            "pred_text": "SELECT(540,155,570,165, \"NASCAR\")"
+          },
+          {
+            "frame_idx": 2,
+            "role": "ego_cursor_transit_2",
+            "nu_t": 0,
+            "woke": true,
+            "reason": "pixel_diff",
+            "dirty_frac": 0.008333,
+            "staleness_reset": false,
+            "prefill_tokens": 99,
+            "pred_text": "SELECT(540,154,570,165, \"NFL\")"
+          },
+          {
+            "frame_idx": 3,
+            "role": "spinner_banner_clutter_1",
+            "nu_t": 0,
+            "woke": true,
+            "reason": "pixel_diff",
+            "dirty_frac": 0.0375,
+            "staleness_reset": false,
+            "prefill_tokens": 120,
+            "pred_text": "SELECT(540,155,570,165, \"NASCAR\")"
+          },
+          {
+            "frame_idx": 4,
+            "role": "spinner_banner_clutter_2",
+            "nu_t": 0,
+            "woke": true,
+            "reason": "pixel_diff",
+            "dirty_frac": 0.045833,
+            "staleness_reset": false,
+            "prefill_tokens": 126,
+            "pred_text": "SELECT(540,155,570,165, \"NASCAR\")"
+          },
+          {
+            "frame_idx": 5,
+            "role": "causal_ui_state_transition",
+            "nu_t": 1,
+            "woke": true,
+            "reason": "pixel_diff",
+            "dirty_frac": 0.640278,
+            "staleness_reset": true,
+            "prefill_tokens": 813,
+            "pred_text": "SELECT(550,154,592,166, \"NASCAR\")"
+          },
+          {
+            "frame_idx": 6,
+            "role": "post_transition_idle_caret",
+            "nu_t": 0,
+            "woke": true,
+            "reason": "pixel_diff",
+            "dirty_frac": 0.0125,
+            "staleness_reset": false,
+            "prefill_tokens": 102,
+            "pred_text": "SELECT(552,154,591,166, \"NASCAR\")"
+          }
+        ]
+      },
+      "Arm_4": {
+        "hit": 0,
+        "l2_error_px": 299.501,
+        "op_f1": 0.0,
+        "pred_raw_text": "SELECT(550,154,592,166, \"NASCAR\")",
+        "pred_xy": [
+          550.0,
+          154.0
+        ],
+        "pred_op": "SELECT",
+        "pred_value": "592,166, \"NASCAR",
+        "false_wakeups": 0,
+        "missed_transitions": 0,
+        "llm_prefill_tokens_step": 813,
+        "peak_kv_tokens": 856,
+        "gpu_latency_ms_step": 811.436,
+        "per_frame_trace": [
+          {
+            "frame_idx": 1,
+            "role": "ego_cursor_transit_1",
+            "nu_t": 0,
+            "woke": false,
+            "reason": "suppressed_s0t_clutter",
+            "dirty_frac": 0.0,
+            "prefill_tokens": 0,
+            "pred_text": ""
+          },
+          {
+            "frame_idx": 2,
+            "role": "ego_cursor_transit_2",
+            "nu_t": 0,
+            "woke": false,
+            "reason": "suppressed_s0t_clutter",
+            "dirty_frac": 0.0,
+            "prefill_tokens": 0,
+            "pred_text": ""
+          },
+          {
+            "frame_idx": 3,
+            "role": "spinner_banner_clutter_1",
+            "nu_t": 0,
+            "woke": false,
+            "reason": "suppressed_s0t_clutter",
+            "dirty_frac": 0.0,
+            "prefill_tokens": 0,
+            "pred_text": ""
+          },
+          {
+            "frame_idx": 4,
+            "role": "spinner_banner_clutter_2",
+            "nu_t": 0,
+            "woke": false,
+            "reason": "suppressed_s0t_clutter",
+            "dirty_frac": 0.0,
+            "prefill_tokens": 0,
+            "pred_text": ""
+          },
+          {
+            "frame_idx": 5,
+            "role": "causal_ui_state_transition",
+            "nu_t": 1,
+            "woke": true,
+            "reason": "structural_visual_shift",
+            "dirty_frac": 0.623611,
+            "staleness_reset": true,
+            "prefill_tokens": 813,
+            "pred_text": "SELECT(550,154,592,166, \"NASCAR\")"
+          },
+          {
+            "frame_idx": 6,
+            "role": "post_transition_idle_caret",
+            "nu_t": 0,
+            "woke": false,
+            "reason": "suppressed_s0t_clutter",
+            "dirty_frac": 0.0,
+            "prefill_tokens": 0,
+            "pred_text": ""
+          }
+        ]
+      },
+      "Arm_4_fullframe": {
+        "hit": 0,
+        "l2_error_px": 299.501,
+        "op_f1": 0.0,
+        "pred_raw_text": "SELECT(550,154,590,165, \"NASCAR\")",
+        "pred_xy": [
+          550.0,
+          154.0
+        ],
+        "pred_op": "SELECT",
+        "pred_value": "590,165, \"NASCAR",
+        "false_wakeups": 0,
+        "missed_transitions": 0,
+        "llm_prefill_tokens_step": 833,
+        "peak_kv_tokens": 856,
+        "gpu_latency_ms_step": 779.24,
+        "per_frame_trace": [
+          {
+            "frame_idx": 1,
+            "role": "ego_cursor_transit_1",
+            "nu_t": 0,
+            "woke": false,
+            "reason": "suppressed_s0t_clutter",
+            "dirty_frac": 0.0,
+            "prefill_tokens": 0,
+            "pred_text": ""
+          },
+          {
+            "frame_idx": 2,
+            "role": "ego_cursor_transit_2",
+            "nu_t": 0,
+            "woke": false,
+            "reason": "suppressed_s0t_clutter",
+            "dirty_frac": 0.0,
+            "prefill_tokens": 0,
+            "pred_text": ""
+          },
+          {
+            "frame_idx": 3,
+            "role": "spinner_banner_clutter_1",
+            "nu_t": 0,
+            "woke": false,
+            "reason": "suppressed_s0t_clutter",
+            "dirty_frac": 0.0,
+            "prefill_tokens": 0,
+            "pred_text": ""
+          },
+          {
+            "frame_idx": 4,
+            "role": "spinner_banner_clutter_2",
+            "nu_t": 0,
+            "woke": false,
+            "reason": "suppressed_s0t_clutter",
+            "dirty_frac": 0.0,
+            "prefill_tokens": 0,
+            "pred_text": ""
+          },
+          {
+            "frame_idx": 5,
+            "role": "causal_ui_state_transition",
+            "nu_t": 1,
+            "woke": true,
+            "reason": "structural_visual_shift",
+            "dirty_frac": 0.623611,
+            "staleness_reset": false,
+            "prefill_tokens": 833,
+            "pred_text": "SELECT(550,154,590,165, \"NASCAR\")"
+          },
+          {
+            "frame_idx": 6,
+            "role": "post_transition_idle_caret",
+            "nu_t": 0,
+            "woke": false,
+            "reason": "suppressed_s0t_clutter",
+            "dirty_frac": 0.0,
+            "prefill_tokens": 0,
+            "pred_text": ""
+          }
+        ]
+      }
+    }
+  }
+]

@@ -66,9 +66,14 @@ runs/stage2b2_*/**
 !runs/stage2b2_exp23_frontier_headroom/exp23_summary.json
 !runs/stage2b2_exp23_frontier_headroom/exp23_report.md
 
-# Exp SAE-01..04 pre-tokenized tensor bundles, activation caches, and raw census dumps
+# Exp SAE-01..STREAM-01 pre-tokenized tensor bundles, image caches, activation caches, and raw census dumps
+.env*
 experiments/**/*.pt
 experiments/**/*.npz
 experiments/**/*.safetensors
+experiments/**/*.png
+experiments/**/*.jpg
+experiments/**/*.jpeg
+experiments/**/*.webp
 experiments/exp_sae_01b/stage_a_census_raw.json
 

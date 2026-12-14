@@ -1,0 +1,49 @@
+{
+  "mcp_server": {
+    "name": "verda-cloud",
+    "version": "1.11.0"
+  },
+  "ssh_key_id": "353850e7-1858-4801-8db6-97105aa363f7",
+  "vm": {
+    "vm_id": "7b18acd9-3d33-4c26-a6b4-5015c2bbbe60",
+    "hostname": "exp-stream-01-1797281642",
+    "instance_type": "1A100.22V",
+    "spot": true,
+    "location": "FIN-01",
+    "image": "24.04.cuda12.9",
+    "os_volume_size_gb": 100,
+    "estimated_hourly_usd": 1.3064,
+    "remote_poweroff_failsafe_sec": 2720,
+    "remote_poweroff_failsafe_cap_usd": 0.9871,
+    "ip": "65.108.33.68"
+  },
+  "initial_balance_before_stream01_usd": 16.72957,
+  "balance_before_this_vm_usd": 16.31111,
+  "balance_after_usd": 15.60563,
+  "metered_balance_delta_usd": 0.7055,
+  "vm_wall_runtime_sec": 2624.78,
+  "vm_wall_runtime_min": 43.746,
+  "computed_prorated_cost_usd": 0.9525,
+  "attempt_1_hub_kernels_triton_abort_prorated_usd": 0.0755,
+  "cumulative_exp_stream_01_prorated_cost_usd": 1.028,
+  "settled_balance_after_usd": 15.73413,
+  "settled_total_exp_stream_01_delta_usd": 0.99544,
+  "hard_budget_cap_usd": 1.0,
+  "within_budget_cap": true,
+  "within_budget_cap_prorated_incl_attempt1": false,
+  "teardown": {
+    "deleted_vm_ids": [
+      "7b18acd9-3d33-4c26-a6b4-5015c2bbbe60"
+    ],
+    "post_teardown_active_vms": 0,
+    "post_teardown_volumes": 0,
+    "post_teardown_running_costs": {
+      "instances": [],
+      "total_hourly": 0
+    },
+    "balance_after": {
+      "amount": 15.60563,
+      "currency": "usd"
+    }
+  }
+}

@@ -1,0 +1,1090 @@
+{
+  "experiment": "Exp_STREAM_01",
+  "seed": 20261214,
+  "model_id": "Qwen/Qwen2.5-VL-7B-Instruct",
+  "canvas_wh": [
+    1008,
+    560
+  ],
+  "grid_wh": [
+    36,
+    20
+  ],
+  "n_vis_slots": 720,
+  "total_streams": 160,
+  "total_streamed_frames": 960,
+  "gpu_device": "NVIDIA A100-SXM4-80GB",
+  "peak_vram_gib": 15.854,
+  "gpu_runner_wall_time_sec": 2469.74,
+  "primary_verdict": "GO_INNOVATION_GATE_ONLY_KILL_INPLACE_KV",
+  "stage_c_verdict": {
+    "primary_verdict": "GO_INNOVATION_GATE_ONLY_KILL_INPLACE_KV",
+    "kill_gate_1_kv_drift_grounding": {
+      "passed_accuracy_preservation": true,
+      "arm4_combined_acc": 0.575,
+      "arm0_combined_acc": 0.18125,
+      "arm2_combined_acc": 0.575,
+      "ref_ceiling_acc": 0.575,
+      "drop_vs_arm0": -0.39375,
+      "drop_vs_arm2": 0.0,
+      "max_drop_vs_arm0_or_arm2": 0.0,
+      "max_allowed_drop": 0.025
+    },
+    "coordinate_preservation_vs_arm1": {
+      "passed_15pct_lift": true,
+      "arm4_combined_acc": 0.575,
+      "arm1_combined_acc": 0.1125,
+      "arm4_minus_arm1": 0.4625,
+      "required_lift": 0.15
+    },
+    "macro_efficiency_and_wakeup_gate": {
+      "passed": true,
+      "prefill_token_reduction_vs_arm0": 11.7655,
+      "required_vs_arm0": 5.0,
+      "prefill_token_reduction_vs_arm2": 12.0415,
+      "required_vs_arm2": 2.0,
+      "arm4_false_wakeup_rate": 0.0,
+      "max_allowed_false_wakeup_rate": 0.1
+    },
+    "kill_gate_2_inplace_kv_vs_arm4_fullframe_on_localized_updates": {
+      "passed_inplace_kv_justification": false,
+      "n_localized_steps": 103,
+      "localized_prefill_token_reduction_vs_4ff": 4.3366,
+      "required_token_reduction_vs_4ff": 1.4,
+      "localized_gpu_latency_speedup_vs_4ff": 1.007,
+      "required_latency_speedup_vs_4ff": 1.25,
+      "localized_arm4_prefill_tokens": 180.19,
+      "localized_arm4_fullframe_prefill_tokens": 781.44,
+      "localized_arm4_latency_ms": 483.97,
+      "localized_arm4_fullframe_latency_ms": 487.35,
+      "overall_160_token_reduction_vs_4ff": 1.9543,
+      "overall_160_latency_speedup_vs_4ff": 0.9822
+    }
+  },
+  "arm_summaries": {
+    "Arm_0": {
+      "combined_160": {
+        "n_steps": 160,
+        "click_grounding_acc": {
+          "mean": 0.18125,
+          "ci95_low": 0.11875,
+          "ci95_high": 0.23125
+        },
+        "click_hit_count": 29,
+        "pixel_l2_error": {
+          "median": 92.117,
+          "ci95_low": 79.594,
+          "ci95_high": 109.996
+        },
+        "false_wakeup_rate_nu0": 1.0,
+        "false_wakeups_count": 800,
+        "total_nu0_frames": 800,
+        "missed_transition_rate_nu1": 0.0,
+        "missed_transitions_count": 0,
+        "total_nu1_frames": 160,
+        "llm_prefill_tokens_per_step": {
+          "mean": 4859.8125,
+          "ci95_low": 4834.299375,
+          "ci95_high": 4887.054375
+        },
+        "total_llm_prefill_tokens": 777570,
+        "peak_kv_cache_tokens_max": 5263,
+        "peak_kv_cache_tokens_mean": 5176.9,
+        "gpu_latency_ms_per_step": {
+          "mean": 3706.316669,
+          "ci95_low": 3589.552927,
+          "ci95_high": 3838.911837
+        },
+        "latency_breakdown_mean_ms": {
+          "vit_ms": 654.58,
+          "llm_prefill_ms": 625.39,
+          "llm_decode_ms": 2421.21,
+          "total_ms": 3706.32
+        }
+      },
+      "cohort_g_screenspot_80": {
+        "n_steps": 80,
+        "click_grounding_acc": {
+          "mean": 0.225,
+          "ci95_low": 0.1375,
+          "ci95_high": 0.325
+        },
+        "click_hit_count": 18,
+        "pixel_l2_error": {
+          "median": 65.76,
+          "ci95_low": 50.055,
+          "ci95_high": 91.529
+        },
+        "false_wakeup_rate_nu0": 1.0,
+        "false_wakeups_count": 400,
+        "total_nu0_frames": 400,
+        "missed_transition_rate_nu1": 0.0,
+        "missed_transitions_count": 0,
+        "total_nu1_frames": 80,
+        "llm_prefill_tokens_per_step": {
+          "mean": 4697.325,
+          "ci95_low": 4694.85,
+          "ci95_high": 4700.176875
+        },
+        "total_llm_prefill_tokens": 375786,
+        "peak_kv_cache_tokens_max": 5151,
+        "peak_kv_cache_tokens_mean": 5144.7,
+        "gpu_latency_ms_per_step": {
+          "mean": 2941.1627,
+          "ci95_low": 2925.922848,
+          "ci95_high": 2957.236753
+        },
+        "latency_breakdown_mean_ms": {
+          "vit_ms": 652.74,
+          "llm_prefill_ms": 621.04,
+          "llm_decode_ms": 1662.49,
+          "total_ms": 2941.16
+        }
+      },
+      "cohort_m_mind2web_80": {
+        "n_steps": 80,
+        "click_grounding_acc": {
+          "mean": 0.1375,
+          "ci95_low": 0.0625,
+          "ci95_high": 0.225
+        },
+        "click_hit_count": 11,
+        "pixel_l2_error": {
+          "median": 128.15,
+          "ci95_low": 92.886,
+          "ci95_high": 181.424
+        },
+        "false_wakeup_rate_nu0": 1.0,
+        "false_wakeups_count": 400,
+        "total_nu0_frames": 400,
+        "missed_transition_rate_nu1": 0.0,
+        "missed_transitions_count": 0,
+        "total_nu1_frames": 80,
+        "llm_prefill_tokens_per_step": {
+          "mean": 5022.3,
+          "ci95_low": 5002.2675,
+          "ci95_high": 5042.701875
+        },
+        "total_llm_prefill_tokens": 401784,
+        "peak_kv_cache_tokens_max": 5263,
+        "peak_kv_cache_tokens_mean": 5209.0,
+        "gpu_latency_ms_per_step": {
+          "mean": 4471.470638,
+          "ci95_low": 4404.617457,
+          "ci95_high": 4531.795323
+        },
+        "latency_breakdown_mean_ms": {
+          "vit_ms": 656.42,
+          "llm_prefill_ms": 629.74,
+          "llm_decode_ms": 3179.92,
+          "total_ms": 4471.47
+        },
+        "operation_f1": {
+          "mean": 0.0125,
+          "ci95_low": 0.0,
+          "ci95_high": 0.033333
+        }
+      },
+      "localized_ui_updates": {
+        "n_steps": 103,
+        "click_grounding_acc": {
+          "mean": 0.242718,
+          "ci95_low": 0.165049,
+          "ci95_high": 0.330097
+        },
+        "click_hit_count": 25,
+        "pixel_l2_error": {
+          "median": 74.157,
+          "ci95_low": 58.791,
+          "ci95_high": 95.819
+        },
+        "false_wakeup_rate_nu0": 1.0,
+        "false_wakeups_count": 515,
+        "total_nu0_frames": 515,
+        "missed_transition_rate_nu1": 0.0,
+        "missed_transitions_count": 0,
+        "total_nu1_frames": 103,
+        "llm_prefill_tokens_per_step": {
+          "mean": 4777.223301,
+          "ci95_low": 4749.200971,
+          "ci95_high": 4807.22767
+        },
+        "total_llm_prefill_tokens": 492054,
+        "peak_kv_cache_tokens_max": 5263,
+        "peak_kv_cache_tokens_mean": 5160.3,
+        "gpu_latency_ms_per_step": {
+          "mean": 3275.245087,
+          "ci95_low": 3162.0135,
+          "ci95_high": 3404.979558
+        },
+        "latency_breakdown_mean_ms": {
+          "vit_ms": 653.77,
+          "llm_prefill_ms": 623.75,
+          "llm_decode_ms": 1992.74,
+          "total_ms": 3275.25
+        }
+      }
+    },
+    "Arm_1": {
+      "combined_160": {
+        "n_steps": 160,
+        "click_grounding_acc": {
+          "mean": 0.1125,
+          "ci95_low": 0.06875,
+          "ci95_high": 0.1625
+        },
+        "click_hit_count": 18,
+        "pixel_l2_error": {
+          "median": 120.486,
+          "ci95_low": 100.027,
+          "ci95_high": 139.635
+        },
+        "false_wakeup_rate_nu0": 1.0,
+        "false_wakeups_count": 800,
+        "total_nu0_frames": 800,
+        "missed_transition_rate_nu1": 0.0,
+        "missed_transitions_count": 0,
+        "total_nu1_frames": 160,
+        "llm_prefill_tokens_per_step": {
+          "mean": 1087.99375,
+          "ci95_low": 1031.295781,
+          "ci95_high": 1148.42625
+        },
+        "total_llm_prefill_tokens": 174079,
+        "peak_kv_cache_tokens_max": 917,
+        "peak_kv_cache_tokens_mean": 446.6,
+        "gpu_latency_ms_per_step": {
+          "mean": 2788.626444,
+          "ci95_low": 2733.387546,
+          "ci95_high": 2846.55341
+        },
+        "latency_breakdown_mean_ms": {
+          "vit_ms": 658.04,
+          "llm_prefill_ms": 173.22,
+          "llm_decode_ms": 1915.91,
+          "total_ms": 2788.63
+        }
+      },
+      "cohort_g_screenspot_80": {
+        "n_steps": 80,
+        "click_grounding_acc": {
+          "mean": 0.1,
+          "ci95_low": 0.0375,
+          "ci95_high": 0.1625
+        },
+        "click_hit_count": 8,
+        "pixel_l2_error": {
+          "median": 87.269,
+          "ci95_low": 75.467,
+          "ci95_high": 124.42
+        },
+        "false_wakeup_rate_nu0": 1.0,
+        "false_wakeups_count": 400,
+        "total_nu0_frames": 400,
+        "missed_transition_rate_nu1": 0.0,
+        "missed_transitions_count": 0,
+        "total_nu1_frames": 80,
+        "llm_prefill_tokens_per_step": {
+          "mean": 757.9125,
+          "ci95_low": 749.298125,
+          "ci95_high": 765.880312
+        },
+        "total_llm_prefill_tokens": 60633,
+        "peak_kv_cache_tokens_max": 313,
+        "peak_kv_cache_tokens_mean": 227.1,
+        "gpu_latency_ms_per_step": {
+          "mean": 2479.42735,
+          "ci95_low": 2465.81494,
+          "ci95_high": 2493.444146
+        },
+        "latency_breakdown_mean_ms": {
+          "vit_ms": 655.53,
+          "llm_prefill_ms": 159.86,
+          "llm_decode_ms": 1630.35,
+          "total_ms": 2479.43
+        }
+      },
+      "cohort_m_mind2web_80": {
+        "n_steps": 80,
+        "click_grounding_acc": {
+          "mean": 0.125,
+          "ci95_low": 0.05,
+          "ci95_high": 0.2
+        },
+        "click_hit_count": 10,
+        "pixel_l2_error": {
+          "median": 142.178,
+          "ci95_low": 115.19,
+          "ci95_high": 197.271
+        },
+        "false_wakeup_rate_nu0": 1.0,
+        "false_wakeups_count": 400,
+        "total_nu0_frames": 400,
+        "missed_transition_rate_nu1": 0.0,
+        "missed_transitions_count": 0,
+        "total_nu1_frames": 80,
+        "llm_prefill_tokens_per_step": {
+          "mean": 1418.075,
+          "ci95_low": 1363.507812,
+          "ci95_high": 1470.623125
+        },
+        "total_llm_prefill_tokens": 113446,
+        "peak_kv_cache_tokens_max": 917,
+        "peak_kv_cache_tokens_mean": 666.2,
+        "gpu_latency_ms_per_step": {
+          "mean": 3097.825537,
+          "ci95_low": 3042.144422,
+          "ci95_high": 3161.195697
+        },
+        "latency_breakdown_mean_ms": {
+          "vit_ms": 660.55,
+          "llm_prefill_ms": 186.57,
+          "llm_decode_ms": 2201.47,
+          "total_ms": 3097.83
+        },
+        "operation_f1": {
+          "mean": 0.114583,
+          "ci95_low": 0.05,
+          "ci95_high": 0.183333
+        }
+      },
+      "localized_ui_updates": {
+        "n_steps": 103,
+        "click_grounding_acc": {
+          "mean": 0.145631,
+          "ci95_low": 0.07767,
+          "ci95_high": 0.213592
+        },
+        "click_hit_count": 15,
+        "pixel_l2_error": {
+          "median": 87.574,
+          "ci95_low": 76.713,
+          "ci95_high": 117.731
+        },
+        "false_wakeup_rate_nu0": 1.0,
+        "false_wakeups_count": 515,
+        "total_nu0_frames": 515,
+        "missed_transition_rate_nu1": 0.0,
+        "missed_transitions_count": 0,
+        "total_nu1_frames": 103,
+        "llm_prefill_tokens_per_step": {
+          "mean": 829.15534,
+          "ci95_low": 803.713835,
+          "ci95_high": 857.594903
+        },
+        "total_llm_prefill_tokens": 85403,
+        "peak_kv_cache_tokens_max": 408,
+        "peak_kv_cache_tokens_mean": 242.7,
+        "gpu_latency_ms_per_step": {
+          "mean": 2634.282602,
+          "ci95_low": 2578.757333,
+          "ci95_high": 2696.594871
+        },
+        "latency_breakdown_mean_ms": {
+          "vit_ms": 656.6,
+          "llm_prefill_ms": 161.8,
+          "llm_decode_ms": 1782.54,
+          "total_ms": 2634.28
+        }
+      }
+    },
+    "Arm_2": {
+      "combined_160": {
+        "n_steps": 160,
+        "click_grounding_acc": {
+          "mean": 0.575,
+          "ci95_low": 0.5,
+          "ci95_high": 0.65
+        },
+        "click_hit_count": 92,
+        "pixel_l2_error": {
+          "median": 38.753,
+          "ci95_low": 24.467,
+          "ci95_high": 68.943
+        },
+        "false_wakeup_rate_nu0": 1.0,
+        "false_wakeups_count": 800,
+        "total_nu0_frames": 800,
+        "missed_transition_rate_nu1": 0.0,
+        "missed_transitions_count": 0,
+        "total_nu1_frames": 160,
+        "llm_prefill_tokens_per_step": {
+          "mean": 4973.8125,
+          "ci95_low": 4948.299375,
+          "ci95_high": 5001.054375
+        },
+        "total_llm_prefill_tokens": 795810,
+        "peak_kv_cache_tokens_max": 931,
+        "peak_kv_cache_tokens_mean": 845.2,
+        "gpu_latency_ms_per_step": {
+          "mean": 3287.624256,
+          "ci95_low": 3191.58109,
+          "ci95_high": 3396.470603
+        },
+        "latency_breakdown_mean_ms": {
+          "vit_ms": 658.29,
+          "llm_prefill_ms": 356.74,
+          "llm_decode_ms": 2252.6,
+          "total_ms": 3287.62
+        }
+      },
+      "cohort_g_screenspot_80": {
+        "n_steps": 80,
+        "click_grounding_acc": {
+          "mean": 0.675,
+          "ci95_low": 0.5625,
+          "ci95_high": 0.7625
+        },
+        "click_hit_count": 54,
+        "pixel_l2_error": {
+          "median": 20.482,
+          "ci95_low": 16.34,
+          "ci95_high": 26.837
+        },
+        "false_wakeup_rate_nu0": 1.0,
+        "false_wakeups_count": 400,
+        "total_nu0_frames": 400,
+        "missed_transition_rate_nu1": 0.0,
+        "missed_transitions_count": 0,
+        "total_nu1_frames": 80,
+        "llm_prefill_tokens_per_step": {
+          "mean": 4811.325,
+          "ci95_low": 4808.85,
+          "ci95_high": 4814.176875
+        },
+        "total_llm_prefill_tokens": 384906,
+        "peak_kv_cache_tokens_max": 819,
+        "peak_kv_cache_tokens_mean": 813.2,
+        "gpu_latency_ms_per_step": {
+          "mean": 2713.8424,
+          "ci95_low": 2680.888037,
+          "ci95_high": 2747.809063
+        },
+        "latency_breakdown_mean_ms": {
+          "vit_ms": 657.01,
+          "llm_prefill_ms": 352.94,
+          "llm_decode_ms": 1684.44,
+          "total_ms": 2713.84
+        }
+      },
+      "cohort_m_mind2web_80": {
+        "n_steps": 80,
+        "click_grounding_acc": {
+          "mean": 0.475,
+          "ci95_low": 0.3625,
+          "ci95_high": 0.5875
+        },
+        "click_hit_count": 38,
+        "pixel_l2_error": {
+          "median": 91.907,
+          "ci95_low": 56.995,
+          "ci95_high": 146.409
+        },
+        "false_wakeup_rate_nu0": 1.0,
+        "false_wakeups_count": 400,
+        "total_nu0_frames": 400,
+        "missed_transition_rate_nu1": 0.0,
+        "missed_transitions_count": 0,
+        "total_nu1_frames": 80,
+        "llm_prefill_tokens_per_step": {
+          "mean": 5136.3,
+          "ci95_low": 5116.2675,
+          "ci95_high": 5156.701875
+        },
+        "total_llm_prefill_tokens": 410904,
+        "peak_kv_cache_tokens_max": 931,
+        "peak_kv_cache_tokens_mean": 877.2,
+        "gpu_latency_ms_per_step": {
+          "mean": 3861.406113,
+          "ci95_low": 3768.08457,
+          "ci95_high": 3958.080744
+        },
+        "latency_breakdown_mean_ms": {
+          "vit_ms": 659.58,
+          "llm_prefill_ms": 360.54,
+          "llm_decode_ms": 2820.75,
+          "total_ms": 3861.41
+        },
+        "operation_f1": {
+          "mean": 0.11756,
+          "ci95_low": 0.059204,
+          "ci95_high": 0.188103
+        }
+      },
+      "localized_ui_updates": {
+        "n_steps": 103,
+        "click_grounding_acc": {
+          "mean": 0.640777,
+          "ci95_low": 0.543689,
+          "ci95_high": 0.728155
+        },
+        "click_hit_count": 66,
+        "pixel_l2_error": {
+          "median": 24.475,
+          "ci95_low": 19.246,
+          "ci95_high": 38.424
+        },
+        "false_wakeup_rate_nu0": 1.0,
+        "false_wakeups_count": 515,
+        "total_nu0_frames": 515,
+        "missed_transition_rate_nu1": 0.0,
+        "missed_transitions_count": 0,
+        "total_nu1_frames": 103,
+        "llm_prefill_tokens_per_step": {
+          "mean": 4891.223301,
+          "ci95_low": 4863.200971,
+          "ci95_high": 4921.22767
+        },
+        "total_llm_prefill_tokens": 503796,
+        "peak_kv_cache_tokens_max": 931,
+        "peak_kv_cache_tokens_mean": 828.8,
+        "gpu_latency_ms_per_step": {
+          "mean": 2980.028592,
+          "ci95_low": 2883.747561,
+          "ci95_high": 3089.905563
+        },
+        "latency_breakdown_mean_ms": {
+          "vit_ms": 657.78,
+          "llm_prefill_ms": 355.08,
+          "llm_decode_ms": 1947.51,
+          "total_ms": 2980.03
+        }
+      }
+    },
+    "Arm_3": {
+      "combined_160": {
+        "n_steps": 160,
+        "click_grounding_acc": {
+          "mean": 0.575,
+          "ci95_low": 0.5,
+          "ci95_high": 0.65
+        },
+        "click_hit_count": 92,
+        "pixel_l2_error": {
+          "median": 40.414,
+          "ci95_low": 26.021,
+          "ci95_high": 69.194
+        },
+        "false_wakeup_rate_nu0": 1.0,
+        "false_wakeups_count": 800,
+        "total_nu0_frames": 800,
+        "missed_transition_rate_nu1": 0.0,
+        "missed_transitions_count": 0,
+        "total_nu1_frames": 160,
+        "llm_prefill_tokens_per_step": {
+          "mean": 1364.45625,
+          "ci95_low": 1341.039844,
+          "ci95_high": 1388.97875
+        },
+        "total_llm_prefill_tokens": 218313,
+        "peak_kv_cache_tokens_max": 931,
+        "peak_kv_cache_tokens_mean": 845.1,
+        "gpu_latency_ms_per_step": {
+          "mean": 3310.79355,
+          "ci95_low": 3213.227819,
+          "ci95_high": 3415.540747
+        },
+        "latency_breakdown_mean_ms": {
+          "vit_ms": 658.74,
+          "llm_prefill_ms": 373.23,
+          "llm_decode_ms": 2259.14,
+          "total_ms": 3310.79
+        }
+      },
+      "cohort_g_screenspot_80": {
+        "n_steps": 80,
+        "click_grounding_acc": {
+          "mean": 0.675,
+          "ci95_low": 0.5625,
+          "ci95_high": 0.7625
+        },
+        "click_hit_count": 54,
+        "pixel_l2_error": {
+          "median": 20.382,
+          "ci95_low": 14.749,
+          "ci95_high": 28.718
+        },
+        "false_wakeup_rate_nu0": 1.0,
+        "false_wakeups_count": 400,
+        "total_nu0_frames": 400,
+        "missed_transition_rate_nu1": 0.0,
+        "missed_transitions_count": 0,
+        "total_nu1_frames": 80,
+        "llm_prefill_tokens_per_step": {
+          "mean": 1223.575,
+          "ci95_low": 1220.149688,
+          "ci95_high": 1227.188437
+        },
+        "total_llm_prefill_tokens": 97886,
+        "peak_kv_cache_tokens_max": 819,
+        "peak_kv_cache_tokens_mean": 813.2,
+        "gpu_latency_ms_per_step": {
+          "mean": 2743.858438,
+          "ci95_low": 2711.006537,
+          "ci95_high": 2778.034755
+        },
+        "latency_breakdown_mean_ms": {
+          "vit_ms": 657.19,
+          "llm_prefill_ms": 370.84,
+          "llm_decode_ms": 1696.48,
+          "total_ms": 2743.86
+        }
+      },
+      "cohort_m_mind2web_80": {
+        "n_steps": 80,
+        "click_grounding_acc": {
+          "mean": 0.475,
+          "ci95_low": 0.3625,
+          "ci95_high": 0.5875
+        },
+        "click_hit_count": 38,
+        "pixel_l2_error": {
+          "median": 86.769,
+          "ci95_low": 56.995,
+          "ci95_high": 140.572
+        },
+        "false_wakeup_rate_nu0": 1.0,
+        "false_wakeups_count": 400,
+        "total_nu0_frames": 400,
+        "missed_transition_rate_nu1": 0.0,
+        "missed_transitions_count": 0,
+        "total_nu1_frames": 80,
+        "llm_prefill_tokens_per_step": {
+          "mean": 1505.3375,
+          "ci95_low": 1485.44875,
+          "ci95_high": 1525.913125
+        },
+        "total_llm_prefill_tokens": 120427,
+        "peak_kv_cache_tokens_max": 931,
+        "peak_kv_cache_tokens_mean": 877.1,
+        "gpu_latency_ms_per_step": {
+          "mean": 3877.728663,
+          "ci95_low": 3775.157122,
+          "ci95_high": 3978.909389
+        },
+        "latency_breakdown_mean_ms": {
+          "vit_ms": 660.3,
+          "llm_prefill_ms": 375.61,
+          "llm_decode_ms": 2821.81,
+          "total_ms": 3877.73
+        },
+        "operation_f1": {
+          "mean": 0.10506,
+          "ci95_low": 0.05,
+          "ci95_high": 0.168772
+        }
+      },
+      "localized_ui_updates": {
+        "n_steps": 103,
+        "click_grounding_acc": {
+          "mean": 0.640777,
+          "ci95_low": 0.543689,
+          "ci95_high": 0.728155
+        },
+        "click_hit_count": 66,
+        "pixel_l2_error": {
+          "median": 24.475,
+          "ci95_low": 18.913,
+          "ci95_high": 39.082
+        },
+        "false_wakeup_rate_nu0": 1.0,
+        "false_wakeups_count": 515,
+        "total_nu0_frames": 515,
+        "missed_transition_rate_nu1": 0.0,
+        "missed_transitions_count": 0,
+        "total_nu1_frames": 103,
+        "llm_prefill_tokens_per_step": {
+          "mean": 1294.106796,
+          "ci95_low": 1269.517718,
+          "ci95_high": 1321.176456
+        },
+        "total_llm_prefill_tokens": 133293,
+        "peak_kv_cache_tokens_max": 931,
+        "peak_kv_cache_tokens_mean": 828.7,
+        "gpu_latency_ms_per_step": {
+          "mean": 3015.191019,
+          "ci95_low": 2915.674149,
+          "ci95_high": 3129.427204
+        },
+        "latency_breakdown_mean_ms": {
+          "vit_ms": 658.15,
+          "llm_prefill_ms": 372.19,
+          "llm_decode_ms": 1965.38,
+          "total_ms": 3015.19
+        }
+      }
+    },
+    "Arm_4": {
+      "combined_160": {
+        "n_steps": 160,
+        "click_grounding_acc": {
+          "mean": 0.575,
+          "ci95_low": 0.5,
+          "ci95_high": 0.65625
+        },
+        "click_hit_count": 92,
+        "pixel_l2_error": {
+          "median": 48.516,
+          "ci95_low": 31.553,
+          "ci95_high": 72.335
+        },
+        "false_wakeup_rate_nu0": 0.0,
+        "false_wakeups_count": 0,
+        "total_nu0_frames": 800,
+        "missed_transition_rate_nu1": 0.025,
+        "missed_transitions_count": 4,
+        "total_nu1_frames": 160,
+        "llm_prefill_tokens_per_step": {
+          "mean": 413.05625,
+          "ci95_low": 363.854375,
+          "ci95_high": 463.83
+        },
+        "total_llm_prefill_tokens": 66089,
+        "peak_kv_cache_tokens_max": 922,
+        "peak_kv_cache_tokens_mean": 840.1,
+        "gpu_latency_ms_per_step": {
+          "mean": 560.783863,
+          "ci95_low": 535.923947,
+          "ci95_high": 588.216775
+        },
+        "latency_breakdown_mean_ms": {
+          "vit_ms": 106.84,
+          "llm_prefill_ms": 66.76,
+          "llm_decode_ms": 370.94,
+          "total_ms": 560.78
+        }
+      },
+      "cohort_g_screenspot_80": {
+        "n_steps": 80,
+        "click_grounding_acc": {
+          "mean": 0.7,
+          "ci95_low": 0.5875,
+          "ci95_high": 0.8
+        },
+        "click_hit_count": 56,
+        "pixel_l2_error": {
+          "median": 20.137,
+          "ci95_low": 14.925,
+          "ci95_high": 35.515
+        },
+        "false_wakeup_rate_nu0": 0.0,
+        "false_wakeups_count": 0,
+        "total_nu0_frames": 400,
+        "missed_transition_rate_nu1": 0.0,
+        "missed_transitions_count": 0,
+        "total_nu1_frames": 80,
+        "llm_prefill_tokens_per_step": {
+          "mean": 174.4,
+          "ci95_low": 167.273438,
+          "ci95_high": 181.01375
+        },
+        "total_llm_prefill_tokens": 13952,
+        "peak_kv_cache_tokens_max": 819,
+        "peak_kv_cache_tokens_mean": 812.7,
+        "gpu_latency_ms_per_step": {
+          "mean": 458.57125,
+          "ci95_low": 453.664643,
+          "ci95_high": 464.426965
+        },
+        "latency_breakdown_mean_ms": {
+          "vit_ms": 108.9,
+          "llm_prefill_ms": 56.29,
+          "llm_decode_ms": 277.35,
+          "total_ms": 458.57
+        }
+      },
+      "cohort_m_mind2web_80": {
+        "n_steps": 80,
+        "click_grounding_acc": {
+          "mean": 0.45,
+          "ci95_low": 0.3375,
+          "ci95_high": 0.5625
+        },
+        "click_hit_count": 36,
+        "pixel_l2_error": {
+          "median": 102.781,
+          "ci95_low": 69.361,
+          "ci95_high": 171.736
+        },
+        "false_wakeup_rate_nu0": 0.0,
+        "false_wakeups_count": 0,
+        "total_nu0_frames": 400,
+        "missed_transition_rate_nu1": 0.05,
+        "missed_transitions_count": 4,
+        "total_nu1_frames": 80,
+        "llm_prefill_tokens_per_step": {
+          "mean": 651.7125,
+          "ci95_low": 587.724063,
+          "ci95_high": 710.85875
+        },
+        "total_llm_prefill_tokens": 52137,
+        "peak_kv_cache_tokens_max": 922,
+        "peak_kv_cache_tokens_mean": 867.5,
+        "gpu_latency_ms_per_step": {
+          "mean": 662.996475,
+          "ci95_low": 620.001825,
+          "ci95_high": 700.135995
+        },
+        "latency_breakdown_mean_ms": {
+          "vit_ms": 104.79,
+          "llm_prefill_ms": 77.23,
+          "llm_decode_ms": 464.52,
+          "total_ms": 663.0
+        },
+        "operation_f1": {
+          "mean": 0.08631,
+          "ci95_low": 0.030952,
+          "ci95_high": 0.148824
+        }
+      },
+      "localized_ui_updates": {
+        "n_steps": 103,
+        "click_grounding_acc": {
+          "mean": 0.640777,
+          "ci95_low": 0.543689,
+          "ci95_high": 0.737864
+        },
+        "click_hit_count": 66,
+        "pixel_l2_error": {
+          "median": 32.527,
+          "ci95_low": 19.601,
+          "ci95_high": 49.922
+        },
+        "false_wakeup_rate_nu0": 0.0,
+        "false_wakeups_count": 0,
+        "total_nu0_frames": 515,
+        "missed_transition_rate_nu1": 0.038835,
+        "missed_transitions_count": 4,
+        "total_nu1_frames": 103,
+        "llm_prefill_tokens_per_step": {
+          "mean": 180.194175,
+          "ci95_low": 169.843932,
+          "ci95_high": 190.741748
+        },
+        "total_llm_prefill_tokens": 18560,
+        "peak_kv_cache_tokens_max": 909,
+        "peak_kv_cache_tokens_mean": 822.1,
+        "gpu_latency_ms_per_step": {
+          "mean": 483.970641,
+          "ci95_low": 458.685304,
+          "ci95_high": 509.440124
+        },
+        "latency_breakdown_mean_ms": {
+          "vit_ms": 104.99,
+          "llm_prefill_ms": 54.44,
+          "llm_decode_ms": 308.51,
+          "total_ms": 483.97
+        }
+      }
+    },
+    "Arm_4_fullframe": {
+      "combined_160": {
+        "n_steps": 160,
+        "click_grounding_acc": {
+          "mean": 0.5625,
+          "ci95_low": 0.4875,
+          "ci95_high": 0.6375
+        },
+        "click_hit_count": 90,
+        "pixel_l2_error": {
+          "median": 43.568,
+          "ci95_low": 26.282,
+          "ci95_high": 71.985
+        },
+        "false_wakeup_rate_nu0": 0.0,
+        "false_wakeups_count": 0,
+        "total_nu0_frames": 800,
+        "missed_transition_rate_nu1": 0.025,
+        "missed_transitions_count": 4,
+        "total_nu1_frames": 160,
+        "llm_prefill_tokens_per_step": {
+          "mean": 807.23125,
+          "ci95_low": 784.93625,
+          "ci95_high": 825.851562
+        },
+        "total_llm_prefill_tokens": 129157,
+        "peak_kv_cache_tokens_max": 922,
+        "peak_kv_cache_tokens_mean": 821.5,
+        "gpu_latency_ms_per_step": {
+          "mean": 550.814506,
+          "ci95_low": 526.819876,
+          "ci95_high": 575.911402
+        },
+        "latency_breakdown_mean_ms": {
+          "vit_ms": 107.39,
+          "llm_prefill_ms": 57.89,
+          "llm_decode_ms": 368.36,
+          "total_ms": 550.81
+        }
+      },
+      "cohort_g_screenspot_80": {
+        "n_steps": 80,
+        "click_grounding_acc": {
+          "mean": 0.675,
+          "ci95_low": 0.5625,
+          "ci95_high": 0.7625
+        },
+        "click_hit_count": 54,
+        "pixel_l2_error": {
+          "median": 20.482,
+          "ci95_low": 16.34,
+          "ci95_high": 26.837
+        },
+        "false_wakeup_rate_nu0": 0.0,
+        "false_wakeups_count": 0,
+        "total_nu0_frames": 400,
+        "missed_transition_rate_nu1": 0.0,
+        "missed_transitions_count": 0,
+        "total_nu1_frames": 80,
+        "llm_prefill_tokens_per_step": {
+          "mean": 801.8875,
+          "ci95_low": 801.475,
+          "ci95_high": 802.362812
+        },
+        "total_llm_prefill_tokens": 64151,
+        "peak_kv_cache_tokens_max": 819,
+        "peak_kv_cache_tokens_mean": 812.7,
+        "gpu_latency_ms_per_step": {
+          "mean": 463.505638,
+          "ci95_low": 458.619564,
+          "ci95_high": 469.246875
+        },
+        "latency_breakdown_mean_ms": {
+          "vit_ms": 109.9,
+          "llm_prefill_ms": 58.86,
+          "llm_decode_ms": 277.79,
+          "total_ms": 463.51
+        }
+      },
+      "cohort_m_mind2web_80": {
+        "n_steps": 80,
+        "click_grounding_acc": {
+          "mean": 0.45,
+          "ci95_low": 0.3375,
+          "ci95_high": 0.5625
+        },
+        "click_hit_count": 36,
+        "pixel_l2_error": {
+          "median": 102.447,
+          "ci95_low": 69.128,
+          "ci95_high": 164.712
+        },
+        "false_wakeup_rate_nu0": 0.0,
+        "false_wakeups_count": 0,
+        "total_nu0_frames": 400,
+        "missed_transition_rate_nu1": 0.05,
+        "missed_transitions_count": 4,
+        "total_nu1_frames": 80,
+        "llm_prefill_tokens_per_step": {
+          "mean": 812.575,
+          "ci95_low": 769.221875,
+          "ci95_high": 846.889063
+        },
+        "total_llm_prefill_tokens": 65006,
+        "peak_kv_cache_tokens_max": 922,
+        "peak_kv_cache_tokens_mean": 830.3,
+        "gpu_latency_ms_per_step": {
+          "mean": 638.123375,
+          "ci95_low": 595.753788,
+          "ci95_high": 673.77486
+        },
+        "latency_breakdown_mean_ms": {
+          "vit_ms": 104.88,
+          "llm_prefill_ms": 56.93,
+          "llm_decode_ms": 458.93,
+          "total_ms": 638.12
+        },
+        "operation_f1": {
+          "mean": 0.10506,
+          "ci95_low": 0.047597,
+          "ci95_high": 0.168824
+        }
+      },
+      "localized_ui_updates": {
+        "n_steps": 103,
+        "click_grounding_acc": {
+          "mean": 0.621359,
+          "ci95_low": 0.524272,
+          "ci95_high": 0.718447
+        },
+        "click_hit_count": 64,
+        "pixel_l2_error": {
+          "median": 25.723,
+          "ci95_low": 20.006,
+          "ci95_high": 43.276
+        },
+        "false_wakeup_rate_nu0": 0.0,
+        "false_wakeups_count": 0,
+        "total_nu0_frames": 515,
+        "missed_transition_rate_nu1": 0.038835,
+        "missed_transitions_count": 4,
+        "total_nu1_frames": 103,
+        "llm_prefill_tokens_per_step": {
+          "mean": 781.436893,
+          "ci95_low": 748.824272,
+          "ci95_high": 807.888592
+        },
+        "total_llm_prefill_tokens": 80488,
+        "peak_kv_cache_tokens_max": 909,
+        "peak_kv_cache_tokens_mean": 793.4,
+        "gpu_latency_ms_per_step": {
+          "mean": 487.346592,
+          "ci95_low": 462.306696,
+          "ci95_high": 512.444828
+        },
+        "latency_breakdown_mean_ms": {
+          "vit_ms": 105.79,
+          "llm_prefill_ms": 56.74,
+          "llm_decode_ms": 307.85,
+          "total_ms": 487.35
+        }
+      }
+    }
+  },
+  "verda_execution": {
+    "mcp_server": {
+      "name": "verda-cloud",
+      "version": "1.11.0"
+    },
+    "ssh_key_id": "353850e7-1858-4801-8db6-97105aa363f7",
+    "vm": {
+      "vm_id": "7b18acd9-3d33-4c26-a6b4-5015c2bbbe60",
+      "hostname": "exp-stream-01-1797281642",
+      "instance_type": "1A100.22V",
+      "spot": true,
+      "location": "FIN-01",
+      "image": "24.04.cuda12.9",
+      "os_volume_size_gb": 100,
+      "estimated_hourly_usd": 1.3064,
+      "remote_poweroff_failsafe_sec": 2720,
+      "remote_poweroff_failsafe_cap_usd": 0.9871,
+      "ip": "65.108.33.68"
+    },
+    "initial_balance_before_stream01_usd": 16.72957,
+    "balance_before_this_vm_usd": 16.31111,
+    "balance_after_usd": 15.60563,
+    "metered_balance_delta_usd": 0.7055,
+    "vm_wall_runtime_sec": 2624.78,
+    "vm_wall_runtime_min": 43.746,
+    "computed_prorated_cost_usd": 0.9525,
+    "attempt_1_hub_kernels_triton_abort_prorated_usd": 0.0755,
+    "cumulative_exp_stream_01_prorated_cost_usd": 1.028,
+    "hard_budget_cap_usd": 1.0,
+    "within_budget_cap": false,
+    "teardown": {
+      "deleted_vm_ids": [
+        "7b18acd9-3d33-4c26-a6b4-5015c2bbbe60"
+      ],
+      "post_teardown_active_vms": 0,
+      "post_teardown_volumes": 0,
+      "post_teardown_running_costs": {
+        "instances": [],
+        "total_hourly": 0
+      },
+      "balance_after": {
+        "amount": 15.60563,
+        "currency": "usd"
+      }
+    }
+  }
+}
