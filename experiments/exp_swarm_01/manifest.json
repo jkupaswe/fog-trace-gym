@@ -1,0 +1,751 @@
+{
+  "experiment": "Exp SWARM-01",
+  "title": "Anthropic Team Scaling Factor, Multi-Hop Prose Bureaucracy & Coordinator Paraphrase Tax vs. Transactional sqlite3 Oracle Ledgers With and Without Human Prose on Coupled Multi-Method Classes",
+  "seed": 20261216,
+  "coder_model": "Qwen/Qwen2.5-Coder-7B-Instruct",
+  "dataset": {
+    "source": "FudanSELab/ClassEval (ClassEval_data.json)",
+    "cache_path": "/home/antigravity/.cache/exp_swarm_01/ClassEval_data.json",
+    "sha256": "50a1ac0e4d0c238573c10c0ab11feae00b14a80ae9e4c9cc28148707ecf0b6a2",
+    "qualifying_pool_counts": {
+      "Stratum_M_3_4": 36,
+      "Stratum_L_5_8": 26
+    },
+    "selected_counts": {
+      "N_total": 40,
+      "N_Stratum_M": 20,
+      "N_Stratum_L": 20,
+      "total_target_methods": 184,
+      "mean_methods_per_class": 4.6,
+      "mean_methods_stratum_M": 3.55,
+      "mean_methods_stratum_L": 5.65
+    },
+    "test_partition_summary": {
+      "overlap_ci_vs_hidden": 0,
+      "total_y_ci_smoke_tests": 184,
+      "total_y_eval_hidden_unit_tests": 778,
+      "total_y_eval_hidden_integration_tests": 46,
+      "total_y_eval_hidden_tests": 824,
+      "integration_tests_in_y_ci": 0
+    },
+    "bundle_file": "exp_swarm_01_dataset.pt",
+    "bundle_sha256": "7069c2a3da07a3e585343d1d1e388c6ccc70a72ff89a29c7ac64015d761d1b65",
+    "bundle_size_bytes": 670395
+  },
+  "selected_classes": [
+    {
+      "eval_order_idx": 0,
+      "task_id": "ClassEval_8",
+      "class_name": "BankAccount",
+      "stratum": "M",
+      "num_methods": 4,
+      "method_names": [
+        "deposit",
+        "withdraw",
+        "view_balance",
+        "transfer"
+      ],
+      "n_ci_tests": 4,
+      "n_hidden_unit_tests": 16,
+      "n_hidden_integration_tests": 2
+    },
+    {
+      "eval_order_idx": 1,
+      "task_id": "ClassEval_1",
+      "class_name": "AreaCalculator",
+      "stratum": "L",
+      "num_methods": 5,
+      "method_names": [
+        "calculate_circle_area",
+        "calculate_sphere_area",
+        "calculate_cylinder_area",
+        "calculate_sector_area",
+        "calculate_annulus_area"
+      ],
+      "n_ci_tests": 5,
+      "n_hidden_unit_tests": 20,
+      "n_hidden_integration_tests": 1
+    },
+    {
+      "eval_order_idx": 2,
+      "task_id": "ClassEval_11",
+      "class_name": "BitStatusUtil",
+      "stratum": "M",
+      "num_methods": 4,
+      "method_names": [
+        "add",
+        "has",
+        "remove",
+        "check"
+      ],
+      "n_ci_tests": 4,
+      "n_hidden_unit_tests": 16,
+      "n_hidden_integration_tests": 1
+    },
+    {
+      "eval_order_idx": 3,
+      "task_id": "ClassEval_3",
+      "class_name": "ArrangementCalculator",
+      "stratum": "L",
+      "num_methods": 5,
+      "method_names": [
+        "count",
+        "count_all",
+        "select",
+        "select_all",
+        "factorial"
+      ],
+      "n_ci_tests": 5,
+      "n_hidden_unit_tests": 21,
+      "n_hidden_integration_tests": 1
+    },
+    {
+      "eval_order_idx": 4,
+      "task_id": "ClassEval_12",
+      "class_name": "BlackjackGame",
+      "stratum": "M",
+      "num_methods": 3,
+      "method_names": [
+        "create_deck",
+        "calculate_hand_value",
+        "check_winner"
+      ],
+      "n_ci_tests": 3,
+      "n_hidden_unit_tests": 14,
+      "n_hidden_integration_tests": 1
+    },
+    {
+      "eval_order_idx": 5,
+      "task_id": "ClassEval_18",
+      "class_name": "CamelCaseMap",
+      "stratum": "L",
+      "num_methods": 7,
+      "method_names": [
+        "__getitem__",
+        "__setitem__",
+        "__delitem__",
+        "__iter__",
+        "__len__",
+        "_convert_key",
+        "_to_camel_case"
+      ],
+      "n_ci_tests": 7,
+      "n_hidden_unit_tests": 29,
+      "n_hidden_integration_tests": 1
+    },
+    {
+      "eval_order_idx": 6,
+      "task_id": "ClassEval_16",
+      "class_name": "Calculator",
+      "stratum": "M",
+      "num_methods": 3,
+      "method_names": [
+        "calculate",
+        "precedence",
+        "apply_operator"
+      ],
+      "n_ci_tests": 3,
+      "n_hidden_unit_tests": 15,
+      "n_hidden_integration_tests": 1
+    },
+    {
+      "eval_order_idx": 7,
+      "task_id": "ClassEval_23",
+      "class_name": "CombinationCalculator",
+      "stratum": "L",
+      "num_methods": 5,
+      "method_names": [
+        "count",
+        "count_all",
+        "select",
+        "select_all",
+        "_select"
+      ],
+      "n_ci_tests": 5,
+      "n_hidden_unit_tests": 20,
+      "n_hidden_integration_tests": 1
+    },
+    {
+      "eval_order_idx": 8,
+      "task_id": "ClassEval_20",
+      "class_name": "Chat",
+      "stratum": "M",
+      "num_methods": 4,
+      "method_names": [
+        "add_user",
+        "remove_user",
+        "send_message",
+        "get_messages"
+      ],
+      "n_ci_tests": 4,
+      "n_hidden_unit_tests": 16,
+      "n_hidden_integration_tests": 2
+    },
+    {
+      "eval_order_idx": 9,
+      "task_id": "ClassEval_33",
+      "class_name": "DiscountStrategy",
+      "stratum": "L",
+      "num_methods": 5,
+      "method_names": [
+        "total",
+        "due",
+        "FidelityPromo",
+        "BulkItemPromo",
+        "LargeOrderPromo"
+      ],
+      "n_ci_tests": 5,
+      "n_hidden_unit_tests": 20,
+      "n_hidden_integration_tests": 1
+    },
+    {
+      "eval_order_idx": 10,
+      "task_id": "ClassEval_21",
+      "class_name": "Classroom",
+      "stratum": "M",
+      "num_methods": 4,
+      "method_names": [
+        "add_course",
+        "remove_course",
+        "is_free_at",
+        "check_course_conflict"
+      ],
+      "n_ci_tests": 4,
+      "n_hidden_unit_tests": 19,
+      "n_hidden_integration_tests": 1
+    },
+    {
+      "eval_order_idx": 11,
+      "task_id": "ClassEval_36",
+      "class_name": "EmailClient",
+      "stratum": "L",
+      "num_methods": 5,
+      "method_names": [
+        "send_to",
+        "fetch",
+        "is_full_with_one_more_email",
+        "get_occupied_size",
+        "clear_inbox"
+      ],
+      "n_ci_tests": 5,
+      "n_hidden_unit_tests": 20,
+      "n_hidden_integration_tests": 1
+    },
+    {
+      "eval_order_idx": 12,
+      "task_id": "ClassEval_27",
+      "class_name": "CurrencyConverter",
+      "stratum": "M",
+      "num_methods": 4,
+      "method_names": [
+        "convert",
+        "get_supported_currencies",
+        "add_currency_rate",
+        "update_currency_rate"
+      ],
+      "n_ci_tests": 4,
+      "n_hidden_unit_tests": 19,
+      "n_hidden_integration_tests": 1
+    },
+    {
+      "eval_order_idx": 13,
+      "task_id": "ClassEval_54",
+      "class_name": "MahjongConnect",
+      "stratum": "L",
+      "num_methods": 5,
+      "method_names": [
+        "create_board",
+        "is_valid_move",
+        "has_path",
+        "remove_icons",
+        "is_game_over"
+      ],
+      "n_ci_tests": 5,
+      "n_hidden_unit_tests": 22,
+      "n_hidden_integration_tests": 1
+    },
+    {
+      "eval_order_idx": 14,
+      "task_id": "ClassEval_29",
+      "class_name": "DataStatistics",
+      "stratum": "M",
+      "num_methods": 3,
+      "method_names": [
+        "mean",
+        "median",
+        "mode"
+      ],
+      "n_ci_tests": 3,
+      "n_hidden_unit_tests": 12,
+      "n_hidden_integration_tests": 1
+    },
+    {
+      "eval_order_idx": 15,
+      "task_id": "ClassEval_56",
+      "class_name": "MetricsCalculator",
+      "stratum": "L",
+      "num_methods": 5,
+      "method_names": [
+        "update",
+        "precision",
+        "recall",
+        "f1_score",
+        "accuracy"
+      ],
+      "n_ci_tests": 5,
+      "n_hidden_unit_tests": 24,
+      "n_hidden_integration_tests": 1
+    },
+    {
+      "eval_order_idx": 16,
+      "task_id": "ClassEval_37",
+      "class_name": "EncryptionUtils",
+      "stratum": "M",
+      "num_methods": 3,
+      "method_names": [
+        "caesar_cipher",
+        "vigenere_cipher",
+        "rail_fence_cipher"
+      ],
+      "n_ci_tests": 3,
+      "n_hidden_unit_tests": 14,
+      "n_hidden_integration_tests": 1
+    },
+    {
+      "eval_order_idx": 17,
+      "task_id": "ClassEval_61",
+      "class_name": "MusicPlayer",
+      "stratum": "L",
+      "num_methods": 8,
+      "method_names": [
+        "add_song",
+        "remove_song",
+        "play",
+        "stop",
+        "switch_song",
+        "previous_song",
+        "set_volume",
+        "shuffle"
+      ],
+      "n_ci_tests": 8,
+      "n_hidden_unit_tests": 33,
+      "n_hidden_integration_tests": 1
+    },
+    {
+      "eval_order_idx": 18,
+      "task_id": "ClassEval_42",
+      "class_name": "Hotel",
+      "stratum": "M",
+      "num_methods": 4,
+      "method_names": [
+        "book_room",
+        "check_in",
+        "check_out",
+        "get_available_rooms"
+      ],
+      "n_ci_tests": 4,
+      "n_hidden_unit_tests": 18,
+      "n_hidden_integration_tests": 1
+    },
+    {
+      "eval_order_idx": 19,
+      "task_id": "ClassEval_65",
+      "class_name": "NumberWordFormatter",
+      "stratum": "L",
+      "num_methods": 5,
+      "method_names": [
+        "format",
+        "format_string",
+        "trans_two",
+        "trans_three",
+        "parse_more"
+      ],
+      "n_ci_tests": 5,
+      "n_hidden_unit_tests": 22,
+      "n_hidden_integration_tests": 1
+    },
+    {
+      "eval_order_idx": 20,
+      "task_id": "ClassEval_47",
+      "class_name": "IPAddress",
+      "stratum": "M",
+      "num_methods": 3,
+      "method_names": [
+        "is_valid",
+        "get_octets",
+        "get_binary"
+      ],
+      "n_ci_tests": 3,
+      "n_hidden_unit_tests": 12,
+      "n_hidden_integration_tests": 1
+    },
+    {
+      "eval_order_idx": 21,
+      "task_id": "ClassEval_73",
+      "class_name": "RPGCharacter",
+      "stratum": "L",
+      "num_methods": 5,
+      "method_names": [
+        "attack",
+        "heal",
+        "gain_exp",
+        "level_up",
+        "is_alive"
+      ],
+      "n_ci_tests": 5,
+      "n_hidden_unit_tests": 20,
+      "n_hidden_integration_tests": 1
+    },
+    {
+      "eval_order_idx": 22,
+      "task_id": "ClassEval_58",
+      "class_name": "MinesweeperGame",
+      "stratum": "M",
+      "num_methods": 4,
+      "method_names": [
+        "generate_mine_sweeper_map",
+        "generate_playerMap",
+        "check_won",
+        "sweep"
+      ],
+      "n_ci_tests": 4,
+      "n_hidden_unit_tests": 16,
+      "n_hidden_integration_tests": 2
+    },
+    {
+      "eval_order_idx": 23,
+      "task_id": "ClassEval_74",
+      "class_name": "Server",
+      "stratum": "L",
+      "num_methods": 5,
+      "method_names": [
+        "add_white_list",
+        "del_white_list",
+        "recv",
+        "send",
+        "show"
+      ],
+      "n_ci_tests": 5,
+      "n_hidden_unit_tests": 20,
+      "n_hidden_integration_tests": 1
+    },
+    {
+      "eval_order_idx": 24,
+      "task_id": "ClassEval_70",
+      "class_name": "PersonRequest",
+      "stratum": "M",
+      "num_methods": 3,
+      "method_names": [
+        "_validate_name",
+        "_validate_sex",
+        "_validate_phoneNumber"
+      ],
+      "n_ci_tests": 3,
+      "n_hidden_unit_tests": 12,
+      "n_hidden_integration_tests": 1
+    },
+    {
+      "eval_order_idx": 25,
+      "task_id": "ClassEval_76",
+      "class_name": "SignInSystem",
+      "stratum": "L",
+      "num_methods": 5,
+      "method_names": [
+        "add_user",
+        "sign_in",
+        "check_sign_in",
+        "all_signed_in",
+        "all_not_signed_in"
+      ],
+      "n_ci_tests": 5,
+      "n_hidden_unit_tests": 20,
+      "n_hidden_integration_tests": 1
+    },
+    {
+      "eval_order_idx": 26,
+      "task_id": "ClassEval_77",
+      "class_name": "Snake",
+      "stratum": "M",
+      "num_methods": 4,
+      "method_names": [
+        "move",
+        "random_food_position",
+        "reset",
+        "eat_food"
+      ],
+      "n_ci_tests": 4,
+      "n_hidden_unit_tests": 16,
+      "n_hidden_integration_tests": 1
+    },
+    {
+      "eval_order_idx": 27,
+      "task_id": "ClassEval_79",
+      "class_name": "SQLGenerator",
+      "stratum": "L",
+      "num_methods": 6,
+      "method_names": [
+        "select",
+        "insert",
+        "update",
+        "delete",
+        "select_female_under_age",
+        "select_by_age_range"
+      ],
+      "n_ci_tests": 6,
+      "n_hidden_unit_tests": 25,
+      "n_hidden_integration_tests": 1
+    },
+    {
+      "eval_order_idx": 28,
+      "task_id": "ClassEval_78",
+      "class_name": "SplitSentence",
+      "stratum": "M",
+      "num_methods": 3,
+      "method_names": [
+        "split_sentences",
+        "count_words",
+        "process_text_file"
+      ],
+      "n_ci_tests": 3,
+      "n_hidden_unit_tests": 12,
+      "n_hidden_integration_tests": 1
+    },
+    {
+      "eval_order_idx": 29,
+      "task_id": "ClassEval_81",
+      "class_name": "Statistics3",
+      "stratum": "L",
+      "num_methods": 7,
+      "method_names": [
+        "median",
+        "mode",
+        "correlation",
+        "mean",
+        "correlation_matrix",
+        "standard_deviation",
+        "z_score"
+      ],
+      "n_ci_tests": 7,
+      "n_hidden_unit_tests": 28,
+      "n_hidden_integration_tests": 1
+    },
+    {
+      "eval_order_idx": 30,
+      "task_id": "ClassEval_80",
+      "class_name": "SQLQueryBuilder",
+      "stratum": "M",
+      "num_methods": 4,
+      "method_names": [
+        "select",
+        "insert",
+        "delete",
+        "update"
+      ],
+      "n_ci_tests": 4,
+      "n_hidden_unit_tests": 20,
+      "n_hidden_integration_tests": 1
+    },
+    {
+      "eval_order_idx": 31,
+      "task_id": "ClassEval_82",
+      "class_name": "StockPortfolioTracker",
+      "stratum": "L",
+      "num_methods": 7,
+      "method_names": [
+        "add_stock",
+        "remove_stock",
+        "buy_stock",
+        "sell_stock",
+        "calculate_portfolio_value",
+        "get_portfolio_summary",
+        "get_stock_value"
+      ],
+      "n_ci_tests": 7,
+      "n_hidden_unit_tests": 28,
+      "n_hidden_integration_tests": 3
+    },
+    {
+      "eval_order_idx": 32,
+      "task_id": "ClassEval_84",
+      "class_name": "TextFileProcessor",
+      "stratum": "M",
+      "num_methods": 4,
+      "method_names": [
+        "read_file_as_json",
+        "read_file",
+        "write_file",
+        "process_file"
+      ],
+      "n_ci_tests": 4,
+      "n_hidden_unit_tests": 16,
+      "n_hidden_integration_tests": 1
+    },
+    {
+      "eval_order_idx": 33,
+      "task_id": "ClassEval_85",
+      "class_name": "Thermostat",
+      "stratum": "L",
+      "num_methods": 7,
+      "method_names": [
+        "get_target_temperature",
+        "set_target_temperature",
+        "get_mode",
+        "set_mode",
+        "auto_set_mode",
+        "auto_check_conflict",
+        "simulate_operation"
+      ],
+      "n_ci_tests": 7,
+      "n_hidden_unit_tests": 28,
+      "n_hidden_integration_tests": 1
+    },
+    {
+      "eval_order_idx": 34,
+      "task_id": "ClassEval_86",
+      "class_name": "TicTacToe",
+      "stratum": "M",
+      "num_methods": 3,
+      "method_names": [
+        "make_move",
+        "check_winner",
+        "is_board_full"
+      ],
+      "n_ci_tests": 3,
+      "n_hidden_unit_tests": 12,
+      "n_hidden_integration_tests": 1
+    },
+    {
+      "eval_order_idx": 35,
+      "task_id": "ClassEval_90",
+      "class_name": "URLHandler",
+      "stratum": "L",
+      "num_methods": 5,
+      "method_names": [
+        "get_scheme",
+        "get_host",
+        "get_path",
+        "get_query_params",
+        "get_fragment"
+      ],
+      "n_ci_tests": 5,
+      "n_hidden_unit_tests": 26,
+      "n_hidden_integration_tests": 1
+    },
+    {
+      "eval_order_idx": 36,
+      "task_id": "ClassEval_91",
+      "class_name": "UrlPath",
+      "stratum": "M",
+      "num_methods": 3,
+      "method_names": [
+        "add",
+        "parse",
+        "fix_path"
+      ],
+      "n_ci_tests": 3,
+      "n_hidden_unit_tests": 15,
+      "n_hidden_integration_tests": 1
+    },
+    {
+      "eval_order_idx": 37,
+      "task_id": "ClassEval_94",
+      "class_name": "VendingMachine",
+      "stratum": "L",
+      "num_methods": 5,
+      "method_names": [
+        "add_item",
+        "insert_coin",
+        "purchase_item",
+        "restock_item",
+        "display_items"
+      ],
+      "n_ci_tests": 5,
+      "n_hidden_unit_tests": 20,
+      "n_hidden_integration_tests": 2
+    },
+    {
+      "eval_order_idx": 38,
+      "task_id": "ClassEval_96",
+      "class_name": "WeatherSystem",
+      "stratum": "M",
+      "num_methods": 4,
+      "method_names": [
+        "query",
+        "set_city",
+        "celsius_to_fahrenheit",
+        "fahrenheit_to_celsius"
+      ],
+      "n_ci_tests": 4,
+      "n_hidden_unit_tests": 17,
+      "n_hidden_integration_tests": 1
+    },
+    {
+      "eval_order_idx": 39,
+      "task_id": "ClassEval_95",
+      "class_name": "Warehouse",
+      "stratum": "L",
+      "num_methods": 6,
+      "method_names": [
+        "add_product",
+        "update_product_quantity",
+        "get_product_quantity",
+        "create_order",
+        "change_order_status",
+        "track_order"
+      ],
+      "n_ci_tests": 6,
+      "n_hidden_unit_tests": 25,
+      "n_hidden_integration_tests": 1
+    }
+  ],
+  "stage_a_gates": {
+    "all_passed": true,
+    "verified_at_utc": "2026-12-16T21:50:45.004463+00:00",
+    "gpu_spend_usd": 0.0,
+    "Gate_A1_Zero_Leakage_And_Zero_Test_Overlap": {
+      "passed": true,
+      "ast_nodes_audited": 10173,
+      "callables_audited": 20,
+      "leak_hits": 0,
+      "n_classes": 40,
+      "n_stratum_M": 20,
+      "n_stratum_L": 20,
+      "y_ci_tests": 184,
+      "y_eval_hidden_unit_tests": 778,
+      "y_eval_hidden_integration_tests": 46,
+      "ci_vs_hidden_overlap": 0
+    },
+    "Gate_A2_Canonical_Sandbox_And_Mutants": {
+      "passed": true,
+      "canonical_y_ci_pass": "40/40",
+      "canonical_y_eval_hidden_pass": "40/40",
+      "syntax_mutant_rejected": true,
+      "logic_mutant_rejected": true,
+      "timeout_mutant_killed": true
+    },
+    "Gate_A3_SQLite_Metropolis_And_Arm4_ZeroProse": {
+      "passed": true,
+      "sqlite_wal_verified": true,
+      "metropolis_regression_1_to_3_rejected": true,
+      "metropolis_tie_1_to_1_rejected": true,
+      "arm4_zero_prose_methods_audited": 184,
+      "arm4_leaked_docstrings_or_comments": 0
+    },
+    "Gate_A4_AST_Grafter_DAG_Math_And_5Arm_DryRun": {
+      "passed": true,
+      "dag_t_crit_math_verified": true,
+      "stratum_L_grafter_with_private_helper_verified": true,
+      "localized_worker_syntax_fault_isolation_verified": true,
+      "all_5_protocols_cpu_dry_run_passed": true
+    },
+    "Gate_A5_StageC_Verdict_Engine": {
+      "passed": true,
+      "verdicts_verified": [
+        "NO_GO_SOLO_BEATS_SWARM_COORDINATION_OVERHEAD",
+        "GO_ZERO_PROSE_SQLITE_LEDGER_DOMINATES",
+        "GO_SQLITE_LEDGER_KILLS_COORDINATION_PROSE_BUT_HUMAN_INTENT_REQUIRED",
+        "GO_SQLITE_SWARM_SPEEDUP_VALIDATED_SPEC_MEDIUM_NEUTRAL"
+      ]
+    }
+  }
+}

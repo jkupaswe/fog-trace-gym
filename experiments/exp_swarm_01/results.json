@@ -1,0 +1,1463 @@
+{
+  "experiment": "Exp SWARM-01",
+  "seed": 20261216,
+  "coder_model": "Qwen/Qwen2.5-Coder-7B-Instruct",
+  "verdict": "NO_GO_SOLO_BEATS_SWARM_COORDINATION_OVERHEAD",
+  "verdict_rationale": "Neither transactional SQLite swarm arm achieved both required critical-path parallel speedup (Team_Scaling_Factor >= 1.20x overall or >= 1.35x on Stratum L) and held-out quality parity against single-agent sequential Arm_0_Solo_Seq.",
+  "verdict_gates": {
+    "arm3_passes_solo_speed_and_fidelity_gate": false,
+    "arm4_passes_solo_speed_and_fidelity_gate": false,
+    "arm3_team_scaling_factor_overall": 2.650901,
+    "arm3_team_scaling_factor_stratum_L": 2.943364,
+    "arm4_team_scaling_factor_overall": 2.894251,
+    "arm4_team_scaling_factor_stratum_L": 3.580236,
+    "delta_class_pass_arm3_minus_arm0": -0.131579,
+    "delta_class_pass_arm4_minus_arm0": -0.263158,
+    "delta_class_pass_arm3_minus_arm2_paraphrase_tax": 0.026316,
+    "delta_class_pass_arm4_minus_arm3": -0.131579,
+    "delta_method_pass_arm4_minus_arm3": -0.143679,
+    "delta_gen_drop_arm4_minus_arm3": 0.097701,
+    "arm1_bureaucracy_ratio": 0.778138,
+    "arm3_bureaucracy_ratio": 0.058941,
+    "arm4_bureaucracy_ratio": 0.068729
+  },
+  "evaluated_cohort": {
+    "n_classes": 38,
+    "n_planned_classes": 40,
+    "unrun_tail_classes_due_to_budget_guard": [
+      "ClassEval_96",
+      "ClassEval_95"
+    ],
+    "n_stratum_M": 19,
+    "n_stratum_L": 19,
+    "n_methods": 174,
+    "n_ci_tests": 174,
+    "n_hidden_unit_tests": 736,
+    "n_hidden_integration_tests": 44
+  },
+  "overall": {
+    "Arm_0_Solo_Seq": {
+      "n_classes": 38,
+      "n_methods": 174,
+      "ci_methods_passed": 147,
+      "ci_method_pass_rate": {
+        "value": 0.844828,
+        "ci95_low": 0.757396,
+        "ci95_high": 0.91063
+      },
+      "ci_class_pass_at_1": {
+        "mean": 0.578947,
+        "ci95_low": 0.421053,
+        "ci95_high": 0.736842
+      },
+      "heldout_methods_passed": 111,
+      "heldout_method_pass_rate": {
+        "value": 0.637931,
+        "ci95_low": 0.518895,
+        "ci95_high": 0.743184
+      },
+      "heldout_integration_pass_at_1": {
+        "mean": 0.578947,
+        "ci95_low": 0.421053,
+        "ci95_high": 0.736842
+      },
+      "heldout_class_pass_at_1": {
+        "mean": 0.368421,
+        "ci95_low": 0.236842,
+        "ci95_high": 0.526316
+      },
+      "full_suite_class_pass_at_1": {
+        "mean": 0.368421,
+        "ci95_low": 0.210526,
+        "ci95_high": 0.526316
+      },
+      "ci_to_hidden_method_gen_drop": {
+        "value": 0.206897,
+        "ci95_low": 0.123514,
+        "ci95_high": 0.304184
+      },
+      "ci_to_hidden_class_gen_drop": 0.210526,
+      "t_crit_ms": {
+        "mean": 10570.655789,
+        "ci95_low": 7867.330256,
+        "ci95_high": 13673.31398
+      },
+      "team_scaling_factor": {
+        "value": 1.0,
+        "ci95_low": 1.0,
+        "ci95_high": 1.0
+      },
+      "total_compute_ms": {
+        "mean": 10570.655789,
+        "ci95_low": 7826.511995,
+        "ci95_high": 13426.151401
+      },
+      "mean_prefill_tokens": 1582.84,
+      "mean_gen_tokens": 773.68,
+      "mean_code_ast_tokens": 604.08,
+      "mean_non_ast_prose_tokens": 169.61,
+      "total_prefill_tokens": 60148,
+      "total_gen_tokens": 29400,
+      "bureaucracy_ratio": {
+        "value": 0.219218,
+        "ci95_low": 0.100694,
+        "ci95_high": 0.334625
+      },
+      "mean_llm_calls_per_class": 1.842,
+      "mean_repair_rounds_used": 0.842,
+      "reviewer_false_alarms": 0,
+      "reviewer_checks": 0,
+      "reviewer_false_alarm_rate": 0.0,
+      "sql_metropolis_rejections": 30,
+      "within_loop_thrash_num": 0,
+      "within_loop_thrash_den": 140,
+      "within_loop_thrash_rate": 0.0,
+      "oracle_innovation_yield_per_1k_gen_tok": {
+        "value": 3.77551,
+        "ci95_low": 2.602833,
+        "ci95_high": 5.682294
+      }
+    },
+    "Arm_1_Prose_Swarm": {
+      "n_classes": 38,
+      "n_methods": 174,
+      "ci_methods_passed": 138,
+      "ci_method_pass_rate": {
+        "value": 0.793103,
+        "ci95_low": 0.699352,
+        "ci95_high": 0.883743
+      },
+      "ci_class_pass_at_1": {
+        "mean": 0.5,
+        "ci95_low": 0.342105,
+        "ci95_high": 0.657895
+      },
+      "heldout_methods_passed": 108,
+      "heldout_method_pass_rate": {
+        "value": 0.62069,
+        "ci95_low": 0.508969,
+        "ci95_high": 0.721902
+      },
+      "heldout_integration_pass_at_1": {
+        "mean": 0.473684,
+        "ci95_low": 0.315789,
+        "ci95_high": 0.631579
+      },
+      "heldout_class_pass_at_1": {
+        "mean": 0.210526,
+        "ci95_low": 0.078947,
+        "ci95_high": 0.342105
+      },
+      "full_suite_class_pass_at_1": {
+        "mean": 0.210526,
+        "ci95_low": 0.078947,
+        "ci95_high": 0.342105
+      },
+      "ci_to_hidden_method_gen_drop": {
+        "value": 0.172414,
+        "ci95_low": 0.097387,
+        "ci95_high": 0.256996
+      },
+      "ci_to_hidden_class_gen_drop": 0.289474,
+      "t_crit_ms": {
+        "mean": 24869.264816,
+        "ci95_low": 23042.584077,
+        "ci95_high": 26549.125679
+      },
+      "team_scaling_factor": {
+        "value": 0.425049,
+        "ci95_low": 0.320962,
+        "ci95_high": 0.534805
+      },
+      "total_compute_ms": {
+        "mean": 37377.403711,
+        "ci95_low": 33814.735086,
+        "ci95_high": 41097.639955
+      },
+      "mean_prefill_tokens": 9811.76,
+      "mean_gen_tokens": 2757.53,
+      "mean_code_ast_tokens": 611.79,
+      "mean_non_ast_prose_tokens": 2145.74,
+      "total_prefill_tokens": 372847,
+      "total_gen_tokens": 104786,
+      "bureaucracy_ratio": {
+        "value": 0.778138,
+        "ci95_low": 0.751374,
+        "ci95_high": 0.805905
+      },
+      "mean_llm_calls_per_class": 11.947,
+      "mean_repair_rounds_used": 1.763,
+      "reviewer_false_alarms": 31,
+      "reviewer_checks": 72,
+      "reviewer_false_alarm_rate": 0.430556,
+      "sql_metropolis_rejections": 0,
+      "within_loop_thrash_num": 14,
+      "within_loop_thrash_den": 144,
+      "within_loop_thrash_rate": 0.097222,
+      "oracle_innovation_yield_per_1k_gen_tok": {
+        "value": 1.030672,
+        "ci95_low": 0.802432,
+        "ci95_high": 1.274961
+      }
+    },
+    "Arm_2_Paraphrase_Exec": {
+      "n_classes": 38,
+      "n_methods": 174,
+      "ci_methods_passed": 134,
+      "ci_method_pass_rate": {
+        "value": 0.770115,
+        "ci95_low": 0.682081,
+        "ci95_high": 0.84747
+      },
+      "ci_class_pass_at_1": {
+        "mean": 0.5,
+        "ci95_low": 0.342105,
+        "ci95_high": 0.657895
+      },
+      "heldout_methods_passed": 85,
+      "heldout_method_pass_rate": {
+        "value": 0.488506,
+        "ci95_low": 0.38587,
+        "ci95_high": 0.59749
+      },
+      "heldout_integration_pass_at_1": {
+        "mean": 0.473684,
+        "ci95_low": 0.315789,
+        "ci95_high": 0.657895
+      },
+      "heldout_class_pass_at_1": {
+        "mean": 0.210526,
+        "ci95_low": 0.105263,
+        "ci95_high": 0.342105
+      },
+      "full_suite_class_pass_at_1": {
+        "mean": 0.210526,
+        "ci95_low": 0.105263,
+        "ci95_high": 0.342105
+      },
+      "ci_to_hidden_method_gen_drop": {
+        "value": 0.281609,
+        "ci95_low": 0.186739,
+        "ci95_high": 0.383376
+      },
+      "ci_to_hidden_class_gen_drop": 0.289474,
+      "t_crit_ms": {
+        "mean": 5173.207895,
+        "ci95_low": 4126.354982,
+        "ci95_high": 6295.268533
+      },
+      "team_scaling_factor": {
+        "value": 2.043346,
+        "ci95_low": 1.561128,
+        "ci95_high": 2.618863
+      },
+      "total_compute_ms": {
+        "mean": 8747.144632,
+        "ci95_low": 6854.177178,
+        "ci95_high": 11099.375829
+      },
+      "mean_prefill_tokens": 2924.5,
+      "mean_gen_tokens": 642.89,
+      "mean_code_ast_tokens": 470.97,
+      "mean_non_ast_prose_tokens": 171.92,
+      "total_prefill_tokens": 111131,
+      "total_gen_tokens": 24430,
+      "bureaucracy_ratio": {
+        "value": 0.267417,
+        "ci95_low": 0.214899,
+        "ci95_high": 0.334381
+      },
+      "mean_llm_calls_per_class": 8.053,
+      "mean_repair_rounds_used": 1.053,
+      "reviewer_false_alarms": 0,
+      "reviewer_checks": 0,
+      "reviewer_false_alarm_rate": 0.0,
+      "sql_metropolis_rejections": 33,
+      "within_loop_thrash_num": 0,
+      "within_loop_thrash_den": 121,
+      "within_loop_thrash_rate": 0.0,
+      "oracle_innovation_yield_per_1k_gen_tok": {
+        "value": 3.479329,
+        "ci95_low": 2.332166,
+        "ci95_high": 4.959222
+      }
+    },
+    "Arm_3_SQLite_Verbatim": {
+      "n_classes": 38,
+      "n_methods": 174,
+      "ci_methods_passed": 137,
+      "ci_method_pass_rate": {
+        "value": 0.787356,
+        "ci95_low": 0.677778,
+        "ci95_high": 0.885074
+      },
+      "ci_class_pass_at_1": {
+        "mean": 0.552632,
+        "ci95_low": 0.394737,
+        "ci95_high": 0.710526
+      },
+      "heldout_methods_passed": 99,
+      "heldout_method_pass_rate": {
+        "value": 0.568966,
+        "ci95_low": 0.452708,
+        "ci95_high": 0.684549
+      },
+      "heldout_integration_pass_at_1": {
+        "mean": 0.552632,
+        "ci95_low": 0.394737,
+        "ci95_high": 0.710526
+      },
+      "heldout_class_pass_at_1": {
+        "mean": 0.236842,
+        "ci95_low": 0.105263,
+        "ci95_high": 0.369079
+      },
+      "full_suite_class_pass_at_1": {
+        "mean": 0.236842,
+        "ci95_low": 0.105263,
+        "ci95_high": 0.368421
+      },
+      "ci_to_hidden_method_gen_drop": {
+        "value": 0.218391,
+        "ci95_low": 0.139519,
+        "ci95_high": 0.29671
+      },
+      "ci_to_hidden_class_gen_drop": 0.31579,
+      "t_crit_ms": {
+        "mean": 3987.571395,
+        "ci95_low": 2835.721363,
+        "ci95_high": 5423.619776
+      },
+      "team_scaling_factor": {
+        "value": 2.650901,
+        "ci95_low": 1.935131,
+        "ci95_high": 3.685784
+      },
+      "total_compute_ms": {
+        "mean": 9076.469632,
+        "ci95_low": 6063.715702,
+        "ci95_high": 12787.093805
+      },
+      "mean_prefill_tokens": 2608.13,
+      "mean_gen_tokens": 660.34,
+      "mean_code_ast_tokens": 621.42,
+      "mean_non_ast_prose_tokens": 38.92,
+      "total_prefill_tokens": 99109,
+      "total_gen_tokens": 25093,
+      "bureaucracy_ratio": {
+        "value": 0.058941,
+        "ci95_low": 0.048745,
+        "ci95_high": 0.072359
+      },
+      "mean_llm_calls_per_class": 6.526,
+      "mean_repair_rounds_used": 0.895,
+      "reviewer_false_alarms": 0,
+      "reviewer_checks": 0,
+      "reviewer_false_alarm_rate": 0.0,
+      "sql_metropolis_rejections": 34,
+      "within_loop_thrash_num": 0,
+      "within_loop_thrash_den": 137,
+      "within_loop_thrash_rate": 0.0,
+      "oracle_innovation_yield_per_1k_gen_tok": {
+        "value": 3.945323,
+        "ci95_low": 2.539987,
+        "ci95_high": 6.441165
+      }
+    },
+    "Arm_4_SQLite_ZeroProse": {
+      "n_classes": 38,
+      "n_methods": 174,
+      "ci_methods_passed": 129,
+      "ci_method_pass_rate": {
+        "value": 0.741379,
+        "ci95_low": 0.648011,
+        "ci95_high": 0.827041
+      },
+      "ci_class_pass_at_1": {
+        "mean": 0.447368,
+        "ci95_low": 0.289474,
+        "ci95_high": 0.605263
+      },
+      "heldout_methods_passed": 74,
+      "heldout_method_pass_rate": {
+        "value": 0.425287,
+        "ci95_low": 0.32528,
+        "ci95_high": 0.528753
+      },
+      "heldout_integration_pass_at_1": {
+        "mean": 0.368421,
+        "ci95_low": 0.210526,
+        "ci95_high": 0.526316
+      },
+      "heldout_class_pass_at_1": {
+        "mean": 0.105263,
+        "ci95_low": 0.026316,
+        "ci95_high": 0.210526
+      },
+      "full_suite_class_pass_at_1": {
+        "mean": 0.105263,
+        "ci95_low": 0.026316,
+        "ci95_high": 0.210526
+      },
+      "ci_to_hidden_method_gen_drop": {
+        "value": 0.316092,
+        "ci95_low": 0.215889,
+        "ci95_high": 0.420461
+      },
+      "ci_to_hidden_class_gen_drop": 0.342105,
+      "t_crit_ms": {
+        "mean": 3652.293868,
+        "ci95_low": 2726.021784,
+        "ci95_high": 4656.036777
+      },
+      "team_scaling_factor": {
+        "value": 2.894251,
+        "ci95_low": 2.140187,
+        "ci95_high": 3.87894
+      },
+      "total_compute_ms": {
+        "mean": 8248.855947,
+        "ci95_low": 6112.80181,
+        "ci95_high": 11259.954584
+      },
+      "mean_prefill_tokens": 2059.92,
+      "mean_gen_tokens": 609.95,
+      "mean_code_ast_tokens": 568.03,
+      "mean_non_ast_prose_tokens": 41.92,
+      "total_prefill_tokens": 78277,
+      "total_gen_tokens": 23178,
+      "bureaucracy_ratio": {
+        "value": 0.068729,
+        "ci95_low": 0.060439,
+        "ci95_high": 0.079732
+      },
+      "mean_llm_calls_per_class": 7.026,
+      "mean_repair_rounds_used": 1.132,
+      "reviewer_false_alarms": 0,
+      "reviewer_checks": 0,
+      "reviewer_false_alarm_rate": 0.0,
+      "sql_metropolis_rejections": 41,
+      "within_loop_thrash_num": 0,
+      "within_loop_thrash_den": 127,
+      "within_loop_thrash_rate": 0.0,
+      "oracle_innovation_yield_per_1k_gen_tok": {
+        "value": 3.192683,
+        "ci95_low": 2.09229,
+        "ci95_high": 4.919599
+      }
+    }
+  },
+  "stratum_M_3_4_workers": {
+    "Arm_0_Solo_Seq": {
+      "n_classes": 19,
+      "n_methods": 67,
+      "ci_methods_passed": 63,
+      "ci_method_pass_rate": {
+        "value": 0.940299,
+        "ci95_low": 0.880597,
+        "ci95_high": 0.985714
+      },
+      "ci_class_pass_at_1": {
+        "mean": 0.789474,
+        "ci95_low": 0.578947,
+        "ci95_high": 0.947368
+      },
+      "heldout_methods_passed": 52,
+      "heldout_method_pass_rate": {
+        "value": 0.776119,
+        "ci95_low": 0.630769,
+        "ci95_high": 0.910448
+      },
+      "heldout_integration_pass_at_1": {
+        "mean": 0.789474,
+        "ci95_low": 0.578947,
+        "ci95_high": 0.947368
+      },
+      "heldout_class_pass_at_1": {
+        "mean": 0.578947,
+        "ci95_low": 0.368421,
+        "ci95_high": 0.789474
+      },
+      "full_suite_class_pass_at_1": {
+        "mean": 0.578947,
+        "ci95_low": 0.368421,
+        "ci95_high": 0.789474
+      },
+      "ci_to_hidden_method_gen_drop": {
+        "value": 0.164179,
+        "ci95_low": 0.057971,
+        "ci95_high": 0.298507
+      },
+      "ci_to_hidden_class_gen_drop": 0.210527,
+      "t_crit_ms": {
+        "mean": 7000.637632,
+        "ci95_low": 4983.167276,
+        "ci95_high": 9230.169236
+      },
+      "team_scaling_factor": {
+        "value": 1.0,
+        "ci95_low": 1.0,
+        "ci95_high": 1.0
+      },
+      "total_compute_ms": {
+        "mean": 7000.637632,
+        "ci95_low": 4882.934871,
+        "ci95_high": 9311.668033
+      },
+      "mean_prefill_tokens": 1079.89,
+      "mean_gen_tokens": 518.84,
+      "mean_code_ast_tokens": 413.74,
+      "mean_non_ast_prose_tokens": 105.11,
+      "total_prefill_tokens": 20518,
+      "total_gen_tokens": 9858,
+      "bureaucracy_ratio": {
+        "value": 0.202577,
+        "ci95_low": 0.074959,
+        "ci95_high": 0.331976
+      },
+      "mean_llm_calls_per_class": 1.421,
+      "mean_repair_rounds_used": 0.421,
+      "reviewer_false_alarms": 0,
+      "reviewer_checks": 0,
+      "reviewer_false_alarm_rate": 0.0,
+      "sql_metropolis_rejections": 8,
+      "within_loop_thrash_num": 0,
+      "within_loop_thrash_den": 63,
+      "within_loop_thrash_rate": 0.0,
+      "oracle_innovation_yield_per_1k_gen_tok": {
+        "value": 5.274904,
+        "ci95_low": 3.543304,
+        "ci95_high": 8.580422
+      }
+    },
+    "Arm_1_Prose_Swarm": {
+      "n_classes": 19,
+      "n_methods": 67,
+      "ci_methods_passed": 57,
+      "ci_method_pass_rate": {
+        "value": 0.850746,
+        "ci95_low": 0.746269,
+        "ci95_high": 0.94205
+      },
+      "ci_class_pass_at_1": {
+        "mean": 0.631579,
+        "ci95_low": 0.421053,
+        "ci95_high": 0.842105
+      },
+      "heldout_methods_passed": 46,
+      "heldout_method_pass_rate": {
+        "value": 0.686567,
+        "ci95_low": 0.522388,
+        "ci95_high": 0.835881
+      },
+      "heldout_integration_pass_at_1": {
+        "mean": 0.631579,
+        "ci95_low": 0.421053,
+        "ci95_high": 0.842105
+      },
+      "heldout_class_pass_at_1": {
+        "mean": 0.368421,
+        "ci95_low": 0.157895,
+        "ci95_high": 0.578947
+      },
+      "full_suite_class_pass_at_1": {
+        "mean": 0.368421,
+        "ci95_low": 0.157895,
+        "ci95_high": 0.578947
+      },
+      "ci_to_hidden_method_gen_drop": {
+        "value": 0.164179,
+        "ci95_low": 0.028975,
+        "ci95_high": 0.318182
+      },
+      "ci_to_hidden_class_gen_drop": 0.263158,
+      "t_crit_ms": {
+        "mean": 24145.59,
+        "ci95_low": 21556.923982,
+        "ci95_high": 26787.540495
+      },
+      "team_scaling_factor": {
+        "value": 0.289934,
+        "ci95_low": 0.202382,
+        "ci95_high": 0.393903
+      },
+      "total_compute_ms": {
+        "mean": 33286.328316,
+        "ci95_low": 28803.976932,
+        "ci95_high": 37974.857678
+      },
+      "mean_prefill_tokens": 7713.84,
+      "mean_gen_tokens": 2463.21,
+      "mean_code_ast_tokens": 525.32,
+      "mean_non_ast_prose_tokens": 1937.89,
+      "total_prefill_tokens": 146563,
+      "total_gen_tokens": 46801,
+      "bureaucracy_ratio": {
+        "value": 0.786735,
+        "ci95_low": 0.75779,
+        "ci95_high": 0.820182
+      },
+      "mean_llm_calls_per_class": 10.0,
+      "mean_repair_rounds_used": 1.632,
+      "reviewer_false_alarms": 20,
+      "reviewer_checks": 35,
+      "reviewer_false_alarm_rate": 0.571429,
+      "sql_metropolis_rejections": 0,
+      "within_loop_thrash_num": 6,
+      "within_loop_thrash_den": 63,
+      "within_loop_thrash_rate": 0.095238,
+      "oracle_innovation_yield_per_1k_gen_tok": {
+        "value": 0.982885,
+        "ci95_low": 0.680017,
+        "ci95_high": 1.324585
+      }
+    },
+    "Arm_2_Paraphrase_Exec": {
+      "n_classes": 19,
+      "n_methods": 67,
+      "ci_methods_passed": 54,
+      "ci_method_pass_rate": {
+        "value": 0.80597,
+        "ci95_low": 0.652174,
+        "ci95_high": 0.940299
+      },
+      "ci_class_pass_at_1": {
+        "mean": 0.684211,
+        "ci95_low": 0.473684,
+        "ci95_high": 0.843421
+      },
+      "heldout_methods_passed": 37,
+      "heldout_method_pass_rate": {
+        "value": 0.552239,
+        "ci95_low": 0.380936,
+        "ci95_high": 0.728641
+      },
+      "heldout_integration_pass_at_1": {
+        "mean": 0.631579,
+        "ci95_low": 0.421053,
+        "ci95_high": 0.842105
+      },
+      "heldout_class_pass_at_1": {
+        "mean": 0.315789,
+        "ci95_low": 0.105263,
+        "ci95_high": 0.526316
+      },
+      "full_suite_class_pass_at_1": {
+        "mean": 0.315789,
+        "ci95_low": 0.105263,
+        "ci95_high": 0.526316
+      },
+      "ci_to_hidden_method_gen_drop": {
+        "value": 0.253731,
+        "ci95_low": 0.104478,
+        "ci95_high": 0.415448
+      },
+      "ci_to_hidden_class_gen_drop": 0.368422,
+      "t_crit_ms": {
+        "mean": 4651.553263,
+        "ci95_low": 3437.520233,
+        "ci95_high": 6162.693204
+      },
+      "team_scaling_factor": {
+        "value": 1.505011,
+        "ci95_low": 1.054959,
+        "ci95_high": 2.084377
+      },
+      "total_compute_ms": {
+        "mean": 7022.438421,
+        "ci95_low": 5324.948059,
+        "ci95_high": 8985.908312
+      },
+      "mean_prefill_tokens": 2130.37,
+      "mean_gen_tokens": 522.47,
+      "mean_code_ast_tokens": 378.37,
+      "mean_non_ast_prose_tokens": 144.11,
+      "total_prefill_tokens": 40477,
+      "total_gen_tokens": 9927,
+      "bureaucracy_ratio": {
+        "value": 0.275813,
+        "ci95_low": 0.229826,
+        "ci95_high": 0.344157
+      },
+      "mean_llm_calls_per_class": 6.053,
+      "mean_repair_rounds_used": 0.684,
+      "reviewer_false_alarms": 0,
+      "reviewer_checks": 0,
+      "reviewer_false_alarm_rate": 0.0,
+      "sql_metropolis_rejections": 12,
+      "within_loop_thrash_num": 0,
+      "within_loop_thrash_den": 51,
+      "within_loop_thrash_rate": 0.0,
+      "oracle_innovation_yield_per_1k_gen_tok": {
+        "value": 3.727209,
+        "ci95_low": 2.297099,
+        "ci95_high": 5.91326
+      }
+    },
+    "Arm_3_SQLite_Verbatim": {
+      "n_classes": 19,
+      "n_methods": 67,
+      "ci_methods_passed": 63,
+      "ci_method_pass_rate": {
+        "value": 0.940299,
+        "ci95_low": 0.885714,
+        "ci95_high": 0.985294
+      },
+      "ci_class_pass_at_1": {
+        "mean": 0.789474,
+        "ci95_low": 0.631579,
+        "ci95_high": 0.947368
+      },
+      "heldout_methods_passed": 48,
+      "heldout_method_pass_rate": {
+        "value": 0.716418,
+        "ci95_low": 0.584583,
+        "ci95_high": 0.84058
+      },
+      "heldout_integration_pass_at_1": {
+        "mean": 0.789474,
+        "ci95_low": 0.578947,
+        "ci95_high": 0.947368
+      },
+      "heldout_class_pass_at_1": {
+        "mean": 0.315789,
+        "ci95_low": 0.105263,
+        "ci95_high": 0.526316
+      },
+      "full_suite_class_pass_at_1": {
+        "mean": 0.315789,
+        "ci95_low": 0.105263,
+        "ci95_high": 0.526316
+      },
+      "ci_to_hidden_method_gen_drop": {
+        "value": 0.223881,
+        "ci95_low": 0.089552,
+        "ci95_high": 0.359375
+      },
+      "ci_to_hidden_class_gen_drop": 0.473685,
+      "t_crit_ms": {
+        "mean": 3170.887474,
+        "ci95_low": 2013.857345,
+        "ci95_high": 4832.835225
+      },
+      "team_scaling_factor": {
+        "value": 2.207785,
+        "ci95_low": 1.393522,
+        "ci95_high": 3.607619
+      },
+      "total_compute_ms": {
+        "mean": 5319.290737,
+        "ci95_low": 3883.292622,
+        "ci95_high": 7000.311405
+      },
+      "mean_prefill_tokens": 1393.79,
+      "mean_gen_tokens": 396.47,
+      "mean_code_ast_tokens": 371.79,
+      "mean_non_ast_prose_tokens": 24.68,
+      "total_prefill_tokens": 26482,
+      "total_gen_tokens": 7533,
+      "bureaucracy_ratio": {
+        "value": 0.062259,
+        "ci95_low": 0.051747,
+        "ci95_high": 0.076512
+      },
+      "mean_llm_calls_per_class": 3.947,
+      "mean_repair_rounds_used": 0.421,
+      "reviewer_false_alarms": 0,
+      "reviewer_checks": 0,
+      "reviewer_false_alarm_rate": 0.0,
+      "sql_metropolis_rejections": 8,
+      "within_loop_thrash_num": 0,
+      "within_loop_thrash_den": 63,
+      "within_loop_thrash_rate": 0.0,
+      "oracle_innovation_yield_per_1k_gen_tok": {
+        "value": 6.371963,
+        "ci95_low": 4.300386,
+        "ci95_high": 8.992499
+      }
+    },
+    "Arm_4_SQLite_ZeroProse": {
+      "n_classes": 19,
+      "n_methods": 67,
+      "ci_methods_passed": 50,
+      "ci_method_pass_rate": {
+        "value": 0.746269,
+        "ci95_low": 0.602941,
+        "ci95_high": 0.890625
+      },
+      "ci_class_pass_at_1": {
+        "mean": 0.526316,
+        "ci95_low": 0.315789,
+        "ci95_high": 0.736842
+      },
+      "heldout_methods_passed": 31,
+      "heldout_method_pass_rate": {
+        "value": 0.462687,
+        "ci95_low": 0.295733,
+        "ci95_high": 0.617647
+      },
+      "heldout_integration_pass_at_1": {
+        "mean": 0.421053,
+        "ci95_low": 0.210526,
+        "ci95_high": 0.631579
+      },
+      "heldout_class_pass_at_1": {
+        "mean": 0.105263,
+        "ci95_low": 0.0,
+        "ci95_high": 0.263158
+      },
+      "full_suite_class_pass_at_1": {
+        "mean": 0.105263,
+        "ci95_low": 0.0,
+        "ci95_high": 0.263158
+      },
+      "ci_to_hidden_method_gen_drop": {
+        "value": 0.283582,
+        "ci95_low": 0.144928,
+        "ci95_high": 0.424242
+      },
+      "ci_to_hidden_class_gen_drop": 0.421053,
+      "t_crit_ms": {
+        "mean": 3354.939684,
+        "ci95_low": 2310.853121,
+        "ci95_high": 4751.34787
+      },
+      "team_scaling_factor": {
+        "value": 2.086666,
+        "ci95_low": 1.283136,
+        "ci95_high": 3.248842
+      },
+      "total_compute_ms": {
+        "mean": 6105.037368,
+        "ci95_low": 4602.435201,
+        "ci95_high": 7814.874591
+      },
+      "mean_prefill_tokens": 1501.53,
+      "mean_gen_tokens": 456.05,
+      "mean_code_ast_tokens": 425.0,
+      "mean_non_ast_prose_tokens": 31.05,
+      "total_prefill_tokens": 28529,
+      "total_gen_tokens": 8665,
+      "bureaucracy_ratio": {
+        "value": 0.06809,
+        "ci95_low": 0.053838,
+        "ci95_high": 0.086203
+      },
+      "mean_llm_calls_per_class": 5.368,
+      "mean_repair_rounds_used": 1.0,
+      "reviewer_false_alarms": 0,
+      "reviewer_checks": 0,
+      "reviewer_false_alarm_rate": 0.0,
+      "sql_metropolis_rejections": 18,
+      "within_loop_thrash_num": 0,
+      "within_loop_thrash_den": 49,
+      "within_loop_thrash_rate": 0.0,
+      "oracle_innovation_yield_per_1k_gen_tok": {
+        "value": 3.577611,
+        "ci95_low": 2.278632,
+        "ci95_high": 5.485231
+      }
+    }
+  },
+  "stratum_L_5_8_workers": {
+    "Arm_0_Solo_Seq": {
+      "n_classes": 19,
+      "n_methods": 107,
+      "ci_methods_passed": 84,
+      "ci_method_pass_rate": {
+        "value": 0.785047,
+        "ci95_low": 0.67619,
+        "ci95_high": 0.884624
+      },
+      "ci_class_pass_at_1": {
+        "mean": 0.368421,
+        "ci95_low": 0.157895,
+        "ci95_high": 0.578947
+      },
+      "heldout_methods_passed": 59,
+      "heldout_method_pass_rate": {
+        "value": 0.551402,
+        "ci95_low": 0.409041,
+        "ci95_high": 0.694508
+      },
+      "heldout_integration_pass_at_1": {
+        "mean": 0.368421,
+        "ci95_low": 0.157895,
+        "ci95_high": 0.578947
+      },
+      "heldout_class_pass_at_1": {
+        "mean": 0.157895,
+        "ci95_low": 0.0,
+        "ci95_high": 0.317105
+      },
+      "full_suite_class_pass_at_1": {
+        "mean": 0.157895,
+        "ci95_low": 0.0,
+        "ci95_high": 0.317105
+      },
+      "ci_to_hidden_method_gen_drop": {
+        "value": 0.233645,
+        "ci95_low": 0.119941,
+        "ci95_high": 0.363636
+      },
+      "ci_to_hidden_class_gen_drop": 0.210526,
+      "t_crit_ms": {
+        "mean": 14140.673947,
+        "ci95_low": 9452.60857,
+        "ci95_high": 18967.456976
+      },
+      "team_scaling_factor": {
+        "value": 1.0,
+        "ci95_low": 1.0,
+        "ci95_high": 1.0
+      },
+      "total_compute_ms": {
+        "mean": 14140.673947,
+        "ci95_low": 9492.195584,
+        "ci95_high": 19342.214993
+      },
+      "mean_prefill_tokens": 2085.79,
+      "mean_gen_tokens": 1028.53,
+      "mean_code_ast_tokens": 794.42,
+      "mean_non_ast_prose_tokens": 234.11,
+      "total_prefill_tokens": 39630,
+      "total_gen_tokens": 19542,
+      "bureaucracy_ratio": {
+        "value": 0.227612,
+        "ci95_low": 0.05472,
+        "ci95_high": 0.379786
+      },
+      "mean_llm_calls_per_class": 2.263,
+      "mean_repair_rounds_used": 1.263,
+      "reviewer_false_alarms": 0,
+      "reviewer_checks": 0,
+      "reviewer_false_alarm_rate": 0.0,
+      "sql_metropolis_rejections": 22,
+      "within_loop_thrash_num": 0,
+      "within_loop_thrash_den": 77,
+      "within_loop_thrash_rate": 0.0,
+      "oracle_innovation_yield_per_1k_gen_tok": {
+        "value": 3.019138,
+        "ci95_low": 1.7818,
+        "ci95_high": 5.288232
+      }
+    },
+    "Arm_1_Prose_Swarm": {
+      "n_classes": 19,
+      "n_methods": 107,
+      "ci_methods_passed": 81,
+      "ci_method_pass_rate": {
+        "value": 0.757009,
+        "ci95_low": 0.619026,
+        "ci95_high": 0.881832
+      },
+      "ci_class_pass_at_1": {
+        "mean": 0.368421,
+        "ci95_low": 0.157895,
+        "ci95_high": 0.578947
+      },
+      "heldout_methods_passed": 62,
+      "heldout_method_pass_rate": {
+        "value": 0.579439,
+        "ci95_low": 0.44823,
+        "ci95_high": 0.706438
+      },
+      "heldout_integration_pass_at_1": {
+        "mean": 0.315789,
+        "ci95_low": 0.105263,
+        "ci95_high": 0.526316
+      },
+      "heldout_class_pass_at_1": {
+        "mean": 0.052632,
+        "ci95_low": 0.0,
+        "ci95_high": 0.157895
+      },
+      "full_suite_class_pass_at_1": {
+        "mean": 0.052632,
+        "ci95_low": 0.0,
+        "ci95_high": 0.157895
+      },
+      "ci_to_hidden_method_gen_drop": {
+        "value": 0.17757,
+        "ci95_low": 0.097087,
+        "ci95_high": 0.272772
+      },
+      "ci_to_hidden_class_gen_drop": 0.315789,
+      "t_crit_ms": {
+        "mean": 25592.939632,
+        "ci95_low": 23492.792866,
+        "ci95_high": 27507.891358
+      },
+      "team_scaling_factor": {
+        "value": 0.552522,
+        "ci95_low": 0.378368,
+        "ci95_high": 0.730156
+      },
+      "total_compute_ms": {
+        "mean": 41468.479105,
+        "ci95_low": 36992.199012,
+        "ci95_high": 46062.645842
+      },
+      "mean_prefill_tokens": 11909.68,
+      "mean_gen_tokens": 3051.84,
+      "mean_code_ast_tokens": 698.26,
+      "mean_non_ast_prose_tokens": 2353.58,
+      "total_prefill_tokens": 226284,
+      "total_gen_tokens": 57985,
+      "bureaucracy_ratio": {
+        "value": 0.771199,
+        "ci95_low": 0.728813,
+        "ci95_high": 0.814569
+      },
+      "mean_llm_calls_per_class": 13.895,
+      "mean_repair_rounds_used": 1.895,
+      "reviewer_false_alarms": 11,
+      "reviewer_checks": 37,
+      "reviewer_false_alarm_rate": 0.297297,
+      "sql_metropolis_rejections": 0,
+      "within_loop_thrash_num": 8,
+      "within_loop_thrash_den": 81,
+      "within_loop_thrash_rate": 0.098765,
+      "oracle_innovation_yield_per_1k_gen_tok": {
+        "value": 1.069242,
+        "ci95_low": 0.775302,
+        "ci95_high": 1.359061
+      }
+    },
+    "Arm_2_Paraphrase_Exec": {
+      "n_classes": 19,
+      "n_methods": 107,
+      "ci_methods_passed": 80,
+      "ci_method_pass_rate": {
+        "value": 0.747664,
+        "ci95_low": 0.642185,
+        "ci95_high": 0.846847
+      },
+      "ci_class_pass_at_1": {
+        "mean": 0.315789,
+        "ci95_low": 0.105263,
+        "ci95_high": 0.526316
+      },
+      "heldout_methods_passed": 48,
+      "heldout_method_pass_rate": {
+        "value": 0.448598,
+        "ci95_low": 0.32406,
+        "ci95_high": 0.581033
+      },
+      "heldout_integration_pass_at_1": {
+        "mean": 0.315789,
+        "ci95_low": 0.105263,
+        "ci95_high": 0.526316
+      },
+      "heldout_class_pass_at_1": {
+        "mean": 0.105263,
+        "ci95_low": 0.0,
+        "ci95_high": 0.263158
+      },
+      "full_suite_class_pass_at_1": {
+        "mean": 0.105263,
+        "ci95_low": 0.0,
+        "ci95_high": 0.263158
+      },
+      "ci_to_hidden_method_gen_drop": {
+        "value": 0.299065,
+        "ci95_low": 0.182649,
+        "ci95_high": 0.429859
+      },
+      "ci_to_hidden_class_gen_drop": 0.210526,
+      "t_crit_ms": {
+        "mean": 5694.862526,
+        "ci95_low": 4080.910946,
+        "ci95_high": 7523.543483
+      },
+      "team_scaling_factor": {
+        "value": 2.483058,
+        "ci95_low": 1.800741,
+        "ci95_high": 3.387144
+      },
+      "total_compute_ms": {
+        "mean": 10471.850842,
+        "ci95_low": 7450.44955,
+        "ci95_high": 14510.109214
+      },
+      "mean_prefill_tokens": 3718.63,
+      "mean_gen_tokens": 763.32,
+      "mean_code_ast_tokens": 563.58,
+      "mean_non_ast_prose_tokens": 199.74,
+      "total_prefill_tokens": 70654,
+      "total_gen_tokens": 14503,
+      "bureaucracy_ratio": {
+        "value": 0.26167,
+        "ci95_low": 0.190951,
+        "ci95_high": 0.36733
+      },
+      "mean_llm_calls_per_class": 10.053,
+      "mean_repair_rounds_used": 1.421,
+      "reviewer_false_alarms": 0,
+      "reviewer_checks": 0,
+      "reviewer_false_alarm_rate": 0.0,
+      "sql_metropolis_rejections": 21,
+      "within_loop_thrash_num": 0,
+      "within_loop_thrash_den": 70,
+      "within_loop_thrash_rate": 0.0,
+      "oracle_innovation_yield_per_1k_gen_tok": {
+        "value": 3.30966,
+        "ci95_low": 1.916944,
+        "ci95_high": 5.397222
+      }
+    },
+    "Arm_3_SQLite_Verbatim": {
+      "n_classes": 19,
+      "n_methods": 107,
+      "ci_methods_passed": 74,
+      "ci_method_pass_rate": {
+        "value": 0.691589,
+        "ci95_low": 0.532695,
+        "ci95_high": 0.831895
+      },
+      "ci_class_pass_at_1": {
+        "mean": 0.315789,
+        "ci95_low": 0.105263,
+        "ci95_high": 0.526316
+      },
+      "heldout_methods_passed": 51,
+      "heldout_method_pass_rate": {
+        "value": 0.476636,
+        "ci95_low": 0.333182,
+        "ci95_high": 0.634638
+      },
+      "heldout_integration_pass_at_1": {
+        "mean": 0.315789,
+        "ci95_low": 0.157895,
+        "ci95_high": 0.526316
+      },
+      "heldout_class_pass_at_1": {
+        "mean": 0.157895,
+        "ci95_low": 0.0,
+        "ci95_high": 0.368421
+      },
+      "full_suite_class_pass_at_1": {
+        "mean": 0.157895,
+        "ci95_low": 0.0,
+        "ci95_high": 0.315789
+      },
+      "ci_to_hidden_method_gen_drop": {
+        "value": 0.214953,
+        "ci95_low": 0.122613,
+        "ci95_high": 0.324145
+      },
+      "ci_to_hidden_class_gen_drop": 0.157894,
+      "t_crit_ms": {
+        "mean": 4804.255316,
+        "ci95_low": 2742.103795,
+        "ci95_high": 7051.917945
+      },
+      "team_scaling_factor": {
+        "value": 2.943364,
+        "ci95_low": 1.927844,
+        "ci95_high": 4.634382
+      },
+      "total_compute_ms": {
+        "mean": 12833.648526,
+        "ci95_low": 7935.35558,
+        "ci95_high": 19700.240274
+      },
+      "mean_prefill_tokens": 3822.47,
+      "mean_gen_tokens": 924.21,
+      "mean_code_ast_tokens": 871.05,
+      "mean_non_ast_prose_tokens": 53.16,
+      "total_prefill_tokens": 72627,
+      "total_gen_tokens": 17560,
+      "bureaucracy_ratio": {
+        "value": 0.057517,
+        "ci95_low": 0.045411,
+        "ci95_high": 0.077676
+      },
+      "mean_llm_calls_per_class": 9.105,
+      "mean_repair_rounds_used": 1.368,
+      "reviewer_false_alarms": 0,
+      "reviewer_checks": 0,
+      "reviewer_false_alarm_rate": 0.0,
+      "sql_metropolis_rejections": 26,
+      "within_loop_thrash_num": 0,
+      "within_loop_thrash_den": 74,
+      "within_loop_thrash_rate": 0.0,
+      "oracle_innovation_yield_per_1k_gen_tok": {
+        "value": 2.904328,
+        "ci95_low": 1.436755,
+        "ci95_high": 5.826208
+      }
+    },
+    "Arm_4_SQLite_ZeroProse": {
+      "n_classes": 19,
+      "n_methods": 107,
+      "ci_methods_passed": 79,
+      "ci_method_pass_rate": {
+        "value": 0.738318,
+        "ci95_low": 0.623851,
+        "ci95_high": 0.846171
+      },
+      "ci_class_pass_at_1": {
+        "mean": 0.368421,
+        "ci95_low": 0.157895,
+        "ci95_high": 0.578947
+      },
+      "heldout_methods_passed": 43,
+      "heldout_method_pass_rate": {
+        "value": 0.401869,
+        "ci95_low": 0.266041,
+        "ci95_high": 0.539827
+      },
+      "heldout_integration_pass_at_1": {
+        "mean": 0.315789,
+        "ci95_low": 0.105263,
+        "ci95_high": 0.526316
+      },
+      "heldout_class_pass_at_1": {
+        "mean": 0.105263,
+        "ci95_low": 0.0,
+        "ci95_high": 0.263158
+      },
+      "full_suite_class_pass_at_1": {
+        "mean": 0.105263,
+        "ci95_low": 0.0,
+        "ci95_high": 0.263158
+      },
+      "ci_to_hidden_method_gen_drop": {
+        "value": 0.336449,
+        "ci95_low": 0.19995,
+        "ci95_high": 0.473394
+      },
+      "ci_to_hidden_class_gen_drop": 0.263158,
+      "t_crit_ms": {
+        "mean": 3949.648053,
+        "ci95_low": 2431.826667,
+        "ci95_high": 5645.94457
+      },
+      "team_scaling_factor": {
+        "value": 3.580236,
+        "ci95_low": 2.52622,
+        "ci95_high": 5.268048
+      },
+      "total_compute_ms": {
+        "mean": 10392.674526,
+        "ci95_low": 6832.640829,
+        "ci95_high": 16015.709162
+      },
+      "mean_prefill_tokens": 2618.32,
+      "mean_gen_tokens": 763.84,
+      "mean_code_ast_tokens": 711.05,
+      "mean_non_ast_prose_tokens": 52.79,
+      "total_prefill_tokens": 49748,
+      "total_gen_tokens": 14513,
+      "bureaucracy_ratio": {
+        "value": 0.06911,
+        "ci95_low": 0.059443,
+        "ci95_high": 0.085026
+      },
+      "mean_llm_calls_per_class": 8.684,
+      "mean_repair_rounds_used": 1.263,
+      "reviewer_false_alarms": 0,
+      "reviewer_checks": 0,
+      "reviewer_false_alarm_rate": 0.0,
+      "sql_metropolis_rejections": 23,
+      "within_loop_thrash_num": 0,
+      "within_loop_thrash_den": 78,
+      "within_loop_thrash_rate": 0.0,
+      "oracle_innovation_yield_per_1k_gen_tok": {
+        "value": 2.962861,
+        "ci95_low": 1.476905,
+        "ci95_high": 5.274887
+      }
+    }
+  },
+  "paired_contrasts": {
+    "Arm3_SQLiteVerbatim_minus_Arm0_SoloSeq": {
+      "n_paired_classes": 38,
+      "delta_heldout_class_pass_at_1": {
+        "mean": -0.131579,
+        "ci95_low": -0.263158,
+        "ci95_high": -0.026316
+      },
+      "delta_heldout_integration_pass_at_1": {
+        "mean": -0.026316,
+        "ci95_low": -0.157895,
+        "ci95_high": 0.105263
+      },
+      "delta_heldout_method_pass_rate": {
+        "value": -0.068966,
+        "ci95_low": -0.15208,
+        "ci95_high": 0.011301
+      },
+      "delta_t_crit_ms": {
+        "mean": -6583.084395,
+        "ci95_low": -9149.096029,
+        "ci95_high": -4185.556709
+      },
+      "delta_gen_tokens": {
+        "mean": -113.342105,
+        "ci95_low": -312.633553,
+        "ci95_high": 82.369079
+      }
+    },
+    "Arm3_SQLiteVerbatim_minus_Arm1_ProseSwarm": {
+      "n_paired_classes": 38,
+      "delta_heldout_class_pass_at_1": {
+        "mean": 0.026316,
+        "ci95_low": -0.131579,
+        "ci95_high": 0.184211
+      },
+      "delta_heldout_integration_pass_at_1": {
+        "mean": 0.078947,
+        "ci95_low": -0.078947,
+        "ci95_high": 0.236842
+      },
+      "delta_heldout_method_pass_rate": {
+        "value": -0.051724,
+        "ci95_low": -0.184976,
+        "ci95_high": 0.082464
+      },
+      "delta_t_crit_ms": {
+        "mean": -20881.693421,
+        "ci95_low": -22504.584247,
+        "ci95_high": -19277.452849
+      },
+      "delta_gen_tokens": {
+        "mean": -2097.184211,
+        "ci95_low": -2326.867105,
+        "ci95_high": -1888.853947
+      }
+    },
+    "Arm3_SQLiteVerbatim_minus_Arm2_ParaphraseExec": {
+      "n_paired_classes": 38,
+      "delta_heldout_class_pass_at_1": {
+        "mean": 0.026316,
+        "ci95_low": -0.052632,
+        "ci95_high": 0.105263
+      },
+      "delta_heldout_integration_pass_at_1": {
+        "mean": 0.078947,
+        "ci95_low": -0.026316,
+        "ci95_high": 0.210526
+      },
+      "delta_heldout_method_pass_rate": {
+        "value": 0.08046,
+        "ci95_low": 0.0,
+        "ci95_high": 0.162657
+      },
+      "delta_t_crit_ms": {
+        "mean": -1185.6365,
+        "ci95_low": -2060.642265,
+        "ci95_high": -319.785281
+      },
+      "delta_gen_tokens": {
+        "mean": 17.447368,
+        "ci95_low": -95.036184,
+        "ci95_high": 148.369079
+      }
+    },
+    "Arm4_SQLiteZeroProse_minus_Arm3_SQLiteVerbatim": {
+      "n_paired_classes": 38,
+      "delta_heldout_class_pass_at_1": {
+        "mean": -0.131579,
+        "ci95_low": -0.236842,
+        "ci95_high": -0.026316
+      },
+      "delta_heldout_integration_pass_at_1": {
+        "mean": -0.184211,
+        "ci95_low": -0.315789,
+        "ci95_high": -0.052632
+      },
+      "delta_heldout_method_pass_rate": {
+        "value": -0.143678,
+        "ci95_low": -0.231317,
+        "ci95_high": -0.056156
+      },
+      "delta_t_crit_ms": {
+        "mean": -335.277526,
+        "ci95_low": -1142.575606,
+        "ci95_high": 386.578335
+      },
+      "delta_gen_tokens": {
+        "mean": -50.394737,
+        "ci95_low": -164.491447,
+        "ci95_high": 42.333553
+      }
+    },
+    "Arm4_SQLiteZeroProse_minus_Arm0_SoloSeq": {
+      "n_paired_classes": 38,
+      "delta_heldout_class_pass_at_1": {
+        "mean": -0.263158,
+        "ci95_low": -0.421053,
+        "ci95_high": -0.105263
+      },
+      "delta_heldout_integration_pass_at_1": {
+        "mean": -0.210526,
+        "ci95_low": -0.394737,
+        "ci95_high": -0.052632
+      },
+      "delta_heldout_method_pass_rate": {
+        "value": -0.212644,
+        "ci95_low": -0.309787,
+        "ci95_high": -0.107522
+      },
+      "delta_t_crit_ms": {
+        "mean": -6918.361921,
+        "ci95_low": -9455.426633,
+        "ci95_high": -4360.782734
+      },
+      "delta_gen_tokens": {
+        "mean": -163.736842,
+        "ci95_low": -364.266447,
+        "ci95_high": 21.448684
+      }
+    }
+  },
+  "verda_execution": {
+    "mcp_server": {
+      "name": "verda-cloud",
+      "version": "1.11.0"
+    },
+    "ssh_key_id": "353850e7-1858-4801-8db6-97105aa363f7",
+    "vm": {
+      "vm_id": "aa3e1d94-d5a1-40d9-8954-e61df064845a",
+      "hostname": "exp-swarm-01-1797458062",
+      "instance_type": "1RTXPRO6000.30V",
+      "gpu_Note": "Preferred 1A100.22V Spot ($1.3064/hr) out of stock; provisioned fallback 1RTXPRO6000.30V (96GB) Spot",
+      "spot": true,
+      "location": "FIN-03",
+      "image": "24.04.cuda12.9",
+      "os_volume_size_gb": 100,
+      "estimated_hourly_usd": 1.6584
+    },
+    "balance_before_usd": 12.50889,
+    "balance_after_usd": 11.11326,
+    "metered_balance_delta_usd": 1.39563,
+    "vm_wall_runtime_sec": 2975.0,
+    "vm_wall_runtime_min": 49.583,
+    "computed_prorated_cost_usd": 1.3705,
+    "hard_budget_cap_usd": 1.4,
+    "within_prorated_budget_cap": true,
+    "checkpointed_classes_completed": 38,
+    "stage_c_local_cpu_spend_usd": 0.0,
+    "teardown": {
+      "deleted_vm_ids": [
+        "aa3e1d94-d5a1-40d9-8954-e61df064845a"
+      ],
+      "post_teardown_active_vms": 0,
+      "post_teardown_volumes": 0,
+      "post_teardown_running_costs": {
+        "instances": null,
+        "total": {
+          "hourly": 0,
+          "daily": 0,
+          "monthly": 0
+        }
+      },
+      "balance_after": {
+        "amount": 11.11326,
+        "currency": "usd"
+      }
+    }
+  }
+}

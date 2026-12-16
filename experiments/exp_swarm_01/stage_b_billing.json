@@ -1,0 +1,47 @@
+{
+  "mcp_server": {
+    "name": "verda-cloud",
+    "version": "1.11.0"
+  },
+  "ssh_key_id": "353850e7-1858-4801-8db6-97105aa363f7",
+  "vm": {
+    "vm_id": "aa3e1d94-d5a1-40d9-8954-e61df064845a",
+    "hostname": "exp-swarm-01-1797458062",
+    "instance_type": "1RTXPRO6000.30V",
+    "gpu_Note": "Preferred 1A100.22V Spot ($1.3064/hr) out of stock; provisioned fallback 1RTXPRO6000.30V (96GB) Spot",
+    "spot": true,
+    "location": "FIN-03",
+    "image": "24.04.cuda12.9",
+    "os_volume_size_gb": 100,
+    "estimated_hourly_usd": 1.6584
+  },
+  "balance_before_usd": 12.50889,
+  "balance_after_usd": 11.11326,
+  "metered_balance_delta_usd": 1.39563,
+  "vm_wall_runtime_sec": 2975.0,
+  "vm_wall_runtime_min": 49.583,
+  "computed_prorated_cost_usd": 1.3705,
+  "hard_budget_cap_usd": 1.4,
+  "within_prorated_budget_cap": true,
+  "checkpointed_classes_completed": 38,
+  "stage_c_local_cpu_spend_usd": 0.0,
+  "teardown": {
+    "deleted_vm_ids": [
+      "aa3e1d94-d5a1-40d9-8954-e61df064845a"
+    ],
+    "post_teardown_active_vms": 0,
+    "post_teardown_volumes": 0,
+    "post_teardown_running_costs": {
+      "instances": null,
+      "total": {
+        "hourly": 0,
+        "daily": 0,
+        "monthly": 0
+      }
+    },
+    "balance_after": {
+      "amount": 11.11326,
+      "currency": "usd"
+    }
+  }
+}
