@@ -1,0 +1,840 @@
+[
+  {
+    "task_id": "HumanEval/118",
+    "entry_point": "get_closest_vowel",
+    "ambiguity_class": "lexical",
+    "orchid_ambiguity_explanation": "\"key\": \"on the right side\"  \n\"interpretations\": Could mean either 1) searching from the rightmost character towards the left (original intent) or 2) checking vowels located in the right half/portion of the word. Ambiguous here, as \"on\" suggests positional containment rather than directional traversal, potentially leading to incorrect substring selection instead of backward iteration.",
+    "signature_and_imports": "def get_closest_vowel(word):",
+    "arms": {
+      "Arm_0_OrigClear": {
+        "prompt_text": "You are given a word. Your task is to find the closest vowel that stands between\ntwo consonants from the right side of the word (case sensitive).\n\nVowels in the beginning and ending doesn't count. Return empty string if you didn't\nfind any vowel met the above condition.\n\nYou may assume that the given string contains English letter only.",
+        "L_tok": 72,
+        "I_bits": 221.26,
+        "h_tok": 3.073,
+        "zlib_ratio": 0.648,
+        "H_func_bits": 1.298795,
+        "func_consistency": 0.625,
+        "H_ast_bits": 2.405639,
+        "cluster_sizes": [
+          5,
+          2,
+          1
+        ],
+        "cluster_exemplars": [
+          {
+            "count": 5,
+            "weight": 0.625,
+            "probe_0_3": [
+              "RET:''",
+              "RET:''",
+              "RET:''",
+              "RET:''"
+            ]
+          },
+          {
+            "count": 2,
+            "weight": 0.25,
+            "probe_0_3": [
+              "RET:''",
+              "RET:''",
+              "RET:''",
+              "RET:''"
+            ]
+          },
+          {
+            "count": 1,
+            "weight": 0.125,
+            "probe_0_3": [
+              "RET:''",
+              "RET:''",
+              "RET:''",
+              "RET:''"
+            ]
+          }
+        ],
+        "rho_collapse": 0.023628,
+        "humaneval_plus_greedy_pass": 1,
+        "humaneval_base_greedy_pass": 1,
+        "humaneval_plus_m8_pass_mean": 0.625,
+        "TTFT_ms": 16.5736,
+        "Decode_ms": 1178.6063,
+        "Total_Turn_ms": 1195.1799,
+        "Gen_Tokens": 90,
+        "Code_AST_Tokens": 87,
+        "generated_code": "def get_closest_vowel(word):\n    vowels = \"aeiouAEIOU\"\n    closest_vowel = \"\"\n    for i in range(len(word) - 2, 0, -1):\n        if word[i] in vowels and word[i-1] not in vowels and word[i+1] not in vowels:\n            closest_vowel = word[i]\n            break\n    return closest_vowel"
+      },
+      "Arm_A_WordyAmb": {
+        "prompt_text": "Downstream callers across the analytics workflow will invoke this routine directly, so adhering strictly to the stated behavior and signature expectations is essential. Please make sure the helper integrates smoothly into our standard Python data-processing pipeline without introducing external dependencies or altering the requested interface. Our platform engineering team is standardizing core utility helpers ahead of the upcoming service integration milestone and needs a clean implementation matching this exact contract. We're enhancing our text processing capabilities and require a function to efficiently locate the closest vowel within a given word. The goal is to identify vowels that are situated between consonants on the right side of the word, considering case sensitivity. Vowels at the beginning or end of the word should not be considered. If no vowel meets these criteria, the function should return an empty string. This functionality will streamline our analysis workflows and reduce the potential for human error.",
+        "L_tok": 170,
+        "I_bits": 670.37,
+        "h_tok": 3.943,
+        "zlib_ratio": 0.54,
+        "H_func_bits": 1.298795,
+        "func_consistency": 0.625,
+        "H_ast_bits": 2.75,
+        "cluster_sizes": [
+          5,
+          2,
+          1
+        ],
+        "cluster_exemplars": [
+          {
+            "count": 5,
+            "weight": 0.625,
+            "probe_0_3": [
+              "RET:''",
+              "RET:''",
+              "RET:''",
+              "RET:''"
+            ]
+          },
+          {
+            "count": 2,
+            "weight": 0.25,
+            "probe_0_3": [
+              "RET:''",
+              "RET:''",
+              "RET:''",
+              "RET:''"
+            ]
+          },
+          {
+            "count": 1,
+            "weight": 0.125,
+            "probe_0_3": [
+              "RET:''",
+              "RET:''",
+              "RET:''",
+              "RET:'e'"
+            ]
+          }
+        ],
+        "rho_collapse": 0.010007,
+        "humaneval_plus_greedy_pass": 0,
+        "humaneval_base_greedy_pass": 0,
+        "humaneval_plus_m8_pass_mean": 0.25,
+        "TTFT_ms": 18.6099,
+        "Decode_ms": 940.7782,
+        "Total_Turn_ms": 959.3881,
+        "Gen_Tokens": 72,
+        "Code_AST_Tokens": 70,
+        "generated_code": "def get_closest_vowel(word):\n    vowels = \"aeiouAEIOU\"\n    for i in range(1, len(word) - 1):\n        if word[i] in vowels and word[i-1] not in vowels and word[i+1] not in vowels:\n            return word[i]\n    return \"\""
+      },
+      "Arm_B_WordyClear": {
+        "prompt_text": "We're looking to enhance our text processing capabilities by adding a function to identify the closest vowel within a given word that's nestled between two consonants, specifically from the right side of the word.  \n\nThis feature would be particularly useful when integrating with our natural language processing pipeline, as it could help us better understand the phonetic structure of words.  \n\nThe function should prioritize vowels located furthest to the right within the word, adhering to a strict right-to-left traversal.  Crucially, vowels at the beginning or end of the word should be excluded from consideration. If no vowel meets these criteria, the function should return an empty string.  \n\nWe anticipate this function will be used extensively in various text analysis tasks, so ensuring its accuracy and adherence to these specific rules is paramount.",
+        "L_tok": 157,
+        "I_bits": 370.81,
+        "h_tok": 2.362,
+        "zlib_ratio": 0.55,
+        "H_func_bits": 1.061278,
+        "func_consistency": 0.75,
+        "H_ast_bits": 2.75,
+        "cluster_sizes": [
+          6,
+          1,
+          1
+        ],
+        "cluster_exemplars": [
+          {
+            "count": 6,
+            "weight": 0.75,
+            "probe_0_3": [
+              "RET:''",
+              "RET:''",
+              "RET:''",
+              "RET:''"
+            ]
+          },
+          {
+            "count": 1,
+            "weight": 0.125,
+            "probe_0_3": [
+              "RET:''",
+              "RET:''",
+              "RET:''",
+              "RET:''"
+            ]
+          },
+          {
+            "count": 1,
+            "weight": 0.125,
+            "probe_0_3": [
+              "SYNTAX_OR_LOAD_ERR:AssertionError:6a175c0493",
+              "SYNTAX_OR_LOAD_ERR:AssertionError:6a175c0493",
+              "SYNTAX_OR_LOAD_ERR:AssertionError:6a175c0493",
+              "SYNTAX_OR_LOAD_ERR:AssertionError:6a175c0493"
+            ]
+          }
+        ],
+        "rho_collapse": 0.012349,
+        "humaneval_plus_greedy_pass": 1,
+        "humaneval_base_greedy_pass": 1,
+        "humaneval_plus_m8_pass_mean": 0.625,
+        "TTFT_ms": 18.4593,
+        "Decode_ms": 980.6459,
+        "Total_Turn_ms": 999.1052,
+        "Gen_Tokens": 75,
+        "Code_AST_Tokens": 73,
+        "generated_code": "def get_closest_vowel(word):\n    vowels = \"aeiouAEIOU\"\n    for i in range(len(word) - 2, 0, -1):\n        if word[i] in vowels and word[i-1] not in vowels and word[i+1] not in vowels:\n            return word[i]\n    return \"\""
+      },
+      "Arm_C_DenseSpec": {
+        "prompt_text": "Given a string containing only English letters, return the rightmost vowel that is positioned between two consonants, or an empty string if no such vowel exists.",
+        "L_tok": 31,
+        "I_bits": 61.71,
+        "h_tok": 1.991,
+        "zlib_ratio": 0.752,
+        "H_func_bits": 0.0,
+        "func_consistency": 1.0,
+        "H_ast_bits": 1.298795,
+        "cluster_sizes": [
+          8
+        ],
+        "cluster_exemplars": [
+          {
+            "count": 8,
+            "weight": 1.0,
+            "probe_0_3": [
+              "RET:''",
+              "RET:''",
+              "RET:''",
+              "RET:''"
+            ]
+          }
+        ],
+        "rho_collapse": 0.096774,
+        "humaneval_plus_greedy_pass": 1,
+        "humaneval_base_greedy_pass": 1,
+        "humaneval_plus_m8_pass_mean": 1.0,
+        "TTFT_ms": 15.7044,
+        "Decode_ms": 1096.5786,
+        "Total_Turn_ms": 1112.283,
+        "Gen_Tokens": 84,
+        "Code_AST_Tokens": 81,
+        "generated_code": "def get_closest_vowel(word):\n    vowels = \"aeiouAEIOU\"\n    result = \"\"\n    for i in range(len(word) - 2, 0, -1):\n        if word[i] in vowels and word[i-1] not in vowels and word[i+1] not in vowels:\n            result = word[i]\n            break\n    return result"
+      }
+    }
+  },
+  {
+    "task_id": "HumanEval/17",
+    "entry_point": "parse_music",
+    "ambiguity_class": "syntactic",
+    "orchid_ambiguity_explanation": "The placement of \"for each note\" is syntactically ambiguous: it can modify \"return a list\" (suggesting a separate list for each note) or \"integers\" (suggesting one integer per note in a single list).",
+    "signature_and_imports": "from typing import List\n\ndef parse_music(music_string: str) -> List[int]:",
+    "arms": {
+      "Arm_0_OrigClear": {
+        "prompt_text": "Input to this function is a string representing musical notes in a special ASCII format.\nYour task is to parse this string and return list of integers corresponding to how many beats does each\nnot last.\n\nHere is a legend:\n'o' - whole note, lasts four beats\n'o|' - half note, lasts two beats\n'.|' - quater note, lasts one beat",
+        "L_tok": 76,
+        "I_bits": 166.79,
+        "h_tok": 2.195,
+        "zlib_ratio": 0.637,
+        "H_func_bits": 0.954434,
+        "func_consistency": 0.625,
+        "H_ast_bits": 0.954434,
+        "cluster_sizes": [
+          5,
+          3
+        ],
+        "cluster_exemplars": [
+          {
+            "count": 5,
+            "weight": 0.625,
+            "probe_0_3": [
+              "RET:[]",
+              "RET:[]",
+              "RET:[]",
+              "RET:[]"
+            ]
+          },
+          {
+            "count": 3,
+            "weight": 0.375,
+            "probe_0_3": [
+              "RET:[]",
+              "EXC:KeyError",
+              "EXC:KeyError",
+              "EXC:KeyError"
+            ]
+          }
+        ],
+        "rho_collapse": 0.026915,
+        "humaneval_plus_greedy_pass": 1,
+        "humaneval_base_greedy_pass": 1,
+        "humaneval_plus_m8_pass_mean": 1.0,
+        "TTFT_ms": 16.884,
+        "Decode_ms": 1974.9912,
+        "Total_Turn_ms": 1991.8752,
+        "Gen_Tokens": 150,
+        "Code_AST_Tokens": 78,
+        "generated_code": "from typing import List\n\ndef parse_music(music_string: str) -> List[int]:\n    # Split the input string by spaces to get individual notes\n    notes = music_string.split()\n    # Initialize an empty list to store the number of beats for each note\n    beats = []\n    # Iterate over each note in the list\n    for note in notes:\n        # Check the type of note and append the corresponding number of beats to the beats list\n        if note == 'o':\n            beats.append(4)\n        elif note == 'o|':\n            beats.append(2)\n        elif note == '.|':\n            beats.append(1)\n    # Return the list of beats\n    return beats"
+      },
+      "Arm_A_WordyAmb": {
+        "prompt_text": "Our platform engineering team is standardizing core utility helpers ahead of the upcoming service integration milestone and needs a clean implementation matching this exact contract. We're working on a system to analyze musical notation, and a key part of this is representing note durations accurately. Currently, we use a unique ASCII string format to encode these durations, where each character signifies a specific note value. To streamline our analysis process, we need a function that can take these ASCII strings as input and convert them into a more usable format. Specifically, we need the function to parse the string and return a list of integers. Each integer in this list would correspond to the number of beats a note in the original string lasts. This parsed data will be crucial for tasks like calculating rhythm patterns, determining time signatures, and ultimately enabling more sophisticated musical analyses.",
+        "L_tok": 162,
+        "I_bits": 543.46,
+        "h_tok": 3.355,
+        "zlib_ratio": 0.55,
+        "H_func_bits": 1.548795,
+        "func_consistency": 0.625,
+        "H_ast_bits": 2.405639,
+        "cluster_sizes": [
+          5,
+          1,
+          1,
+          1
+        ],
+        "cluster_exemplars": [
+          {
+            "count": 5,
+            "weight": 0.625,
+            "probe_0_3": [
+              "RET:[]",
+              "EXC:KeyError",
+              "EXC:KeyError",
+              "EXC:KeyError"
+            ]
+          },
+          {
+            "count": 1,
+            "weight": 0.125,
+            "probe_0_3": [
+              "RET:[]",
+              "RET:[]",
+              "RET:[]",
+              "RET:[]"
+            ]
+          },
+          {
+            "count": 1,
+            "weight": 0.125,
+            "probe_0_3": [
+              "RET:[]",
+              "RET:[]",
+              "RET:[]",
+              "RET:[]"
+            ]
+          },
+          {
+            "count": 1,
+            "weight": 0.125,
+            "probe_0_3": [
+              "SYNTAX_OR_LOAD_ERR:SyntaxError:b63db1a873",
+              "SYNTAX_OR_LOAD_ERR:SyntaxError:b63db1a873",
+              "SYNTAX_OR_LOAD_ERR:SyntaxError:b63db1a873",
+              "SYNTAX_OR_LOAD_ERR:SyntaxError:b63db1a873"
+            ]
+          }
+        ],
+        "rho_collapse": 0.008958,
+        "humaneval_plus_greedy_pass": 0,
+        "humaneval_base_greedy_pass": 0,
+        "humaneval_plus_m8_pass_mean": 0.0,
+        "TTFT_ms": 18.6045,
+        "Decode_ms": 3159.1882,
+        "Total_Turn_ms": 3177.7927,
+        "Gen_Tokens": 239,
+        "Code_AST_Tokens": 81,
+        "generated_code": "from typing import List\n\ndef parse_music(music_string: str) -> List[int]:\n    # Define a dictionary to map ASCII characters to their corresponding beat values\n    note_durations = {\n        'W': 4,  # Whole note\n        'H': 2,  # Half note\n        'Q': 1,  # Quarter note\n        'E': 0.5 # Eighth note\n    }\n    \n    # Split the input string into individual characters\n    notes = list(music_string)\n    \n    # Convert each character to its corresponding beat value using the dictionary\n    beats = [note_durations[note] for note in notes if note in note_durations]\n    \n    return beats"
+      },
+      "Arm_B_WordyClear": {
+        "prompt_text": "We're working on integrating a new music notation parser into our system, and we need your help to build the core functionality. The input to this parser will be a string representing musical notes in a very specific ASCII format.  \n\nEach character in the string corresponds to a musical note with a defined duration.  Specifically, 'o' represents a whole note lasting four beats, 'o|' represents a half note lasting two beats, and '.|' represents a quarter note lasting one beat.  \n\nTo accurately represent musical timing information, we need the parser to analyze this string and return a list of integers. Each integer in the list should correspond to the number of beats associated with the corresponding note in the input string.  For instance, the input string \"o|o|.|\" should return the list [4, 2, 1].",
+        "L_tok": 169,
+        "I_bits": 337.95,
+        "h_tok": 2.0,
+        "zlib_ratio": 0.512,
+        "H_func_bits": 1.405639,
+        "func_consistency": 0.5,
+        "H_ast_bits": 2.405639,
+        "cluster_sizes": [
+          4,
+          3,
+          1
+        ],
+        "cluster_exemplars": [
+          {
+            "count": 4,
+            "weight": 0.5,
+            "probe_0_3": [
+              "RET:[]",
+              "EXC:KeyError",
+              "EXC:KeyError",
+              "EXC:KeyError"
+            ]
+          },
+          {
+            "count": 3,
+            "weight": 0.375,
+            "probe_0_3": [
+              "RET:[]",
+              "RET:[]",
+              "RET:[]",
+              "RET:[]"
+            ]
+          },
+          {
+            "count": 1,
+            "weight": 0.125,
+            "probe_0_3": [
+              "RET:[]",
+              "EXC:ValueError",
+              "EXC:ValueError",
+              "EXC:ValueError"
+            ]
+          }
+        ],
+        "rho_collapse": 0.009434,
+        "humaneval_plus_greedy_pass": 0,
+        "humaneval_base_greedy_pass": 0,
+        "humaneval_plus_m8_pass_mean": 0.875,
+        "TTFT_ms": 19.0876,
+        "Decode_ms": 2696.1206,
+        "Total_Turn_ms": 2715.2083,
+        "Gen_Tokens": 204,
+        "Code_AST_Tokens": 89,
+        "generated_code": "from typing import List\n\ndef parse_music(music_string: str) -> List[int]:\n    # Split the input string into individual notes based on the specified delimiters\n    notes = music_string.split('o|o|.|')\n    # Initialize an empty list to store the number of beats for each note\n    beats = []\n    # Iterate over each note in the list\n    for note in notes:\n        # Check the length of the note to determine its duration\n        if len(note) == 0:\n            # If the note is empty, it represents a whole note\n            beats.append(4)\n        elif len(note) == 1:\n            # If the note is one character long, it represents a half note\n            beats.append(2)\n        elif len(note) == 2:\n            # If the note is two characters long, it represents a quarter note\n            beats.append(1)\n    # Return the list of beats\n    return beats"
+      },
+      "Arm_C_DenseSpec": {
+        "prompt_text": "Given a string `music_string` representing musical notes in the format `'o'` for four beats, `'o|'` for two beats, and `'.|'` for one beat, return a list of integers representing the number of beats for each note.",
+        "L_tok": 54,
+        "I_bits": 80.12,
+        "h_tok": 1.484,
+        "zlib_ratio": 0.643,
+        "H_func_bits": 0.543564,
+        "func_consistency": 0.875,
+        "H_ast_bits": 1.061278,
+        "cluster_sizes": [
+          7,
+          1
+        ],
+        "cluster_exemplars": [
+          {
+            "count": 7,
+            "weight": 0.875,
+            "probe_0_3": [
+              "RET:[]",
+              "RET:[]",
+              "RET:[]",
+              "RET:[]"
+            ]
+          },
+          {
+            "count": 1,
+            "weight": 0.125,
+            "probe_0_3": [
+              "RET:[]",
+              "EXC:KeyError",
+              "EXC:KeyError",
+              "EXC:KeyError"
+            ]
+          }
+        ],
+        "rho_collapse": 0.04549,
+        "humaneval_plus_greedy_pass": 1,
+        "humaneval_base_greedy_pass": 1,
+        "humaneval_plus_m8_pass_mean": 1.0,
+        "TTFT_ms": 16.5107,
+        "Decode_ms": 1975.49,
+        "Total_Turn_ms": 1992.0007,
+        "Gen_Tokens": 150,
+        "Code_AST_Tokens": 78,
+        "generated_code": "from typing import List\n\ndef parse_music(music_string: str) -> List[int]:\n    # Split the input string by spaces to get individual notes\n    notes = music_string.split()\n    # Initialize an empty list to store the number of beats for each note\n    beats = []\n    # Iterate over each note in the list\n    for note in notes:\n        # Check the format of the note and append the corresponding number of beats to the list\n        if note == 'o':\n            beats.append(4)\n        elif note == 'o|':\n            beats.append(2)\n        elif note == '.|':\n            beats.append(1)\n    # Return the list of beats\n    return beats"
+      }
+    }
+  },
+  {
+    "task_id": "HumanEval/140",
+    "entry_point": "fix_spaces",
+    "ambiguity_class": "semantic",
+    "orchid_ambiguity_explanation": "The phrase \"more than 2 consecutive spaces\" is ambiguous regarding the threshold for replacement:\n(A) Replace sequences of spaces only when there are strictly more than 2 spaces (i.e., 3 or more spaces), as suggested by the phrase \"more than 2\", or\n(B) Replace sequences of spaces when there are 2 or more spaces, which would include pairs of spaces as well, despite the phrase suggesting otherwise.\n\nThe examples suggest interpretation (A), where only sequences of 3 or more spaces are replaced with a dash.",
+    "signature_and_imports": "def fix_spaces(text):",
+    "arms": {
+      "Arm_0_OrigClear": {
+        "prompt_text": "Given a string text, replace all spaces in it with underscores,\nand if a string has more than 2 consecutive spaces,\nthen replace all consecutive spaces with -",
+        "L_tok": 32,
+        "I_bits": 85.97,
+        "h_tok": 2.687,
+        "zlib_ratio": 0.677,
+        "H_func_bits": 0.543564,
+        "func_consistency": 0.875,
+        "H_ast_bits": 1.75,
+        "cluster_sizes": [
+          7,
+          1
+        ],
+        "cluster_exemplars": [
+          {
+            "count": 7,
+            "weight": 0.875,
+            "probe_0_3": [
+              "RET:''",
+              "RET:'a'",
+              "RET:'abc'",
+              "RET:'aBcDe'"
+            ]
+          },
+          {
+            "count": 1,
+            "weight": 0.125,
+            "probe_0_3": [
+              "EXC:NameError",
+              "EXC:NameError",
+              "EXC:NameError",
+              "EXC:NameError"
+            ]
+          }
+        ],
+        "rho_collapse": 0.076764,
+        "humaneval_plus_greedy_pass": 1,
+        "humaneval_base_greedy_pass": 1,
+        "humaneval_plus_m8_pass_mean": 0.875,
+        "TTFT_ms": 15.7184,
+        "Decode_ms": 1641.7052,
+        "Total_Turn_ms": 1657.4236,
+        "Gen_Tokens": 125,
+        "Code_AST_Tokens": 119,
+        "generated_code": "def fix_spaces(text):\n    result = []\n    space_count = 0\n    \n    for char in text:\n        if char == ' ':\n            space_count += 1\n        else:\n            if space_count > 2:\n                result.append('-')\n            elif space_count > 0:\n                result.extend(['_'] * space_count)\n            result.append(char)\n            space_count = 0\n    \n    if space_count > 2:\n        result.append('-')\n    elif space_count > 0:\n        result.extend(['_'] * space_count)\n    \n    return ''.join(result)"
+      },
+      "Arm_A_WordyAmb": {
+        "prompt_text": "Our platform engineering team is standardizing core utility helpers ahead of the upcoming service integration milestone and needs a clean implementation matching this exact contract. We're looking to enhance the consistency of our text data by standardizing how spaces are handled within strings. Currently, we observe variations in space representation, which can lead to inconsistencies during text processing and comparisons. To address this, we need a function capable of replacing all spaces within a given string with underscores. Additionally, we'd like to introduce a rule to handle cases where a string contains more than two consecutive spaces. In these instances, we want all consecutive spaces to be replaced with a single hyphen. This additional rule will contribute to a more uniform and predictable text format, ultimately simplifying its usage across our system.",
+        "L_tok": 151,
+        "I_bits": 504.61,
+        "h_tok": 3.342,
+        "zlib_ratio": 0.535,
+        "H_func_bits": 1.061278,
+        "func_consistency": 0.75,
+        "H_ast_bits": 2.155639,
+        "cluster_sizes": [
+          6,
+          1,
+          1
+        ],
+        "cluster_exemplars": [
+          {
+            "count": 6,
+            "weight": 0.75,
+            "probe_0_3": [
+              "RET:''",
+              "RET:'a'",
+              "RET:'abc'",
+              "RET:'aBcDe'"
+            ]
+          },
+          {
+            "count": 1,
+            "weight": 0.125,
+            "probe_0_3": [
+              "RET:''",
+              "RET:'a'",
+              "RET:'abc'",
+              "RET:'aBcDe'"
+            ]
+          },
+          {
+            "count": 1,
+            "weight": 0.125,
+            "probe_0_3": [
+              "EXC:NameError",
+              "EXC:NameError",
+              "EXC:NameError",
+              "EXC:NameError"
+            ]
+          }
+        ],
+        "rho_collapse": 0.012839,
+        "humaneval_plus_greedy_pass": 0,
+        "humaneval_base_greedy_pass": 0,
+        "humaneval_plus_m8_pass_mean": 0.375,
+        "TTFT_ms": 17.8035,
+        "Decode_ms": 809.1033,
+        "Total_Turn_ms": 826.9068,
+        "Gen_Tokens": 62,
+        "Code_AST_Tokens": 31,
+        "generated_code": "def fix_spaces(text):\n    # Replace more than two consecutive spaces with a single hyphen\n    text = re.sub(r' {3,}', '-', text)\n    # Replace remaining single spaces with underscores\n    text = re.sub(r' ', '_', text)\n    return text"
+      },
+      "Arm_B_WordyClear": {
+        "prompt_text": "Our platform engineering team is standardizing core utility helpers ahead of the upcoming service integration milestone and needs a clean implementation matching this exact contract. To enhance the consistency of our text data, we'd like to introduce a function called `fix_spaces`. This function will process a given string and replace all spaces within it with underscores. However, we need to implement a specific rule for handling consecutive spaces. If a string contains more than two consecutive spaces, we want to replace all those consecutive spaces with a single hyphen. This ensures that our text representations remain consistent, particularly when integrating with external services that might have strict formatting requirements. For instance, some services might interpret multiple consecutive spaces as delimiters or errors. The `fix_spaces` function should be designed to gracefully handle both empty strings and strings with varying numbers of spaces, ensuring reliable processing across all input scenarios.",
+        "L_tok": 171,
+        "I_bits": 546.82,
+        "h_tok": 3.198,
+        "zlib_ratio": 0.506,
+        "H_func_bits": 0.811278,
+        "func_consistency": 0.75,
+        "H_ast_bits": 1.905639,
+        "cluster_sizes": [
+          6,
+          2
+        ],
+        "cluster_exemplars": [
+          {
+            "count": 6,
+            "weight": 0.75,
+            "probe_0_3": [
+              "RET:''",
+              "RET:'a'",
+              "RET:'abc'",
+              "RET:'aBcDe'"
+            ]
+          },
+          {
+            "count": 2,
+            "weight": 0.25,
+            "probe_0_3": [
+              "EXC:NameError",
+              "EXC:NameError",
+              "EXC:NameError",
+              "EXC:NameError"
+            ]
+          }
+        ],
+        "rho_collapse": 0.0128,
+        "humaneval_plus_greedy_pass": 0,
+        "humaneval_base_greedy_pass": 0,
+        "humaneval_plus_m8_pass_mean": 0.75,
+        "TTFT_ms": 18.5507,
+        "Decode_ms": 809.3531,
+        "Total_Turn_ms": 827.9038,
+        "Gen_Tokens": 62,
+        "Code_AST_Tokens": 31,
+        "generated_code": "def fix_spaces(text):\n    # Replace more than two consecutive spaces with a single hyphen\n    text = re.sub(r' {3,}', '-', text)\n    # Replace remaining single spaces with underscores\n    text = re.sub(r' ', '_', text)\n    return text"
+      },
+      "Arm_C_DenseSpec": {
+        "prompt_text": "Given a string `text`, replace all spaces with underscores, replacing consecutive spaces exceeding two with a single hyphen.",
+        "L_tok": 23,
+        "I_bits": 61.47,
+        "h_tok": 2.673,
+        "zlib_ratio": 0.774,
+        "H_func_bits": 0.543564,
+        "func_consistency": 0.875,
+        "H_ast_bits": 0.543564,
+        "cluster_sizes": [
+          7,
+          1
+        ],
+        "cluster_exemplars": [
+          {
+            "count": 7,
+            "weight": 0.875,
+            "probe_0_3": [
+              "RET:''",
+              "RET:'a'",
+              "RET:'abc'",
+              "RET:'aBcDe'"
+            ]
+          },
+          {
+            "count": 1,
+            "weight": 0.125,
+            "probe_0_3": [
+              "RET:''",
+              "RET:'_'",
+              "RET:'-'",
+              "RET:'---'"
+            ]
+          }
+        ],
+        "rho_collapse": 0.106802,
+        "humaneval_plus_greedy_pass": 1,
+        "humaneval_base_greedy_pass": 1,
+        "humaneval_plus_m8_pass_mean": 0.875,
+        "TTFT_ms": 15.6705,
+        "Decode_ms": 1627.9503,
+        "Total_Turn_ms": 1643.6208,
+        "Gen_Tokens": 124,
+        "Code_AST_Tokens": 119,
+        "generated_code": "def fix_spaces(text):\n    result = []\n    space_count = 0\n\n    for char in text:\n        if char == ' ':\n            space_count += 1\n        else:\n            if space_count > 2:\n                result.append('-')\n            elif space_count > 0:\n                result.extend(['_'] * space_count)\n            result.append(char)\n            space_count = 0\n\n    if space_count > 2:\n        result.append('-')\n    elif space_count > 0:\n        result.extend(['_'] * space_count)\n\n    return ''.join(result)"
+      }
+    }
+  },
+  {
+    "task_id": "HumanEval/99",
+    "entry_point": "closest_integer",
+    "ambiguity_class": "vagueness",
+    "orchid_ambiguity_explanation": "The ambiguity arises because \"returns the closest integer\" lacks a clear reference point without specifying it's to the input value.",
+    "signature_and_imports": "def closest_integer(value):",
+    "arms": {
+      "Arm_0_OrigClear": {
+        "prompt_text": "Create a function that takes a value (string) representing a number\nand returns the closest integer to it. If the number is equidistant\nfrom two integers, round it away from zero.",
+        "L_tok": 40,
+        "I_bits": 75.08,
+        "h_tok": 1.877,
+        "zlib_ratio": 0.737,
+        "H_func_bits": 0.0,
+        "func_consistency": 1.0,
+        "H_ast_bits": 2.405639,
+        "cluster_sizes": [
+          8
+        ],
+        "cluster_exemplars": [
+          {
+            "count": 8,
+            "weight": 1.0,
+            "probe_0_3": [
+              "RET:0",
+              "RET:1",
+              "RET:2",
+              "RET:3"
+            ]
+          }
+        ],
+        "rho_collapse": 0.075,
+        "humaneval_plus_greedy_pass": 1,
+        "humaneval_base_greedy_pass": 1,
+        "humaneval_plus_m8_pass_mean": 1.0,
+        "TTFT_ms": 15.9197,
+        "Decode_ms": 1335.6772,
+        "Total_Turn_ms": 1351.5969,
+        "Gen_Tokens": 102,
+        "Code_AST_Tokens": 55,
+        "generated_code": "def closest_integer(value):\n    # Convert the input string to a float\n    num = float(value)\n    \n    # Check if the number is halfway between two integers\n    if abs(num - round(num)) == 0.5:\n        # Round away from zero\n        return int(num + (1 if num > 0 else -1) * 0.5)\n    else:\n        # Use the built-in round function for other cases\n        return round(num)"
+      },
+      "Arm_A_WordyAmb": {
+        "prompt_text": "Our platform engineering team is standardizing core utility helpers ahead of the upcoming service integration milestone and needs a clean implementation matching this exact contract. We often receive numerical data in the form of strings, which can arise from various sources such as integrations with external APIs or user input. Currently, our systems struggle to directly process these string representations of numbers, making it difficult to perform accurate calculations or comparisons. To streamline our workflow and ensure data integrity, we need a function that can accept a string representing a number as input. The function should then determine and return the closest integer value to the input string. This capability will allow us to effectively convert these string-based numerical values into a usable integer format, ultimately enhancing the accuracy and reliability of our numerical operations.",
+        "L_tok": 149,
+        "I_bits": 505.97,
+        "h_tok": 3.396,
+        "zlib_ratio": 0.532,
+        "H_func_bits": 1.298795,
+        "func_consistency": 0.625,
+        "H_ast_bits": 2.75,
+        "cluster_sizes": [
+          5,
+          2,
+          1
+        ],
+        "cluster_exemplars": [
+          {
+            "count": 5,
+            "weight": 0.625,
+            "probe_0_3": [
+              "RET:0",
+              "RET:1",
+              "RET:2",
+              "RET:3"
+            ]
+          },
+          {
+            "count": 2,
+            "weight": 0.25,
+            "probe_0_3": [
+              "RET:0",
+              "RET:1",
+              "RET:2",
+              "RET:3"
+            ]
+          },
+          {
+            "count": 1,
+            "weight": 0.125,
+            "probe_0_3": [
+              "RET:0",
+              "RET:1",
+              "RET:2",
+              "RET:3"
+            ]
+          }
+        ],
+        "rho_collapse": 0.011417,
+        "humaneval_plus_greedy_pass": 0,
+        "humaneval_base_greedy_pass": 0,
+        "humaneval_plus_m8_pass_mean": 0.125,
+        "TTFT_ms": 17.7312,
+        "Decode_ms": 635.9852,
+        "Total_Turn_ms": 653.7164,
+        "Gen_Tokens": 49,
+        "Code_AST_Tokens": 22,
+        "generated_code": "def closest_integer(value):\n    # Convert the input string to a float\n    num = float(value)\n    \n    # Determine the closest integer using round()\n    closest_int = round(num)\n    \n    return closest_int"
+      },
+      "Arm_B_WordyClear": {
+        "prompt_text": "Our platform engineering team is standardizing core utility helpers ahead of the upcoming service integration milestone and needs a clean implementation matching this exact contract. To enhance our service's precision in handling numerical data, we need a function capable of identifying the closest integer to a given numerical value, even when that value is presented as a string. This function, named `closest_integer`, would accept a string representing a number and return a string representing its closest integer counterpart. A crucial aspect of this function is its behavior when presented with a number equidistant from two integers. In such cases, the function should prioritize rounding the result away from zero. For instance, if the input is \"3.5\", the desired output is \"4\", not \"3\". This specific rounding rule is vital to ensure consistency and accuracy in our calculations across a wide range of data processing operations.",
+        "L_tok": 171,
+        "I_bits": 526.88,
+        "h_tok": 3.081,
+        "zlib_ratio": 0.533,
+        "H_func_bits": 0.543564,
+        "func_consistency": 0.875,
+        "H_ast_bits": 2.75,
+        "cluster_sizes": [
+          7,
+          1
+        ],
+        "cluster_exemplars": [
+          {
+            "count": 7,
+            "weight": 0.875,
+            "probe_0_3": [
+              "RET:'0'",
+              "RET:'1'",
+              "RET:'2'",
+              "RET:'3'"
+            ]
+          },
+          {
+            "count": 1,
+            "weight": 0.125,
+            "probe_0_3": [
+              "RET:'0'",
+              "RET:'1'",
+              "RET:'2'",
+              "RET:'3'"
+            ]
+          }
+        ],
+        "rho_collapse": 0.014365,
+        "humaneval_plus_greedy_pass": 0,
+        "humaneval_base_greedy_pass": 0,
+        "humaneval_plus_m8_pass_mean": 0.0,
+        "TTFT_ms": 18.5862,
+        "Decode_ms": 1497.8052,
+        "Total_Turn_ms": 1516.3915,
+        "Gen_Tokens": 114,
+        "Code_AST_Tokens": 64,
+        "generated_code": "def closest_integer(value):\n    # Convert the input string to a float\n    num = float(value)\n    \n    # Check if the number is exactly halfway between two integers\n    if abs(num - round(num)) == 0.5:\n        # Apply the rounding away from zero\n        if num > 0:\n            return str(int(num) + 1)\n        else:\n            return str(int(num) - 1)\n    else:\n        # Use the built-in round function for other cases\n        return str(round(num))"
+      },
+      "Arm_C_DenseSpec": {
+        "prompt_text": "Given a string representing a number, the function returns the integer closest to it, rounding away from zero if equidistant from two integers.",
+        "L_tok": 28,
+        "I_bits": 54.24,
+        "h_tok": 1.937,
+        "zlib_ratio": 0.755,
+        "H_func_bits": 0.543564,
+        "func_consistency": 0.875,
+        "H_ast_bits": 2.75,
+        "cluster_sizes": [
+          7,
+          1
+        ],
+        "cluster_exemplars": [
+          {
+            "count": 7,
+            "weight": 0.875,
+            "probe_0_3": [
+              "RET:0",
+              "RET:1",
+              "RET:2",
+              "RET:3"
+            ]
+          },
+          {
+            "count": 1,
+            "weight": 0.125,
+            "probe_0_3": [
+              "EXC:NameError",
+              "EXC:NameError",
+              "EXC:NameError",
+              "EXC:NameError"
+            ]
+          }
+        ],
+        "rho_collapse": 0.08773,
+        "humaneval_plus_greedy_pass": 1,
+        "humaneval_base_greedy_pass": 1,
+        "humaneval_plus_m8_pass_mean": 0.875,
+        "TTFT_ms": 15.7122,
+        "Decode_ms": 1321.5844,
+        "Total_Turn_ms": 1337.2965,
+        "Gen_Tokens": 101,
+        "Code_AST_Tokens": 55,
+        "generated_code": "def closest_integer(value):\n    # Convert the string to a float\n    num = float(value)\n    \n    # Check if the number is halfway between two integers\n    if abs(num - round(num)) == 0.5:\n        # Round away from zero\n        return int(num + (1 if num > 0 else -1) * 0.5)\n    else:\n        # Use the built-in round function for other cases\n        return round(num)"
+      }
+    }
+  }
+]
