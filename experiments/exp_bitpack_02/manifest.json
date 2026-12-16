@@ -1,0 +1,443 @@
+{
+  "experiment": "Exp_BITPACK_02",
+  "title": "Orthogonal 5-Slot CAD Flange Specs vs. Rate-Matched Dense Prose, 1-Sentence Bottlenecked Specs, and Verbose Stakeholder Prose",
+  "seed": 20261216,
+  "compiler_model_id": "google/gemma-2-9b-it",
+  "coder_model_id": "Qwen/Qwen2.5-Coder-7B-Instruct",
+  "n_tasks": 160,
+  "strata_counts": {
+    "semantic": 40,
+    "vagueness": 40,
+    "syntactic": 40,
+    "lexical": 40
+  },
+  "n_syntactic_plus_lexical": 80,
+  "n_sub40_same_gpu_anchor": 40,
+  "stage_a_verda_preflight": {
+    "active_vms": [],
+    "active_volumes": [],
+    "running_hourly_usd": 0.0,
+    "balance_usd": 14.45741,
+    "hf_http_206_checks": {
+      "google/gemma-2-9b-it/config.json": 206,
+      "google/gemma-2-9b-it/model.safetensors.index.json": 206,
+      "Qwen/Qwen2.5-Coder-7B-Instruct/config.json": 206,
+      "Qwen/Qwen2.5-Coder-7B-Instruct/model.safetensors.index.json": 206
+    }
+  },
+  "exp_bitpack_01_immutability_lock": {
+    "manifest.json": {
+      "size_bytes": 8518,
+      "sha256": "a3d2a42247af9300ff75d70ca122bb8e85eb69feb3089cc85969d281f933ab5d"
+    },
+    "compiled_prompts.json": {
+      "size_bytes": 460280,
+      "sha256": "546f093175ce1a8ed4ce6582c6651779b7da9e0a361d81c3189acac0f9333b06"
+    },
+    "per_task_metrics.csv": {
+      "size_bytes": 63009,
+      "sha256": "e20d4db612719aa3c5467a71743ce7da6bb45d7d38347911d341490f42500f84"
+    },
+    "results.json": {
+      "size_bytes": 86802,
+      "sha256": "3b28271b793624e5c1ba6be53502adcbb989c27294e9070c5923a1109585d61e"
+    },
+    "report.md": {
+      "size_bytes": 2725,
+      "sha256": "6ce934c20a77cfe875f61b81819e79140f96a96d8b14edec3b52a5ca53b1eb8d"
+    },
+    "exp_bitpack_01_dataset.pt": {
+      "size_bytes": 11422215,
+      "sha256": "c2ace355efe1946a67d05d01ed13e3be7f9b19d9d44e42abf841148d2e360cbf"
+    }
+  },
+  "cohorts": {
+    "cliff_19_b_pass_c_fail": [
+      {
+        "index": 10,
+        "task_id": "HumanEval/10",
+        "entry_point": "make_palindrome",
+        "ambiguity_class": "lexical",
+        "arm0_plus_pass1": 0,
+        "armB_L_tok": 173,
+        "armC_L_tok": 37
+      },
+      {
+        "index": 12,
+        "task_id": "HumanEval/12",
+        "entry_point": "longest",
+        "ambiguity_class": "lexical",
+        "arm0_plus_pass1": 1,
+        "armB_L_tok": 148,
+        "armC_L_tok": 25
+      },
+      {
+        "index": 61,
+        "task_id": "HumanEval/63",
+        "entry_point": "fibfib",
+        "ambiguity_class": "vagueness",
+        "arm0_plus_pass1": 1,
+        "armB_L_tok": 189,
+        "armC_L_tok": 63
+      },
+      {
+        "index": 72,
+        "task_id": "HumanEval/74",
+        "entry_point": "total_match",
+        "ambiguity_class": "syntactic",
+        "arm0_plus_pass1": 1,
+        "armB_L_tok": 154,
+        "armC_L_tok": 50
+      },
+      {
+        "index": 77,
+        "task_id": "HumanEval/79",
+        "entry_point": "decimal_to_binary",
+        "ambiguity_class": "syntactic",
+        "arm0_plus_pass1": 1,
+        "armB_L_tok": 162,
+        "armC_L_tok": 46
+      },
+      {
+        "index": 79,
+        "task_id": "HumanEval/81",
+        "entry_point": "numerical_letter_grade",
+        "ambiguity_class": "syntactic",
+        "arm0_plus_pass1": 1,
+        "armB_L_tok": 170,
+        "armC_L_tok": 34
+      },
+      {
+        "index": 90,
+        "task_id": "HumanEval/92",
+        "entry_point": "any_int",
+        "ambiguity_class": "syntactic",
+        "arm0_plus_pass1": 1,
+        "armB_L_tok": 178,
+        "armC_L_tok": 45
+      },
+      {
+        "index": 91,
+        "task_id": "HumanEval/93",
+        "entry_point": "encode",
+        "ambiguity_class": "vagueness",
+        "arm0_plus_pass1": 0,
+        "armB_L_tok": 185,
+        "armC_L_tok": 40
+      },
+      {
+        "index": 104,
+        "task_id": "HumanEval/106",
+        "entry_point": "f",
+        "ambiguity_class": "semantic",
+        "arm0_plus_pass1": 1,
+        "armB_L_tok": 189,
+        "armC_L_tok": 41
+      },
+      {
+        "index": 106,
+        "task_id": "HumanEval/108",
+        "entry_point": "count_nums",
+        "ambiguity_class": "syntactic",
+        "arm0_plus_pass1": 0,
+        "armB_L_tok": 158,
+        "armC_L_tok": 35
+      },
+      {
+        "index": 109,
+        "task_id": "HumanEval/111",
+        "entry_point": "histogram",
+        "ambiguity_class": "syntactic",
+        "arm0_plus_pass1": 0,
+        "armB_L_tok": 171,
+        "armC_L_tok": 32
+      },
+      {
+        "index": 118,
+        "task_id": "HumanEval/120",
+        "entry_point": "maximum",
+        "ambiguity_class": "syntactic",
+        "arm0_plus_pass1": 0,
+        "armB_L_tok": 169,
+        "armC_L_tok": 27
+      },
+      {
+        "index": 120,
+        "task_id": "HumanEval/122",
+        "entry_point": "add_elements",
+        "ambiguity_class": "semantic",
+        "arm0_plus_pass1": 1,
+        "armB_L_tok": 176,
+        "armC_L_tok": 27
+      },
+      {
+        "index": 137,
+        "task_id": "HumanEval/141",
+        "entry_point": "file_name_check",
+        "ambiguity_class": "syntactic",
+        "arm0_plus_pass1": 1,
+        "armB_L_tok": 163,
+        "armC_L_tok": 52
+      },
+      {
+        "index": 143,
+        "task_id": "HumanEval/147",
+        "entry_point": "get_max_triples",
+        "ambiguity_class": "lexical",
+        "arm0_plus_pass1": 1,
+        "armB_L_tok": 198,
+        "armC_L_tok": 61
+      },
+      {
+        "index": 144,
+        "task_id": "HumanEval/148",
+        "entry_point": "bf",
+        "ambiguity_class": "lexical",
+        "arm0_plus_pass1": 1,
+        "armB_L_tok": 190,
+        "armC_L_tok": 66
+      },
+      {
+        "index": 147,
+        "task_id": "HumanEval/151",
+        "entry_point": "double_the_difference",
+        "ambiguity_class": "lexical",
+        "arm0_plus_pass1": 1,
+        "armB_L_tok": 164,
+        "armC_L_tok": 19
+      },
+      {
+        "index": 149,
+        "task_id": "HumanEval/153",
+        "entry_point": "Strongest_Extension",
+        "ambiguity_class": "lexical",
+        "arm0_plus_pass1": 1,
+        "armB_L_tok": 200,
+        "armC_L_tok": 52
+      },
+      {
+        "index": 156,
+        "task_id": "HumanEval/160",
+        "entry_point": "do_algebra",
+        "ambiguity_class": "syntactic",
+        "arm0_plus_pass1": 0,
+        "armB_L_tok": 182,
+        "armC_L_tok": 27
+      }
+    ],
+    "c_pass_b_fail_11_task_ids": [
+      "HumanEval/17",
+      "HumanEval/29",
+      "HumanEval/44",
+      "HumanEval/55",
+      "HumanEval/77",
+      "HumanEval/96",
+      "HumanEval/99",
+      "HumanEval/100",
+      "HumanEval/140",
+      "HumanEval/154",
+      "HumanEval/159"
+    ],
+    "syntactic_lexical_80_task_ids": [
+      "HumanEval/2",
+      "HumanEval/4",
+      "HumanEval/5",
+      "HumanEval/6",
+      "HumanEval/7",
+      "HumanEval/10",
+      "HumanEval/12",
+      "HumanEval/14",
+      "HumanEval/16",
+      "HumanEval/17",
+      "HumanEval/19",
+      "HumanEval/20",
+      "HumanEval/21",
+      "HumanEval/22",
+      "HumanEval/23",
+      "HumanEval/26",
+      "HumanEval/27",
+      "HumanEval/29",
+      "HumanEval/38",
+      "HumanEval/39",
+      "HumanEval/42",
+      "HumanEval/44",
+      "HumanEval/45",
+      "HumanEval/46",
+      "HumanEval/48",
+      "HumanEval/51",
+      "HumanEval/58",
+      "HumanEval/59",
+      "HumanEval/61",
+      "HumanEval/62",
+      "HumanEval/64",
+      "HumanEval/66",
+      "HumanEval/68",
+      "HumanEval/70",
+      "HumanEval/71",
+      "HumanEval/72",
+      "HumanEval/74",
+      "HumanEval/75",
+      "HumanEval/79",
+      "HumanEval/80",
+      "HumanEval/81",
+      "HumanEval/82",
+      "HumanEval/91",
+      "HumanEval/92",
+      "HumanEval/95",
+      "HumanEval/97",
+      "HumanEval/98",
+      "HumanEval/101",
+      "HumanEval/104",
+      "HumanEval/105",
+      "HumanEval/108",
+      "HumanEval/111",
+      "HumanEval/112",
+      "HumanEval/113",
+      "HumanEval/115",
+      "HumanEval/116",
+      "HumanEval/118",
+      "HumanEval/119",
+      "HumanEval/120",
+      "HumanEval/121",
+      "HumanEval/123",
+      "HumanEval/126",
+      "HumanEval/134",
+      "HumanEval/135",
+      "HumanEval/137",
+      "HumanEval/138",
+      "HumanEval/141",
+      "HumanEval/142",
+      "HumanEval/143",
+      "HumanEval/147",
+      "HumanEval/148",
+      "HumanEval/149",
+      "HumanEval/151",
+      "HumanEval/153",
+      "HumanEval/155",
+      "HumanEval/156",
+      "HumanEval/157",
+      "HumanEval/160",
+      "HumanEval/161",
+      "HumanEval/162"
+    ],
+    "sub40_same_gpu_anchor_task_ids": [
+      "HumanEval/1",
+      "HumanEval/3",
+      "HumanEval/4",
+      "HumanEval/8",
+      "HumanEval/13",
+      "HumanEval/18",
+      "HumanEval/31",
+      "HumanEval/34",
+      "HumanEval/42",
+      "HumanEval/46",
+      "HumanEval/47",
+      "HumanEval/48",
+      "HumanEval/51",
+      "HumanEval/59",
+      "HumanEval/66",
+      "HumanEval/77",
+      "HumanEval/80",
+      "HumanEval/81",
+      "HumanEval/83",
+      "HumanEval/84",
+      "HumanEval/88",
+      "HumanEval/94",
+      "HumanEval/95",
+      "HumanEval/102",
+      "HumanEval/106",
+      "HumanEval/111",
+      "HumanEval/112",
+      "HumanEval/117",
+      "HumanEval/120",
+      "HumanEval/124",
+      "HumanEval/125",
+      "HumanEval/126",
+      "HumanEval/135",
+      "HumanEval/143",
+      "HumanEval/146",
+      "HumanEval/151",
+      "HumanEval/153",
+      "HumanEval/161",
+      "HumanEval/162",
+      "HumanEval/163"
+    ]
+  },
+  "stage_a_gates": {
+    "all_passed": true,
+    "gate_a1_anti_leakage_and_immutability": {
+      "passed": true,
+      "audited_modules": [
+        "bitpack02_prompt_compiler.py",
+        "bitpack02_scoring.py",
+        "run_exp_bitpack_02_gpu.py"
+      ],
+      "audited_ast_nodes": 16917,
+      "audited_callables": 32,
+      "leak_hits": 0,
+      "source_doctest_or_assert_leaks_out_of_160": 0,
+      "exp_bitpack_01_immutable_files_verified": 6
+    },
+    "gate_a2_schema_and_anti_example_validators": {
+      "passed": true,
+      "valid_cad_sample_L_tok": 66,
+      "valid_prose50_sample_L_tok": 53,
+      "negative_cad_fixtures_rejected": 6,
+      "negative_prose50_fixtures_rejected": 4,
+      "fallback_repairs_verified": 4
+    },
+    "gate_a3_cliff_cohort_and_sandbox_audit": {
+      "passed": true,
+      "cliff_19_count": 19,
+      "cliff_19_by_ambiguity_class": {
+        "lexical": 6,
+        "vagueness": 2,
+        "syntactic": 9,
+        "semantic": 2
+      },
+      "syntactic_lexical_cohort_count": 80,
+      "featured_cliff_diagnostics": {
+        "HumanEval/12": {
+          "entry_point": "longest",
+          "ambiguity_class": "lexical",
+          "arm0_plus_pass1": 1,
+          "armB_plus_pass1": 1,
+          "armC_plus_pass1": 0,
+          "orig_clear_prompt": "Out of list of strings, return the longest one. Return the first one in case of multiple\nstrings of the same length. Return None in case the input list is empty.",
+          "arm_c_distorted_1sent": "Given a list of strings, return the lexicographically first string of maximum length, or None if the list is empty."
+        },
+        "HumanEval/63": {
+          "entry_point": "fibfib",
+          "ambiguity_class": "vagueness",
+          "arm0_plus_pass1": 1,
+          "armB_plus_pass1": 1,
+          "armC_plus_pass1": 0,
+          "orig_clear_prompt": "The FibFib number sequence is a sequence similar to the Fibbonacci sequnece that's defined as follows:\nSequence term F(0) equals 0\nSequence term F(1) equals 0\nSequence term F(2) equals 1\nSequence term F(n) equals F(n-1) + F(n-2) + F(n-3).\nPlease write a function to efficiently compute the n-th element of the fibfib number sequence.",
+          "arm_c_distorted_1sent": "Given a non-negative integer `n`, the function `fibfib(n)` returns 0 if `n` is 0 or 1, 1 if `n` is 2, and `fibfib(n-1) + fibfib(n-2) + fibfib(n-3)` otherwise."
+        },
+        "HumanEval/74": {
+          "entry_point": "total_match",
+          "ambiguity_class": "syntactic",
+          "arm0_plus_pass1": 1,
+          "armB_plus_pass1": 1,
+          "armC_plus_pass1": 0,
+          "orig_clear_prompt": "Write a function that accepts two lists of strings and returns the list that has\ntotal number of chars in the all strings of the list less than the other list.\n\nif the two lists have the same number of chars, return the first list.",
+          "arm_c_distorted_1sent": "Given two lists of strings, `lst1` and `lst2`, return `lst1` if the sum of string lengths in `lst1` is less than the sum of string lengths in `lst2`, otherwise return `lst2`."
+        }
+      },
+      "sandbox_he12_smoke_test": {
+        "arrival_order_passes_he_plus": true,
+        "lexicographical_distortion_fails_he_plus": true,
+        "mixed_m8_H_func_bits": 1.0
+      }
+    },
+    "gate_a4_verdict_engine_branches": {
+      "passed": true,
+      "verified_verdict_branches": [
+        "NO_GO_COMPILER_AUTOFORMALIZATION_TAX_PERSISTS",
+        "GO_RATE_RECOVERY_WINS_PROSE50_TIES_CAD",
+        "GO_CAD_SLOTS_BEAT_VERBOSE_AND_MATCHED_PROSE"
+      ]
+    }
+  }
+}

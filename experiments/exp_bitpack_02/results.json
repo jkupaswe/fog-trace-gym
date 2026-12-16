@@ -1,0 +1,5608 @@
+{
+  "experiment": "Exp_BITPACK_02",
+  "seed": 20261216,
+  "compiler_model_id": "google/gemma-2-9b-it",
+  "coder_model_id": "Qwen/Qwen2.5-Coder-7B-Instruct",
+  "n_tasks": 160,
+  "n_syntactic_plus_lexical": 80,
+  "n_cliff19_b_pass_c_fail": 19,
+  "n_sub40_same_gpu_anchor": 40,
+  "gpu_device": "NVIDIA A100-SXM4-80GB",
+  "peak_vram_gib": 17.247,
+  "arm_b_cross_run_parity": {
+    "bitpack_01_greedy_plus_pass_count": 117,
+    "bitpack_02_same_gpu_greedy_plus_pass_count": 119,
+    "exact_task_level_agreement_out_of_160": 148,
+    "pass_count_delta": 2
+  },
+  "timing_breakdown_sec": {
+    "phase1_compilation_v2_sec": 90.345,
+    "phase2_load_and_total_sec": 1120.68,
+    "step21_self_info_960_sec": 25.44,
+    "step22_greedy_480_turns_sec": 568.586,
+    "step22b_anchor_cliff_turns_sec": 71.344,
+    "step23_m8_2560_rollouts_sec": 337.68,
+    "step23b_parallel_sandbox_evals_sec": 88.156,
+    "gpu_runner_total_wall_sec": 1250.251
+  },
+  "phase1_compiler_validation_stats": {
+    "compiler_model_id": "google/gemma-2-9b-it",
+    "phase1_wall_sec": 90.345,
+    "mean_Arm_B_L_tok_locked": 179.269,
+    "mean_Arm_C_L_tok_locked": 34.188,
+    "mean_Arm_C2_L_tok": 52.825,
+    "mean_Arm_D_L_tok": 54.85,
+    "mean_Arm_D_non_none_slots": 2.55,
+    "Arm_D_vs_Arm_B_mean_tok_ratio": 0.306,
+    "Arm_C2_vs_Arm_B_mean_tok_ratio": 0.2947,
+    "Arm_C2_vs_Arm_D_rel_tok_diff": 0.0369,
+    "total_retries": {
+      "Arm_C2_Prose50": 20,
+      "Arm_D_CADSlot": 43
+    },
+    "fallbacks_used": {
+      "Arm_C2_Prose50": 7,
+      "Arm_D_CADSlot": 19
+    }
+  },
+  "primary_verdict": "NO_GO_COMPILER_AUTOFORMALIZATION_TAX_PERSISTS",
+  "stage_c_verdict": {
+    "primary_verdict": "NO_GO_COMPILER_AUTOFORMALIZATION_TAX_PERSISTS",
+    "paired_comparisons_overall_160": {
+      "Arm_D_minus_Arm_B_greedy_plus_pass": {
+        "diff_mean": -0.25625,
+        "diff_median": 0.0,
+        "ci95_low": -0.3375,
+        "ci95_high": -0.175
+      },
+      "Arm_D_minus_Arm_C_greedy_plus_pass": {
+        "diff_mean": -0.19375,
+        "diff_median": 0.0,
+        "ci95_low": -0.268906,
+        "ci95_high": -0.1125
+      },
+      "Arm_D_minus_Arm_C2_greedy_plus_pass": {
+        "diff_mean": -0.175,
+        "diff_median": 0.0,
+        "ci95_low": -0.2625,
+        "ci95_high": -0.0875
+      },
+      "Arm_D_minus_Arm_A_greedy_plus_pass": {
+        "diff_mean": -0.14375,
+        "diff_median": 0.0,
+        "ci95_low": -0.23125,
+        "ci95_high": -0.05625
+      },
+      "Arm_D_minus_Arm_0_greedy_plus_pass": {
+        "diff_mean": -0.30625,
+        "diff_median": 0.0,
+        "ci95_low": -0.38125,
+        "ci95_high": -0.225
+      },
+      "Arm_C2_minus_Arm_B_greedy_plus_pass": {
+        "diff_mean": -0.08125,
+        "diff_median": 0.0,
+        "ci95_low": -0.15625,
+        "ci95_high": -0.012344
+      },
+      "Arm_C2_minus_Arm_C_greedy_plus_pass": {
+        "diff_mean": -0.01875,
+        "diff_median": 0.0,
+        "ci95_low": -0.0875,
+        "ci95_high": 0.05625
+      },
+      "Arm_C2_minus_Arm_A_greedy_plus_pass": {
+        "diff_mean": 0.03125,
+        "diff_median": 0.0,
+        "ci95_low": -0.04375,
+        "ci95_high": 0.106406
+      },
+      "Arm_C2_minus_Arm_0_greedy_plus_pass": {
+        "diff_mean": -0.13125,
+        "diff_median": 0.0,
+        "ci95_low": -0.19375,
+        "ci95_high": -0.06875
+      },
+      "Arm_D_minus_Arm_C2_m8_plus_pass_mean": {
+        "diff_mean": -0.1375,
+        "diff_median": 0.0,
+        "ci95_low": -0.210938,
+        "ci95_high": -0.067949
+      },
+      "Arm_D_minus_Arm_B_m8_plus_pass_mean": {
+        "diff_mean": -0.180469,
+        "diff_median": 0.0,
+        "ci95_low": -0.252344,
+        "ci95_high": -0.11791
+      },
+      "Arm_D_minus_Arm_C_m8_plus_pass_mean": {
+        "diff_mean": -0.159375,
+        "diff_median": 0.0,
+        "ci95_low": -0.228145,
+        "ci95_high": -0.092129
+      },
+      "Arm_C2_minus_Arm_B_m8_plus_pass_mean": {
+        "diff_mean": -0.042969,
+        "diff_median": 0.0,
+        "ci95_low": -0.09375,
+        "ci95_high": 0.015625
+      },
+      "Arm_D_minus_Arm_A_H_func_bits": {
+        "diff_mean": -0.098536,
+        "diff_median": 0.0,
+        "ci95_low": -0.217465,
+        "ci95_high": 0.03282
+      },
+      "Arm_D_minus_Arm_B_H_func_bits": {
+        "diff_mean": 0.017824,
+        "diff_median": 0.0,
+        "ci95_low": -0.100755,
+        "ci95_high": 0.154325
+      },
+      "Arm_D_minus_Arm_C2_H_func_bits": {
+        "diff_mean": 0.022628,
+        "diff_median": 0.0,
+        "ci95_low": -0.090812,
+        "ci95_high": 0.137923
+      },
+      "Arm_D_minus_Arm_C_H_func_bits": {
+        "diff_mean": 0.024854,
+        "diff_median": 0.0,
+        "ci95_low": -0.105921,
+        "ci95_high": 0.14688
+      },
+      "Arm_C2_minus_Arm_A_H_func_bits": {
+        "diff_mean": -0.121164,
+        "diff_median": 0.0,
+        "ci95_low": -0.218278,
+        "ci95_high": -0.013901
+      },
+      "Arm_D_minus_Arm_B_same_gpu_TTFT_ms": {
+        "diff_mean": -1.393663,
+        "diff_median": -1.1367,
+        "ci95_low": -2.013248,
+        "ci95_high": -0.902609
+      },
+      "Arm_D_minus_Arm_B_same_gpu_Total_Turn_ms": {
+        "diff_mean": -1016.535814,
+        "diff_median": -960.0187,
+        "ci95_low": -1429.827521,
+        "ci95_high": -618.762997
+      },
+      "Arm_C2_minus_Arm_B_same_gpu_TTFT_ms": {
+        "diff_mean": -1.511121,
+        "diff_median": -1.2134,
+        "ci95_low": -2.209842,
+        "ci95_high": -0.91342
+      },
+      "Arm_C2_minus_Arm_B_same_gpu_Total_Turn_ms": {
+        "diff_mean": -273.659523,
+        "diff_median": -2.4194,
+        "ci95_low": -639.390729,
+        "ci95_high": 30.696263
+      },
+      "Arm_D_minus_Arm_C2_same_gpu_TTFT_ms": {
+        "diff_mean": 0.117458,
+        "diff_median": 0.0317,
+        "ci95_low": -0.205316,
+        "ci95_high": 0.420281
+      },
+      "Arm_D_minus_Arm_C2_same_gpu_Total_Turn_ms": {
+        "diff_mean": -742.876291,
+        "diff_median": -741.0814,
+        "ci95_low": -1123.905041,
+        "ci95_high": -392.665332
+      }
+    },
+    "syntactic_lexical_80_cohort": {
+      "n_tasks": 80,
+      "Arm_D_minus_Arm_C_greedy_plus_pass": {
+        "diff_mean": -0.0875,
+        "diff_median": 0.0,
+        "ci95_low": -0.2,
+        "ci95_high": 0.0125
+      },
+      "Arm_C2_minus_Arm_C_greedy_plus_pass": {
+        "diff_mean": 0.0875,
+        "diff_median": 0.0,
+        "ci95_low": -0.025,
+        "ci95_high": 0.1875
+      },
+      "Arm_D_minus_Arm_C2_greedy_plus_pass": {
+        "diff_mean": -0.175,
+        "diff_median": 0.0,
+        "ci95_low": -0.2875,
+        "ci95_high": -0.05
+      },
+      "Arm_D_minus_Arm_B_greedy_plus_pass": {
+        "diff_mean": -0.2375,
+        "diff_median": 0.0,
+        "ci95_low": -0.3625,
+        "ci95_high": -0.1125
+      }
+    },
+    "cliff_19_b_pass_c_fail_recovery": {
+      "n_cliff_tasks": 19,
+      "Arm_0_OrigClear_pass_count": 13,
+      "Arm_D_CADSlot_recovered_count": 6,
+      "Arm_D_CADSlot_recovery_rate": 0.3158,
+      "Arm_C2_Prose50_recovered_count": 10,
+      "Arm_C2_Prose50_recovery_rate": 0.5263
+    },
+    "rate_matching_and_efficiency": {
+      "Arm_D_over_Arm_B_mean_tok_ratio": 0.306,
+      "Arm_C2_over_Arm_B_mean_tok_ratio": 0.2947,
+      "Arm_C2_vs_Arm_D_rel_tok_diff": 0.0369,
+      "Arm_C2_within_15pct_of_Arm_D": true,
+      "Utility_per_100_Tok_ratio_D_over_B": 2.1423,
+      "Utility_per_100_Tok_ratio_C2_over_B": 3.0229
+    },
+    "gate_booleans": {
+      "arm_d_parity_vs_b_ge_minus_2pct": false,
+      "arm_d_recovers_vs_c_ge_plus_2_5pct": false,
+      "arm_d_beats_a_ge_plus_8pct": false,
+      "arm_d_entropy_ci95_lt_0_vs_a": false,
+      "arm_d_token_budget_and_2x_utility_ok": true,
+      "arm_d_same_gpu_ttft_and_turn_speedup_ok": true,
+      "arm_d_clears_rate_recovery": false,
+      "arm_c2_clears_rate_recovery": false,
+      "arm_d_beats_verbose_b": false,
+      "arm_d_beats_matched_prose50": false
+    }
+  },
+  "overall_160_summaries": {
+    "Arm_0_OrigClear": {
+      "n_tasks": 160,
+      "n_latency_bs1_tasks": 43,
+      "L_tok": {
+        "mean": 46.875,
+        "median": 37.0,
+        "ci95_low": 41.815781,
+        "ci95_high": 52.470937
+      },
+      "I_bits": {
+        "mean": 109.214378,
+        "median": 92.780091,
+        "ci95_low": 98.370304,
+        "ci95_high": 121.412104
+      },
+      "h_tok": {
+        "mean": 2.554428,
+        "median": 2.375434,
+        "ci95_low": 2.437665,
+        "ci95_high": 2.67636
+      },
+      "zlib_ratio": {
+        "mean": 0.770101,
+        "median": 0.73395,
+        "ci95_low": 0.740143,
+        "ci95_high": 0.801917
+      },
+      "H_func_bits": {
+        "mean": 0.556801,
+        "median": 0.0,
+        "ci95_low": 0.444523,
+        "ci95_high": 0.666902
+      },
+      "func_consistency": {
+        "mean": 0.826562,
+        "median": 1.0,
+        "ci95_low": 0.789824,
+        "ci95_high": 0.858613
+      },
+      "H_ast_bits": {
+        "mean": 1.581847,
+        "median": 1.55505,
+        "ci95_low": 1.42968,
+        "ci95_high": 1.725489
+      },
+      "rho_collapse": {
+        "mean": 0.101345,
+        "median": 0.057409,
+        "ci95_low": 0.085349,
+        "ci95_high": 0.118324
+      },
+      "humaneval_plus_greedy_pass_at_1": {
+        "mean": 0.79375,
+        "median": 1.0,
+        "ci95_low": 0.73125,
+        "ci95_high": 0.85
+      },
+      "humaneval_plus_greedy_pass_count": 127,
+      "humaneval_plus_m8_pass_at_1_mean": {
+        "mean": 0.764062,
+        "median": 1.0,
+        "ci95_low": 0.707812,
+        "ci95_high": 0.821094
+      },
+      "humaneval_base_greedy_pass_at_1": {
+        "mean": 0.85625,
+        "median": 1.0,
+        "ci95_low": 0.8,
+        "ci95_high": 0.90625
+      },
+      "humaneval_base_greedy_pass_count": 137,
+      "humaneval_base_m8_pass_at_1_mean": {
+        "mean": 0.85625,
+        "median": 1.0,
+        "ci95_low": 0.8,
+        "ci95_high": 0.9125
+      },
+      "base_to_plus_drop": {
+        "mean": 0.0625,
+        "median": 0.0,
+        "ci95_low": 0.025,
+        "ci95_high": 0.10625
+      },
+      "base_to_plus_drop_count": 11,
+      "TTFT_ms": {
+        "mean": 26.395216,
+        "median": 26.0936,
+        "ci95_low": 26.166721,
+        "ci95_high": 26.622792
+      },
+      "Decode_ms": {
+        "mean": 2436.90316,
+        "median": 2243.7322,
+        "ci95_low": 2008.408283,
+        "ci95_high": 2878.823835
+      },
+      "Total_Turn_ms": {
+        "mean": 2463.298381,
+        "median": 2270.1145,
+        "ci95_low": 2076.299332,
+        "ci95_high": 2904.670292
+      },
+      "Gen_Tokens": {
+        "mean": 97.24375,
+        "median": 88.5,
+        "ci95_low": 89.6675,
+        "ci95_high": 105.288125
+      },
+      "Code_AST_Tokens": {
+        "mean": 65.575,
+        "median": 63.0,
+        "ci95_low": 60.571406,
+        "ci95_high": 71.100781
+      },
+      "Hedging_NonAST_Tokens": {
+        "mean": 31.66875,
+        "median": 17.0,
+        "ci95_low": 26.899687,
+        "ci95_high": 37.108281
+      },
+      "Utility_per_100_Tok": {
+        "value": 1.693333,
+        "ci95_low": 1.479755,
+        "ci95_high": 1.950245
+      },
+      "Utility_per_100_Bits": {
+        "value": 0.726782,
+        "ci95_low": 0.633179,
+        "ci95_high": 0.827743
+      },
+      "Pass_Rate_per_Turn_Sec": {
+        "value": 0.330432,
+        "ci95_low": 0.262964,
+        "ci95_high": 0.412937
+      }
+    },
+    "Arm_A_WordyAmb": {
+      "n_tasks": 160,
+      "n_latency_bs1_tasks": 40,
+      "L_tok": {
+        "mean": 166.2625,
+        "median": 166.0,
+        "ci95_low": 164.63125,
+        "ci95_high": 168.1625
+      },
+      "I_bits": {
+        "mean": 481.258031,
+        "median": 497.715164,
+        "ci95_low": 466.472113,
+        "ci95_high": 495.516559
+      },
+      "h_tok": {
+        "mean": 2.910254,
+        "median": 3.004725,
+        "ci95_low": 2.814209,
+        "ci95_high": 3.004471
+      },
+      "zlib_ratio": {
+        "mean": 0.526655,
+        "median": 0.530072,
+        "ci95_low": 0.523602,
+        "ci95_high": 0.529625
+      },
+      "H_func_bits": {
+        "mean": 0.766817,
+        "median": 0.5436,
+        "ci95_low": 0.647356,
+        "ci95_high": 0.892077
+      },
+      "func_consistency": {
+        "mean": 0.775,
+        "median": 0.875,
+        "ci95_low": 0.734375,
+        "ci95_high": 0.8125
+      },
+      "H_ast_bits": {
+        "mean": 1.994652,
+        "median": 2.1556,
+        "ci95_low": 1.863714,
+        "ci95_high": 2.13344
+      },
+      "rho_collapse": {
+        "mean": 0.013539,
+        "median": 0.014753,
+        "ci95_low": 0.012716,
+        "ci95_high": 0.014372
+      },
+      "humaneval_plus_greedy_pass_at_1": {
+        "mean": 0.63125,
+        "median": 1.0,
+        "ci95_low": 0.55625,
+        "ci95_high": 0.70625
+      },
+      "humaneval_plus_greedy_pass_count": 101,
+      "humaneval_plus_m8_pass_at_1_mean": {
+        "mean": 0.627344,
+        "median": 0.875,
+        "ci95_low": 0.563262,
+        "ci95_high": 0.695312
+      },
+      "humaneval_base_greedy_pass_at_1": {
+        "mean": 0.69375,
+        "median": 1.0,
+        "ci95_low": 0.624844,
+        "ci95_high": 0.762656
+      },
+      "humaneval_base_greedy_pass_count": 111,
+      "humaneval_base_m8_pass_at_1_mean": {
+        "mean": 0.69375,
+        "median": 1.0,
+        "ci95_low": 0.625,
+        "ci95_high": 0.7625
+      },
+      "base_to_plus_drop": {
+        "mean": 0.0625,
+        "median": 0.0,
+        "ci95_low": 0.03125,
+        "ci95_high": 0.10625
+      },
+      "base_to_plus_drop_count": 10,
+      "TTFT_ms": {
+        "mean": 18.48115,
+        "median": 18.582,
+        "ci95_low": 18.311894,
+        "ci95_high": 18.649999
+      },
+      "Decode_ms": {
+        "mean": 1619.5111,
+        "median": 1437.9025,
+        "ci95_low": 1362.58211,
+        "ci95_high": 1909.370426
+      },
+      "Total_Turn_ms": {
+        "mean": 1637.99235,
+        "median": 1457.019,
+        "ci95_low": 1381.598172,
+        "ci95_high": 1896.303383
+      },
+      "Gen_Tokens": {
+        "mean": 121.05,
+        "median": 105.0,
+        "ci95_low": 111.3825,
+        "ci95_high": 130.406406
+      },
+      "Code_AST_Tokens": {
+        "mean": 63.75,
+        "median": 60.5,
+        "ci95_low": 58.986094,
+        "ci95_high": 68.937031
+      },
+      "Hedging_NonAST_Tokens": {
+        "mean": 57.3,
+        "median": 48.0,
+        "ci95_low": 50.293438,
+        "ci95_high": 64.838594
+      },
+      "Utility_per_100_Tok": {
+        "value": 0.379671,
+        "ci95_low": 0.332879,
+        "ci95_high": 0.422812
+      },
+      "Utility_per_100_Bits": {
+        "value": 0.131167,
+        "ci95_low": 0.11502,
+        "ci95_high": 0.147222
+      },
+      "Pass_Rate_per_Turn_Sec": {
+        "value": 0.335777,
+        "ci95_low": 0.215839,
+        "ci95_high": 0.470478
+      }
+    },
+    "Arm_B_WordyClear": {
+      "n_tasks": 160,
+      "n_latency_bs1_tasks": 43,
+      "L_tok": {
+        "mean": 179.26875,
+        "median": 177.0,
+        "ci95_low": 176.967969,
+        "ci95_high": 181.644063
+      },
+      "I_bits": {
+        "mean": 387.168221,
+        "median": 368.007202,
+        "ci95_low": 374.313859,
+        "ci95_high": 399.535557
+      },
+      "h_tok": {
+        "mean": 2.179857,
+        "median": 2.11444,
+        "ci95_low": 2.099905,
+        "ci95_high": 2.260038
+      },
+      "zlib_ratio": {
+        "mean": 0.51664,
+        "median": 0.520493,
+        "ci95_low": 0.512851,
+        "ci95_high": 0.520596
+      },
+      "H_func_bits": {
+        "mean": 0.650456,
+        "median": 0.5436,
+        "ci95_low": 0.532418,
+        "ci95_high": 0.780561
+      },
+      "func_consistency": {
+        "mean": 0.817969,
+        "median": 0.875,
+        "ci95_low": 0.778906,
+        "ci95_high": 0.852363
+      },
+      "H_ast_bits": {
+        "mean": 1.970144,
+        "median": 2.1556,
+        "ci95_low": 1.838681,
+        "ci95_high": 2.09668
+      },
+      "rho_collapse": {
+        "mean": 0.013251,
+        "median": 0.014365,
+        "ci95_low": 0.01248,
+        "ci95_high": 0.013966
+      },
+      "humaneval_plus_greedy_pass_at_1": {
+        "mean": 0.74375,
+        "median": 1.0,
+        "ci95_low": 0.675,
+        "ci95_high": 0.80625
+      },
+      "humaneval_plus_greedy_pass_count": 119,
+      "humaneval_plus_m8_pass_at_1_mean": {
+        "mean": 0.707812,
+        "median": 1.0,
+        "ci95_low": 0.643691,
+        "ci95_high": 0.769551
+      },
+      "humaneval_base_greedy_pass_at_1": {
+        "mean": 0.80625,
+        "median": 1.0,
+        "ci95_low": 0.75,
+        "ci95_high": 0.86875
+      },
+      "humaneval_base_greedy_pass_count": 129,
+      "humaneval_base_m8_pass_at_1_mean": {
+        "mean": 0.80625,
+        "median": 1.0,
+        "ci95_low": 0.743594,
+        "ci95_high": 0.8625
+      },
+      "base_to_plus_drop": {
+        "mean": 0.0625,
+        "median": 0.0,
+        "ci95_low": 0.025,
+        "ci95_high": 0.10625
+      },
+      "base_to_plus_drop_count": 11,
+      "TTFT_ms": {
+        "mean": 27.755116,
+        "median": 27.1012,
+        "ci95_low": 27.228562,
+        "ci95_high": 28.383443
+      },
+      "Decode_ms": {
+        "mean": 3162.69947,
+        "median": 2622.5488,
+        "ci95_low": 2676.782457,
+        "ci95_high": 3673.208846
+      },
+      "Total_Turn_ms": {
+        "mean": 3190.454602,
+        "median": 2649.9102,
+        "ci95_low": 2750.548769,
+        "ci95_high": 3710.34444
+      },
+      "Gen_Tokens": {
+        "mean": 137.40625,
+        "median": 119.5,
+        "ci95_low": 127.516406,
+        "ci95_high": 147.18875
+      },
+      "Code_AST_Tokens": {
+        "mean": 67.45,
+        "median": 61.0,
+        "ci95_low": 62.24375,
+        "ci95_high": 72.99375
+      },
+      "Hedging_NonAST_Tokens": {
+        "mean": 69.95625,
+        "median": 56.5,
+        "ci95_low": 61.949063,
+        "ci95_high": 77.4575
+      },
+      "Utility_per_100_Tok": {
+        "value": 0.41488,
+        "ci95_low": 0.372795,
+        "ci95_high": 0.45388
+      },
+      "Utility_per_100_Bits": {
+        "value": 0.1921,
+        "ci95_low": 0.174802,
+        "ci95_high": 0.210566
+      },
+      "Pass_Rate_per_Turn_Sec": {
+        "value": 0.255121,
+        "ci95_low": 0.200522,
+        "ci95_high": 0.319121
+      }
+    },
+    "Arm_C_DenseSpec": {
+      "n_tasks": 160,
+      "n_latency_bs1_tasks": 43,
+      "L_tok": {
+        "mean": 34.1875,
+        "median": 33.0,
+        "ci95_low": 32.330781,
+        "ci95_high": 36.200156
+      },
+      "I_bits": {
+        "mean": 56.754761,
+        "median": 53.042395,
+        "ci95_low": 52.629997,
+        "ci95_high": 61.018249
+      },
+      "h_tok": {
+        "mean": 1.694525,
+        "median": 1.64726,
+        "ci95_low": 1.591443,
+        "ci95_high": 1.803388
+      },
+      "zlib_ratio": {
+        "mean": 0.757687,
+        "median": 0.75877,
+        "ci95_low": 0.740369,
+        "ci95_high": 0.772836
+      },
+      "H_func_bits": {
+        "mean": 0.643427,
+        "median": 0.2718,
+        "ci95_low": 0.521309,
+        "ci95_high": 0.766897
+      },
+      "func_consistency": {
+        "mean": 0.810156,
+        "median": 0.9375,
+        "ci95_low": 0.771094,
+        "ci95_high": 0.847656
+      },
+      "H_ast_bits": {
+        "mean": 1.721297,
+        "median": 1.8113,
+        "ci95_low": 1.582814,
+        "ci95_high": 1.866858
+      },
+      "rho_collapse": {
+        "mean": 0.078888,
+        "median": 0.077125,
+        "ci95_low": 0.072805,
+        "ci95_high": 0.085181
+      },
+      "humaneval_plus_greedy_pass_at_1": {
+        "mean": 0.68125,
+        "median": 1.0,
+        "ci95_low": 0.60625,
+        "ci95_high": 0.75
+      },
+      "humaneval_plus_greedy_pass_count": 109,
+      "humaneval_plus_m8_pass_at_1_mean": {
+        "mean": 0.686719,
+        "median": 1.0,
+        "ci95_low": 0.621094,
+        "ci95_high": 0.750801
+      },
+      "humaneval_base_greedy_pass_at_1": {
+        "mean": 0.75,
+        "median": 1.0,
+        "ci95_low": 0.675,
+        "ci95_high": 0.81875
+      },
+      "humaneval_base_greedy_pass_count": 120,
+      "humaneval_base_m8_pass_at_1_mean": {
+        "mean": 0.75,
+        "median": 1.0,
+        "ci95_low": 0.68125,
+        "ci95_high": 0.81875
+      },
+      "base_to_plus_drop": {
+        "mean": 0.06875,
+        "median": 0.0,
+        "ci95_low": 0.031094,
+        "ci95_high": 0.1125
+      },
+      "base_to_plus_drop_count": 12,
+      "TTFT_ms": {
+        "mean": 26.264953,
+        "median": 26.1038,
+        "ci95_low": 26.080165,
+        "ci95_high": 26.460512
+      },
+      "Decode_ms": {
+        "mean": 2445.671477,
+        "median": 2006.0328,
+        "ci95_low": 2041.65311,
+        "ci95_high": 2901.055668
+      },
+      "Total_Turn_ms": {
+        "mean": 2471.936428,
+        "median": 2031.6123,
+        "ci95_low": 2091.00564,
+        "ci95_high": 2965.998013
+      },
+      "Gen_Tokens": {
+        "mean": 103.36875,
+        "median": 92.5,
+        "ci95_low": 95.312187,
+        "ci95_high": 112.069531
+      },
+      "Code_AST_Tokens": {
+        "mean": 64.225,
+        "median": 59.0,
+        "ci95_low": 59.303594,
+        "ci95_high": 69.413594
+      },
+      "Hedging_NonAST_Tokens": {
+        "mean": 39.14375,
+        "median": 31.5,
+        "ci95_low": 33.580469,
+        "ci95_high": 45.29375
+      },
+      "Utility_per_100_Tok": {
+        "value": 1.992687,
+        "ci95_low": 1.757108,
+        "ci95_high": 2.24495
+      },
+      "Utility_per_100_Bits": {
+        "value": 1.20034,
+        "ci95_low": 1.030114,
+        "ci95_high": 1.378097
+      },
+      "Pass_Rate_per_Turn_Sec": {
+        "value": 0.244606,
+        "ci95_low": 0.168574,
+        "ci95_high": 0.341283
+      }
+    },
+    "Arm_C2_Prose50": {
+      "n_tasks": 160,
+      "n_latency_bs1_tasks": 43,
+      "L_tok": {
+        "mean": 52.825,
+        "median": 50.5,
+        "ci95_low": 50.755781,
+        "ci95_high": 54.88125
+      },
+      "I_bits": {
+        "mean": 79.092889,
+        "median": 76.137214,
+        "ci95_low": 74.627554,
+        "ci95_high": 83.922332
+      },
+      "h_tok": {
+        "mean": 1.513814,
+        "median": 1.489292,
+        "ci95_low": 1.439738,
+        "ci95_high": 1.587761
+      },
+      "zlib_ratio": {
+        "mean": 0.652384,
+        "median": 0.647309,
+        "ci95_low": 0.643423,
+        "ci95_high": 0.661555
+      },
+      "H_func_bits": {
+        "mean": 0.645653,
+        "median": 0.543564,
+        "ci95_low": 0.530367,
+        "ci95_high": 0.774378
+      },
+      "func_consistency": {
+        "mean": 0.801562,
+        "median": 0.875,
+        "ci95_low": 0.760918,
+        "ci95_high": 0.835957
+      },
+      "H_ast_bits": {
+        "mean": 1.758926,
+        "median": 2.0,
+        "ci95_low": 1.617339,
+        "ci95_high": 1.905217
+      },
+      "rho_collapse": {
+        "mean": 0.047624,
+        "median": 0.046154,
+        "ci95_low": 0.044425,
+        "ci95_high": 0.051039
+      },
+      "humaneval_plus_greedy_pass_at_1": {
+        "mean": 0.6625,
+        "median": 1.0,
+        "ci95_low": 0.5875,
+        "ci95_high": 0.7375
+      },
+      "humaneval_plus_greedy_pass_count": 106,
+      "humaneval_plus_m8_pass_at_1_mean": {
+        "mean": 0.664844,
+        "median": 1.0,
+        "ci95_low": 0.598437,
+        "ci95_high": 0.726582
+      },
+      "humaneval_base_greedy_pass_at_1": {
+        "mean": 0.7125,
+        "median": 1.0,
+        "ci95_low": 0.64375,
+        "ci95_high": 0.78125
+      },
+      "humaneval_base_greedy_pass_count": 114,
+      "humaneval_base_m8_pass_at_1_mean": {
+        "mean": 0.732031,
+        "median": 1.0,
+        "ci95_low": 0.671074,
+        "ci95_high": 0.792969
+      },
+      "base_to_plus_drop": {
+        "mean": 0.05,
+        "median": 0.0,
+        "ci95_low": 0.0125,
+        "ci95_high": 0.0875
+      },
+      "base_to_plus_drop_count": 9,
+      "TTFT_ms": {
+        "mean": 26.243995,
+        "median": 25.8785,
+        "ci95_low": 26.008728,
+        "ci95_high": 26.538309
+      },
+      "Decode_ms": {
+        "mean": 2890.551065,
+        "median": 2533.0413,
+        "ci95_low": 2423.694267,
+        "ci95_high": 3423.181438
+      },
+      "Total_Turn_ms": {
+        "mean": 2916.795079,
+        "median": 2558.8481,
+        "ci95_low": 2449.800249,
+        "ci95_high": 3439.351387
+      },
+      "Gen_Tokens": {
+        "mean": 123.71875,
+        "median": 108.0,
+        "ci95_low": 114.466094,
+        "ci95_high": 133.771719
+      },
+      "Code_AST_Tokens": {
+        "mean": 65.8,
+        "median": 62.5,
+        "ci95_low": 61.074688,
+        "ci95_high": 71.268906
+      },
+      "Hedging_NonAST_Tokens": {
+        "mean": 57.91875,
+        "median": 45.0,
+        "ci95_low": 50.93125,
+        "ci95_high": 65.101562
+      },
+      "Utility_per_100_Tok": {
+        "value": 1.254141,
+        "ci95_low": 1.113287,
+        "ci95_high": 1.405297
+      },
+      "Utility_per_100_Bits": {
+        "value": 0.837623,
+        "ci95_low": 0.729697,
+        "ci95_high": 0.954962
+      },
+      "Pass_Rate_per_Turn_Sec": {
+        "value": 0.215273,
+        "ci95_low": 0.149687,
+        "ci95_high": 0.29001
+      }
+    },
+    "Arm_D_CADSlot": {
+      "n_tasks": 160,
+      "n_latency_bs1_tasks": 43,
+      "L_tok": {
+        "mean": 54.85,
+        "median": 54.0,
+        "ci95_low": 52.817969,
+        "ci95_high": 56.86875
+      },
+      "I_bits": {
+        "mean": 267.412015,
+        "median": 261.851898,
+        "ci95_low": 260.559346,
+        "ci95_high": 274.409618
+      },
+      "h_tok": {
+        "mean": 5.062024,
+        "median": 4.936832,
+        "ci95_low": 4.901311,
+        "ci95_high": 5.220941
+      },
+      "zlib_ratio": {
+        "mean": 0.818661,
+        "median": 0.827687,
+        "ci95_low": 0.80553,
+        "ci95_high": 0.832109
+      },
+      "H_func_bits": {
+        "mean": 0.668281,
+        "median": 0.0,
+        "ci95_low": 0.540991,
+        "ci95_high": 0.804249
+      },
+      "func_consistency": {
+        "mean": 0.8,
+        "median": 1.0,
+        "ci95_low": 0.760918,
+        "ci95_high": 0.834375
+      },
+      "H_ast_bits": {
+        "mean": 1.571794,
+        "median": 1.548795,
+        "ci95_low": 1.424909,
+        "ci95_high": 1.717042
+      },
+      "rho_collapse": {
+        "mean": 0.045936,
+        "median": 0.044786,
+        "ci95_low": 0.042529,
+        "ci95_high": 0.049435
+      },
+      "humaneval_plus_greedy_pass_at_1": {
+        "mean": 0.4875,
+        "median": 0.0,
+        "ci95_low": 0.4125,
+        "ci95_high": 0.56875
+      },
+      "humaneval_plus_greedy_pass_count": 78,
+      "humaneval_plus_m8_pass_at_1_mean": {
+        "mean": 0.527344,
+        "median": 0.625,
+        "ci95_low": 0.460137,
+        "ci95_high": 0.596113
+      },
+      "humaneval_base_greedy_pass_at_1": {
+        "mean": 0.525,
+        "median": 1.0,
+        "ci95_low": 0.45,
+        "ci95_high": 0.6
+      },
+      "humaneval_base_greedy_pass_count": 84,
+      "humaneval_base_m8_pass_at_1_mean": {
+        "mean": 0.564844,
+        "median": 0.75,
+        "ci95_low": 0.496094,
+        "ci95_high": 0.63207
+      },
+      "base_to_plus_drop": {
+        "mean": 0.0375,
+        "median": 0.0,
+        "ci95_low": 0.0125,
+        "ci95_high": 0.06875
+      },
+      "base_to_plus_drop_count": 6,
+      "TTFT_ms": {
+        "mean": 26.361453,
+        "median": 26.0454,
+        "ci95_low": 26.142651,
+        "ci95_high": 26.595429
+      },
+      "Decode_ms": {
+        "mean": 2147.55734,
+        "median": 1700.8385,
+        "ci95_low": 1745.529272,
+        "ci95_high": 2597.2387
+      },
+      "Total_Turn_ms": {
+        "mean": 2173.918788,
+        "median": 1726.4375,
+        "ci95_low": 1763.507818,
+        "ci95_high": 2662.580668
+      },
+      "Gen_Tokens": {
+        "mean": 94.125,
+        "median": 82.0,
+        "ci95_low": 85.968437,
+        "ci95_high": 102.819531
+      },
+      "Code_AST_Tokens": {
+        "mean": 62.43125,
+        "median": 57.0,
+        "ci95_low": 56.648906,
+        "ci95_high": 68.556562
+      },
+      "Hedging_NonAST_Tokens": {
+        "mean": 31.69375,
+        "median": 15.5,
+        "ci95_low": 26.599844,
+        "ci95_high": 37.610156
+      },
+      "Utility_per_100_Tok": {
+        "value": 0.888788,
+        "ci95_low": 0.730089,
+        "ci95_high": 1.044509
+      },
+      "Utility_per_100_Bits": {
+        "value": 0.182303,
+        "ci95_low": 0.152677,
+        "ci95_high": 0.212735
+      },
+      "Pass_Rate_per_Turn_Sec": {
+        "value": 0.213953,
+        "ci95_low": 0.13692,
+        "ci95_high": 0.304109
+      }
+    }
+  },
+  "syntactic_lexical_80_summaries": {
+    "Arm_0_OrigClear": {
+      "n_tasks": 80,
+      "n_latency_bs1_tasks": 22,
+      "L_tok": {
+        "mean": 47.8,
+        "median": 39.5,
+        "ci95_low": 40.524375,
+        "ci95_high": 56.1675
+      },
+      "I_bits": {
+        "mean": 110.796175,
+        "median": 104.600574,
+        "ci95_low": 95.690041,
+        "ci95_high": 126.960605
+      },
+      "h_tok": {
+        "mean": 2.610293,
+        "median": 2.444892,
+        "ci95_low": 2.422883,
+        "ci95_high": 2.79522
+      },
+      "zlib_ratio": {
+        "mean": 0.752122,
+        "median": 0.7173,
+        "ci95_low": 0.718157,
+        "ci95_high": 0.790897
+      },
+      "H_func_bits": {
+        "mean": 0.619262,
+        "median": 0.5436,
+        "ci95_low": 0.462672,
+        "ci95_high": 0.778996
+      },
+      "func_consistency": {
+        "mean": 0.804688,
+        "median": 0.875,
+        "ci95_low": 0.751563,
+        "ci95_high": 0.85625
+      },
+      "H_ast_bits": {
+        "mean": 1.68603,
+        "median": 1.75,
+        "ci95_low": 1.489573,
+        "ci95_high": 1.887789
+      },
+      "rho_collapse": {
+        "mean": 0.090622,
+        "median": 0.055556,
+        "ci95_low": 0.072112,
+        "ci95_high": 0.112742
+      },
+      "humaneval_plus_greedy_pass_at_1": {
+        "mean": 0.775,
+        "median": 1.0,
+        "ci95_low": 0.675,
+        "ci95_high": 0.8625
+      },
+      "humaneval_plus_greedy_pass_count": 62,
+      "humaneval_plus_m8_pass_at_1_mean": {
+        "mean": 0.75625,
+        "median": 1.0,
+        "ci95_low": 0.675,
+        "ci95_high": 0.834414
+      },
+      "humaneval_base_greedy_pass_at_1": {
+        "mean": 0.85,
+        "median": 1.0,
+        "ci95_low": 0.7625,
+        "ci95_high": 0.925
+      },
+      "humaneval_base_greedy_pass_count": 68,
+      "humaneval_base_m8_pass_at_1_mean": {
+        "mean": 0.85,
+        "median": 1.0,
+        "ci95_low": 0.775,
+        "ci95_high": 0.925
+      },
+      "base_to_plus_drop": {
+        "mean": 0.075,
+        "median": 0.0,
+        "ci95_low": 0.0125,
+        "ci95_high": 0.15
+      },
+      "base_to_plus_drop_count": 7,
+      "TTFT_ms": {
+        "mean": 26.4353,
+        "median": 26.1238,
+        "ci95_low": 26.089994,
+        "ci95_high": 26.840995
+      },
+      "Decode_ms": {
+        "mean": 2438.616077,
+        "median": 2189.974,
+        "ci95_low": 1872.64025,
+        "ci95_high": 3068.665197
+      },
+      "Total_Turn_ms": {
+        "mean": 2465.051395,
+        "median": 2216.7931,
+        "ci95_low": 1882.591498,
+        "ci95_high": 3160.227204
+      },
+      "Gen_Tokens": {
+        "mean": 102.5625,
+        "median": 89.5,
+        "ci95_low": 90.985937,
+        "ci95_high": 115.803438
+      },
+      "Code_AST_Tokens": {
+        "mean": 67.925,
+        "median": 61.5,
+        "ci95_low": 59.624063,
+        "ci95_high": 77.125937
+      },
+      "Hedging_NonAST_Tokens": {
+        "mean": 34.6375,
+        "median": 26.5,
+        "ci95_low": 27.86125,
+        "ci95_high": 42.014375
+      },
+      "Utility_per_100_Tok": {
+        "value": 1.621339,
+        "ci95_low": 1.351299,
+        "ci95_high": 1.973413
+      },
+      "Utility_per_100_Bits": {
+        "value": 0.699483,
+        "ci95_low": 0.588266,
+        "ci95_high": 0.834204
+      },
+      "Pass_Rate_per_Turn_Sec": {
+        "value": 0.331913,
+        "ci95_low": 0.233249,
+        "ci95_high": 0.458977
+      }
+    },
+    "Arm_A_WordyAmb": {
+      "n_tasks": 80,
+      "n_latency_bs1_tasks": 20,
+      "L_tok": {
+        "mean": 164.7875,
+        "median": 164.0,
+        "ci95_low": 162.4875,
+        "ci95_high": 167.05125
+      },
+      "I_bits": {
+        "mean": 483.59034,
+        "median": 493.79332,
+        "ci95_low": 463.990738,
+        "ci95_high": 504.212824
+      },
+      "h_tok": {
+        "mean": 2.950403,
+        "median": 3.07894,
+        "ci95_low": 2.821397,
+        "ci95_high": 3.073733
+      },
+      "zlib_ratio": {
+        "mean": 0.527599,
+        "median": 0.529332,
+        "ci95_low": 0.523872,
+        "ci95_high": 0.531475
+      },
+      "H_func_bits": {
+        "mean": 0.802772,
+        "median": 0.5436,
+        "ci95_low": 0.623044,
+        "ci95_high": 0.986209
+      },
+      "func_consistency": {
+        "mean": 0.7625,
+        "median": 0.875,
+        "ci95_low": 0.703086,
+        "ci95_high": 0.814063
+      },
+      "H_ast_bits": {
+        "mean": 1.99439,
+        "median": 2.0778,
+        "ci95_low": 1.807583,
+        "ci95_high": 2.16939
+      },
+      "rho_collapse": {
+        "mean": 0.013429,
+        "median": 0.014932,
+        "ci95_low": 0.012252,
+        "ci95_high": 0.01454
+      },
+      "humaneval_plus_greedy_pass_at_1": {
+        "mean": 0.6375,
+        "median": 1.0,
+        "ci95_low": 0.525,
+        "ci95_high": 0.7375
+      },
+      "humaneval_plus_greedy_pass_count": 51,
+      "humaneval_plus_m8_pass_at_1_mean": {
+        "mean": 0.604688,
+        "median": 0.875,
+        "ci95_low": 0.50625,
+        "ci95_high": 0.701562
+      },
+      "humaneval_base_greedy_pass_at_1": {
+        "mean": 0.6875,
+        "median": 1.0,
+        "ci95_low": 0.587188,
+        "ci95_high": 0.775312
+      },
+      "humaneval_base_greedy_pass_count": 55,
+      "humaneval_base_m8_pass_at_1_mean": {
+        "mean": 0.6875,
+        "median": 1.0,
+        "ci95_low": 0.5875,
+        "ci95_high": 0.7875
+      },
+      "base_to_plus_drop": {
+        "mean": 0.05,
+        "median": 0.0,
+        "ci95_low": 0.0125,
+        "ci95_high": 0.1
+      },
+      "base_to_plus_drop_count": 4,
+      "TTFT_ms": {
+        "mean": 18.36725,
+        "median": 18.5245,
+        "ci95_low": 18.149641,
+        "ci95_high": 18.594015
+      },
+      "Decode_ms": {
+        "mean": 1724.74885,
+        "median": 1378.272,
+        "ci95_low": 1304.160514,
+        "ci95_high": 2184.443082
+      },
+      "Total_Turn_ms": {
+        "mean": 1743.11625,
+        "median": 1396.4685,
+        "ci95_low": 1356.670941,
+        "ci95_high": 2232.952515
+      },
+      "Gen_Tokens": {
+        "mean": 125.325,
+        "median": 107.0,
+        "ci95_low": 110.98,
+        "ci95_high": 140.44
+      },
+      "Code_AST_Tokens": {
+        "mean": 66.525,
+        "median": 60.0,
+        "ci95_low": 58.675,
+        "ci95_high": 74.475625
+      },
+      "Hedging_NonAST_Tokens": {
+        "mean": 58.8,
+        "median": 47.0,
+        "ci95_low": 49.245,
+        "ci95_high": 69.290312
+      },
+      "Utility_per_100_Tok": {
+        "value": 0.386862,
+        "ci95_low": 0.318313,
+        "ci95_high": 0.449558
+      },
+      "Utility_per_100_Bits": {
+        "value": 0.131826,
+        "ci95_low": 0.108882,
+        "ci95_high": 0.155105
+      },
+      "Pass_Rate_per_Turn_Sec": {
+        "value": 0.286843,
+        "ci95_low": 0.154721,
+        "ci95_high": 0.467272
+      }
+    },
+    "Arm_B_WordyClear": {
+      "n_tasks": 80,
+      "n_latency_bs1_tasks": 22,
+      "L_tok": {
+        "mean": 176.9375,
+        "median": 176.0,
+        "ci95_low": 173.911563,
+        "ci95_high": 180.064063
+      },
+      "I_bits": {
+        "mean": 381.739637,
+        "median": 364.550277,
+        "ci95_low": 363.256496,
+        "ci95_high": 401.733925
+      },
+      "h_tok": {
+        "mean": 2.172714,
+        "median": 2.142036,
+        "ci95_low": 2.062214,
+        "ci95_high": 2.281329
+      },
+      "zlib_ratio": {
+        "mean": 0.517456,
+        "median": 0.520126,
+        "ci95_low": 0.512358,
+        "ci95_high": 0.522231
+      },
+      "H_func_bits": {
+        "mean": 0.691709,
+        "median": 0.5436,
+        "ci95_low": 0.514829,
+        "ci95_high": 0.882202
+      },
+      "func_consistency": {
+        "mean": 0.803125,
+        "median": 0.875,
+        "ci95_low": 0.748398,
+        "ci95_high": 0.853164
+      },
+      "H_ast_bits": {
+        "mean": 1.971276,
+        "median": 2.1556,
+        "ci95_low": 1.793988,
+        "ci95_high": 2.160423
+      },
+      "rho_collapse": {
+        "mean": 0.013146,
+        "median": 0.013768,
+        "ci95_low": 0.012079,
+        "ci95_high": 0.014159
+      },
+      "humaneval_plus_greedy_pass_at_1": {
+        "mean": 0.75,
+        "median": 1.0,
+        "ci95_low": 0.6625,
+        "ci95_high": 0.8375
+      },
+      "humaneval_plus_greedy_pass_count": 60,
+      "humaneval_plus_m8_pass_at_1_mean": {
+        "mean": 0.710938,
+        "median": 1.0,
+        "ci95_low": 0.626563,
+        "ci95_high": 0.795312
+      },
+      "humaneval_base_greedy_pass_at_1": {
+        "mean": 0.8125,
+        "median": 1.0,
+        "ci95_low": 0.725,
+        "ci95_high": 0.8875
+      },
+      "humaneval_base_greedy_pass_count": 65,
+      "humaneval_base_m8_pass_at_1_mean": {
+        "mean": 0.8125,
+        "median": 1.0,
+        "ci95_low": 0.725,
+        "ci95_high": 0.9
+      },
+      "base_to_plus_drop": {
+        "mean": 0.0625,
+        "median": 0.0,
+        "ci95_low": 0.0,
+        "ci95_high": 0.125
+      },
+      "base_to_plus_drop_count": 6,
+      "TTFT_ms": {
+        "mean": 27.798473,
+        "median": 27.0085,
+        "ci95_low": 27.024471,
+        "ci95_high": 28.891566
+      },
+      "Decode_ms": {
+        "mean": 3096.25195,
+        "median": 2522.95105,
+        "ci95_low": 2396.803071,
+        "ci95_high": 3937.493593
+      },
+      "Total_Turn_ms": {
+        "mean": 3124.050436,
+        "median": 2549.99085,
+        "ci95_low": 2447.776153,
+        "ci95_high": 3916.225944
+      },
+      "Gen_Tokens": {
+        "mean": 141.6375,
+        "median": 120.5,
+        "ci95_low": 128.235313,
+        "ci95_high": 156.945625
+      },
+      "Code_AST_Tokens": {
+        "mean": 70.2,
+        "median": 60.5,
+        "ci95_low": 61.835625,
+        "ci95_high": 78.400625
+      },
+      "Hedging_NonAST_Tokens": {
+        "mean": 71.4375,
+        "median": 61.0,
+        "ci95_low": 60.4475,
+        "ci95_high": 82.98875
+      },
+      "Utility_per_100_Tok": {
+        "value": 0.423878,
+        "ci95_low": 0.372081,
+        "ci95_high": 0.480567
+      },
+      "Utility_per_100_Bits": {
+        "value": 0.196469,
+        "ci95_low": 0.169515,
+        "ci95_high": 0.223051
+      },
+      "Pass_Rate_per_Turn_Sec": {
+        "value": 0.261898,
+        "ci95_low": 0.186409,
+        "ci95_high": 0.358668
+      }
+    },
+    "Arm_C_DenseSpec": {
+      "n_tasks": 80,
+      "n_latency_bs1_tasks": 22,
+      "L_tok": {
+        "mean": 34.325,
+        "median": 31.5,
+        "ci95_low": 31.511875,
+        "ci95_high": 37.27625
+      },
+      "I_bits": {
+        "mean": 58.162384,
+        "median": 54.551289,
+        "ci95_low": 52.033657,
+        "ci95_high": 64.246601
+      },
+      "h_tok": {
+        "mean": 1.737049,
+        "median": 1.564258,
+        "ci95_low": 1.579744,
+        "ci95_high": 1.908219
+      },
+      "zlib_ratio": {
+        "mean": 0.752489,
+        "median": 0.740359,
+        "ci95_low": 0.731456,
+        "ci95_high": 0.772943
+      },
+      "H_func_bits": {
+        "mean": 0.683602,
+        "median": 0.2718,
+        "ci95_low": 0.497102,
+        "ci95_high": 0.885444
+      },
+      "func_consistency": {
+        "mean": 0.795312,
+        "median": 0.9375,
+        "ci95_low": 0.740625,
+        "ci95_high": 0.845313
+      },
+      "H_ast_bits": {
+        "mean": 1.73136,
+        "median": 1.8113,
+        "ci95_low": 1.523813,
+        "ci95_high": 1.933418
+      },
+      "rho_collapse": {
+        "mean": 0.078876,
+        "median": 0.077935,
+        "ci95_low": 0.069069,
+        "ci95_high": 0.089903
+      },
+      "humaneval_plus_greedy_pass_at_1": {
+        "mean": 0.6,
+        "median": 1.0,
+        "ci95_low": 0.499688,
+        "ci95_high": 0.7
+      },
+      "humaneval_plus_greedy_pass_count": 48,
+      "humaneval_plus_m8_pass_at_1_mean": {
+        "mean": 0.653125,
+        "median": 0.875,
+        "ci95_low": 0.560937,
+        "ci95_high": 0.740625
+      },
+      "humaneval_base_greedy_pass_at_1": {
+        "mean": 0.6875,
+        "median": 1.0,
+        "ci95_low": 0.5875,
+        "ci95_high": 0.7875
+      },
+      "humaneval_base_greedy_pass_count": 55,
+      "humaneval_base_m8_pass_at_1_mean": {
+        "mean": 0.6875,
+        "median": 1.0,
+        "ci95_low": 0.5875,
+        "ci95_high": 0.7875
+      },
+      "base_to_plus_drop": {
+        "mean": 0.0875,
+        "median": 0.0,
+        "ci95_low": 0.025,
+        "ci95_high": 0.1625
+      },
+      "base_to_plus_drop_count": 8,
+      "TTFT_ms": {
+        "mean": 26.290168,
+        "median": 26.0014,
+        "ci95_low": 26.017178,
+        "ci95_high": 26.599885
+      },
+      "Decode_ms": {
+        "mean": 2631.733536,
+        "median": 2368.967,
+        "ci95_low": 1994.238051,
+        "ci95_high": 3498.286666
+      },
+      "Total_Turn_ms": {
+        "mean": 2658.023714,
+        "median": 2395.07335,
+        "ci95_low": 2004.710299,
+        "ci95_high": 3412.985729
+      },
+      "Gen_Tokens": {
+        "mean": 107.0625,
+        "median": 92.0,
+        "ci95_low": 95.185,
+        "ci95_high": 119.850312
+      },
+      "Code_AST_Tokens": {
+        "mean": 66.85,
+        "median": 60.0,
+        "ci95_low": 59.223125,
+        "ci95_high": 74.987813
+      },
+      "Hedging_NonAST_Tokens": {
+        "mean": 40.2125,
+        "median": 31.5,
+        "ci95_low": 32.28375,
+        "ci95_high": 49.602187
+      },
+      "Utility_per_100_Tok": {
+        "value": 1.747997,
+        "ci95_low": 1.383592,
+        "ci95_high": 2.098696
+      },
+      "Utility_per_100_Bits": {
+        "value": 1.031595,
+        "ci95_low": 0.787299,
+        "ci95_high": 1.279458
+      },
+      "Pass_Rate_per_Turn_Sec": {
+        "value": 0.18811,
+        "ci95_low": 0.09637,
+        "ci95_high": 0.310136
+      }
+    },
+    "Arm_C2_Prose50": {
+      "n_tasks": 80,
+      "n_latency_bs1_tasks": 22,
+      "L_tok": {
+        "mean": 52.125,
+        "median": 50.0,
+        "ci95_low": 49.599063,
+        "ci95_high": 54.775
+      },
+      "I_bits": {
+        "mean": 80.784302,
+        "median": 78.248119,
+        "ci95_low": 74.375717,
+        "ci95_high": 87.109588
+      },
+      "h_tok": {
+        "mean": 1.576764,
+        "median": 1.535378,
+        "ci95_low": 1.472205,
+        "ci95_high": 1.686337
+      },
+      "zlib_ratio": {
+        "mean": 0.64921,
+        "median": 0.640722,
+        "ci95_low": 0.636486,
+        "ci95_high": 0.660995
+      },
+      "H_func_bits": {
+        "mean": 0.599874,
+        "median": 0.543564,
+        "ci95_low": 0.440201,
+        "ci95_high": 0.777908
+      },
+      "func_consistency": {
+        "mean": 0.814063,
+        "median": 0.875,
+        "ci95_low": 0.764023,
+        "ci95_high": 0.862539
+      },
+      "H_ast_bits": {
+        "mean": 1.667122,
+        "median": 1.827819,
+        "ci95_low": 1.472969,
+        "ci95_high": 1.863564
+      },
+      "rho_collapse": {
+        "mean": 0.048562,
+        "median": 0.045876,
+        "ci95_low": 0.044485,
+        "ci95_high": 0.052684
+      },
+      "humaneval_plus_greedy_pass_at_1": {
+        "mean": 0.6875,
+        "median": 1.0,
+        "ci95_low": 0.5875,
+        "ci95_high": 0.7875
+      },
+      "humaneval_plus_greedy_pass_count": 55,
+      "humaneval_plus_m8_pass_at_1_mean": {
+        "mean": 0.676562,
+        "median": 1.0,
+        "ci95_low": 0.590625,
+        "ci95_high": 0.765625
+      },
+      "humaneval_base_greedy_pass_at_1": {
+        "mean": 0.7375,
+        "median": 1.0,
+        "ci95_low": 0.6375,
+        "ci95_high": 0.825
+      },
+      "humaneval_base_greedy_pass_count": 59,
+      "humaneval_base_m8_pass_at_1_mean": {
+        "mean": 0.7375,
+        "median": 1.0,
+        "ci95_low": 0.651563,
+        "ci95_high": 0.817227
+      },
+      "base_to_plus_drop": {
+        "mean": 0.05,
+        "median": 0.0,
+        "ci95_low": -0.000312,
+        "ci95_high": 0.1125
+      },
+      "base_to_plus_drop_count": 5,
+      "TTFT_ms": {
+        "mean": 26.278255,
+        "median": 26.0895,
+        "ci95_low": 26.05377,
+        "ci95_high": 26.507336
+      },
+      "Decode_ms": {
+        "mean": 2821.301355,
+        "median": 2422.5311,
+        "ci95_low": 2179.33459,
+        "ci95_high": 3611.449555
+      },
+      "Total_Turn_ms": {
+        "mean": 2847.579623,
+        "median": 2449.15775,
+        "ci95_low": 2209.417099,
+        "ci95_high": 3643.204469
+      },
+      "Gen_Tokens": {
+        "mean": 118.325,
+        "median": 104.0,
+        "ci95_low": 105.036875,
+        "ci95_high": 130.279687
+      },
+      "Code_AST_Tokens": {
+        "mean": 66.0375,
+        "median": 63.0,
+        "ci95_low": 58.661563,
+        "ci95_high": 73.3275
+      },
+      "Hedging_NonAST_Tokens": {
+        "mean": 52.2875,
+        "median": 41.5,
+        "ci95_low": 43.385938,
+        "ci95_high": 61.364062
+      },
+      "Utility_per_100_Tok": {
+        "value": 1.318945,
+        "ci95_low": 1.122439,
+        "ci95_high": 1.5163
+      },
+      "Utility_per_100_Bits": {
+        "value": 0.851032,
+        "ci95_low": 0.708343,
+        "ci95_high": 1.005932
+      },
+      "Pass_Rate_per_Turn_Sec": {
+        "value": 0.223475,
+        "ci95_low": 0.126576,
+        "ci95_high": 0.349616
+      }
+    },
+    "Arm_D_CADSlot": {
+      "n_tasks": 80,
+      "n_latency_bs1_tasks": 22,
+      "L_tok": {
+        "mean": 55.15,
+        "median": 54.0,
+        "ci95_low": 52.16125,
+        "ci95_high": 58.200938
+      },
+      "I_bits": {
+        "mean": 265.931642,
+        "median": 263.650696,
+        "ci95_low": 257.150828,
+        "ci95_high": 274.648649
+      },
+      "h_tok": {
+        "mean": 5.00646,
+        "median": 4.812801,
+        "ci95_low": 4.80782,
+        "ci95_high": 5.224811
+      },
+      "zlib_ratio": {
+        "mean": 0.807271,
+        "median": 0.816024,
+        "ci95_low": 0.78837,
+        "ci95_high": 0.825986
+      },
+      "H_func_bits": {
+        "mean": 0.654138,
+        "median": 0.0,
+        "ci95_low": 0.456072,
+        "ci95_high": 0.863312
+      },
+      "func_consistency": {
+        "mean": 0.803125,
+        "median": 1.0,
+        "ci95_low": 0.745313,
+        "ci95_high": 0.859375
+      },
+      "H_ast_bits": {
+        "mean": 1.583508,
+        "median": 1.75,
+        "ci95_low": 1.356141,
+        "ci95_high": 1.778087
+      },
+      "rho_collapse": {
+        "mean": 0.04586,
+        "median": 0.045496,
+        "ci95_low": 0.041176,
+        "ci95_high": 0.051099
+      },
+      "humaneval_plus_greedy_pass_at_1": {
+        "mean": 0.5125,
+        "median": 1.0,
+        "ci95_low": 0.4,
+        "ci95_high": 0.625
+      },
+      "humaneval_plus_greedy_pass_count": 41,
+      "humaneval_plus_m8_pass_at_1_mean": {
+        "mean": 0.528125,
+        "median": 0.625,
+        "ci95_low": 0.428047,
+        "ci95_high": 0.628125
+      },
+      "humaneval_base_greedy_pass_at_1": {
+        "mean": 0.55,
+        "median": 1.0,
+        "ci95_low": 0.4375,
+        "ci95_high": 0.6625
+      },
+      "humaneval_base_greedy_pass_count": 44,
+      "humaneval_base_m8_pass_at_1_mean": {
+        "mean": 0.564063,
+        "median": 0.8125,
+        "ci95_low": 0.464023,
+        "ci95_high": 0.653125
+      },
+      "base_to_plus_drop": {
+        "mean": 0.0375,
+        "median": 0.0,
+        "ci95_low": 0.0,
+        "ci95_high": 0.0875
+      },
+      "base_to_plus_drop_count": 3,
+      "TTFT_ms": {
+        "mean": 26.473014,
+        "median": 26.3506,
+        "ci95_low": 26.165076,
+        "ci95_high": 26.776542
+      },
+      "Decode_ms": {
+        "mean": 2359.333141,
+        "median": 1878.6967,
+        "ci95_low": 1719.440823,
+        "ci95_high": 3122.944911
+      },
+      "Total_Turn_ms": {
+        "mean": 2385.806155,
+        "median": 1904.9418,
+        "ci95_low": 1749.826448,
+        "ci95_high": 3163.178631
+      },
+      "Gen_Tokens": {
+        "mean": 95.6875,
+        "median": 87.0,
+        "ci95_low": 83.662188,
+        "ci95_high": 107.667812
+      },
+      "Code_AST_Tokens": {
+        "mean": 62.8125,
+        "median": 55.5,
+        "ci95_low": 54.124688,
+        "ci95_high": 72.104062
+      },
+      "Hedging_NonAST_Tokens": {
+        "mean": 32.875,
+        "median": 27.0,
+        "ci95_low": 25.922187,
+        "ci95_high": 40.54
+      },
+      "Utility_per_100_Tok": {
+        "value": 0.929284,
+        "ci95_low": 0.720226,
+        "ci95_high": 1.139748
+      },
+      "Utility_per_100_Bits": {
+        "value": 0.192719,
+        "ci95_low": 0.149266,
+        "ci95_high": 0.234843
+      },
+      "Pass_Rate_per_Turn_Sec": {
+        "value": 0.228625,
+        "ci95_low": 0.127385,
+        "ci95_high": 0.380484
+      }
+    }
+  },
+  "stratified_by_ambiguity_class": {
+    "lexical": {
+      "arm_summaries": {
+        "Arm_0_OrigClear": {
+          "n_tasks": 40,
+          "n_latency_bs1_tasks": 11,
+          "L_tok": {
+            "mean": 43.625,
+            "median": 34.0,
+            "ci95_low": 34.42375,
+            "ci95_high": 54.455
+          },
+          "I_bits": {
+            "mean": 99.536489,
+            "median": 92.054856,
+            "ci95_low": 80.481773,
+            "ci95_high": 118.992299
+          },
+          "h_tok": {
+            "mean": 2.609506,
+            "median": 2.516267,
+            "ci95_low": 2.330337,
+            "ci95_high": 2.9093
+          },
+          "zlib_ratio": {
+            "mean": 0.770642,
+            "median": 0.771095,
+            "ci95_low": 0.723765,
+            "ci95_high": 0.819996
+          },
+          "H_func_bits": {
+            "mean": 0.632798,
+            "median": 0.5436,
+            "ci95_low": 0.404734,
+            "ci95_high": 0.897856
+          },
+          "func_consistency": {
+            "mean": 0.809375,
+            "median": 0.875,
+            "ci95_low": 0.734297,
+            "ci95_high": 0.875
+          },
+          "H_ast_bits": {
+            "mean": 1.875878,
+            "median": 2.0,
+            "ci95_low": 1.582208,
+            "ci95_high": 2.138929
+          },
+          "rho_collapse": {
+            "mean": 0.095873,
+            "median": 0.064328,
+            "ci95_low": 0.072077,
+            "ci95_high": 0.122691
+          },
+          "humaneval_plus_greedy_pass_at_1": {
+            "mean": 0.825,
+            "median": 1.0,
+            "ci95_low": 0.7,
+            "ci95_high": 0.925
+          },
+          "humaneval_plus_greedy_pass_count": 33,
+          "humaneval_plus_m8_pass_at_1_mean": {
+            "mean": 0.775,
+            "median": 1.0,
+            "ci95_low": 0.665625,
+            "ci95_high": 0.86875
+          },
+          "humaneval_base_greedy_pass_at_1": {
+            "mean": 0.9,
+            "median": 1.0,
+            "ci95_low": 0.8,
+            "ci95_high": 0.975
+          },
+          "humaneval_base_greedy_pass_count": 36,
+          "humaneval_base_m8_pass_at_1_mean": {
+            "mean": 0.9,
+            "median": 1.0,
+            "ci95_low": 0.8,
+            "ci95_high": 0.975
+          },
+          "base_to_plus_drop": {
+            "mean": 0.075,
+            "median": 0.0,
+            "ci95_low": -0.025,
+            "ci95_high": 0.175
+          },
+          "base_to_plus_drop_count": 4,
+          "TTFT_ms": {
+            "mean": 26.057445,
+            "median": 25.9,
+            "ci95_low": 25.818111,
+            "ci95_high": 26.304027
+          },
+          "Decode_ms": {
+            "mean": 1864.130709,
+            "median": 1933.5421,
+            "ci95_low": 1446.360938,
+            "ci95_high": 2263.85624
+          },
+          "Total_Turn_ms": {
+            "mean": 1890.188173,
+            "median": 1959.3806,
+            "ci95_low": 1473.461055,
+            "ci95_high": 2322.50438
+          },
+          "Gen_Tokens": {
+            "mean": 99.975,
+            "median": 89.0,
+            "ci95_low": 84.721875,
+            "ci95_high": 116.9525
+          },
+          "Code_AST_Tokens": {
+            "mean": 65.725,
+            "median": 63.0,
+            "ci95_low": 57.723125,
+            "ci95_high": 74.85125
+          },
+          "Hedging_NonAST_Tokens": {
+            "mean": 34.25,
+            "median": 17.0,
+            "ci95_low": 23.97375,
+            "ci95_high": 45.8775
+          },
+          "Utility_per_100_Tok": {
+            "value": 1.891117,
+            "ci95_low": 1.476131,
+            "ci95_high": 2.505666
+          },
+          "Utility_per_100_Bits": {
+            "value": 0.828842,
+            "ci95_low": 0.654495,
+            "ci95_high": 1.043791
+          },
+          "Pass_Rate_per_Turn_Sec": {
+            "value": 0.480953,
+            "ci95_low": 0.362885,
+            "ci95_high": 0.64284
+          }
+        },
+        "Arm_A_WordyAmb": {
+          "n_tasks": 40,
+          "n_latency_bs1_tasks": 10,
+          "L_tok": {
+            "mean": 166.125,
+            "median": 165.0,
+            "ci95_low": 162.771875,
+            "ci95_high": 169.7
+          },
+          "I_bits": {
+            "mean": 502.753433,
+            "median": 502.792923,
+            "ci95_low": 472.735254,
+            "ci95_high": 534.341399
+          },
+          "h_tok": {
+            "mean": 3.053,
+            "median": 3.1223,
+            "ci95_low": 2.859145,
+            "ci95_high": 3.258014
+          },
+          "zlib_ratio": {
+            "mean": 0.526799,
+            "median": 0.529662,
+            "ci95_low": 0.520369,
+            "ci95_high": 0.532538
+          },
+          "H_func_bits": {
+            "mean": 0.79932,
+            "median": 0.5436,
+            "ci95_low": 0.532842,
+            "ci95_high": 1.102989
+          },
+          "func_consistency": {
+            "mean": 0.771875,
+            "median": 0.875,
+            "ci95_low": 0.684375,
+            "ci95_high": 0.85
+          },
+          "H_ast_bits": {
+            "mean": 2.0524,
+            "median": 2.2806,
+            "ci95_low": 1.751436,
+            "ci95_high": 2.331394
+          },
+          "rho_collapse": {
+            "mean": 0.013413,
+            "median": 0.015213,
+            "ci95_low": 0.011549,
+            "ci95_high": 0.015087
+          },
+          "humaneval_plus_greedy_pass_at_1": {
+            "mean": 0.575,
+            "median": 1.0,
+            "ci95_low": 0.425,
+            "ci95_high": 0.725
+          },
+          "humaneval_plus_greedy_pass_count": 23,
+          "humaneval_plus_m8_pass_at_1_mean": {
+            "mean": 0.559375,
+            "median": 0.6875,
+            "ci95_low": 0.41875,
+            "ci95_high": 0.693828
+          },
+          "humaneval_base_greedy_pass_at_1": {
+            "mean": 0.625,
+            "median": 1.0,
+            "ci95_low": 0.475,
+            "ci95_high": 0.75
+          },
+          "humaneval_base_greedy_pass_count": 25,
+          "humaneval_base_m8_pass_at_1_mean": {
+            "mean": 0.625,
+            "median": 1.0,
+            "ci95_low": 0.475,
+            "ci95_high": 0.775
+          },
+          "base_to_plus_drop": {
+            "mean": 0.05,
+            "median": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.125
+          },
+          "base_to_plus_drop_count": 2,
+          "TTFT_ms": {
+            "mean": 18.3163,
+            "median": 18.2195,
+            "ci95_low": 18.005273,
+            "ci95_high": 18.649297
+          },
+          "Decode_ms": {
+            "mean": 1626.2268,
+            "median": 1378.272,
+            "ci95_low": 1160.48583,
+            "ci95_high": 2146.930165
+          },
+          "Total_Turn_ms": {
+            "mean": 1644.5434,
+            "median": 1396.4685,
+            "ci95_low": 1154.0016,
+            "ci95_high": 2194.345185
+          },
+          "Gen_Tokens": {
+            "mean": 120.8,
+            "median": 107.0,
+            "ci95_low": 101.893125,
+            "ci95_high": 141.855625
+          },
+          "Code_AST_Tokens": {
+            "mean": 65.325,
+            "median": 61.5,
+            "ci95_low": 56.098125,
+            "ci95_high": 75.375625
+          },
+          "Hedging_NonAST_Tokens": {
+            "mean": 55.475,
+            "median": 47.0,
+            "ci95_low": 40.195625,
+            "ci95_high": 70.756875
+          },
+          "Utility_per_100_Tok": {
+            "value": 0.346125,
+            "ci95_low": 0.254105,
+            "ci95_high": 0.437543
+          },
+          "Utility_per_100_Bits": {
+            "value": 0.11437,
+            "ci95_low": 0.08308,
+            "ci95_high": 0.145416
+          },
+          "Pass_Rate_per_Turn_Sec": {
+            "value": 0.243229,
+            "ci95_low": 0.058419,
+            "ci95_high": 0.505901
+          }
+        },
+        "Arm_B_WordyClear": {
+          "n_tasks": 40,
+          "n_latency_bs1_tasks": 11,
+          "L_tok": {
+            "mean": 177.2,
+            "median": 173.5,
+            "ci95_low": 172.974375,
+            "ci95_high": 181.65125
+          },
+          "I_bits": {
+            "mean": 387.428096,
+            "median": 369.401184,
+            "ci95_low": 358.133006,
+            "ci95_high": 417.011843
+          },
+          "h_tok": {
+            "mean": 2.209239,
+            "median": 2.169803,
+            "ci95_low": 2.031999,
+            "ci95_high": 2.400301
+          },
+          "zlib_ratio": {
+            "mean": 0.515651,
+            "median": 0.520284,
+            "ci95_low": 0.507313,
+            "ci95_high": 0.523064
+          },
+          "H_func_bits": {
+            "mean": 0.718438,
+            "median": 0.5436,
+            "ci95_low": 0.470435,
+            "ci95_high": 0.983697
+          },
+          "func_consistency": {
+            "mean": 0.803125,
+            "median": 0.875,
+            "ci95_low": 0.724922,
+            "ci95_high": 0.878125
+          },
+          "H_ast_bits": {
+            "mean": 2.067943,
+            "median": 2.25,
+            "ci95_low": 1.819699,
+            "ci95_high": 2.318374
+          },
+          "rho_collapse": {
+            "mean": 0.012994,
+            "median": 0.01335,
+            "ci95_low": 0.011557,
+            "ci95_high": 0.014395
+          },
+          "humaneval_plus_greedy_pass_at_1": {
+            "mean": 0.725,
+            "median": 1.0,
+            "ci95_low": 0.575,
+            "ci95_high": 0.85
+          },
+          "humaneval_plus_greedy_pass_count": 29,
+          "humaneval_plus_m8_pass_at_1_mean": {
+            "mean": 0.69375,
+            "median": 0.9375,
+            "ci95_low": 0.578047,
+            "ci95_high": 0.80625
+          },
+          "humaneval_base_greedy_pass_at_1": {
+            "mean": 0.8,
+            "median": 1.0,
+            "ci95_low": 0.675,
+            "ci95_high": 0.9
+          },
+          "humaneval_base_greedy_pass_count": 32,
+          "humaneval_base_m8_pass_at_1_mean": {
+            "mean": 0.8,
+            "median": 1.0,
+            "ci95_low": 0.675,
+            "ci95_high": 0.925
+          },
+          "base_to_plus_drop": {
+            "mean": 0.075,
+            "median": 0.0,
+            "ci95_low": -0.025,
+            "ci95_high": 0.175
+          },
+          "base_to_plus_drop_count": 4,
+          "TTFT_ms": {
+            "mean": 26.981918,
+            "median": 26.9486,
+            "ci95_low": 26.897365,
+            "ci95_high": 27.077425
+          },
+          "Decode_ms": {
+            "mean": 2988.607645,
+            "median": 2540.9678,
+            "ci95_low": 2158.043922,
+            "ci95_high": 4010.37456
+          },
+          "Total_Turn_ms": {
+            "mean": 3015.589564,
+            "median": 2568.0117,
+            "ci95_low": 2152.608443,
+            "ci95_high": 4145.174292
+          },
+          "Gen_Tokens": {
+            "mean": 142.275,
+            "median": 133.5,
+            "ci95_low": 123.65,
+            "ci95_high": 160.755625
+          },
+          "Code_AST_Tokens": {
+            "mean": 69.75,
+            "median": 62.5,
+            "ci95_low": 61.544375,
+            "ci95_high": 78.7525
+          },
+          "Hedging_NonAST_Tokens": {
+            "mean": 72.525,
+            "median": 69.5,
+            "ci95_low": 58.02375,
+            "ci95_high": 87.25125
+          },
+          "Utility_per_100_Tok": {
+            "value": 0.409142,
+            "ci95_low": 0.32163,
+            "ci95_high": 0.485799
+          },
+          "Utility_per_100_Bits": {
+            "value": 0.187131,
+            "ci95_low": 0.146671,
+            "ci95_high": 0.226226
+          },
+          "Pass_Rate_per_Turn_Sec": {
+            "value": 0.271317,
+            "ci95_low": 0.148429,
+            "ci95_high": 0.426352
+          }
+        },
+        "Arm_C_DenseSpec": {
+          "n_tasks": 40,
+          "n_latency_bs1_tasks": 11,
+          "L_tok": {
+            "mean": 33.675,
+            "median": 31.0,
+            "ci95_low": 29.999375,
+            "ci95_high": 37.950625
+          },
+          "I_bits": {
+            "mean": 55.440515,
+            "median": 52.830875,
+            "ci95_low": 47.869577,
+            "ci95_high": 63.752146
+          },
+          "h_tok": {
+            "mean": 1.71963,
+            "median": 1.510585,
+            "ci95_low": 1.480448,
+            "ci95_high": 2.015313
+          },
+          "zlib_ratio": {
+            "mean": 0.754668,
+            "median": 0.757009,
+            "ci95_low": 0.727063,
+            "ci95_high": 0.782983
+          },
+          "H_func_bits": {
+            "mean": 0.75134,
+            "median": 0.5436,
+            "ci95_low": 0.494024,
+            "ci95_high": 1.041616
+          },
+          "func_consistency": {
+            "mean": 0.771875,
+            "median": 0.875,
+            "ci95_low": 0.6875,
+            "ci95_high": 0.853203
+          },
+          "H_ast_bits": {
+            "mean": 2.015862,
+            "median": 2.1556,
+            "ci95_low": 1.777186,
+            "ci95_high": 2.256529
+          },
+          "rho_collapse": {
+            "mean": 0.080144,
+            "median": 0.08431,
+            "ci95_low": 0.065319,
+            "ci95_high": 0.094961
+          },
+          "humaneval_plus_greedy_pass_at_1": {
+            "mean": 0.65,
+            "median": 1.0,
+            "ci95_low": 0.5,
+            "ci95_high": 0.8
+          },
+          "humaneval_plus_greedy_pass_count": 26,
+          "humaneval_plus_m8_pass_at_1_mean": {
+            "mean": 0.6875,
+            "median": 0.875,
+            "ci95_low": 0.5625,
+            "ci95_high": 0.80625
+          },
+          "humaneval_base_greedy_pass_at_1": {
+            "mean": 0.725,
+            "median": 1.0,
+            "ci95_low": 0.575,
+            "ci95_high": 0.85
+          },
+          "humaneval_base_greedy_pass_count": 29,
+          "humaneval_base_m8_pass_at_1_mean": {
+            "mean": 0.725,
+            "median": 1.0,
+            "ci95_low": 0.575,
+            "ci95_high": 0.85
+          },
+          "base_to_plus_drop": {
+            "mean": 0.075,
+            "median": 0.0,
+            "ci95_low": -0.025,
+            "ci95_high": 0.175
+          },
+          "base_to_plus_drop_count": 4,
+          "TTFT_ms": {
+            "mean": 26.146709,
+            "median": 25.899,
+            "ci95_low": 25.779615,
+            "ci95_high": 26.572471
+          },
+          "Decode_ms": {
+            "mean": 2090.463364,
+            "median": 1983.8468,
+            "ci95_low": 1664.566631,
+            "ci95_high": 2526.656812
+          },
+          "Total_Turn_ms": {
+            "mean": 2116.610082,
+            "median": 2010.5394,
+            "ci95_low": 1719.161838,
+            "ci95_high": 2598.818095
+          },
+          "Gen_Tokens": {
+            "mean": 103.8,
+            "median": 90.0,
+            "ci95_low": 87.12,
+            "ci95_high": 122.43125
+          },
+          "Code_AST_Tokens": {
+            "mean": 65.45,
+            "median": 64.0,
+            "ci95_low": 57.199375,
+            "ci95_high": 74.125625
+          },
+          "Hedging_NonAST_Tokens": {
+            "mean": 38.35,
+            "median": 28.0,
+            "ci95_low": 26.374375,
+            "ci95_high": 51.828125
+          },
+          "Utility_per_100_Tok": {
+            "value": 1.930215,
+            "ci95_low": 1.403713,
+            "ci95_high": 2.474475
+          },
+          "Utility_per_100_Bits": {
+            "value": 1.172428,
+            "ci95_low": 0.868237,
+            "ci95_high": 1.548565
+          },
+          "Pass_Rate_per_Turn_Sec": {
+            "value": 0.257702,
+            "ci95_low": 0.111403,
+            "ci95_high": 0.438173
+          }
+        },
+        "Arm_C2_Prose50": {
+          "n_tasks": 40,
+          "n_latency_bs1_tasks": 11,
+          "L_tok": {
+            "mean": 52.275,
+            "median": 50.5,
+            "ci95_low": 48.849375,
+            "ci95_high": 55.725625
+          },
+          "I_bits": {
+            "mean": 81.884488,
+            "median": 81.977802,
+            "ci95_low": 73.433258,
+            "ci95_high": 91.437718
+          },
+          "h_tok": {
+            "mean": 1.574932,
+            "median": 1.549401,
+            "ci95_low": 1.416308,
+            "ci95_high": 1.712631
+          },
+          "zlib_ratio": {
+            "mean": 0.635937,
+            "median": 0.632549,
+            "ci95_low": 0.621036,
+            "ci95_high": 0.65383
+          },
+          "H_func_bits": {
+            "mean": 0.62987,
+            "median": 0.543564,
+            "ci95_low": 0.403331,
+            "ci95_high": 0.866535
+          },
+          "func_consistency": {
+            "mean": 0.8,
+            "median": 0.875,
+            "ci95_low": 0.725,
+            "ci95_high": 0.871875
+          },
+          "H_ast_bits": {
+            "mean": 1.766199,
+            "median": 2.077819,
+            "ci95_low": 1.472422,
+            "ci95_high": 2.048346
+          },
+          "rho_collapse": {
+            "mean": 0.048298,
+            "median": 0.049083,
+            "ci95_low": 0.042773,
+            "ci95_high": 0.054049
+          },
+          "humaneval_plus_greedy_pass_at_1": {
+            "mean": 0.7,
+            "median": 1.0,
+            "ci95_low": 0.55,
+            "ci95_high": 0.85
+          },
+          "humaneval_plus_greedy_pass_count": 28,
+          "humaneval_plus_m8_pass_at_1_mean": {
+            "mean": 0.671875,
+            "median": 1.0,
+            "ci95_low": 0.546875,
+            "ci95_high": 0.8
+          },
+          "humaneval_base_greedy_pass_at_1": {
+            "mean": 0.75,
+            "median": 1.0,
+            "ci95_low": 0.6,
+            "ci95_high": 0.875
+          },
+          "humaneval_base_greedy_pass_count": 30,
+          "humaneval_base_m8_pass_at_1_mean": {
+            "mean": 0.753125,
+            "median": 1.0,
+            "ci95_low": 0.637422,
+            "ci95_high": 0.856328
+          },
+          "base_to_plus_drop": {
+            "mean": 0.05,
+            "median": 0.0,
+            "ci95_low": -0.05,
+            "ci95_high": 0.15
+          },
+          "base_to_plus_drop_count": 3,
+          "TTFT_ms": {
+            "mean": 26.253864,
+            "median": 26.0598,
+            "ci95_low": 26.005684,
+            "ci95_high": 26.528757
+          },
+          "Decode_ms": {
+            "mean": 2197.071755,
+            "median": 2148.0288,
+            "ci95_low": 1797.63983,
+            "ci95_high": 2565.311281
+          },
+          "Total_Turn_ms": {
+            "mean": 2223.325636,
+            "median": 2174.8618,
+            "ci95_low": 1836.164763,
+            "ci95_high": 2614.74398
+          },
+          "Gen_Tokens": {
+            "mean": 113.825,
+            "median": 101.0,
+            "ci95_low": 94.89875,
+            "ci95_high": 134.830625
+          },
+          "Code_AST_Tokens": {
+            "mean": 66.625,
+            "median": 65.5,
+            "ci95_low": 58.119375,
+            "ci95_high": 76.6025
+          },
+          "Hedging_NonAST_Tokens": {
+            "mean": 47.2,
+            "median": 39.0,
+            "ci95_low": 34.798125,
+            "ci95_high": 60.07875
+          },
+          "Utility_per_100_Tok": {
+            "value": 1.339072,
+            "ci95_low": 1.044483,
+            "ci95_high": 1.620597
+          },
+          "Utility_per_100_Bits": {
+            "value": 0.854863,
+            "ci95_low": 0.651965,
+            "ci95_high": 1.110254
+          },
+          "Pass_Rate_per_Turn_Sec": {
+            "value": 0.32711,
+            "ci95_low": 0.19837,
+            "ci95_high": 0.468954
+          }
+        },
+        "Arm_D_CADSlot": {
+          "n_tasks": 40,
+          "n_latency_bs1_tasks": 11,
+          "L_tok": {
+            "mean": 56.075,
+            "median": 55.0,
+            "ci95_low": 52.199375,
+            "ci95_high": 59.90125
+          },
+          "I_bits": {
+            "mean": 263.89819,
+            "median": 261.232712,
+            "ci95_low": 253.975793,
+            "ci95_high": 274.981642
+          },
+          "h_tok": {
+            "mean": 4.870042,
+            "median": 4.687978,
+            "ci95_low": 4.602521,
+            "ci95_high": 5.148216
+          },
+          "zlib_ratio": {
+            "mean": 0.795488,
+            "median": 0.789558,
+            "ci95_low": 0.771486,
+            "ci95_high": 0.821536
+          },
+          "H_func_bits": {
+            "mean": 0.634687,
+            "median": 0.0,
+            "ci95_low": 0.389767,
+            "ci95_high": 0.909585
+          },
+          "func_consistency": {
+            "mean": 0.8125,
+            "median": 1.0,
+            "ci95_low": 0.734375,
+            "ci95_high": 0.881328
+          },
+          "H_ast_bits": {
+            "mean": 1.644516,
+            "median": 1.75,
+            "ci95_low": 1.332676,
+            "ci95_high": 1.94333
+          },
+          "rho_collapse": {
+            "mean": 0.044887,
+            "median": 0.042893,
+            "ci95_low": 0.038971,
+            "ci95_high": 0.051366
+          },
+          "humaneval_plus_greedy_pass_at_1": {
+            "mean": 0.625,
+            "median": 1.0,
+            "ci95_low": 0.475,
+            "ci95_high": 0.775
+          },
+          "humaneval_plus_greedy_pass_count": 25,
+          "humaneval_plus_m8_pass_at_1_mean": {
+            "mean": 0.615625,
+            "median": 1.0,
+            "ci95_low": 0.478125,
+            "ci95_high": 0.750078
+          },
+          "humaneval_base_greedy_pass_at_1": {
+            "mean": 0.65,
+            "median": 1.0,
+            "ci95_low": 0.5,
+            "ci95_high": 0.8
+          },
+          "humaneval_base_greedy_pass_count": 26,
+          "humaneval_base_m8_pass_at_1_mean": {
+            "mean": 0.63125,
+            "median": 1.0,
+            "ci95_low": 0.49375,
+            "ci95_high": 0.762578
+          },
+          "base_to_plus_drop": {
+            "mean": 0.025,
+            "median": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.075
+          },
+          "base_to_plus_drop_count": 1,
+          "TTFT_ms": {
+            "mean": 26.144873,
+            "median": 25.8714,
+            "ci95_low": 25.831462,
+            "ci95_high": 26.463303
+          },
+          "Decode_ms": {
+            "mean": 1768.892945,
+            "median": 1546.1709,
+            "ci95_low": 1252.969922,
+            "ci95_high": 2301.092175
+          },
+          "Total_Turn_ms": {
+            "mean": 1795.037836,
+            "median": 1571.9839,
+            "ci95_low": 1285.92877,
+            "ci95_high": 2328.81151
+          },
+          "Gen_Tokens": {
+            "mean": 92.35,
+            "median": 84.5,
+            "ci95_low": 78.645,
+            "ci95_high": 107.175
+          },
+          "Code_AST_Tokens": {
+            "mean": 62.975,
+            "median": 55.5,
+            "ci95_low": 53.475,
+            "ci95_high": 73.00125
+          },
+          "Hedging_NonAST_Tokens": {
+            "mean": 29.375,
+            "median": 24.5,
+            "ci95_low": 20.89875,
+            "ci95_high": 38.700625
+          },
+          "Utility_per_100_Tok": {
+            "value": 1.114579,
+            "ci95_low": 0.802322,
+            "ci95_high": 1.437215
+          },
+          "Utility_per_100_Bits": {
+            "value": 0.236834,
+            "ci95_low": 0.180303,
+            "ci95_high": 0.291615
+          },
+          "Pass_Rate_per_Turn_Sec": {
+            "value": 0.455802,
+            "ci95_low": 0.312883,
+            "ci95_high": 0.665332
+          }
+        }
+      },
+      "paired_Arm_D_minus_Arm_B_plus": {
+        "diff_mean": -0.1,
+        "diff_median": 0.0,
+        "ci95_low": -0.275,
+        "ci95_high": 0.075
+      },
+      "paired_Arm_D_minus_Arm_C_plus": {
+        "diff_mean": -0.025,
+        "diff_median": 0.0,
+        "ci95_low": -0.2,
+        "ci95_high": 0.15
+      },
+      "paired_Arm_D_minus_Arm_C2_plus": {
+        "diff_mean": -0.075,
+        "diff_median": 0.0,
+        "ci95_low": -0.25,
+        "ci95_high": 0.1
+      },
+      "paired_Arm_C2_minus_Arm_C_plus": {
+        "diff_mean": 0.05,
+        "diff_median": 0.0,
+        "ci95_low": -0.1,
+        "ci95_high": 0.225
+      }
+    },
+    "syntactic": {
+      "arm_summaries": {
+        "Arm_0_OrigClear": {
+          "n_tasks": 40,
+          "n_latency_bs1_tasks": 11,
+          "L_tok": {
+            "mean": 51.975,
+            "median": 44.5,
+            "ci95_low": 40.944375,
+            "ci95_high": 64.628125
+          },
+          "I_bits": {
+            "mean": 122.055861,
+            "median": 111.453438,
+            "ci95_low": 101.113388,
+            "ci95_high": 147.229456
+          },
+          "h_tok": {
+            "mean": 2.611081,
+            "median": 2.388275,
+            "ci95_low": 2.379168,
+            "ci95_high": 2.861372
+          },
+          "zlib_ratio": {
+            "mean": 0.733602,
+            "median": 0.69786,
+            "ci95_low": 0.679533,
+            "ci95_high": 0.789596
+          },
+          "H_func_bits": {
+            "mean": 0.605727,
+            "median": 0.2718,
+            "ci95_low": 0.382609,
+            "ci95_high": 0.841782
+          },
+          "func_consistency": {
+            "mean": 0.8,
+            "median": 0.9375,
+            "ci95_low": 0.715625,
+            "ci95_high": 0.871953
+          },
+          "H_ast_bits": {
+            "mean": 1.496182,
+            "median": 1.4772,
+            "ci95_low": 1.217574,
+            "ci95_high": 1.77773
+          },
+          "rho_collapse": {
+            "mean": 0.085371,
+            "median": 0.049106,
+            "ci95_low": 0.055517,
+            "ci95_high": 0.124243
+          },
+          "humaneval_plus_greedy_pass_at_1": {
+            "mean": 0.725,
+            "median": 1.0,
+            "ci95_low": 0.599375,
+            "ci95_high": 0.85
+          },
+          "humaneval_plus_greedy_pass_count": 29,
+          "humaneval_plus_m8_pass_at_1_mean": {
+            "mean": 0.7375,
+            "median": 1.0,
+            "ci95_low": 0.615547,
+            "ci95_high": 0.84375
+          },
+          "humaneval_base_greedy_pass_at_1": {
+            "mean": 0.8,
+            "median": 1.0,
+            "ci95_low": 0.675,
+            "ci95_high": 0.925
+          },
+          "humaneval_base_greedy_pass_count": 32,
+          "humaneval_base_m8_pass_at_1_mean": {
+            "mean": 0.8,
+            "median": 1.0,
+            "ci95_low": 0.675,
+            "ci95_high": 0.9
+          },
+          "base_to_plus_drop": {
+            "mean": 0.075,
+            "median": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.15
+          },
+          "base_to_plus_drop_count": 3,
+          "TTFT_ms": {
+            "mean": 26.813155,
+            "median": 26.5308,
+            "ci95_low": 26.230778,
+            "ci95_high": 27.421677
+          },
+          "Decode_ms": {
+            "mean": 3013.101445,
+            "median": 2362.1631,
+            "ci95_low": 1952.275994,
+            "ci95_high": 4195.513887
+          },
+          "Total_Turn_ms": {
+            "mean": 3039.914618,
+            "median": 2390.7654,
+            "ci95_low": 2014.92415,
+            "ci95_high": 4182.682006
+          },
+          "Gen_Tokens": {
+            "mean": 105.15,
+            "median": 89.5,
+            "ci95_low": 86.09875,
+            "ci95_high": 124.100625
+          },
+          "Code_AST_Tokens": {
+            "mean": 70.125,
+            "median": 59.5,
+            "ci95_low": 55.249375,
+            "ci95_high": 85.9
+          },
+          "Hedging_NonAST_Tokens": {
+            "mean": 35.025,
+            "median": 29.5,
+            "ci95_low": 25.67375,
+            "ci95_high": 45.100625
+          },
+          "Utility_per_100_Tok": {
+            "value": 1.394901,
+            "ci95_low": 1.057352,
+            "ci95_high": 1.850614
+          },
+          "Utility_per_100_Bits": {
+            "value": 0.59399,
+            "ci95_low": 0.45162,
+            "ci95_high": 0.761131
+          },
+          "Pass_Rate_per_Turn_Sec": {
+            "value": 0.239241,
+            "ci95_low": 0.142498,
+            "ci95_high": 0.397595
+          }
+        },
+        "Arm_A_WordyAmb": {
+          "n_tasks": 40,
+          "n_latency_bs1_tasks": 10,
+          "L_tok": {
+            "mean": 163.45,
+            "median": 162.0,
+            "ci95_low": 160.924375,
+            "ci95_high": 166.200625
+          },
+          "I_bits": {
+            "mean": 464.427247,
+            "median": 489.157852,
+            "ci95_low": 437.630431,
+            "ci95_high": 492.686586
+          },
+          "h_tok": {
+            "mean": 2.847807,
+            "median": 2.966212,
+            "ci95_low": 2.666007,
+            "ci95_high": 3.017748
+          },
+          "zlib_ratio": {
+            "mean": 0.528399,
+            "median": 0.529332,
+            "ci95_low": 0.523256,
+            "ci95_high": 0.533264
+          },
+          "H_func_bits": {
+            "mean": 0.806225,
+            "median": 0.5436,
+            "ci95_low": 0.553693,
+            "ci95_high": 1.073262
+          },
+          "func_consistency": {
+            "mean": 0.753125,
+            "median": 0.875,
+            "ci95_low": 0.671797,
+            "ci95_high": 0.825
+          },
+          "H_ast_bits": {
+            "mean": 1.93638,
+            "median": 1.9528,
+            "ci95_low": 1.69719,
+            "ci95_high": 2.174268
+          },
+          "rho_collapse": {
+            "mean": 0.013445,
+            "median": 0.014365,
+            "ci95_low": 0.011998,
+            "ci95_high": 0.014957
+          },
+          "humaneval_plus_greedy_pass_at_1": {
+            "mean": 0.7,
+            "median": 1.0,
+            "ci95_low": 0.55,
+            "ci95_high": 0.825
+          },
+          "humaneval_plus_greedy_pass_count": 28,
+          "humaneval_plus_m8_pass_at_1_mean": {
+            "mean": 0.65,
+            "median": 0.875,
+            "ci95_low": 0.525,
+            "ci95_high": 0.775
+          },
+          "humaneval_base_greedy_pass_at_1": {
+            "mean": 0.75,
+            "median": 1.0,
+            "ci95_low": 0.625,
+            "ci95_high": 0.875
+          },
+          "humaneval_base_greedy_pass_count": 30,
+          "humaneval_base_m8_pass_at_1_mean": {
+            "mean": 0.75,
+            "median": 1.0,
+            "ci95_low": 0.6,
+            "ci95_high": 0.875
+          },
+          "base_to_plus_drop": {
+            "mean": 0.05,
+            "median": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.125
+          },
+          "base_to_plus_drop_count": 2,
+          "TTFT_ms": {
+            "mean": 18.4182,
+            "median": 18.5245,
+            "ci95_low": 18.119722,
+            "ci95_high": 18.691665
+          },
+          "Decode_ms": {
+            "mean": 1823.2709,
+            "median": 1359.058,
+            "ci95_low": 1207.66496,
+            "ci95_high": 2493.898387
+          },
+          "Total_Turn_ms": {
+            "mean": 1841.6891,
+            "median": 1377.1965,
+            "ci95_low": 1240.737112,
+            "ci95_high": 2532.255085
+          },
+          "Gen_Tokens": {
+            "mean": 129.85,
+            "median": 109.5,
+            "ci95_low": 108.443125,
+            "ci95_high": 151.225
+          },
+          "Code_AST_Tokens": {
+            "mean": 67.725,
+            "median": 60.0,
+            "ci95_low": 55.57,
+            "ci95_high": 80.70375
+          },
+          "Hedging_NonAST_Tokens": {
+            "mean": 62.125,
+            "median": 47.0,
+            "ci95_low": 48.770625,
+            "ci95_high": 77.950625
+          },
+          "Utility_per_100_Tok": {
+            "value": 0.428266,
+            "ci95_low": 0.338982,
+            "ci95_high": 0.512676
+          },
+          "Utility_per_100_Bits": {
+            "value": 0.150723,
+            "ci95_low": 0.116415,
+            "ci95_high": 0.181764
+          },
+          "Pass_Rate_per_Turn_Sec": {
+            "value": 0.325788,
+            "ci95_low": 0.133577,
+            "ci95_high": 0.649471
+          }
+        },
+        "Arm_B_WordyClear": {
+          "n_tasks": 40,
+          "n_latency_bs1_tasks": 11,
+          "L_tok": {
+            "mean": 176.675,
+            "median": 178.0,
+            "ci95_low": 172.549375,
+            "ci95_high": 180.950625
+          },
+          "I_bits": {
+            "mean": 376.051179,
+            "median": 363.588547,
+            "ci95_low": 356.416161,
+            "ci95_high": 399.686248
+          },
+          "h_tok": {
+            "mean": 2.136188,
+            "median": 2.036566,
+            "ci95_low": 2.01303,
+            "ci95_high": 2.280559
+          },
+          "zlib_ratio": {
+            "mean": 0.51926,
+            "median": 0.520029,
+            "ci95_low": 0.513635,
+            "ci95_high": 0.524782
+          },
+          "H_func_bits": {
+            "mean": 0.66498,
+            "median": 0.0,
+            "ci95_low": 0.417773,
+            "ci95_high": 0.936523
+          },
+          "func_consistency": {
+            "mean": 0.803125,
+            "median": 1.0,
+            "ci95_low": 0.721875,
+            "ci95_high": 0.875
+          },
+          "H_ast_bits": {
+            "mean": 1.87461,
+            "median": 2.0778,
+            "ci95_low": 1.63976,
+            "ci95_high": 2.105455
+          },
+          "rho_collapse": {
+            "mean": 0.013298,
+            "median": 0.014687,
+            "ci95_low": 0.011687,
+            "ci95_high": 0.014945
+          },
+          "humaneval_plus_greedy_pass_at_1": {
+            "mean": 0.775,
+            "median": 1.0,
+            "ci95_low": 0.65,
+            "ci95_high": 0.9
+          },
+          "humaneval_plus_greedy_pass_count": 31,
+          "humaneval_plus_m8_pass_at_1_mean": {
+            "mean": 0.728125,
+            "median": 1.0,
+            "ci95_low": 0.603047,
+            "ci95_high": 0.846875
+          },
+          "humaneval_base_greedy_pass_at_1": {
+            "mean": 0.825,
+            "median": 1.0,
+            "ci95_low": 0.7,
+            "ci95_high": 0.925
+          },
+          "humaneval_base_greedy_pass_count": 33,
+          "humaneval_base_m8_pass_at_1_mean": {
+            "mean": 0.825,
+            "median": 1.0,
+            "ci95_low": 0.7,
+            "ci95_high": 0.925
+          },
+          "base_to_plus_drop": {
+            "mean": 0.05,
+            "median": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.125
+          },
+          "base_to_plus_drop_count": 2,
+          "TTFT_ms": {
+            "mean": 28.615027,
+            "median": 27.1165,
+            "ci95_low": 27.109089,
+            "ci95_high": 30.656911
+          },
+          "Decode_ms": {
+            "mean": 3203.896255,
+            "median": 2385.3264,
+            "ci95_low": 2202.853835,
+            "ci95_high": 4361.725502
+          },
+          "Total_Turn_ms": {
+            "mean": 3232.511309,
+            "median": 2412.5005,
+            "ci95_low": 2191.507294,
+            "ci95_high": 4427.925255
+          },
+          "Gen_Tokens": {
+            "mean": 141.0,
+            "median": 113.0,
+            "ci95_low": 120.295625,
+            "ci95_high": 165.208125
+          },
+          "Code_AST_Tokens": {
+            "mean": 70.65,
+            "median": 58.5,
+            "ci95_low": 57.35,
+            "ci95_high": 87.379375
+          },
+          "Hedging_NonAST_Tokens": {
+            "mean": 70.35,
+            "median": 50.0,
+            "ci95_low": 52.8225,
+            "ci95_high": 88.000625
+          },
+          "Utility_per_100_Tok": {
+            "value": 0.438659,
+            "ci95_low": 0.361027,
+            "ci95_high": 0.510157
+          },
+          "Utility_per_100_Bits": {
+            "value": 0.206089,
+            "ci95_low": 0.168424,
+            "ci95_high": 0.241098
+          },
+          "Pass_Rate_per_Turn_Sec": {
+            "value": 0.25311,
+            "ci95_low": 0.163409,
+            "ci95_high": 0.40989
+          }
+        },
+        "Arm_C_DenseSpec": {
+          "n_tasks": 40,
+          "n_latency_bs1_tasks": 11,
+          "L_tok": {
+            "mean": 34.975,
+            "median": 33.5,
+            "ci95_low": 31.149375,
+            "ci95_high": 39.125625
+          },
+          "I_bits": {
+            "mean": 60.884253,
+            "median": 58.121513,
+            "ci95_low": 52.50794,
+            "ci95_high": 69.645319
+          },
+          "h_tok": {
+            "mean": 1.754468,
+            "median": 1.695298,
+            "ci95_low": 1.54227,
+            "ci95_high": 1.953442
+          },
+          "zlib_ratio": {
+            "mean": 0.75031,
+            "median": 0.731869,
+            "ci95_low": 0.72172,
+            "ci95_high": 0.782889
+          },
+          "H_func_bits": {
+            "mean": 0.615865,
+            "median": 0.0,
+            "ci95_low": 0.363792,
+            "ci95_high": 0.895361
+          },
+          "func_consistency": {
+            "mean": 0.81875,
+            "median": 1.0,
+            "ci95_low": 0.74375,
+            "ci95_high": 0.890703
+          },
+          "H_ast_bits": {
+            "mean": 1.446857,
+            "median": 1.3522,
+            "ci95_low": 1.1782,
+            "ci95_high": 1.733926
+          },
+          "rho_collapse": {
+            "mean": 0.077608,
+            "median": 0.070563,
+            "ci95_low": 0.063717,
+            "ci95_high": 0.093593
+          },
+          "humaneval_plus_greedy_pass_at_1": {
+            "mean": 0.55,
+            "median": 1.0,
+            "ci95_low": 0.4,
+            "ci95_high": 0.7
+          },
+          "humaneval_plus_greedy_pass_count": 22,
+          "humaneval_plus_m8_pass_at_1_mean": {
+            "mean": 0.61875,
+            "median": 0.875,
+            "ci95_low": 0.4875,
+            "ci95_high": 0.75
+          },
+          "humaneval_base_greedy_pass_at_1": {
+            "mean": 0.65,
+            "median": 1.0,
+            "ci95_low": 0.5,
+            "ci95_high": 0.8
+          },
+          "humaneval_base_greedy_pass_count": 26,
+          "humaneval_base_m8_pass_at_1_mean": {
+            "mean": 0.65,
+            "median": 1.0,
+            "ci95_low": 0.5,
+            "ci95_high": 0.8
+          },
+          "base_to_plus_drop": {
+            "mean": 0.1,
+            "median": 0.0,
+            "ci95_low": 0.025,
+            "ci95_high": 0.2
+          },
+          "base_to_plus_drop_count": 4,
+          "TTFT_ms": {
+            "mean": 26.433627,
+            "median": 26.3168,
+            "ci95_low": 26.025697,
+            "ci95_high": 26.854146
+          },
+          "Decode_ms": {
+            "mean": 3173.003709,
+            "median": 2774.989,
+            "ci95_low": 1964.236667,
+            "ci95_high": 4582.286274
+          },
+          "Total_Turn_ms": {
+            "mean": 3199.437345,
+            "median": 2802.929,
+            "ci95_low": 1985.211351,
+            "ci95_high": 4576.704002
+          },
+          "Gen_Tokens": {
+            "mean": 110.325,
+            "median": 99.0,
+            "ci95_low": 90.14875,
+            "ci95_high": 132.336875
+          },
+          "Code_AST_Tokens": {
+            "mean": 68.25,
+            "median": 55.0,
+            "ci95_low": 55.423125,
+            "ci95_high": 81.225625
+          },
+          "Hedging_NonAST_Tokens": {
+            "mean": 42.075,
+            "median": 33.5,
+            "ci95_low": 31.95,
+            "ci95_high": 54.2025
+          },
+          "Utility_per_100_Tok": {
+            "value": 1.572552,
+            "ci95_low": 1.114963,
+            "ci95_high": 2.080419
+          },
+          "Utility_per_100_Bits": {
+            "value": 0.903353,
+            "ci95_low": 0.620985,
+            "ci95_high": 1.28361
+          },
+          "Pass_Rate_per_Turn_Sec": {
+            "value": 0.14207,
+            "ci95_low": 0.040887,
+            "ci95_high": 0.308067
+          }
+        },
+        "Arm_C2_Prose50": {
+          "n_tasks": 40,
+          "n_latency_bs1_tasks": 11,
+          "L_tok": {
+            "mean": 51.975,
+            "median": 50.0,
+            "ci95_low": 48.05,
+            "ci95_high": 56.350625
+          },
+          "I_bits": {
+            "mean": 79.684116,
+            "median": 73.363923,
+            "ci95_low": 70.789562,
+            "ci95_high": 87.744596
+          },
+          "h_tok": {
+            "mean": 1.578595,
+            "median": 1.489292,
+            "ci95_low": 1.422204,
+            "ci95_high": 1.754347
+          },
+          "zlib_ratio": {
+            "mean": 0.662483,
+            "median": 0.652154,
+            "ci95_low": 0.647026,
+            "ci95_high": 0.678333
+          },
+          "H_func_bits": {
+            "mean": 0.569879,
+            "median": 0.0,
+            "ci95_low": 0.341853,
+            "ci95_high": 0.827776
+          },
+          "func_consistency": {
+            "mean": 0.828125,
+            "median": 1.0,
+            "ci95_low": 0.749922,
+            "ci95_high": 0.903125
+          },
+          "H_ast_bits": {
+            "mean": 1.568044,
+            "median": 1.530639,
+            "ci95_low": 1.266886,
+            "ci95_high": 1.875581
+          },
+          "rho_collapse": {
+            "mean": 0.048826,
+            "median": 0.045526,
+            "ci95_low": 0.042794,
+            "ci95_high": 0.055318
+          },
+          "humaneval_plus_greedy_pass_at_1": {
+            "mean": 0.675,
+            "median": 1.0,
+            "ci95_low": 0.525,
+            "ci95_high": 0.825
+          },
+          "humaneval_plus_greedy_pass_count": 27,
+          "humaneval_plus_m8_pass_at_1_mean": {
+            "mean": 0.68125,
+            "median": 1.0,
+            "ci95_low": 0.54375,
+            "ci95_high": 0.796875
+          },
+          "humaneval_base_greedy_pass_at_1": {
+            "mean": 0.725,
+            "median": 1.0,
+            "ci95_low": 0.575,
+            "ci95_high": 0.85
+          },
+          "humaneval_base_greedy_pass_count": 29,
+          "humaneval_base_m8_pass_at_1_mean": {
+            "mean": 0.721875,
+            "median": 1.0,
+            "ci95_low": 0.59375,
+            "ci95_high": 0.84375
+          },
+          "base_to_plus_drop": {
+            "mean": 0.05,
+            "median": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.125
+          },
+          "base_to_plus_drop_count": 2,
+          "TTFT_ms": {
+            "mean": 26.302645,
+            "median": 26.1192,
+            "ci95_low": 25.923457,
+            "ci95_high": 26.710272
+          },
+          "Decode_ms": {
+            "mean": 3445.530955,
+            "median": 2462.1152,
+            "ci95_low": 2273.095997,
+            "ci95_high": 4913.055549
+          },
+          "Total_Turn_ms": {
+            "mean": 3471.833609,
+            "median": 2488.2344,
+            "ci95_low": 2263.942958,
+            "ci95_high": 4926.613458
+          },
+          "Gen_Tokens": {
+            "mean": 122.825,
+            "median": 105.5,
+            "ci95_low": 103.799375,
+            "ci95_high": 144.831875
+          },
+          "Code_AST_Tokens": {
+            "mean": 65.45,
+            "median": 54.0,
+            "ci95_low": 54.121875,
+            "ci95_high": 76.683125
+          },
+          "Hedging_NonAST_Tokens": {
+            "mean": 57.375,
+            "median": 46.0,
+            "ci95_low": 45.023125,
+            "ci95_high": 71.281875
+          },
+          "Utility_per_100_Tok": {
+            "value": 1.298701,
+            "ci95_low": 1.042136,
+            "ci95_high": 1.558371
+          },
+          "Utility_per_100_Bits": {
+            "value": 0.847095,
+            "ci95_low": 0.649622,
+            "ci95_high": 1.042076
+          },
+          "Pass_Rate_per_Turn_Sec": {
+            "value": 0.157108,
+            "ci95_low": 0.059273,
+            "ci95_high": 0.332083
+          }
+        },
+        "Arm_D_CADSlot": {
+          "n_tasks": 40,
+          "n_latency_bs1_tasks": 11,
+          "L_tok": {
+            "mean": 54.225,
+            "median": 53.5,
+            "ci95_low": 49.549375,
+            "ci95_high": 58.9275
+          },
+          "I_bits": {
+            "mean": 267.965094,
+            "median": 270.902542,
+            "ci95_low": 252.383853,
+            "ci95_high": 283.852784
+          },
+          "h_tok": {
+            "mean": 5.142879,
+            "median": 5.061621,
+            "ci95_low": 4.812609,
+            "ci95_high": 5.478654
+          },
+          "zlib_ratio": {
+            "mean": 0.819054,
+            "median": 0.833863,
+            "ci95_low": 0.79255,
+            "ci95_high": 0.845412
+          },
+          "H_func_bits": {
+            "mean": 0.673588,
+            "median": 0.0,
+            "ci95_low": 0.437191,
+            "ci95_high": 0.964046
+          },
+          "func_consistency": {
+            "mean": 0.79375,
+            "median": 1.0,
+            "ci95_low": 0.70625,
+            "ci95_high": 0.878125
+          },
+          "H_ast_bits": {
+            "mean": 1.5225,
+            "median": 1.405639,
+            "ci95_low": 1.21208,
+            "ci95_high": 1.867785
+          },
+          "rho_collapse": {
+            "mean": 0.046833,
+            "median": 0.048003,
+            "ci95_low": 0.039366,
+            "ci95_high": 0.05447
+          },
+          "humaneval_plus_greedy_pass_at_1": {
+            "mean": 0.4,
+            "median": 0.0,
+            "ci95_low": 0.25,
+            "ci95_high": 0.55
+          },
+          "humaneval_plus_greedy_pass_count": 16,
+          "humaneval_plus_m8_pass_at_1_mean": {
+            "mean": 0.440625,
+            "median": 0.375,
+            "ci95_low": 0.303125,
+            "ci95_high": 0.575078
+          },
+          "humaneval_base_greedy_pass_at_1": {
+            "mean": 0.45,
+            "median": 0.0,
+            "ci95_low": 0.3,
+            "ci95_high": 0.6
+          },
+          "humaneval_base_greedy_pass_count": 18,
+          "humaneval_base_m8_pass_at_1_mean": {
+            "mean": 0.496875,
+            "median": 0.5625,
+            "ci95_low": 0.365625,
+            "ci95_high": 0.628203
+          },
+          "base_to_plus_drop": {
+            "mean": 0.05,
+            "median": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.125
+          },
+          "base_to_plus_drop_count": 2,
+          "TTFT_ms": {
+            "mean": 26.801155,
+            "median": 26.8513,
+            "ci95_low": 26.361926,
+            "ci95_high": 27.261453
+          },
+          "Decode_ms": {
+            "mean": 2949.773336,
+            "median": 2864.22,
+            "ci95_low": 1842.304259,
+            "ci95_high": 4213.870172
+          },
+          "Total_Turn_ms": {
+            "mean": 2976.574473,
+            "median": 2891.8086,
+            "ci95_low": 1921.063688,
+            "ci95_high": 4194.85634
+          },
+          "Gen_Tokens": {
+            "mean": 99.025,
+            "median": 88.0,
+            "ci95_low": 80.645,
+            "ci95_high": 117.678125
+          },
+          "Code_AST_Tokens": {
+            "mean": 62.65,
+            "median": 55.5,
+            "ci95_low": 48.974375,
+            "ci95_high": 78.131875
+          },
+          "Hedging_NonAST_Tokens": {
+            "mean": 36.375,
+            "median": 27.0,
+            "ci95_low": 25.720625,
+            "ci95_high": 46.426875
+          },
+          "Utility_per_100_Tok": {
+            "value": 0.737667,
+            "ci95_low": 0.449717,
+            "ci95_high": 1.022998
+          },
+          "Utility_per_100_Bits": {
+            "value": 0.149273,
+            "ci95_low": 0.094276,
+            "ci95_high": 0.211131
+          },
+          "Pass_Rate_per_Turn_Sec": {
+            "value": 0.091625,
+            "ci95_low": 0.018808,
+            "ci95_high": 0.225459
+          }
+        }
+      },
+      "paired_Arm_D_minus_Arm_B_plus": {
+        "diff_mean": -0.375,
+        "diff_median": 0.0,
+        "ci95_low": -0.525,
+        "ci95_high": -0.225
+      },
+      "paired_Arm_D_minus_Arm_C_plus": {
+        "diff_mean": -0.15,
+        "diff_median": 0.0,
+        "ci95_low": -0.3,
+        "ci95_high": 0.0
+      },
+      "paired_Arm_D_minus_Arm_C2_plus": {
+        "diff_mean": -0.275,
+        "diff_median": 0.0,
+        "ci95_low": -0.425,
+        "ci95_high": -0.125
+      },
+      "paired_Arm_C2_minus_Arm_C_plus": {
+        "diff_mean": 0.125,
+        "diff_median": 0.0,
+        "ci95_low": 0.025,
+        "ci95_high": 0.25
+      }
+    },
+    "semantic": {
+      "arm_summaries": {
+        "Arm_0_OrigClear": {
+          "n_tasks": 40,
+          "n_latency_bs1_tasks": 10,
+          "L_tok": {
+            "mean": 46.4,
+            "median": 32.5,
+            "ci95_low": 34.0,
+            "ci95_high": 60.2325
+          },
+          "I_bits": {
+            "mean": 106.645539,
+            "median": 85.448017,
+            "ci95_low": 83.618083,
+            "ci95_high": 133.852087
+          },
+          "h_tok": {
+            "mean": 2.520195,
+            "median": 2.367417,
+            "ci95_low": 2.290364,
+            "ci95_high": 2.756409
+          },
+          "zlib_ratio": {
+            "mean": 0.788518,
+            "median": 0.747216,
+            "ci95_low": 0.723591,
+            "ci95_high": 0.856489
+          },
+          "H_func_bits": {
+            "mean": 0.48355,
+            "median": 0.0,
+            "ci95_low": 0.294418,
+            "ci95_high": 0.703764
+          },
+          "func_consistency": {
+            "mean": 0.846875,
+            "median": 1.0,
+            "ci95_low": 0.775,
+            "ci95_high": 0.909375
+          },
+          "H_ast_bits": {
+            "mean": 1.35103,
+            "median": 1.4528,
+            "ci95_low": 1.051628,
+            "ci95_high": 1.656105
+          },
+          "rho_collapse": {
+            "mean": 0.110496,
+            "median": 0.072864,
+            "ci95_low": 0.078321,
+            "ci95_high": 0.146563
+          },
+          "humaneval_plus_greedy_pass_at_1": {
+            "mean": 0.875,
+            "median": 1.0,
+            "ci95_low": 0.775,
+            "ci95_high": 0.975
+          },
+          "humaneval_plus_greedy_pass_count": 35,
+          "humaneval_plus_m8_pass_at_1_mean": {
+            "mean": 0.809375,
+            "median": 1.0,
+            "ci95_low": 0.699922,
+            "ci95_high": 0.909375
+          },
+          "humaneval_base_greedy_pass_at_1": {
+            "mean": 0.925,
+            "median": 1.0,
+            "ci95_low": 0.849375,
+            "ci95_high": 1.0
+          },
+          "humaneval_base_greedy_pass_count": 37,
+          "humaneval_base_m8_pass_at_1_mean": {
+            "mean": 0.925,
+            "median": 1.0,
+            "ci95_low": 0.85,
+            "ci95_high": 1.0
+          },
+          "base_to_plus_drop": {
+            "mean": 0.05,
+            "median": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.125
+          },
+          "base_to_plus_drop_count": 2,
+          "TTFT_ms": {
+            "mean": 26.45166,
+            "median": 26.35165,
+            "ci95_low": 26.054353,
+            "ci95_high": 26.870463
+          },
+          "Decode_ms": {
+            "mean": 2501.63413,
+            "median": 2200.73155,
+            "ci95_low": 1635.42447,
+            "ci95_high": 3429.935256
+          },
+          "Total_Turn_ms": {
+            "mean": 2528.08578,
+            "median": 2227.3075,
+            "ci95_low": 1690.506971,
+            "ci95_high": 3422.684718
+          },
+          "Gen_Tokens": {
+            "mean": 95.1,
+            "median": 92.5,
+            "ci95_low": 80.67375,
+            "ci95_high": 114.100625
+          },
+          "Code_AST_Tokens": {
+            "mean": 61.875,
+            "median": 61.5,
+            "ci95_low": 52.4,
+            "ci95_high": 72.8525
+          },
+          "Hedging_NonAST_Tokens": {
+            "mean": 33.225,
+            "median": 17.5,
+            "ci95_low": 23.55,
+            "ci95_high": 44.701875
+          },
+          "Utility_per_100_Tok": {
+            "value": 1.885776,
+            "ci95_low": 1.402991,
+            "ci95_high": 2.527539
+          },
+          "Utility_per_100_Bits": {
+            "value": 0.820475,
+            "ci95_low": 0.622376,
+            "ci95_high": 1.083213
+          },
+          "Pass_Rate_per_Turn_Sec": {
+            "value": 0.316445,
+            "ci95_low": 0.18173,
+            "ci95_high": 0.531008
+          }
+        },
+        "Arm_A_WordyAmb": {
+          "n_tasks": 40,
+          "n_latency_bs1_tasks": 10,
+          "L_tok": {
+            "mean": 165.1,
+            "median": 165.5,
+            "ci95_low": 161.723125,
+            "ci95_high": 168.776875
+          },
+          "I_bits": {
+            "mean": 469.611571,
+            "median": 502.484726,
+            "ci95_low": 439.220421,
+            "ci95_high": 501.509802
+          },
+          "h_tok": {
+            "mean": 2.859394,
+            "median": 3.000898,
+            "ci95_low": 2.652889,
+            "ci95_high": 3.060739
+          },
+          "zlib_ratio": {
+            "mean": 0.52543,
+            "median": 0.529475,
+            "ci95_low": 0.518326,
+            "ci95_high": 0.531962
+          },
+          "H_func_bits": {
+            "mean": 0.630317,
+            "median": 0.5436,
+            "ci95_low": 0.402534,
+            "ci95_high": 0.855581
+          },
+          "func_consistency": {
+            "mean": 0.815625,
+            "median": 0.875,
+            "ci95_low": 0.746875,
+            "ci95_high": 0.875
+          },
+          "H_ast_bits": {
+            "mean": 1.869568,
+            "median": 2.1556,
+            "ci95_low": 1.596549,
+            "ci95_high": 2.11778
+          },
+          "rho_collapse": {
+            "mean": 0.014484,
+            "median": 0.01483,
+            "ci95_low": 0.012994,
+            "ci95_high": 0.015838
+          },
+          "humaneval_plus_greedy_pass_at_1": {
+            "mean": 0.725,
+            "median": 1.0,
+            "ci95_low": 0.575,
+            "ci95_high": 0.85
+          },
+          "humaneval_plus_greedy_pass_count": 29,
+          "humaneval_plus_m8_pass_at_1_mean": {
+            "mean": 0.75,
+            "median": 1.0,
+            "ci95_low": 0.631172,
+            "ci95_high": 0.859375
+          },
+          "humaneval_base_greedy_pass_at_1": {
+            "mean": 0.8,
+            "median": 1.0,
+            "ci95_low": 0.675,
+            "ci95_high": 0.925
+          },
+          "humaneval_base_greedy_pass_count": 32,
+          "humaneval_base_m8_pass_at_1_mean": {
+            "mean": 0.8,
+            "median": 1.0,
+            "ci95_low": 0.675,
+            "ci95_high": 0.925
+          },
+          "base_to_plus_drop": {
+            "mean": 0.075,
+            "median": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.175
+          },
+          "base_to_plus_drop_count": 3,
+          "TTFT_ms": {
+            "mean": 18.2231,
+            "median": 18.1485,
+            "ci95_low": 17.92786,
+            "ci95_high": 18.521805
+          },
+          "Decode_ms": {
+            "mean": 1797.0621,
+            "median": 1577.502,
+            "ci95_low": 1365.17404,
+            "ci95_high": 2306.53365
+          },
+          "Total_Turn_ms": {
+            "mean": 1815.2853,
+            "median": 1596.0855,
+            "ci95_low": 1362.144693,
+            "ci95_high": 2323.202092
+          },
+          "Gen_Tokens": {
+            "mean": 114.625,
+            "median": 100.5,
+            "ci95_low": 97.97375,
+            "ci95_high": 130.553125
+          },
+          "Code_AST_Tokens": {
+            "mean": 58.475,
+            "median": 56.0,
+            "ci95_low": 51.325,
+            "ci95_high": 66.751875
+          },
+          "Hedging_NonAST_Tokens": {
+            "mean": 56.15,
+            "median": 52.5,
+            "ci95_low": 43.3725,
+            "ci95_high": 70.38875
+          },
+          "Utility_per_100_Tok": {
+            "value": 0.439128,
+            "ci95_low": 0.358368,
+            "ci95_high": 0.523893
+          },
+          "Utility_per_100_Bits": {
+            "value": 0.154383,
+            "ci95_low": 0.12554,
+            "ci95_high": 0.181835
+          },
+          "Pass_Rate_per_Turn_Sec": {
+            "value": 0.330527,
+            "ci95_low": 0.141422,
+            "ci95_high": 0.598081
+          }
+        },
+        "Arm_B_WordyClear": {
+          "n_tasks": 40,
+          "n_latency_bs1_tasks": 10,
+          "L_tok": {
+            "mean": 182.225,
+            "median": 177.5,
+            "ci95_low": 177.3725,
+            "ci95_high": 187.725
+          },
+          "I_bits": {
+            "mean": 399.960384,
+            "median": 373.159027,
+            "ci95_low": 370.707609,
+            "ci95_high": 428.88745
+          },
+          "h_tok": {
+            "mean": 2.222373,
+            "median": 2.149052,
+            "ci95_low": 2.052238,
+            "ci95_high": 2.389057
+          },
+          "zlib_ratio": {
+            "mean": 0.510904,
+            "median": 0.521675,
+            "ci95_low": 0.500655,
+            "ci95_high": 0.520644
+          },
+          "H_func_bits": {
+            "mean": 0.627302,
+            "median": 0.2718,
+            "ci95_low": 0.388603,
+            "ci95_high": 0.871446
+          },
+          "func_consistency": {
+            "mean": 0.821875,
+            "median": 0.9375,
+            "ci95_low": 0.75,
+            "ci95_high": 0.884375
+          },
+          "H_ast_bits": {
+            "mean": 1.887725,
+            "median": 2.0306,
+            "ci95_low": 1.584428,
+            "ci95_high": 2.15617
+          },
+          "rho_collapse": {
+            "mean": 0.013244,
+            "median": 0.014541,
+            "ci95_low": 0.011714,
+            "ci95_high": 0.014696
+          },
+          "humaneval_plus_greedy_pass_at_1": {
+            "mean": 0.75,
+            "median": 1.0,
+            "ci95_low": 0.625,
+            "ci95_high": 0.875
+          },
+          "humaneval_plus_greedy_pass_count": 30,
+          "humaneval_plus_m8_pass_at_1_mean": {
+            "mean": 0.771875,
+            "median": 1.0,
+            "ci95_low": 0.65,
+            "ci95_high": 0.878125
+          },
+          "humaneval_base_greedy_pass_at_1": {
+            "mean": 0.8,
+            "median": 1.0,
+            "ci95_low": 0.675,
+            "ci95_high": 0.925
+          },
+          "humaneval_base_greedy_pass_count": 32,
+          "humaneval_base_m8_pass_at_1_mean": {
+            "mean": 0.8,
+            "median": 1.0,
+            "ci95_low": 0.675,
+            "ci95_high": 0.925
+          },
+          "base_to_plus_drop": {
+            "mean": 0.05,
+            "median": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.125
+          },
+          "base_to_plus_drop_count": 2,
+          "TTFT_ms": {
+            "mean": 28.17404,
+            "median": 27.3188,
+            "ci95_low": 27.201753,
+            "ci95_high": 29.806838
+          },
+          "Decode_ms": {
+            "mean": 3794.56554,
+            "median": 3038.0344,
+            "ci95_low": 2729.257714,
+            "ci95_high": 5026.243756
+          },
+          "Total_Turn_ms": {
+            "mean": 3822.73962,
+            "median": 3065.2262,
+            "ci95_low": 2784.129995,
+            "ci95_high": 5013.408809
+          },
+          "Gen_Tokens": {
+            "mean": 140.25,
+            "median": 126.5,
+            "ci95_low": 121.82375,
+            "ci95_high": 160.57625
+          },
+          "Code_AST_Tokens": {
+            "mean": 64.05,
+            "median": 59.5,
+            "ci95_low": 56.37375,
+            "ci95_high": 74.033125
+          },
+          "Hedging_NonAST_Tokens": {
+            "mean": 76.2,
+            "median": 68.5,
+            "ci95_low": 60.0,
+            "ci95_high": 94.80125
+          },
+          "Utility_per_100_Tok": {
+            "value": 0.411579,
+            "ci95_low": 0.329216,
+            "ci95_high": 0.490129
+          },
+          "Utility_per_100_Bits": {
+            "value": 0.187519,
+            "ci95_low": 0.152224,
+            "ci95_high": 0.219414
+          },
+          "Pass_Rate_per_Turn_Sec": {
+            "value": 0.183115,
+            "ci95_low": 0.092002,
+            "ci95_high": 0.295361
+          }
+        },
+        "Arm_C_DenseSpec": {
+          "n_tasks": 40,
+          "n_latency_bs1_tasks": 10,
+          "L_tok": {
+            "mean": 33.675,
+            "median": 32.0,
+            "ci95_low": 30.224375,
+            "ci95_high": 37.575625
+          },
+          "I_bits": {
+            "mean": 53.869749,
+            "median": 47.605862,
+            "ci95_low": 47.20353,
+            "ci95_high": 61.503989
+          },
+          "h_tok": {
+            "mean": 1.622342,
+            "median": 1.67233,
+            "ci95_low": 1.466433,
+            "ci95_high": 1.773376
+          },
+          "zlib_ratio": {
+            "mean": 0.769455,
+            "median": 0.771155,
+            "ci95_low": 0.741154,
+            "ci95_high": 0.797423
+          },
+          "H_func_bits": {
+            "mean": 0.521185,
+            "median": 0.0,
+            "ci95_low": 0.318373,
+            "ci95_high": 0.740945
+          },
+          "func_consistency": {
+            "mean": 0.85625,
+            "median": 1.0,
+            "ci95_low": 0.79375,
+            "ci95_high": 0.915703
+          },
+          "H_ast_bits": {
+            "mean": 1.593072,
+            "median": 1.75,
+            "ci95_low": 1.349153,
+            "ci95_high": 1.844594
+          },
+          "rho_collapse": {
+            "mean": 0.083677,
+            "median": 0.079169,
+            "ci95_low": 0.073029,
+            "ci95_high": 0.095826
+          },
+          "humaneval_plus_greedy_pass_at_1": {
+            "mean": 0.775,
+            "median": 1.0,
+            "ci95_low": 0.625,
+            "ci95_high": 0.9
+          },
+          "humaneval_plus_greedy_pass_count": 31,
+          "humaneval_plus_m8_pass_at_1_mean": {
+            "mean": 0.759375,
+            "median": 1.0,
+            "ci95_low": 0.6375,
+            "ci95_high": 0.875
+          },
+          "humaneval_base_greedy_pass_at_1": {
+            "mean": 0.8,
+            "median": 1.0,
+            "ci95_low": 0.675,
+            "ci95_high": 0.900625
+          },
+          "humaneval_base_greedy_pass_count": 32,
+          "humaneval_base_m8_pass_at_1_mean": {
+            "mean": 0.8,
+            "median": 1.0,
+            "ci95_low": 0.675,
+            "ci95_high": 0.925
+          },
+          "base_to_plus_drop": {
+            "mean": 0.025,
+            "median": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.1
+          },
+          "base_to_plus_drop_count": 1,
+          "TTFT_ms": {
+            "mean": 26.26959,
+            "median": 26.0352,
+            "ci95_low": 25.899766,
+            "ci95_high": 26.694758
+          },
+          "Decode_ms": {
+            "mean": 2292.39686,
+            "median": 1965.9959,
+            "ci95_low": 1637.303542,
+            "ci95_high": 3131.808837
+          },
+          "Total_Turn_ms": {
+            "mean": 2318.66645,
+            "median": 1992.5473,
+            "ci95_low": 1709.454324,
+            "ci95_high": 3195.531868
+          },
+          "Gen_Tokens": {
+            "mean": 95.4,
+            "median": 91.5,
+            "ci95_low": 83.35,
+            "ci95_high": 108.000625
+          },
+          "Code_AST_Tokens": {
+            "mean": 57.975,
+            "median": 56.0,
+            "ci95_low": 51.1475,
+            "ci95_high": 65.25125
+          },
+          "Hedging_NonAST_Tokens": {
+            "mean": 37.425,
+            "median": 35.0,
+            "ci95_low": 28.0725,
+            "ci95_high": 47.150625
+          },
+          "Utility_per_100_Tok": {
+            "value": 2.301411,
+            "ci95_low": 1.832711,
+            "ci95_high": 2.796304
+          },
+          "Utility_per_100_Bits": {
+            "value": 1.438655,
+            "ci95_low": 1.130537,
+            "ci95_high": 1.752709
+          },
+          "Pass_Rate_per_Turn_Sec": {
+            "value": 0.258769,
+            "ci95_low": 0.107347,
+            "ci95_high": 0.434627
+          }
+        },
+        "Arm_C2_Prose50": {
+          "n_tasks": 40,
+          "n_latency_bs1_tasks": 10,
+          "L_tok": {
+            "mean": 53.575,
+            "median": 51.0,
+            "ci95_low": 50.099375,
+            "ci95_high": 57.125625
+          },
+          "I_bits": {
+            "mean": 77.957648,
+            "median": 73.120594,
+            "ci95_low": 70.895806,
+            "ci95_high": 85.772583
+          },
+          "h_tok": {
+            "mean": 1.470516,
+            "median": 1.439796,
+            "ci95_low": 1.360085,
+            "ci95_high": 1.581789
+          },
+          "zlib_ratio": {
+            "mean": 0.646105,
+            "median": 0.637675,
+            "ci95_low": 0.625203,
+            "ci95_high": 0.666126
+          },
+          "H_func_bits": {
+            "mean": 0.676594,
+            "median": 0.271782,
+            "ci95_low": 0.430212,
+            "ci95_high": 0.94236
+          },
+          "func_consistency": {
+            "mean": 0.79375,
+            "median": 0.9375,
+            "ci95_low": 0.709297,
+            "ci95_high": 0.871875
+          },
+          "H_ast_bits": {
+            "mean": 1.660343,
+            "median": 1.983458,
+            "ci95_low": 1.358841,
+            "ci95_high": 1.946796
+          },
+          "rho_collapse": {
+            "mean": 0.046469,
+            "median": 0.048758,
+            "ci95_low": 0.040056,
+            "ci95_high": 0.052418
+          },
+          "humaneval_plus_greedy_pass_at_1": {
+            "mean": 0.725,
+            "median": 1.0,
+            "ci95_low": 0.575,
+            "ci95_high": 0.85
+          },
+          "humaneval_plus_greedy_pass_count": 29,
+          "humaneval_plus_m8_pass_at_1_mean": {
+            "mean": 0.703125,
+            "median": 1.0,
+            "ci95_low": 0.568672,
+            "ci95_high": 0.828125
+          },
+          "humaneval_base_greedy_pass_at_1": {
+            "mean": 0.75,
+            "median": 1.0,
+            "ci95_low": 0.6,
+            "ci95_high": 0.875
+          },
+          "humaneval_base_greedy_pass_count": 30,
+          "humaneval_base_m8_pass_at_1_mean": {
+            "mean": 0.771875,
+            "median": 1.0,
+            "ci95_low": 0.646797,
+            "ci95_high": 0.878125
+          },
+          "base_to_plus_drop": {
+            "mean": 0.025,
+            "median": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.075
+          },
+          "base_to_plus_drop_count": 1,
+          "TTFT_ms": {
+            "mean": 26.39451,
+            "median": 25.7833,
+            "ci95_low": 25.778003,
+            "ci95_high": 27.466943
+          },
+          "Decode_ms": {
+            "mean": 3470.05266,
+            "median": 2919.3655,
+            "ci95_low": 2585.485347,
+            "ci95_high": 4723.62036
+          },
+          "Total_Turn_ms": {
+            "mean": 3496.44719,
+            "median": 2947.62535,
+            "ci95_low": 2601.651205,
+            "ci95_high": 4657.45703
+          },
+          "Gen_Tokens": {
+            "mean": 133.3,
+            "median": 116.0,
+            "ci95_low": 114.94125,
+            "ci95_high": 153.166875
+          },
+          "Code_AST_Tokens": {
+            "mean": 63.475,
+            "median": 60.0,
+            "ci95_low": 54.9225,
+            "ci95_high": 73.553125
+          },
+          "Hedging_NonAST_Tokens": {
+            "mean": 69.825,
+            "median": 54.0,
+            "ci95_low": 53.543125,
+            "ci95_high": 86.20625
+          },
+          "Utility_per_100_Tok": {
+            "value": 1.353243,
+            "ci95_low": 1.087893,
+            "ci95_high": 1.621628
+          },
+          "Utility_per_100_Bits": {
+            "value": 0.929992,
+            "ci95_low": 0.728134,
+            "ci95_high": 1.128232
+          },
+          "Pass_Rate_per_Turn_Sec": {
+            "value": 0.143002,
+            "ci95_low": 0.050436,
+            "ci95_high": 0.271912
+          }
+        },
+        "Arm_D_CADSlot": {
+          "n_tasks": 40,
+          "n_latency_bs1_tasks": 10,
+          "L_tok": {
+            "mean": 54.825,
+            "median": 56.5,
+            "ci95_low": 50.499375,
+            "ci95_high": 59.15
+          },
+          "I_bits": {
+            "mean": 269.292718,
+            "median": 261.779053,
+            "ci95_low": 254.801844,
+            "ci95_high": 284.163453
+          },
+          "h_tok": {
+            "mean": 5.107393,
+            "median": 5.244751,
+            "ci95_low": 4.78271,
+            "ci95_high": 5.416535
+          },
+          "zlib_ratio": {
+            "mean": 0.838127,
+            "median": 0.854247,
+            "ci95_low": 0.812561,
+            "ci95_high": 0.861989
+          },
+          "H_func_bits": {
+            "mean": 0.693074,
+            "median": 0.677421,
+            "ci95_low": 0.466161,
+            "ci95_high": 0.903357
+          },
+          "func_consistency": {
+            "mean": 0.784375,
+            "median": 0.8125,
+            "ci95_low": 0.715625,
+            "ci95_high": 0.850078
+          },
+          "H_ast_bits": {
+            "mean": 1.459718,
+            "median": 1.452819,
+            "ci95_low": 1.138265,
+            "ci95_high": 1.751898
+          },
+          "rho_collapse": {
+            "mean": 0.045518,
+            "median": 0.042262,
+            "ci95_low": 0.039222,
+            "ci95_high": 0.052293
+          },
+          "humaneval_plus_greedy_pass_at_1": {
+            "mean": 0.475,
+            "median": 0.0,
+            "ci95_low": 0.3,
+            "ci95_high": 0.625
+          },
+          "humaneval_plus_greedy_pass_count": 19,
+          "humaneval_plus_m8_pass_at_1_mean": {
+            "mean": 0.540625,
+            "median": 0.6875,
+            "ci95_low": 0.40625,
+            "ci95_high": 0.675
+          },
+          "humaneval_base_greedy_pass_at_1": {
+            "mean": 0.525,
+            "median": 1.0,
+            "ci95_low": 0.375,
+            "ci95_high": 0.7
+          },
+          "humaneval_base_greedy_pass_count": 21,
+          "humaneval_base_m8_pass_at_1_mean": {
+            "mean": 0.590625,
+            "median": 0.8125,
+            "ci95_low": 0.44375,
+            "ci95_high": 0.740625
+          },
+          "base_to_plus_drop": {
+            "mean": 0.05,
+            "median": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.125
+          },
+          "base_to_plus_drop_count": 2,
+          "TTFT_ms": {
+            "mean": 26.51136,
+            "median": 26.1724,
+            "ci95_low": 25.979147,
+            "ci95_high": 27.101108
+          },
+          "Decode_ms": {
+            "mean": 1916.84907,
+            "median": 1671.85795,
+            "ci95_low": 1202.338102,
+            "ci95_high": 2880.452538
+          },
+          "Total_Turn_ms": {
+            "mean": 1943.36041,
+            "median": 1698.58125,
+            "ci95_low": 1233.947673,
+            "ci95_high": 2784.316601
+          },
+          "Gen_Tokens": {
+            "mean": 87.35,
+            "median": 80.5,
+            "ci95_low": 72.86875,
+            "ci95_high": 104.376875
+          },
+          "Code_AST_Tokens": {
+            "mean": 58.8,
+            "median": 60.0,
+            "ci95_low": 48.344375,
+            "ci95_high": 70.603125
+          },
+          "Hedging_NonAST_Tokens": {
+            "mean": 28.55,
+            "median": 7.5,
+            "ci95_low": 17.4225,
+            "ci95_high": 40.576875
+          },
+          "Utility_per_100_Tok": {
+            "value": 0.866393,
+            "ci95_low": 0.554781,
+            "ci95_high": 1.182775
+          },
+          "Utility_per_100_Bits": {
+            "value": 0.176388,
+            "ci95_low": 0.117632,
+            "ci95_high": 0.233573
+          },
+          "Pass_Rate_per_Turn_Sec": {
+            "value": 0.154372,
+            "ci95_low": 0.0,
+            "ci95_high": 0.350939
+          }
+        }
+      },
+      "paired_Arm_D_minus_Arm_B_plus": {
+        "diff_mean": -0.275,
+        "diff_median": 0.0,
+        "ci95_low": -0.425,
+        "ci95_high": -0.125
+      },
+      "paired_Arm_D_minus_Arm_C_plus": {
+        "diff_mean": -0.3,
+        "diff_median": 0.0,
+        "ci95_low": -0.45,
+        "ci95_high": -0.15
+      },
+      "paired_Arm_D_minus_Arm_C2_plus": {
+        "diff_mean": -0.25,
+        "diff_median": 0.0,
+        "ci95_low": -0.425,
+        "ci95_high": -0.075
+      },
+      "paired_Arm_C2_minus_Arm_C_plus": {
+        "diff_mean": -0.05,
+        "diff_median": 0.0,
+        "ci95_low": -0.175,
+        "ci95_high": 0.05
+      }
+    },
+    "vagueness": {
+      "arm_summaries": {
+        "Arm_0_OrigClear": {
+          "n_tasks": 40,
+          "n_latency_bs1_tasks": 11,
+          "L_tok": {
+            "mean": 45.5,
+            "median": 38.0,
+            "ci95_low": 35.674375,
+            "ci95_high": 56.4
+          },
+          "I_bits": {
+            "mean": 108.619624,
+            "median": 79.991615,
+            "ci95_low": 84.886305,
+            "ci95_high": 135.204356
+          },
+          "h_tok": {
+            "mean": 2.476932,
+            "median": 2.312442,
+            "ci95_low": 2.283948,
+            "ci95_high": 2.718216
+          },
+          "zlib_ratio": {
+            "mean": 0.78764,
+            "median": 0.736847,
+            "ci95_low": 0.720986,
+            "ci95_high": 0.856358
+          },
+          "H_func_bits": {
+            "mean": 0.50513,
+            "median": 0.5436,
+            "ci95_low": 0.322646,
+            "ci95_high": 0.718921
+          },
+          "func_consistency": {
+            "mean": 0.85,
+            "median": 0.875,
+            "ci95_low": 0.7875,
+            "ci95_high": 0.90625
+          },
+          "H_ast_bits": {
+            "mean": 1.604297,
+            "median": 1.5488,
+            "ci95_low": 1.302892,
+            "ci95_high": 1.909245
+          },
+          "rho_collapse": {
+            "mean": 0.11364,
+            "median": 0.058846,
+            "ci95_low": 0.079363,
+            "ci95_high": 0.151567
+          },
+          "humaneval_plus_greedy_pass_at_1": {
+            "mean": 0.75,
+            "median": 1.0,
+            "ci95_low": 0.6,
+            "ci95_high": 0.875
+          },
+          "humaneval_plus_greedy_pass_count": 30,
+          "humaneval_plus_m8_pass_at_1_mean": {
+            "mean": 0.734375,
+            "median": 1.0,
+            "ci95_low": 0.612422,
+            "ci95_high": 0.853125
+          },
+          "humaneval_base_greedy_pass_at_1": {
+            "mean": 0.8,
+            "median": 1.0,
+            "ci95_low": 0.675,
+            "ci95_high": 0.900625
+          },
+          "humaneval_base_greedy_pass_count": 32,
+          "humaneval_base_m8_pass_at_1_mean": {
+            "mean": 0.8,
+            "median": 1.0,
+            "ci95_low": 0.675,
+            "ci95_high": 0.925
+          },
+          "base_to_plus_drop": {
+            "mean": 0.05,
+            "median": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.125
+          },
+          "base_to_plus_drop_count": 2,
+          "TTFT_ms": {
+            "mean": 26.263736,
+            "median": 26.0035,
+            "ci95_low": 25.912579,
+            "ci95_high": 26.647983
+          },
+          "Decode_ms": {
+            "mean": 2374.630991,
+            "median": 2243.7322,
+            "ci95_low": 1809.157966,
+            "ci95_high": 2962.321406
+          },
+          "Total_Turn_ms": {
+            "mean": 2400.894718,
+            "median": 2270.1145,
+            "ci95_low": 1836.309855,
+            "ci95_high": 3017.554192
+          },
+          "Gen_Tokens": {
+            "mean": 88.75,
+            "median": 83.0,
+            "ci95_low": 75.549375,
+            "ci95_high": 102.9025
+          },
+          "Code_AST_Tokens": {
+            "mean": 64.575,
+            "median": 65.0,
+            "ci95_low": 55.3,
+            "ci95_high": 74.579375
+          },
+          "Hedging_NonAST_Tokens": {
+            "mean": 24.175,
+            "median": 6.0,
+            "ci95_low": 15.795625,
+            "ci95_high": 33.426875
+          },
+          "Utility_per_100_Tok": {
+            "value": 1.648352,
+            "ci95_low": 1.246394,
+            "ci95_high": 2.220952
+          },
+          "Utility_per_100_Bits": {
+            "value": 0.690483,
+            "ci95_low": 0.508924,
+            "ci95_high": 0.949347
+          },
+          "Pass_Rate_per_Turn_Sec": {
+            "value": 0.340782,
+            "ci95_low": 0.240889,
+            "ci95_high": 0.465309
+          }
+        },
+        "Arm_A_WordyAmb": {
+          "n_tasks": 40,
+          "n_latency_bs1_tasks": 10,
+          "L_tok": {
+            "mean": 170.375,
+            "median": 169.0,
+            "ci95_low": 166.949375,
+            "ci95_high": 174.000625
+          },
+          "I_bits": {
+            "mean": 488.239874,
+            "median": 498.159042,
+            "ci95_low": 458.587289,
+            "ci95_high": 516.64455
+          },
+          "h_tok": {
+            "mean": 2.880814,
+            "median": 2.846531,
+            "ci95_low": 2.705005,
+            "ci95_high": 3.066653
+          },
+          "zlib_ratio": {
+            "mean": 0.525994,
+            "median": 0.530243,
+            "ci95_low": 0.519708,
+            "ci95_high": 0.531596
+          },
+          "H_func_bits": {
+            "mean": 0.831405,
+            "median": 0.67745,
+            "ci95_low": 0.573191,
+            "ci95_high": 1.106183
+          },
+          "func_consistency": {
+            "mean": 0.759375,
+            "median": 0.8125,
+            "ci95_low": 0.681172,
+            "ci95_high": 0.828125
+          },
+          "H_ast_bits": {
+            "mean": 2.12026,
+            "median": 2.4528,
+            "ci95_low": 1.817713,
+            "ci95_high": 2.374835
+          },
+          "rho_collapse": {
+            "mean": 0.012814,
+            "median": 0.014219,
+            "ci95_low": 0.011039,
+            "ci95_high": 0.014317
+          },
+          "humaneval_plus_greedy_pass_at_1": {
+            "mean": 0.525,
+            "median": 1.0,
+            "ci95_low": 0.375,
+            "ci95_high": 0.675
+          },
+          "humaneval_plus_greedy_pass_count": 21,
+          "humaneval_plus_m8_pass_at_1_mean": {
+            "mean": 0.55,
+            "median": 0.6875,
+            "ci95_low": 0.4125,
+            "ci95_high": 0.69375
+          },
+          "humaneval_base_greedy_pass_at_1": {
+            "mean": 0.6,
+            "median": 1.0,
+            "ci95_low": 0.45,
+            "ci95_high": 0.75
+          },
+          "humaneval_base_greedy_pass_count": 24,
+          "humaneval_base_m8_pass_at_1_mean": {
+            "mean": 0.6,
+            "median": 1.0,
+            "ci95_low": 0.45,
+            "ci95_high": 0.75
+          },
+          "base_to_plus_drop": {
+            "mean": 0.075,
+            "median": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.175
+          },
+          "base_to_plus_drop_count": 3,
+          "TTFT_ms": {
+            "mean": 18.967,
+            "median": 19.096,
+            "ci95_low": 18.791542,
+            "ci95_high": 19.12364
+          },
+          "Decode_ms": {
+            "mean": 1231.4846,
+            "median": 1384.8105,
+            "ci95_low": 959.578377,
+            "ci95_high": 1453.070568
+          },
+          "Total_Turn_ms": {
+            "mean": 1250.4516,
+            "median": 1403.906,
+            "ci95_low": 1009.06216,
+            "ci95_high": 1467.966517
+          },
+          "Gen_Tokens": {
+            "mean": 118.925,
+            "median": 109.0,
+            "ci95_low": 99.474375,
+            "ci95_high": 139.58375
+          },
+          "Code_AST_Tokens": {
+            "mean": 63.475,
+            "median": 66.5,
+            "ci95_low": 55.17125,
+            "ci95_high": 72.525625
+          },
+          "Hedging_NonAST_Tokens": {
+            "mean": 55.45,
+            "median": 46.5,
+            "ci95_low": 40.44625,
+            "ci95_high": 72.4
+          },
+          "Utility_per_100_Tok": {
+            "value": 0.308144,
+            "ci95_low": 0.217158,
+            "ci95_high": 0.401074
+          },
+          "Utility_per_100_Bits": {
+            "value": 0.107529,
+            "ci95_low": 0.077989,
+            "ci95_high": 0.140525
+          },
+          "Pass_Rate_per_Turn_Sec": {
+            "value": 0.479827,
+            "ci95_low": 0.228931,
+            "ci95_high": 0.777454
+          }
+        },
+        "Arm_B_WordyClear": {
+          "n_tasks": 40,
+          "n_latency_bs1_tasks": 11,
+          "L_tok": {
+            "mean": 180.975,
+            "median": 179.0,
+            "ci95_low": 175.425,
+            "ci95_high": 186.501875
+          },
+          "I_bits": {
+            "mean": 385.233225,
+            "median": 378.685715,
+            "ci95_low": 362.812132,
+            "ci95_high": 408.90861
+          },
+          "h_tok": {
+            "mean": 2.151626,
+            "median": 2.104335,
+            "ci95_low": 1.999273,
+            "ci95_high": 2.310787
+          },
+          "zlib_ratio": {
+            "mean": 0.520743,
+            "median": 0.520432,
+            "ci95_low": 0.514188,
+            "ci95_high": 0.526954
+          },
+          "H_func_bits": {
+            "mean": 0.591105,
+            "median": 0.5436,
+            "ci95_low": 0.401317,
+            "ci95_high": 0.823115
+          },
+          "func_consistency": {
+            "mean": 0.84375,
+            "median": 0.875,
+            "ci95_low": 0.78125,
+            "ci95_high": 0.896953
+          },
+          "H_ast_bits": {
+            "mean": 2.050298,
+            "median": 2.2028,
+            "ci95_low": 1.813078,
+            "ci95_high": 2.27532
+          },
+          "rho_collapse": {
+            "mean": 0.01347,
+            "median": 0.014365,
+            "ci95_low": 0.012139,
+            "ci95_high": 0.014697
+          },
+          "humaneval_plus_greedy_pass_at_1": {
+            "mean": 0.725,
+            "median": 1.0,
+            "ci95_low": 0.575,
+            "ci95_high": 0.85
+          },
+          "humaneval_plus_greedy_pass_count": 29,
+          "humaneval_plus_m8_pass_at_1_mean": {
+            "mean": 0.6375,
+            "median": 0.875,
+            "ci95_low": 0.496875,
+            "ci95_high": 0.768828
+          },
+          "humaneval_base_greedy_pass_at_1": {
+            "mean": 0.8,
+            "median": 1.0,
+            "ci95_low": 0.675,
+            "ci95_high": 0.925
+          },
+          "humaneval_base_greedy_pass_count": 32,
+          "humaneval_base_m8_pass_at_1_mean": {
+            "mean": 0.8,
+            "median": 1.0,
+            "ci95_low": 0.675,
+            "ci95_high": 0.9
+          },
+          "base_to_plus_drop": {
+            "mean": 0.075,
+            "median": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.175
+          },
+          "base_to_plus_drop_count": 3,
+          "TTFT_ms": {
+            "mean": 27.287564,
+            "median": 27.1862,
+            "ci95_low": 27.099991,
+            "ci95_high": 27.51192
+          },
+          "Decode_ms": {
+            "mean": 2721.170809,
+            "median": 2622.5488,
+            "ci95_low": 2229.608221,
+            "ci95_high": 3184.880273
+          },
+          "Total_Turn_ms": {
+            "mean": 2748.458373,
+            "median": 2649.9102,
+            "ci95_low": 2315.01461,
+            "ci95_high": 3222.778835
+          },
+          "Gen_Tokens": {
+            "mean": 126.1,
+            "median": 114.5,
+            "ci95_low": 110.17375,
+            "ci95_high": 143.48875
+          },
+          "Code_AST_Tokens": {
+            "mean": 65.35,
+            "median": 62.5,
+            "ci95_low": 55.52375,
+            "ci95_high": 75.601875
+          },
+          "Hedging_NonAST_Tokens": {
+            "mean": 60.75,
+            "median": 49.0,
+            "ci95_low": 48.195625,
+            "ci95_high": 74.375625
+          },
+          "Utility_per_100_Tok": {
+            "value": 0.400608,
+            "ci95_low": 0.311819,
+            "ci95_high": 0.48084
+          },
+          "Utility_per_100_Bits": {
+            "value": 0.188198,
+            "ci95_low": 0.148024,
+            "ci95_high": 0.223384
+          },
+          "Pass_Rate_per_Turn_Sec": {
+            "value": 0.330764,
+            "ci95_low": 0.231948,
+            "ci95_high": 0.43363
+          }
+        },
+        "Arm_C_DenseSpec": {
+          "n_tasks": 40,
+          "n_latency_bs1_tasks": 11,
+          "L_tok": {
+            "mean": 34.425,
+            "median": 34.5,
+            "ci95_low": 31.57375,
+            "ci95_high": 37.725
+          },
+          "I_bits": {
+            "mean": 56.824529,
+            "median": 52.640543,
+            "ci95_low": 49.853894,
+            "ci95_high": 64.933469
+          },
+          "h_tok": {
+            "mean": 1.681659,
+            "median": 1.82574,
+            "ci95_low": 1.476431,
+            "ci95_high": 1.865488
+          },
+          "zlib_ratio": {
+            "mean": 0.756316,
+            "median": 0.761951,
+            "ci95_low": 0.726889,
+            "ci95_high": 0.785
+          },
+          "H_func_bits": {
+            "mean": 0.685318,
+            "median": 0.5436,
+            "ci95_low": 0.439663,
+            "ci95_high": 0.944944
+          },
+          "func_consistency": {
+            "mean": 0.79375,
+            "median": 0.875,
+            "ci95_low": 0.709375,
+            "ci95_high": 0.871875
+          },
+          "H_ast_bits": {
+            "mean": 1.829398,
+            "median": 2.0778,
+            "ci95_low": 1.55655,
+            "ci95_high": 2.100287
+          },
+          "rho_collapse": {
+            "mean": 0.074122,
+            "median": 0.076923,
+            "ci95_low": 0.063088,
+            "ci95_high": 0.086122
+          },
+          "humaneval_plus_greedy_pass_at_1": {
+            "mean": 0.75,
+            "median": 1.0,
+            "ci95_low": 0.6,
+            "ci95_high": 0.875
+          },
+          "humaneval_plus_greedy_pass_count": 30,
+          "humaneval_plus_m8_pass_at_1_mean": {
+            "mean": 0.68125,
+            "median": 0.9375,
+            "ci95_low": 0.559375,
+            "ci95_high": 0.80625
+          },
+          "humaneval_base_greedy_pass_at_1": {
+            "mean": 0.825,
+            "median": 1.0,
+            "ci95_low": 0.7,
+            "ci95_high": 0.925
+          },
+          "humaneval_base_greedy_pass_count": 33,
+          "humaneval_base_m8_pass_at_1_mean": {
+            "mean": 0.825,
+            "median": 1.0,
+            "ci95_low": 0.7,
+            "ci95_high": 0.925
+          },
+          "base_to_plus_drop": {
+            "mean": 0.075,
+            "median": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.175
+          },
+          "base_to_plus_drop_count": 3,
+          "TTFT_ms": {
+            "mean": 26.210309,
+            "median": 26.1294,
+            "ci95_low": 25.910003,
+            "ci95_high": 26.582167
+          },
+          "Decode_ms": {
+            "mean": 2212.887918,
+            "median": 1881.3147,
+            "ci95_low": 1711.408141,
+            "ci95_high": 2763.882778
+          },
+          "Total_Turn_ms": {
+            "mean": 2239.0982,
+            "median": 1907.2639,
+            "ci95_low": 1758.040383,
+            "ci95_high": 2818.011952
+          },
+          "Gen_Tokens": {
+            "mean": 103.95,
+            "median": 93.0,
+            "ci95_low": 87.73875,
+            "ci95_high": 119.129375
+          },
+          "Code_AST_Tokens": {
+            "mean": 65.225,
+            "median": 64.5,
+            "ci95_low": 56.34875,
+            "ci95_high": 75.125
+          },
+          "Hedging_NonAST_Tokens": {
+            "mean": 38.725,
+            "median": 23.0,
+            "ci95_low": 27.12125,
+            "ci95_high": 51.604375
+          },
+          "Utility_per_100_Tok": {
+            "value": 2.178649,
+            "ci95_low": 1.708499,
+            "ci95_high": 2.662542
+          },
+          "Utility_per_100_Bits": {
+            "value": 1.319853,
+            "ci95_low": 1.008601,
+            "ci95_high": 1.664901
+          },
+          "Pass_Rate_per_Turn_Sec": {
+            "value": 0.365407,
+            "ci95_low": 0.261275,
+            "ci95_high": 0.4953
+          }
+        },
+        "Arm_C2_Prose50": {
+          "n_tasks": 40,
+          "n_latency_bs1_tasks": 11,
+          "L_tok": {
+            "mean": 53.475,
+            "median": 51.0,
+            "ci95_low": 49.05,
+            "ci95_high": 57.750625
+          },
+          "I_bits": {
+            "mean": 76.845304,
+            "median": 73.450203,
+            "ci95_low": 66.280474,
+            "ci95_high": 87.126753
+          },
+          "h_tok": {
+            "mean": 1.431214,
+            "median": 1.446502,
+            "ci95_low": 1.28564,
+            "ci95_high": 1.568325
+          },
+          "zlib_ratio": {
+            "mean": 0.66501,
+            "median": 0.661333,
+            "ci95_low": 0.644519,
+            "ci95_high": 0.685301
+          },
+          "H_func_bits": {
+            "mean": 0.70627,
+            "median": 0.543564,
+            "ci95_low": 0.472066,
+            "ci95_high": 0.946724
+          },
+          "func_consistency": {
+            "mean": 0.784375,
+            "median": 0.875,
+            "ci95_low": 0.709375,
+            "ci95_high": 0.859375
+          },
+          "H_ast_bits": {
+            "mean": 2.041118,
+            "median": 2.155639,
+            "ci95_low": 1.749412,
+            "ci95_high": 2.30275
+          },
+          "rho_collapse": {
+            "mean": 0.046903,
+            "median": 0.042301,
+            "ci95_low": 0.040762,
+            "ci95_high": 0.053259
+          },
+          "humaneval_plus_greedy_pass_at_1": {
+            "mean": 0.55,
+            "median": 1.0,
+            "ci95_low": 0.4,
+            "ci95_high": 0.7
+          },
+          "humaneval_plus_greedy_pass_count": 22,
+          "humaneval_plus_m8_pass_at_1_mean": {
+            "mean": 0.603125,
+            "median": 0.8125,
+            "ci95_low": 0.4625,
+            "ci95_high": 0.73125
+          },
+          "humaneval_base_greedy_pass_at_1": {
+            "mean": 0.625,
+            "median": 1.0,
+            "ci95_low": 0.475,
+            "ci95_high": 0.775
+          },
+          "humaneval_base_greedy_pass_count": 25,
+          "humaneval_base_m8_pass_at_1_mean": {
+            "mean": 0.68125,
+            "median": 1.0,
+            "ci95_low": 0.55,
+            "ci95_high": 0.803125
+          },
+          "base_to_plus_drop": {
+            "mean": 0.075,
+            "median": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.175
+          },
+          "base_to_plus_drop_count": 3,
+          "TTFT_ms": {
+            "mean": 26.038645,
+            "median": 25.7884,
+            "ci95_low": 25.768113,
+            "ci95_high": 26.484469
+          },
+          "Decode_ms": {
+            "mean": 2502.230855,
+            "median": 2171.9707,
+            "ci95_low": 2078.215752,
+            "ci95_high": 2934.134944
+          },
+          "Total_Turn_ms": {
+            "mean": 2528.269527,
+            "median": 2199.9697,
+            "ci95_low": 2092.476181,
+            "ci95_high": 2952.309613
+          },
+          "Gen_Tokens": {
+            "mean": 124.925,
+            "median": 105.5,
+            "ci95_low": 106.59875,
+            "ci95_high": 143.751875
+          },
+          "Code_AST_Tokens": {
+            "mean": 67.65,
+            "median": 64.5,
+            "ci95_low": 57.6225,
+            "ci95_high": 78.400625
+          },
+          "Hedging_NonAST_Tokens": {
+            "mean": 57.275,
+            "median": 45.0,
+            "ci95_low": 43.874375,
+            "ci95_high": 73.52875
+          },
+          "Utility_per_100_Tok": {
+            "value": 1.028518,
+            "ci95_low": 0.707632,
+            "ci95_high": 1.354783
+          },
+          "Utility_per_100_Bits": {
+            "value": 0.715724,
+            "ci95_low": 0.484122,
+            "ci95_high": 0.967137
+          },
+          "Pass_Rate_per_Turn_Sec": {
+            "value": 0.287656,
+            "ci95_low": 0.164392,
+            "ci95_high": 0.422585
+          }
+        },
+        "Arm_D_CADSlot": {
+          "n_tasks": 40,
+          "n_latency_bs1_tasks": 11,
+          "L_tok": {
+            "mean": 54.275,
+            "median": 55.0,
+            "ci95_low": 50.323125,
+            "ci95_high": 58.250625
+          },
+          "I_bits": {
+            "mean": 268.492057,
+            "median": 258.043763,
+            "ci95_low": 250.951258,
+            "ci95_high": 287.257738
+          },
+          "h_tok": {
+            "mean": 5.127782,
+            "median": 5.171804,
+            "ci95_low": 4.770451,
+            "ci95_high": 5.454114
+          },
+          "zlib_ratio": {
+            "mean": 0.821975,
+            "median": 0.82912,
+            "ci95_low": 0.795253,
+            "ci95_high": 0.847066
+          },
+          "H_func_bits": {
+            "mean": 0.671773,
+            "median": 0.0,
+            "ci95_low": 0.414711,
+            "ci95_high": 0.960798
+          },
+          "func_consistency": {
+            "mean": 0.809375,
+            "median": 1.0,
+            "ci95_low": 0.725,
+            "ci95_high": 0.884453
+          },
+          "H_ast_bits": {
+            "mean": 1.660442,
+            "median": 1.905639,
+            "ci95_low": 1.337045,
+            "ci95_high": 1.976878
+          },
+          "rho_collapse": {
+            "mean": 0.046506,
+            "median": 0.051372,
+            "ci95_low": 0.039649,
+            "ci95_high": 0.053302
+          },
+          "humaneval_plus_greedy_pass_at_1": {
+            "mean": 0.45,
+            "median": 0.0,
+            "ci95_low": 0.3,
+            "ci95_high": 0.6
+          },
+          "humaneval_plus_greedy_pass_count": 18,
+          "humaneval_plus_m8_pass_at_1_mean": {
+            "mean": 0.5125,
+            "median": 0.625,
+            "ci95_low": 0.356172,
+            "ci95_high": 0.656328
+          },
+          "humaneval_base_greedy_pass_at_1": {
+            "mean": 0.475,
+            "median": 0.0,
+            "ci95_low": 0.325,
+            "ci95_high": 0.625
+          },
+          "humaneval_base_greedy_pass_count": 19,
+          "humaneval_base_m8_pass_at_1_mean": {
+            "mean": 0.540625,
+            "median": 0.75,
+            "ci95_low": 0.390469,
+            "ci95_high": 0.684375
+          },
+          "base_to_plus_drop": {
+            "mean": 0.025,
+            "median": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.075
+          },
+          "base_to_plus_drop_count": 1,
+          "TTFT_ms": {
+            "mean": 26.002055,
+            "median": 25.729,
+            "ci95_low": 25.756738,
+            "ci95_high": 26.330554
+          },
+          "Decode_ms": {
+            "mean": 1933.740527,
+            "median": 1474.8767,
+            "ci95_low": 1234.274018,
+            "ci95_high": 2715.845456
+          },
+          "Total_Turn_ms": {
+            "mean": 1959.742582,
+            "median": 1500.5403,
+            "ci95_low": 1279.500076,
+            "ci95_high": 2739.957239
+          },
+          "Gen_Tokens": {
+            "mean": 97.775,
+            "median": 80.0,
+            "ci95_low": 79.424375,
+            "ci95_high": 117.0325
+          },
+          "Code_AST_Tokens": {
+            "mean": 65.3,
+            "median": 54.5,
+            "ci95_low": 52.769375,
+            "ci95_high": 78.6525
+          },
+          "Hedging_NonAST_Tokens": {
+            "mean": 32.475,
+            "median": 6.0,
+            "ci95_low": 21.399375,
+            "ci95_high": 43.526875
+          },
+          "Utility_per_100_Tok": {
+            "value": 0.829111,
+            "ci95_low": 0.533941,
+            "ci95_high": 1.122589
+          },
+          "Utility_per_100_Bits": {
+            "value": 0.167603,
+            "ci95_low": 0.109688,
+            "ci95_high": 0.230767
+          },
+          "Pass_Rate_per_Turn_Sec": {
+            "value": 0.231941,
+            "ci95_low": 0.076872,
+            "ci95_high": 0.464283
+          }
+        }
+      },
+      "paired_Arm_D_minus_Arm_B_plus": {
+        "diff_mean": -0.275,
+        "diff_median": 0.0,
+        "ci95_low": -0.425,
+        "ci95_high": -0.125
+      },
+      "paired_Arm_D_minus_Arm_C_plus": {
+        "diff_mean": -0.3,
+        "diff_median": 0.0,
+        "ci95_low": -0.475,
+        "ci95_high": -0.124375
+      },
+      "paired_Arm_D_minus_Arm_C2_plus": {
+        "diff_mean": -0.1,
+        "diff_median": 0.0,
+        "ci95_low": -0.3,
+        "ci95_high": 0.075
+      },
+      "paired_Arm_C2_minus_Arm_C_plus": {
+        "diff_mean": -0.2,
+        "diff_median": 0.0,
+        "ci95_low": -0.325,
+        "ci95_high": -0.075
+      }
+    }
+  },
+  "sub40_same_gpu_6arm_latency_anchor": {
+    "n_tasks": 40,
+    "arms": {
+      "Arm_0_OrigClear": {
+        "n_tasks": 40,
+        "L_tok": {
+          "mean": 48.375,
+          "median": 41.0,
+          "ci95_low": 36.549375,
+          "ci95_high": 61.851875
+        },
+        "TTFT_ms": {
+          "mean": 26.334637,
+          "median": 26.0378,
+          "ci95_low": 26.089394,
+          "ci95_high": 26.594165
+        },
+        "Decode_ms": {
+          "mean": 2472.304165,
+          "median": 2179.44045,
+          "ci95_low": 2049.778242,
+          "ci95_high": 2909.541227
+        },
+        "Total_Turn_ms": {
+          "mean": 2498.63881,
+          "median": 2205.3778,
+          "ci95_low": 2075.991599,
+          "ci95_high": 2936.035237
+        },
+        "Gen_Tokens": {
+          "mean": 96.85,
+          "median": 85.0,
+          "ci95_low": 80.56875,
+          "ci95_high": 113.92625
+        },
+        "Code_AST_Tokens": {
+          "mean": 70.125,
+          "median": 65.0,
+          "ci95_low": 57.0225,
+          "ci95_high": 85.706875
+        },
+        "humaneval_plus_greedy_pass_at_1": {
+          "mean": 0.775,
+          "median": 1.0,
+          "ci95_low": 0.65,
+          "ci95_high": 0.9
+        }
+      },
+      "Arm_A_WordyAmb": {
+        "n_tasks": 40,
+        "L_tok": {
+          "mean": 166.2,
+          "median": 167.0,
+          "ci95_low": 162.223125,
+          "ci95_high": 169.95125
+        },
+        "TTFT_ms": {
+          "mean": 18.48115,
+          "median": 18.582,
+          "ci95_low": 18.314143,
+          "ci95_high": 18.641002
+        },
+        "Decode_ms": {
+          "mean": 1619.5111,
+          "median": 1437.9025,
+          "ci95_low": 1360.330569,
+          "ci95_high": 1885.717803
+        },
+        "Total_Turn_ms": {
+          "mean": 1637.99235,
+          "median": 1457.019,
+          "ci95_low": 1378.773292,
+          "ci95_high": 1904.362088
+        },
+        "Gen_Tokens": {
+          "mean": 123.075,
+          "median": 109.0,
+          "ci95_low": 103.54875,
+          "ci95_high": 143.100625
+        },
+        "Code_AST_Tokens": {
+          "mean": 67.025,
+          "median": 65.5,
+          "ci95_low": 56.89875,
+          "ci95_high": 77.83
+        },
+        "humaneval_plus_greedy_pass_at_1": {
+          "mean": 0.55,
+          "median": 1.0,
+          "ci95_low": 0.4,
+          "ci95_high": 0.7
+        }
+      },
+      "Arm_B_WordyClear": {
+        "n_tasks": 40,
+        "L_tok": {
+          "mean": 178.875,
+          "median": 175.5,
+          "ci95_low": 174.298125,
+          "ci95_high": 183.97625
+        },
+        "TTFT_ms": {
+          "mean": 27.815015,
+          "median": 27.1242,
+          "ci95_low": 27.247268,
+          "ci95_high": 28.542299
+        },
+        "Decode_ms": {
+          "mean": 3213.95212,
+          "median": 2630.98495,
+          "ci95_low": 2708.546037,
+          "ci95_high": 3765.525694
+        },
+        "Total_Turn_ms": {
+          "mean": 3241.767155,
+          "median": 2658.13945,
+          "ci95_low": 2736.169092,
+          "ci95_high": 3793.632245
+        },
+        "Gen_Tokens": {
+          "mean": 122.4,
+          "median": 104.0,
+          "ci95_low": 104.875,
+          "ci95_high": 142.153125
+        },
+        "Code_AST_Tokens": {
+          "mean": 69.3,
+          "median": 59.5,
+          "ci95_low": 57.16875,
+          "ci95_high": 85.0325
+        },
+        "humaneval_plus_greedy_pass_at_1": {
+          "mean": 0.8,
+          "median": 1.0,
+          "ci95_low": 0.675,
+          "ci95_high": 0.925
+        }
+      },
+      "Arm_C_DenseSpec": {
+        "n_tasks": 40,
+        "L_tok": {
+          "mean": 33.7,
+          "median": 32.5,
+          "ci95_low": 29.799375,
+          "ci95_high": 37.7
+        },
+        "TTFT_ms": {
+          "mean": 26.23795,
+          "median": 26.0265,
+          "ci95_low": 26.042749,
+          "ci95_high": 26.42618
+        },
+        "Decode_ms": {
+          "mean": 2470.951927,
+          "median": 2028.7897,
+          "ci95_low": 2024.223505,
+          "ci95_high": 2989.736919
+        },
+        "Total_Turn_ms": {
+          "mean": 2497.189873,
+          "median": 2055.25305,
+          "ci95_low": 2050.511996,
+          "ci95_high": 3015.966759
+        },
+        "Gen_Tokens": {
+          "mean": 97.25,
+          "median": 80.5,
+          "ci95_low": 79.973125,
+          "ci95_high": 117.455625
+        },
+        "Code_AST_Tokens": {
+          "mean": 62.7,
+          "median": 54.5,
+          "ci95_low": 53.17375,
+          "ci95_high": 73.1525
+        },
+        "humaneval_plus_greedy_pass_at_1": {
+          "mean": 0.675,
+          "median": 1.0,
+          "ci95_low": 0.525,
+          "ci95_high": 0.800625
+        }
+      },
+      "Arm_C2_Prose50": {
+        "n_tasks": 40,
+        "L_tok": {
+          "mean": 50.625,
+          "median": 49.0,
+          "ci95_low": 47.474375,
+          "ci95_high": 53.925
+        },
+        "TTFT_ms": {
+          "mean": 26.216673,
+          "median": 25.8729,
+          "ci95_low": 25.995091,
+          "ci95_high": 26.502875
+        },
+        "Decode_ms": {
+          "mean": 2947.61572,
+          "median": 2630.21215,
+          "ci95_low": 2479.345855,
+          "ci95_high": 3486.438049
+        },
+        "Total_Turn_ms": {
+          "mean": 2973.832418,
+          "median": 2656.10145,
+          "ci95_low": 2505.470972,
+          "ci95_high": 3512.449451
+        },
+        "Gen_Tokens": {
+          "mean": 115.35,
+          "median": 102.5,
+          "ci95_low": 97.1475,
+          "ci95_high": 136.30375
+        },
+        "Code_AST_Tokens": {
+          "mean": 68.825,
+          "median": 64.0,
+          "ci95_low": 57.6975,
+          "ci95_high": 81.27625
+        },
+        "humaneval_plus_greedy_pass_at_1": {
+          "mean": 0.625,
+          "median": 1.0,
+          "ci95_low": 0.475,
+          "ci95_high": 0.775
+        }
+      },
+      "Arm_D_CADSlot": {
+        "n_tasks": 40,
+        "L_tok": {
+          "mean": 54.15,
+          "median": 53.0,
+          "ci95_low": 49.925,
+          "ci95_high": 58.4525
+        },
+        "TTFT_ms": {
+          "mean": 26.332573,
+          "median": 26.01265,
+          "ci95_low": 26.123483,
+          "ci95_high": 26.573975
+        },
+        "Decode_ms": {
+          "mean": 2151.37957,
+          "median": 1662.09945,
+          "ci95_low": 1714.578421,
+          "ci95_high": 2650.366262
+        },
+        "Total_Turn_ms": {
+          "mean": 2177.712135,
+          "median": 1687.7394,
+          "ci95_low": 1740.918622,
+          "ci95_high": 2676.890786
+        },
+        "Gen_Tokens": {
+          "mean": 84.5,
+          "median": 64.5,
+          "ci95_low": 67.495,
+          "ci95_high": 103.758125
+        },
+        "Code_AST_Tokens": {
+          "mean": 69.125,
+          "median": 51.5,
+          "ci95_low": 52.674375,
+          "ci95_high": 87.75875
+        },
+        "humaneval_plus_greedy_pass_at_1": {
+          "mean": 0.45,
+          "median": 0.0,
+          "ci95_low": 0.3,
+          "ci95_high": 0.6
+        }
+      }
+    },
+    "paired_Arm_D_minus_Arm_0_Total_Turn_ms": {
+      "diff_mean": -320.926675,
+      "diff_median": -102.75405,
+      "ci95_low": -618.248037,
+      "ci95_high": -58.282078
+    },
+    "paired_Arm_D_minus_Arm_C_Total_Turn_ms": {
+      "diff_mean": -319.477737,
+      "diff_median": -132.34155,
+      "ci95_low": -616.129646,
+      "ci95_high": -28.821332
+    },
+    "paired_Arm_D_minus_Arm_B_Total_Turn_ms": {
+      "diff_mean": -1064.05502,
+      "diff_median": -982.2227,
+      "ci95_low": -1491.973595,
+      "ci95_high": -666.292446
+    }
+  },
+  "verda_execution": {
+    "mcp_server": {
+      "name": "verda-cloud",
+      "version": "1.11.0"
+    },
+    "ssh_key_id": "353850e7-1858-4801-8db6-97105aa363f7",
+    "vm": {
+      "vm_id": "3e36b9fa-aa37-4bf7-8096-ef747b7ec61e",
+      "hostname": "exp-bitpack-02-1797451456",
+      "instance_type": "1A100.22V",
+      "spot": true,
+      "location": "FIN-01",
+      "image": "24.04.cuda12.9",
+      "os_volume_size_gb": 100,
+      "estimated_hourly_usd": 1.3064,
+      "remote_poweroff_failsafe_sec": 1777,
+      "remote_poweroff_failsafe_cap_usd": 0.6449,
+      "ip": "65.108.33.77"
+    },
+    "initial_experiment_balance_before_usd": 14.45741,
+    "balance_before_usd": 12.98556,
+    "balance_after_usd": 12.36986,
+    "metered_balance_delta_usd": 0.6157,
+    "prior_preempted_spot_attempt_delta_usd": 1.4718,
+    "cumulative_experiment_metered_delta_usd": 2.0876,
+    "vm_wall_runtime_sec": 1398.41,
+    "vm_wall_runtime_min": 23.307,
+    "computed_prorated_cost_usd": 0.5075,
+    "cumulative_prorated_plus_preempted_usd": 1.9793,
+    "hard_budget_cap_usd": 0.65,
+    "within_budget_cap": false,
+    "exp_bitpack_01_post_run_immutability_verified": true,
+    "teardown": {
+      "deleted_vm_ids": [
+        "3e36b9fa-aa37-4bf7-8096-ef747b7ec61e"
+      ],
+      "post_teardown_active_vms": 0,
+      "post_teardown_volumes": 0,
+      "post_teardown_running_costs": {
+        "instances": [],
+        "total_hourly": 0
+      },
+      "balance_after": {
+        "amount": 12.36986,
+        "currency": "usd"
+      }
+    }
+  }
+}

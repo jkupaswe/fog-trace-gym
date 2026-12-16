@@ -3,7 +3,7 @@
 **Date:** 2026-12-14  
 **Seed:** `20261214` (pre-locked across dataset sampling, deterministic 6-frame stream compilation, and 1,000-bootstrap 95% CIs)  
 **Backbone & Workload:** `Qwen/Qwen2.5-VL-7B-Instruct` (`bfloat16`, greedy `T=0.0`, `1008x560` -> `36x20=720` merged `28x28` visual KV slots) on `160` 6-frame `10 FPS` micro-streams (`960` desktop/web frames: `80` `OS-Copilot/ScreenSpot-v2` + `80` `osunlp/Multimodal-Mind2Web`)  
-**Series Index:** [`CAMPAIGN_SYNTHESIS.md`](CAMPAIGN_SYNTHESIS.md) | [`EXP_SAE_01_04_POSTMORTEM.md`](EXP_SAE_01_04_POSTMORTEM.md) | [`EXP_CL_01_POSTMORTEM.md`](EXP_CL_01_POSTMORTEM.md) | [`EXP_CL_02_POSTMORTEM.md`](EXP_CL_02_POSTMORTEM.md) | [`EXP_BITPACK_01_POSTMORTEM.md`](EXP_BITPACK_01_POSTMORTEM.md)
+**Series Index:** [`CAMPAIGN_SYNTHESIS.md`](CAMPAIGN_SYNTHESIS.md) | [`EXP_SAE_01_04_POSTMORTEM.md`](EXP_SAE_01_04_POSTMORTEM.md) | [`EXP_CL_01_POSTMORTEM.md`](EXP_CL_01_POSTMORTEM.md) | [`EXP_CL_02_POSTMORTEM.md`](EXP_CL_02_POSTMORTEM.md) | [`EXP_BITPACK_01_POSTMORTEM.md`](EXP_BITPACK_01_POSTMORTEM.md) | [`EXP_BITPACK_02_POSTMORTEM.md`](EXP_BITPACK_02_POSTMORTEM.md)
 
 ---
 
