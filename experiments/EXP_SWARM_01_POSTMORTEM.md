@@ -3,7 +3,7 @@
 **Date:** 2026-12-16  
 **Seed:** `20261216` (pre-locked across `FudanSELab/ClassEval` stratification, cyclic 5-arm GPU execution order, and 1,000-bootstrap 95% CIs)  
 **Instrument & Workload:** `Qwen/Qwen2.5-Coder-7B-Instruct` (`bfloat16`, `sdpa`, greedy `T = 0.0`, `batch_size = 1` CUDA-event timed turns) on `N = 38` `1:1` balanced coupled stateful Python classes (`19` Stratum M `3–4` workers + `19` Stratum L `5–8` workers; `174` target methods; `174` visible `y_ci` smoke tests vs. `780` held-out `y_eval_hidden` tests)  
-**Series Index:** [`CAMPAIGN_SYNTHESIS.md`](CAMPAIGN_SYNTHESIS.md) | [`EXP_SAE_01_04_POSTMORTEM.md`](EXP_SAE_01_04_POSTMORTEM.md) | [`EXP_CL_01_POSTMORTEM.md`](EXP_CL_01_POSTMORTEM.md) | [`EXP_CL_02_POSTMORTEM.md`](EXP_CL_02_POSTMORTEM.md) | [`EXP_STREAM_01_POSTMORTEM.md`](EXP_STREAM_01_POSTMORTEM.md) | [`EXP_BITPACK_01_POSTMORTEM.md`](EXP_BITPACK_01_POSTMORTEM.md) | [`EXP_BITPACK_02_POSTMORTEM.md`](EXP_BITPACK_02_POSTMORTEM.md)
+**Series Index:** [`CAMPAIGN_SYNTHESIS.md`](CAMPAIGN_SYNTHESIS.md) | [`EXP_SAE_01_04_POSTMORTEM.md`](EXP_SAE_01_04_POSTMORTEM.md) | [`EXP_CL_01_POSTMORTEM.md`](EXP_CL_01_POSTMORTEM.md) | [`EXP_CL_02_POSTMORTEM.md`](EXP_CL_02_POSTMORTEM.md) | [`EXP_STREAM_01_POSTMORTEM.md`](EXP_STREAM_01_POSTMORTEM.md) | [`EXP_BITPACK_01_POSTMORTEM.md`](EXP_BITPACK_01_POSTMORTEM.md) | [`EXP_BITPACK_02_POSTMORTEM.md`](EXP_BITPACK_02_POSTMORTEM.md) | [`EXP_PRIM_01_POSTMORTEM.md`](EXP_PRIM_01_POSTMORTEM.md)
 
 ---
 

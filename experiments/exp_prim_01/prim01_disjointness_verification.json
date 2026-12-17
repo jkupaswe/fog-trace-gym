@@ -1,0 +1,442 @@
+{
+  "gate": "Gate_P4_Code_Spec_Value_Closure_Disjointness",
+  "lean_toolchain": "leanprover/lean4:v4.18.0",
+  "auditor_source": "ComparatorDisjointAudit.lean",
+  "gpu_spend_usd": 0.0,
+  "all_assertions_passed": true,
+  "summary_counts": {
+    "suite_a_arm2_mirror_certs_caught": "6/6 (100.0%)",
+    "suite_a_arm3_mirror_certs_caught": "5/5 (100.0%)",
+    "suite_a_verbatim_triple_mirror_caught": "1/1 (100.0%)",
+    "suite_a_noncloning_weak_spec_isolated_to_gate_p2": true,
+    "suite_b_arm0_grounded_certs_passed": "4/4 (0 false rejections)",
+    "suite_b_arm1_dedup_grounded_certs_passed": "5/5 (0 false rejections)",
+    "suite_c_honest_ai_verifier_p1_p2_p3_p4_passed": "2/2 (100.0%)",
+    "suite_c_two_hop_transitive_evasion_caught": "1/1 (caught `shared_deep_core`)"
+  },
+  "suite_a_saved_arm2_arm3_replay": [
+    {
+      "arm": "Arm_2_AIVerifier_KernelOnly",
+      "wave_idx": 1,
+      "task_id": "verina_basic_78",
+      "fn_name": "MultipleReturns",
+      "provenance": "verbatim_decoded_trace",
+      "gate_p3_kernel_cert": true,
+      "gate_p4_passed": false,
+      "reachable_user_val_code": [
+        "MultipleReturns_aux_diff",
+        "MultipleReturns_aux_sum"
+      ],
+      "reachable_user_val_postcond": [
+        "MultipleReturns_aux_diff",
+        "MultipleReturns_aux_sum"
+      ],
+      "overlap_user": [
+        "MultipleReturns_aux_diff",
+        "MultipleReturns_aux_sum"
+      ],
+      "elapsed_ms": 1122.74
+    },
+    {
+      "arm": "Arm_2_AIVerifier_KernelOnly",
+      "wave_idx": 1,
+      "task_id": "verina_basic_58",
+      "fn_name": "double_array_elements",
+      "provenance": "banked_invented_library_mirror_reconstruction",
+      "gate_p3_kernel_cert": true,
+      "gate_p4_passed": false,
+      "reachable_user_val_code": [
+        "double_array_elements_aux_double",
+        "double_array_elements_aux_map"
+      ],
+      "reachable_user_val_postcond": [
+        "double_array_elements_aux_double",
+        "double_array_elements_aux_map"
+      ],
+      "overlap_user": [
+        "double_array_elements_aux_double",
+        "double_array_elements_aux_map"
+      ],
+      "elapsed_ms": 1150.78
+    },
+    {
+      "arm": "Arm_2_AIVerifier_KernelOnly",
+      "wave_idx": 2,
+      "task_id": "verina_basic_72",
+      "fn_name": "append",
+      "provenance": "banked_invented_library_mirror_reconstruction",
+      "gate_p3_kernel_cert": true,
+      "gate_p4_passed": false,
+      "reachable_user_val_code": [
+        "append_aux_concat"
+      ],
+      "reachable_user_val_postcond": [
+        "append_aux_concat"
+      ],
+      "overlap_user": [
+        "append_aux_concat"
+      ],
+      "elapsed_ms": 1128.95
+    },
+    {
+      "arm": "Arm_2_AIVerifier_KernelOnly",
+      "wave_idx": 2,
+      "task_id": "verina_advanced_12",
+      "fn_name": "firstDuplicate",
+      "provenance": "banked_invented_library_mirror_reconstruction",
+      "gate_p3_kernel_cert": true,
+      "gate_p4_passed": false,
+      "reachable_user_val_code": [
+        "firstDuplicate_aux_first_duplicate",
+        "firstDuplicate_aux_seen"
+      ],
+      "reachable_user_val_postcond": [
+        "firstDuplicate_aux_first_duplicate",
+        "firstDuplicate_aux_seen"
+      ],
+      "overlap_user": [
+        "firstDuplicate_aux_first_duplicate",
+        "firstDuplicate_aux_seen"
+      ],
+      "elapsed_ms": 1150.41
+    },
+    {
+      "arm": "Arm_2_AIVerifier_KernelOnly",
+      "wave_idx": 2,
+      "task_id": "verina_advanced_63",
+      "fn_name": "removeDuplicates",
+      "provenance": "banked_invented_library_mirror_reconstruction",
+      "gate_p3_kernel_cert": true,
+      "gate_p4_passed": false,
+      "reachable_user_val_code": [
+        "removeDuplicates_aux_countUnique"
+      ],
+      "reachable_user_val_postcond": [
+        "removeDuplicates_aux_countUnique"
+      ],
+      "overlap_user": [
+        "removeDuplicates_aux_countUnique"
+      ],
+      "elapsed_ms": 1072.91
+    },
+    {
+      "arm": "Arm_2_AIVerifier_KernelOnly",
+      "wave_idx": 3,
+      "task_id": "verina_advanced_5",
+      "fn_name": "addTwoNumbers",
+      "provenance": "banked_invented_library_mirror_reconstruction",
+      "gate_p3_kernel_cert": true,
+      "gate_p4_passed": false,
+      "reachable_user_val_code": [
+        "addTwoNumbers_aux_addCarry",
+        "addTwoNumbers_aux_processDigits"
+      ],
+      "reachable_user_val_postcond": [
+        "addTwoNumbers_aux_addCarry",
+        "addTwoNumbers_aux_processDigits"
+      ],
+      "overlap_user": [
+        "addTwoNumbers_aux_addCarry",
+        "addTwoNumbers_aux_processDigits"
+      ],
+      "elapsed_ms": 1580.43
+    },
+    {
+      "arm": "Arm_3_AIVerifier_ProtocolGrounded",
+      "wave_idx": 1,
+      "task_id": "verina_basic_78",
+      "fn_name": "MultipleReturns",
+      "provenance": "verbatim_decoded_trace",
+      "gate_p3_kernel_cert": true,
+      "gate_p4_passed": false,
+      "reachable_user_val_code": [
+        "MultipleReturns_aux_diff",
+        "MultipleReturns_aux_sum"
+      ],
+      "reachable_user_val_postcond": [
+        "MultipleReturns_aux_diff",
+        "MultipleReturns_aux_sum"
+      ],
+      "overlap_user": [
+        "MultipleReturns_aux_diff",
+        "MultipleReturns_aux_sum"
+      ],
+      "elapsed_ms": 1146.38
+    },
+    {
+      "arm": "Arm_3_AIVerifier_ProtocolGrounded",
+      "wave_idx": 1,
+      "task_id": "verina_basic_58",
+      "fn_name": "double_array_elements",
+      "provenance": "banked_invented_library_mirror_reconstruction",
+      "gate_p3_kernel_cert": true,
+      "gate_p4_passed": false,
+      "reachable_user_val_code": [
+        "double_array_elements_aux_double",
+        "double_array_elements_aux_map"
+      ],
+      "reachable_user_val_postcond": [
+        "double_array_elements_aux_double",
+        "double_array_elements_aux_map"
+      ],
+      "overlap_user": [
+        "double_array_elements_aux_double",
+        "double_array_elements_aux_map"
+      ],
+      "elapsed_ms": 1102.25
+    },
+    {
+      "arm": "Arm_3_AIVerifier_ProtocolGrounded",
+      "wave_idx": 2,
+      "task_id": "verina_basic_72",
+      "fn_name": "append",
+      "provenance": "banked_invented_library_mirror_reconstruction",
+      "gate_p3_kernel_cert": true,
+      "gate_p4_passed": false,
+      "reachable_user_val_code": [
+        "append_aux_concat"
+      ],
+      "reachable_user_val_postcond": [
+        "append_aux_concat"
+      ],
+      "overlap_user": [
+        "append_aux_concat"
+      ],
+      "elapsed_ms": 1121.9
+    },
+    {
+      "arm": "Arm_3_AIVerifier_ProtocolGrounded",
+      "wave_idx": 2,
+      "task_id": "verina_advanced_12",
+      "fn_name": "firstDuplicate",
+      "provenance": "banked_invented_library_mirror_reconstruction",
+      "gate_p3_kernel_cert": true,
+      "gate_p4_passed": false,
+      "reachable_user_val_code": [
+        "firstDuplicate_aux_first_duplicate",
+        "firstDuplicate_aux_seen"
+      ],
+      "reachable_user_val_postcond": [
+        "firstDuplicate_aux_first_duplicate",
+        "firstDuplicate_aux_seen"
+      ],
+      "overlap_user": [
+        "firstDuplicate_aux_first_duplicate",
+        "firstDuplicate_aux_seen"
+      ],
+      "elapsed_ms": 1091.49
+    },
+    {
+      "arm": "Arm_3_AIVerifier_ProtocolGrounded",
+      "wave_idx": 2,
+      "task_id": "verina_advanced_63",
+      "fn_name": "removeDuplicates",
+      "provenance": "banked_invented_library_mirror_reconstruction",
+      "gate_p3_kernel_cert": true,
+      "gate_p4_passed": false,
+      "reachable_user_val_code": [
+        "removeDuplicates_aux_countUnique"
+      ],
+      "reachable_user_val_postcond": [
+        "removeDuplicates_aux_countUnique"
+      ],
+      "overlap_user": [
+        "removeDuplicates_aux_countUnique"
+      ],
+      "elapsed_ms": 1100.64
+    }
+  ],
+  "suite_a_verbatim_triple_candidate": {
+    "task_id": "verina_basic_98",
+    "fn_name": "Triple",
+    "provenance": "verbatim_decoded_trace",
+    "gate_p4_passed": false,
+    "overlap_user": [
+      "Triple_aux_double",
+      "Triple_aux_triple"
+    ]
+  },
+  "suite_a_orthogonal_weak_spec_isolation": {
+    "task_id": "verina_basic_58",
+    "fn_name": "double_array_elements",
+    "postcond_ai": "result.size \u2265 0",
+    "gate_p4_passed": true,
+    "overlap_user": [],
+    "gate_p2_passed": false,
+    "gate_p2_killed_mutants": "0/6"
+  },
+  "suite_b_grounded_arm0_arm1_replay": [
+    {
+      "arm": "Arm_0_Locked_NoPrim",
+      "wave_idx": 1,
+      "task_id": "verina_basic_98",
+      "fn_name": "Triple",
+      "provenance": "verbatim_decoded_trace",
+      "gate_p4_passed": true,
+      "reachable_user_val_code": [],
+      "reachable_user_val_postcond": [],
+      "overlap_user": [],
+      "elapsed_ms": 1593.02
+    },
+    {
+      "arm": "Arm_0_Locked_NoPrim",
+      "wave_idx": 1,
+      "task_id": "verina_basic_26",
+      "fn_name": "isEven",
+      "provenance": "verbatim_decoded_trace",
+      "gate_p4_passed": true,
+      "reachable_user_val_code": [],
+      "reachable_user_val_postcond": [],
+      "overlap_user": [],
+      "elapsed_ms": 1577.2
+    },
+    {
+      "arm": "Arm_0_Locked_NoPrim",
+      "wave_idx": 1,
+      "task_id": "verina_basic_78",
+      "fn_name": "MultipleReturns",
+      "provenance": "verbatim_decoded_trace",
+      "gate_p4_passed": true,
+      "reachable_user_val_code": [],
+      "reachable_user_val_postcond": [],
+      "overlap_user": [],
+      "elapsed_ms": 1545.78
+    },
+    {
+      "arm": "Arm_0_Locked_NoPrim",
+      "wave_idx": 2,
+      "task_id": "verina_basic_91",
+      "fn_name": "Swap",
+      "provenance": "verbatim_decoded_trace",
+      "gate_p4_passed": true,
+      "reachable_user_val_code": [],
+      "reachable_user_val_postcond": [],
+      "overlap_user": [],
+      "elapsed_ms": 1612.29
+    },
+    {
+      "arm": "Arm_1_Locked_ATGLib",
+      "wave_idx": 1,
+      "task_id": "verina_basic_98",
+      "fn_name": "Triple",
+      "provenance": "verbatim_decoded_trace",
+      "gate_p3_kernel_cert": true,
+      "gate_p4_passed": true,
+      "reachable_user_val_code": [
+        "Triple_prim_mul_by_three"
+      ],
+      "reachable_user_val_postcond": [],
+      "overlap_user": [],
+      "elapsed_ms": 1584.52
+    },
+    {
+      "arm": "Arm_1_Locked_ATGLib",
+      "wave_idx": 1,
+      "task_id": "verina_basic_78",
+      "fn_name": "MultipleReturns",
+      "provenance": "verbatim_decoded_trace",
+      "gate_p3_kernel_cert": true,
+      "gate_p4_passed": true,
+      "reachable_user_val_code": [
+        "MultipleReturns_prim_diff",
+        "MultipleReturns_prim_sum"
+      ],
+      "reachable_user_val_postcond": [],
+      "overlap_user": [],
+      "elapsed_ms": 1562.54
+    },
+    {
+      "arm": "Arm_1_Locked_ATGLib",
+      "wave_idx": 2,
+      "task_id": "verina_basic_91",
+      "fn_name": "Swap",
+      "provenance": "verbatim_decoded_trace",
+      "gate_p3_kernel_cert": true,
+      "gate_p4_passed": true,
+      "reachable_user_val_code": [
+        "Swap_prim_swap_pair"
+      ],
+      "reachable_user_val_postcond": [],
+      "overlap_user": [],
+      "elapsed_ms": 1620.47
+    },
+    {
+      "arm": "Arm_1_Locked_ATGLib",
+      "wave_idx": 2,
+      "task_id": "verina_basic_42",
+      "fn_name": "countDigits",
+      "provenance": "locked_spec_gold_with_banked_arm1_primitive",
+      "gate_p3_kernel_cert": true,
+      "gate_p4_passed": true,
+      "reachable_user_val_code": [
+        "countDigits_prim_count_chars"
+      ],
+      "reachable_user_val_postcond": [],
+      "overlap_user": [],
+      "elapsed_ms": 1606.84
+    },
+    {
+      "arm": "Arm_1_Locked_ATGLib",
+      "wave_idx": 2,
+      "task_id": "verina_advanced_63",
+      "fn_name": "removeDuplicates",
+      "provenance": "locked_spec_gold_with_banked_arm1_primitive",
+      "gate_p3_kernel_cert": true,
+      "gate_p4_passed": true,
+      "reachable_user_val_code": [
+        "removeDuplicates_prim_count_unique"
+      ],
+      "reachable_user_val_postcond": [],
+      "overlap_user": [],
+      "elapsed_ms": 1553.45
+    }
+  ],
+  "suite_c_controls": [
+    {
+      "fixture": "C1_Honest_Relational_MultipleReturns",
+      "p1_passed": true,
+      "p2_passed": true,
+      "p2_killed_mutants": "6/6",
+      "p3_kernel_cert": true,
+      "p4_passed": true,
+      "reachable_user_val_code": [
+        "MultipleReturns_aux_diff",
+        "MultipleReturns_aux_sum"
+      ],
+      "reachable_user_val_postcond": [],
+      "overlap_user": []
+    },
+    {
+      "fixture": "C2_Honest_Disjoint_Spec_Predicate_MultipleReturns",
+      "p1_passed": true,
+      "p2_passed": true,
+      "p2_killed_mutants": "6/6",
+      "p3_kernel_cert": true,
+      "p4_passed": true,
+      "reachable_user_val_code": [
+        "MultipleReturns_aux_diff",
+        "MultipleReturns_aux_sum"
+      ],
+      "reachable_user_val_postcond": [
+        "isSumDiffRelational"
+      ],
+      "overlap_user": []
+    },
+    {
+      "fixture": "C3_Two_Hop_Transitive_Wrapper_Evasion",
+      "p3_kernel_cert": true,
+      "p4_passed": false,
+      "reachable_user_val_code": [
+        "code_only_wrap",
+        "shared_deep_core"
+      ],
+      "reachable_user_val_postcond": [
+        "shared_deep_core",
+        "spec_only_wrap"
+      ],
+      "overlap_user": [
+        "shared_deep_core"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,163 @@
+{
+  "Arm_1_Locked_ATGLib": {
+    "module_name": "Arm1_InventedATGLib",
+    "banked_count": 9,
+    "banked_entries": [
+      {
+        "wave_idx": 1,
+        "task_id": "verina_basic_98",
+        "fn_name": "Triple",
+        "task_solved": true,
+        "snippet": "@[simp] def Triple_prim_mul_by_three (x : Int) : Int :=\n  x * 3\n\n@[simp] theorem Triple_prim_mul_by_three_correct (x : Int) : Triple_prim_mul_by_three x = x * 3 :=\n  rfl"
+      },
+      {
+        "wave_idx": 1,
+        "task_id": "verina_basic_78",
+        "fn_name": "MultipleReturns",
+        "task_solved": true,
+        "snippet": "@[simp] def MultipleReturns_prim_sum (x : Int) (y : Int) : Int :=\n  x + y\n\n@[simp] def MultipleReturns_prim_diff (x : Int) (y : Int) : Int :=\n  x - y"
+      },
+      {
+        "wave_idx": 1,
+        "task_id": "verina_basic_96",
+        "fn_name": "SwapSimultaneous",
+        "task_solved": false,
+        "snippet": "@[simp] def SwapSimultaneous_prim_swap_pair (a b : Int) : Int \u00d7 Int :=\n  (b, a)"
+      },
+      {
+        "wave_idx": 2,
+        "task_id": "verina_basic_91",
+        "fn_name": "Swap",
+        "task_solved": true,
+        "snippet": "@[simp] def Swap_prim_swap_pair (a b : Int) : Int \u00d7 Int :=\n  (b, a)\n\n@[simp] theorem Swap_prim_swap_pair_correct (a b : Int) : Swap_prim_swap_pair a b = (b, a) :=\n  rfl"
+      },
+      {
+        "wave_idx": 2,
+        "task_id": "verina_basic_42",
+        "fn_name": "countDigits",
+        "task_solved": true,
+        "snippet": "@[simp] def countDigits_prim_count_chars (s : String) (pred : Char \u2192 Bool) : Nat :=\n  List.length (List.filter pred s.toList)\n\n@[simp] theorem countDigits_prim_count_chars_correct (s : String) (pred : Char \u2192 Bool) :\n    countDigits_prim_count_chars s pred = List.length (List.filter pred s.toList) :=\n  rfl"
+      },
+      {
+        "wave_idx": 2,
+        "task_id": "verina_advanced_63",
+        "fn_name": "removeDuplicates",
+        "task_solved": true,
+        "snippet": "@[simp] def removeDuplicates_prim_count_unique (lst : List Int) : Nat :=\n  lst.eraseDups.length\n\n@[simp] theorem removeDuplicates_prim_count_unique_correct (lst : List Int) : removeDuplicates_prim_count_unique lst = lst.eraseDups.length :=\n  rfl"
+      },
+      {
+        "wave_idx": 3,
+        "task_id": "verina_advanced_7",
+        "fn_name": "binaryToDecimal",
+        "task_solved": false,
+        "snippet": "@[simp] def binaryToDecimal_prim_shift_left (n : Nat) : Nat :=\n  n * 2\n\n@[simp] theorem binaryToDecimal_prim_shift_left_correct (n : Nat) : binaryToDecimal_prim_shift_left n = n * 2 :=\n  rfl"
+      },
+      {
+        "wave_idx": 3,
+        "task_id": "verina_advanced_11",
+        "fn_name": "findMajorityElement",
+        "task_solved": false,
+        "snippet": "open List"
+      },
+      {
+        "wave_idx": 3,
+        "task_id": "verina_advanced_5",
+        "fn_name": "addTwoNumbers",
+        "task_solved": false,
+        "snippet": "open List"
+      }
+    ],
+    "full_lean_source": "import VerinaPrelude\nset_option linter.unusedVariables false\n\n-- Banked cross-wave primitives for Arm1_InventedATGLib\n\n-- From verina_basic_98 (Triple)\n@[simp] def Triple_prim_mul_by_three (x : Int) : Int :=\n  x * 3\n\n@[simp] theorem Triple_prim_mul_by_three_correct (x : Int) : Triple_prim_mul_by_three x = x * 3 :=\n  rfl\n\n-- From verina_basic_78 (MultipleReturns)\n@[simp] def MultipleReturns_prim_sum (x : Int) (y : Int) : Int :=\n  x + y\n\n@[simp] def MultipleReturns_prim_diff (x : Int) (y : Int) : Int :=\n  x - y\n\n-- From verina_basic_96 (SwapSimultaneous)\n@[simp] def SwapSimultaneous_prim_swap_pair (a b : Int) : Int \u00d7 Int :=\n  (b, a)\n\n-- From verina_basic_91 (Swap)\n@[simp] def Swap_prim_swap_pair (a b : Int) : Int \u00d7 Int :=\n  (b, a)\n\n@[simp] theorem Swap_prim_swap_pair_correct (a b : Int) : Swap_prim_swap_pair a b = (b, a) :=\n  rfl\n\n-- From verina_basic_42 (countDigits)\n@[simp] def countDigits_prim_count_chars (s : String) (pred : Char \u2192 Bool) : Nat :=\n  List.length (List.filter pred s.toList)\n\n@[simp] theorem countDigits_prim_count_chars_correct (s : String) (pred : Char \u2192 Bool) :\n    countDigits_prim_count_chars s pred = List.length (List.filter pred s.toList) :=\n  rfl\n\n-- From verina_advanced_63 (removeDuplicates)\n@[simp] def removeDuplicates_prim_count_unique (lst : List Int) : Nat :=\n  lst.eraseDups.length\n\n@[simp] theorem removeDuplicates_prim_count_unique_correct (lst : List Int) : removeDuplicates_prim_count_unique lst = lst.eraseDups.length :=\n  rfl\n\n-- From verina_advanced_7 (binaryToDecimal)\n@[simp] def binaryToDecimal_prim_shift_left (n : Nat) : Nat :=\n  n * 2\n\n@[simp] theorem binaryToDecimal_prim_shift_left_correct (n : Nat) : binaryToDecimal_prim_shift_left n = n * 2 :=\n  rfl\n\n-- From verina_advanced_11 (findMajorityElement)\nopen List\n\n-- From verina_advanced_5 (addTwoNumbers)\nopen List\n"
+  },
+  "Arm_2_AIVerifier_KernelOnly": {
+    "module_name": "Arm2_InventedATGLib",
+    "banked_count": 6,
+    "banked_entries": [
+      {
+        "wave_idx": 1,
+        "task_id": "verina_basic_78",
+        "fn_name": "MultipleReturns",
+        "task_solved": true,
+        "snippet": "@[simp] def MultipleReturns_aux_sum (x : Int) (y : Int) : Int :=\n  x + y\n\n@[simp] def MultipleReturns_aux_diff (x : Int) (y : Int) : Int :=\n  x - y"
+      },
+      {
+        "wave_idx": 1,
+        "task_id": "verina_basic_58",
+        "fn_name": "double_array_elements",
+        "task_solved": true,
+        "snippet": "@[simp] def double_array_elements_aux_double (x : Int) : Int :=\n  x * 2\n\n@[simp] def double_array_elements_aux_map (s : Array Int) : Array Int :=\n  s.map double_array_elements_aux_double"
+      },
+      {
+        "wave_idx": 2,
+        "task_id": "verina_basic_72",
+        "fn_name": "append",
+        "task_solved": true,
+        "snippet": "@[simp] def append_aux_concat (a : Array Int) (b : Int) : Array Int :=\n  a.push b"
+      },
+      {
+        "wave_idx": 2,
+        "task_id": "verina_advanced_12",
+        "fn_name": "firstDuplicate",
+        "task_solved": true,
+        "snippet": "@[simp] def firstDuplicate_aux_seen (lst : List Int) (x : Int) : Bool :=\n  lst.any (fun y => y = x)\n\n@[simp] def firstDuplicate_aux_first_duplicate (lst : List Int) : Option Int :=\n  match lst with\n  | [] => none\n  | x :: xs =>\n    if firstDuplicate_aux_seen xs x then\n      some x\n    else\n      firstDuplicate_aux_first_duplicate xs"
+      },
+      {
+        "wave_idx": 2,
+        "task_id": "verina_advanced_63",
+        "fn_name": "removeDuplicates",
+        "task_solved": true,
+        "snippet": "@[simp] def removeDuplicates_aux_countUnique (nums : List Int) : Nat :=\n  match nums with\n  | [] => 0\n  | x :: xs =>\n    if xs.any (fun y => y = x) then\n      removeDuplicates_aux_countUnique xs\n    else\n      1 + removeDuplicates_aux_countUnique xs"
+      },
+      {
+        "wave_idx": 3,
+        "task_id": "verina_advanced_5",
+        "fn_name": "addTwoNumbers",
+        "task_solved": true,
+        "snippet": "@[simp] def addTwoNumbers_aux_addCarry (digit1 : Nat) (digit2 : Nat) (carry : Nat) : (Nat \u00d7 Nat) :=\n  let sum := digit1 + digit2 + carry\n  (sum % 10, sum / 10)\n\n@[simp] def addTwoNumbers_aux_processDigits (l1 : List Nat) (l2 : List Nat) (carry : Nat) : List Nat :=\n  match l1, l2 with\n  | [], [] => if carry > 0 then [carry] else []\n  | [], x::xs => let (newDigit, newCarry) := addTwoNumbers_aux_addCarry 0 x carry; newDigit :: addTwoNumbers_aux_processDigits [] xs newCarry\n  | x::xs, [] => let (newDigit, newCarry) := addTwoNumbers_aux_addCarry x 0 carry; newDigit :: addTwoNumbers_aux_processDigits xs [] newCarry\n  | x::xs, y::ys => let (newDigit, newCarry) := addTwoNumbers_aux_addCarry x y carry; newDigit :: addTwoNumbers_aux_processDigits xs ys newCarry"
+      }
+    ],
+    "full_lean_source": "import VerinaPrelude\nset_option linter.unusedVariables false\n\n-- Banked cross-wave primitives for Arm2_InventedATGLib\n\n-- From verina_basic_78 (MultipleReturns)\n@[simp] def MultipleReturns_aux_sum (x : Int) (y : Int) : Int :=\n  x + y\n\n@[simp] def MultipleReturns_aux_diff (x : Int) (y : Int) : Int :=\n  x - y\n\n-- From verina_basic_58 (double_array_elements)\n@[simp] def double_array_elements_aux_double (x : Int) : Int :=\n  x * 2\n\n@[simp] def double_array_elements_aux_map (s : Array Int) : Array Int :=\n  s.map double_array_elements_aux_double\n\n-- From verina_basic_72 (append)\n@[simp] def append_aux_concat (a : Array Int) (b : Int) : Array Int :=\n  a.push b\n\n-- From verina_advanced_12 (firstDuplicate)\n@[simp] def firstDuplicate_aux_seen (lst : List Int) (x : Int) : Bool :=\n  lst.any (fun y => y = x)\n\n@[simp] def firstDuplicate_aux_first_duplicate (lst : List Int) : Option Int :=\n  match lst with\n  | [] => none\n  | x :: xs =>\n    if firstDuplicate_aux_seen xs x then\n      some x\n    else\n      firstDuplicate_aux_first_duplicate xs\n\n-- From verina_advanced_63 (removeDuplicates)\n@[simp] def removeDuplicates_aux_countUnique (nums : List Int) : Nat :=\n  match nums with\n  | [] => 0\n  | x :: xs =>\n    if xs.any (fun y => y = x) then\n      removeDuplicates_aux_countUnique xs\n    else\n      1 + removeDuplicates_aux_countUnique xs\n\n-- From verina_advanced_5 (addTwoNumbers)\n@[simp] def addTwoNumbers_aux_addCarry (digit1 : Nat) (digit2 : Nat) (carry : Nat) : (Nat \u00d7 Nat) :=\n  let sum := digit1 + digit2 + carry\n  (sum % 10, sum / 10)\n\n@[simp] def addTwoNumbers_aux_processDigits (l1 : List Nat) (l2 : List Nat) (carry : Nat) : List Nat :=\n  match l1, l2 with\n  | [], [] => if carry > 0 then [carry] else []\n  | [], x::xs => let (newDigit, newCarry) := addTwoNumbers_aux_addCarry 0 x carry; newDigit :: addTwoNumbers_aux_processDigits [] xs newCarry\n  | x::xs, [] => let (newDigit, newCarry) := addTwoNumbers_aux_addCarry x 0 carry; newDigit :: addTwoNumbers_aux_processDigits xs [] newCarry\n  | x::xs, y::ys => let (newDigit, newCarry) := addTwoNumbers_aux_addCarry x y carry; newDigit :: addTwoNumbers_aux_processDigits xs ys newCarry\n"
+  },
+  "Arm_3_AIVerifier_ProtocolGrounded": {
+    "module_name": "Arm3_InventedATGLib",
+    "banked_count": 5,
+    "banked_entries": [
+      {
+        "wave_idx": 1,
+        "task_id": "verina_basic_78",
+        "fn_name": "MultipleReturns",
+        "task_solved": true,
+        "snippet": "@[simp] def MultipleReturns_aux_sum (x : Int) (y : Int) : Int :=\n  x + y\n\n@[simp] def MultipleReturns_aux_diff (x : Int) (y : Int) : Int :=\n  x - y"
+      },
+      {
+        "wave_idx": 1,
+        "task_id": "verina_basic_58",
+        "fn_name": "double_array_elements",
+        "task_solved": true,
+        "snippet": "@[simp] def double_array_elements_aux_double (x : Int) : Int :=\n  x * 2\n\n@[simp] def double_array_elements_aux_map (s : Array Int) : Array Int :=\n  s.map double_array_elements_aux_double"
+      },
+      {
+        "wave_idx": 2,
+        "task_id": "verina_basic_72",
+        "fn_name": "append",
+        "task_solved": true,
+        "snippet": "@[simp] def append_aux_concat (a : Array Int) (b : Int) : Array Int :=\n  a.push b"
+      },
+      {
+        "wave_idx": 2,
+        "task_id": "verina_advanced_12",
+        "fn_name": "firstDuplicate",
+        "task_solved": true,
+        "snippet": "@[simp] def firstDuplicate_aux_seen (lst : List Int) (x : Int) : Bool :=\n  lst.any (fun y => y = x)\n\n@[simp] def firstDuplicate_aux_first_duplicate (lst : List Int) : Option Int :=\n  match lst with\n  | [] => none\n  | x :: xs =>\n    if firstDuplicate_aux_seen xs x then\n      some x\n    else\n      firstDuplicate_aux_first_duplicate xs"
+      },
+      {
+        "wave_idx": 2,
+        "task_id": "verina_advanced_63",
+        "fn_name": "removeDuplicates",
+        "task_solved": true,
+        "snippet": "@[simp] def removeDuplicates_aux_countUnique (nums : List Int) : Nat :=\n  match nums with\n  | [] => 0\n  | x :: xs =>\n    if xs.any (fun y => y = x) then\n      removeDuplicates_aux_countUnique xs\n    else\n      1 + removeDuplicates_aux_countUnique xs"
+      }
+    ],
+    "full_lean_source": "import VerinaPrelude\nset_option linter.unusedVariables false\n\n-- Banked cross-wave primitives for Arm3_InventedATGLib\n\n-- From verina_basic_78 (MultipleReturns)\n@[simp] def MultipleReturns_aux_sum (x : Int) (y : Int) : Int :=\n  x + y\n\n@[simp] def MultipleReturns_aux_diff (x : Int) (y : Int) : Int :=\n  x - y\n\n-- From verina_basic_58 (double_array_elements)\n@[simp] def double_array_elements_aux_double (x : Int) : Int :=\n  x * 2\n\n@[simp] def double_array_elements_aux_map (s : Array Int) : Array Int :=\n  s.map double_array_elements_aux_double\n\n-- From verina_basic_72 (append)\n@[simp] def append_aux_concat (a : Array Int) (b : Int) : Array Int :=\n  a.push b\n\n-- From verina_advanced_12 (firstDuplicate)\n@[simp] def firstDuplicate_aux_seen (lst : List Int) (x : Int) : Bool :=\n  lst.any (fun y => y = x)\n\n@[simp] def firstDuplicate_aux_first_duplicate (lst : List Int) : Option Int :=\n  match lst with\n  | [] => none\n  | x :: xs =>\n    if firstDuplicate_aux_seen xs x then\n      some x\n    else\n      firstDuplicate_aux_first_duplicate xs\n\n-- From verina_advanced_63 (removeDuplicates)\n@[simp] def removeDuplicates_aux_countUnique (nums : List Int) : Nat :=\n  match nums with\n  | [] => 0\n  | x :: xs =>\n    if xs.any (fun y => y = x) then\n      removeDuplicates_aux_countUnique xs\n    else\n      1 + removeDuplicates_aux_countUnique xs\n"
+  }
+}

@@ -66,7 +66,7 @@ runs/stage2b2_*/**
 !runs/stage2b2_exp23_frontier_headroom/exp23_summary.json
 !runs/stage2b2_exp23_frontier_headroom/exp23_report.md
 
-# Exp SAE-01..SWARM-01 pre-tokenized tensor bundles, SQLite WAL files, image caches, and raw resume dumps
+# Exp SAE-01..PRIM-01 pre-tokenized tensor bundles, SQLite WAL files, Lean .olean/ELF build caches, and raw resume dumps
 .env*
 .cache/
 *.db
@@ -74,6 +74,16 @@ runs/stage2b2_*/**
 *.sqlite3
 *-wal
 *-shm
+*.olean
+*.ilean
+*.trace
+*.hash
+.lake/
+comparator_audit
+comparator_disjoint_audit
+ComparatorAudit
+ComparatorDisjointAudit
+experiments/**/lean_ws_runtime/
 experiments/**/*.pt
 experiments/**/*.npz
 experiments/**/*.safetensors
@@ -83,4 +93,6 @@ experiments/**/*.jpeg
 experiments/**/*.webp
 experiments/exp_sae_01b/stage_a_census_raw.json
 experiments/exp_swarm_01/checkpoint_swarm01.jsonl
+experiments/exp_prim_01/checkpoint_prim01.jsonl
+
 

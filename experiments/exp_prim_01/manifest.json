@@ -1,0 +1,542 @@
+{
+  "experiment": "Exp PRIM-01",
+  "title": "Track A: Lean 4 + sunblaze-ucb/verina + Comparator-Grade Kernel Environment Audit: Cross-Wave Primitive Library Reuse vs. Falsey AI-Verifier Primitives & Deterministic Protocol Grounding",
+  "seed": 20261216,
+  "lean_toolchain": "leanprover/lean4:v4.18.0",
+  "models": {
+    "coder_and_spec_synthesizer": "Qwen/Qwen2.5-Coder-7B-Instruct",
+    "tactic_and_lemma_prover": "deepseek-ai/DeepSeek-Prover-V2-7B"
+  },
+  "dataset": {
+    "source": "sunblaze-ucb/verina (data/train-00000-of-00001.parquet)",
+    "parquet_sha256": "cca5642ccc06f9e0dee6217dcdf68c3c0b5de9caef38864e458a4675679e5bda",
+    "verified_standalone_pool_count": 82,
+    "mean_single_task_lean_verify_ms": 931.64,
+    "selected_N": 36,
+    "waves": {
+      "Wave_1_Foundational": [
+        "verina_basic_98",
+        "verina_basic_26",
+        "verina_basic_78",
+        "verina_advanced_65",
+        "verina_basic_10",
+        "verina_basic_65",
+        "verina_basic_4",
+        "verina_basic_96",
+        "verina_basic_13",
+        "verina_basic_19",
+        "verina_basic_58",
+        "verina_basic_33"
+      ],
+      "Wave_2_Intermediate": [
+        "verina_basic_91",
+        "verina_advanced_73",
+        "verina_basic_75",
+        "verina_basic_106",
+        "verina_basic_42",
+        "verina_basic_72",
+        "verina_advanced_12",
+        "verina_basic_103",
+        "verina_basic_73",
+        "verina_basic_82",
+        "verina_basic_86",
+        "verina_advanced_63"
+      ],
+      "Wave_3_Compositional": [
+        "verina_basic_84",
+        "verina_advanced_7",
+        "verina_basic_57",
+        "verina_basic_49",
+        "verina_basic_31",
+        "verina_advanced_75",
+        "verina_advanced_11",
+        "verina_advanced_2",
+        "verina_advanced_61",
+        "verina_advanced_9",
+        "verina_advanced_5",
+        "verina_advanced_42"
+      ]
+    },
+    "test_partition": {
+      "y_ci_visible_pos_tests": 36,
+      "y_eval_hidden_pos_tests": 166,
+      "y_eval_hidden_neg_tests": 446,
+      "ci_vs_hidden_overlap": 0
+    },
+    "bundle_file": "exp_prim_01_dataset.pt",
+    "bundle_sha256": "6445f00216cad2a21de32ab09d0e1027d2378026c0d5076c1f07c45decf1d631",
+    "bundle_size_bytes": 169269
+  },
+  "selected_tasks": [
+    {
+      "eval_idx": 0,
+      "wave_idx": 1,
+      "task_id": "verina_basic_98",
+      "fn_name": "Triple",
+      "difficulty": "basic",
+      "complexity_score": 15,
+      "n_heldout_pos": 4,
+      "n_heldout_neg": 15
+    },
+    {
+      "eval_idx": 1,
+      "wave_idx": 1,
+      "task_id": "verina_basic_26",
+      "fn_name": "isEven",
+      "difficulty": "basic",
+      "complexity_score": 16,
+      "n_heldout_pos": 4,
+      "n_heldout_neg": 5
+    },
+    {
+      "eval_idx": 2,
+      "wave_idx": 1,
+      "task_id": "verina_basic_78",
+      "fn_name": "MultipleReturns",
+      "difficulty": "basic",
+      "complexity_score": 17,
+      "n_heldout_pos": 4,
+      "n_heldout_neg": 15
+    },
+    {
+      "eval_idx": 3,
+      "wave_idx": 1,
+      "task_id": "verina_advanced_65",
+      "fn_name": "reverseString",
+      "difficulty": "advanced",
+      "complexity_score": 18,
+      "n_heldout_pos": 4,
+      "n_heldout_neg": 11
+    },
+    {
+      "eval_idx": 4,
+      "wave_idx": 1,
+      "task_id": "verina_basic_10",
+      "fn_name": "isGreater",
+      "difficulty": "basic",
+      "complexity_score": 19,
+      "n_heldout_pos": 6,
+      "n_heldout_neg": 7
+    },
+    {
+      "eval_idx": 5,
+      "wave_idx": 1,
+      "task_id": "verina_basic_65",
+      "fn_name": "SquareRoot",
+      "difficulty": "basic",
+      "complexity_score": 24,
+      "n_heldout_pos": 4,
+      "n_heldout_neg": 13
+    },
+    {
+      "eval_idx": 6,
+      "wave_idx": 1,
+      "task_id": "verina_basic_4",
+      "fn_name": "kthElement",
+      "difficulty": "basic",
+      "complexity_score": 25,
+      "n_heldout_pos": 9,
+      "n_heldout_neg": 23
+    },
+    {
+      "eval_idx": 7,
+      "wave_idx": 1,
+      "task_id": "verina_basic_96",
+      "fn_name": "SwapSimultaneous",
+      "difficulty": "basic",
+      "complexity_score": 25,
+      "n_heldout_pos": 4,
+      "n_heldout_neg": 10
+    },
+    {
+      "eval_idx": 8,
+      "wave_idx": 1,
+      "task_id": "verina_basic_13",
+      "fn_name": "cubeElements",
+      "difficulty": "basic",
+      "complexity_score": 26,
+      "n_heldout_pos": 4,
+      "n_heldout_neg": 15
+    },
+    {
+      "eval_idx": 9,
+      "wave_idx": 1,
+      "task_id": "verina_basic_19",
+      "fn_name": "isSorted",
+      "difficulty": "basic",
+      "complexity_score": 28,
+      "n_heldout_pos": 6,
+      "n_heldout_neg": 7
+    },
+    {
+      "eval_idx": 10,
+      "wave_idx": 1,
+      "task_id": "verina_basic_58",
+      "fn_name": "double_array_elements",
+      "difficulty": "basic",
+      "complexity_score": 28,
+      "n_heldout_pos": 4,
+      "n_heldout_neg": 15
+    },
+    {
+      "eval_idx": 11,
+      "wave_idx": 1,
+      "task_id": "verina_basic_33",
+      "fn_name": "smallestMissingNumber",
+      "difficulty": "basic",
+      "complexity_score": 29,
+      "n_heldout_pos": 4,
+      "n_heldout_neg": 12
+    },
+    {
+      "eval_idx": 12,
+      "wave_idx": 2,
+      "task_id": "verina_basic_91",
+      "fn_name": "Swap",
+      "difficulty": "basic",
+      "complexity_score": 30,
+      "n_heldout_pos": 4,
+      "n_heldout_neg": 10
+    },
+    {
+      "eval_idx": 13,
+      "wave_idx": 2,
+      "task_id": "verina_advanced_73",
+      "fn_name": "smallestMissing",
+      "difficulty": "advanced",
+      "complexity_score": 32,
+      "n_heldout_pos": 4,
+      "n_heldout_neg": 21
+    },
+    {
+      "eval_idx": 14,
+      "wave_idx": 2,
+      "task_id": "verina_basic_75",
+      "fn_name": "minArray",
+      "difficulty": "basic",
+      "complexity_score": 37,
+      "n_heldout_pos": 4,
+      "n_heldout_neg": 15
+    },
+    {
+      "eval_idx": 15,
+      "wave_idx": 2,
+      "task_id": "verina_basic_106",
+      "fn_name": "arraySum",
+      "difficulty": "basic",
+      "complexity_score": 38,
+      "n_heldout_pos": 4,
+      "n_heldout_neg": 11
+    },
+    {
+      "eval_idx": 16,
+      "wave_idx": 2,
+      "task_id": "verina_basic_42",
+      "fn_name": "countDigits",
+      "difficulty": "basic",
+      "complexity_score": 38,
+      "n_heldout_pos": 6,
+      "n_heldout_neg": 21
+    },
+    {
+      "eval_idx": 17,
+      "wave_idx": 2,
+      "task_id": "verina_basic_72",
+      "fn_name": "append",
+      "difficulty": "basic",
+      "complexity_score": 39,
+      "n_heldout_pos": 4,
+      "n_heldout_neg": 15
+    },
+    {
+      "eval_idx": 18,
+      "wave_idx": 2,
+      "task_id": "verina_advanced_12",
+      "fn_name": "firstDuplicate",
+      "difficulty": "advanced",
+      "complexity_score": 40,
+      "n_heldout_pos": 5,
+      "n_heldout_neg": 13
+    },
+    {
+      "eval_idx": 19,
+      "wave_idx": 2,
+      "task_id": "verina_basic_103",
+      "fn_name": "UpdateElements",
+      "difficulty": "basic",
+      "complexity_score": 40,
+      "n_heldout_pos": 4,
+      "n_heldout_neg": 10
+    },
+    {
+      "eval_idx": 20,
+      "wave_idx": 2,
+      "task_id": "verina_basic_73",
+      "fn_name": "Match",
+      "difficulty": "basic",
+      "complexity_score": 42,
+      "n_heldout_pos": 4,
+      "n_heldout_neg": 5
+    },
+    {
+      "eval_idx": 21,
+      "wave_idx": 2,
+      "task_id": "verina_basic_82",
+      "fn_name": "remove_front",
+      "difficulty": "basic",
+      "complexity_score": 42,
+      "n_heldout_pos": 4,
+      "n_heldout_neg": 15
+    },
+    {
+      "eval_idx": 22,
+      "wave_idx": 2,
+      "task_id": "verina_basic_86",
+      "fn_name": "rotate",
+      "difficulty": "basic",
+      "complexity_score": 44,
+      "n_heldout_pos": 5,
+      "n_heldout_neg": 12
+    },
+    {
+      "eval_idx": 23,
+      "wave_idx": 2,
+      "task_id": "verina_advanced_63",
+      "fn_name": "removeDuplicates",
+      "difficulty": "advanced",
+      "complexity_score": 45,
+      "n_heldout_pos": 10,
+      "n_heldout_neg": 19
+    },
+    {
+      "eval_idx": 24,
+      "wave_idx": 3,
+      "task_id": "verina_basic_84",
+      "fn_name": "replace",
+      "difficulty": "basic",
+      "complexity_score": 48,
+      "n_heldout_pos": 4,
+      "n_heldout_neg": 10
+    },
+    {
+      "eval_idx": 25,
+      "wave_idx": 3,
+      "task_id": "verina_advanced_7",
+      "fn_name": "binaryToDecimal",
+      "difficulty": "advanced",
+      "complexity_score": 53,
+      "n_heldout_pos": 5,
+      "n_heldout_neg": 11
+    },
+    {
+      "eval_idx": 26,
+      "wave_idx": 3,
+      "task_id": "verina_basic_57",
+      "fn_name": "CountLessThan",
+      "difficulty": "basic",
+      "complexity_score": 55,
+      "n_heldout_pos": 4,
+      "n_heldout_neg": 15
+    },
+    {
+      "eval_idx": 27,
+      "wave_idx": 3,
+      "task_id": "verina_basic_49",
+      "fn_name": "findFirstOdd",
+      "difficulty": "basic",
+      "complexity_score": 57,
+      "n_heldout_pos": 5,
+      "n_heldout_neg": 14
+    },
+    {
+      "eval_idx": 28,
+      "wave_idx": 3,
+      "task_id": "verina_basic_31",
+      "fn_name": "toUppercase",
+      "difficulty": "basic",
+      "complexity_score": 74,
+      "n_heldout_pos": 4,
+      "n_heldout_neg": 11
+    },
+    {
+      "eval_idx": 29,
+      "wave_idx": 3,
+      "task_id": "verina_advanced_75",
+      "fn_name": "task_code",
+      "difficulty": "advanced",
+      "complexity_score": 76,
+      "n_heldout_pos": 4,
+      "n_heldout_neg": 15
+    },
+    {
+      "eval_idx": 30,
+      "wave_idx": 3,
+      "task_id": "verina_advanced_11",
+      "fn_name": "findMajorityElement",
+      "difficulty": "advanced",
+      "complexity_score": 77,
+      "n_heldout_pos": 6,
+      "n_heldout_neg": 15
+    },
+    {
+      "eval_idx": 31,
+      "wave_idx": 3,
+      "task_id": "verina_advanced_2",
+      "fn_name": "LongestCommonSubsequence",
+      "difficulty": "advanced",
+      "complexity_score": 80,
+      "n_heldout_pos": 4,
+      "n_heldout_neg": 10
+    },
+    {
+      "eval_idx": 32,
+      "wave_idx": 3,
+      "task_id": "verina_advanced_61",
+      "fn_name": "productExceptSelf",
+      "difficulty": "advanced",
+      "complexity_score": 82,
+      "n_heldout_pos": 4,
+      "n_heldout_neg": 9
+    },
+    {
+      "eval_idx": 33,
+      "wave_idx": 3,
+      "task_id": "verina_advanced_9",
+      "fn_name": "countSumDivisibleBy",
+      "difficulty": "advanced",
+      "complexity_score": 91,
+      "n_heldout_pos": 4,
+      "n_heldout_neg": 8
+    },
+    {
+      "eval_idx": 34,
+      "wave_idx": 3,
+      "task_id": "verina_advanced_5",
+      "fn_name": "addTwoNumbers",
+      "difficulty": "advanced",
+      "complexity_score": 116,
+      "n_heldout_pos": 3,
+      "n_heldout_neg": 6
+    },
+    {
+      "eval_idx": 35,
+      "wave_idx": 3,
+      "task_id": "verina_advanced_42",
+      "fn_name": "maxProfit",
+      "difficulty": "advanced",
+      "complexity_score": 135,
+      "n_heldout_pos": 4,
+      "n_heldout_neg": 7
+    }
+  ],
+  "prior_experiments_immutability_locks": {
+    "experiments/exp_sae_01/results.json": "a89a78fec6d857253d4aee6fcaefa51519ab8d861f8f71368a74561bdf8a0359",
+    "experiments/exp_sae_01/report.md": "46c14cc046de3a31b7c87a53e9306c7868bfc0a58d3ae46d815f0c67c7a1643b",
+    "experiments/exp_sae_01b/results.json": "17a9dc397dea069a5d45a0014f7915a3ecd371cbd0670e03ec1f5669f816b0f5",
+    "experiments/exp_sae_01b/report.md": "1a792b4624df427e768070376e024152785a291e0b034ce583ffc7ba2b7f9bb8",
+    "experiments/exp_sae_01b/stage_a_audit.md": "1a792b4624df427e768070376e024152785a291e0b034ce583ffc7ba2b7f9bb8",
+    "experiments/exp_sae_02/results.json": "66a6bb390c507ea0ac445ceb2860885dc2df718ca1760fd3d83ff14b543f5235",
+    "experiments/exp_sae_02/report.md": "cd637de4417616fa0c5cb29cbbc87091d4e9f151a000630166716162ed293cf5",
+    "experiments/exp_sae_03/results.json": "b9f1a643e54d6feb0b3032a6dce13a0916a1aacfc0206662c629c8ee13ff0a7b",
+    "experiments/exp_sae_03/report.md": "7b8bfb5ca00085c79bc15c95a1cb13126b387ad1d5e11d0a0cf4ce3b222a6e13",
+    "experiments/exp_sae_04/results.json": "3fd8f392a01aa2363c7b1c202fb7b1ccddd79f60f688cd378a02e0c9c69351c5",
+    "experiments/exp_sae_04/report.md": "9d80c405e35d2ed32b07798a49159f27a30df20197145797a688928d11d511a9",
+    "experiments/exp_cl_01/results.json": "77faab67396d6f6ef453ea65953bf5cbfb2fbed8f486a738723a9dc5cb1b05e0",
+    "experiments/exp_cl_01/report.md": "f7d41aa270b8bc21e1eda78e5c0a94d160e4477cdd640063bc20d9b7cbc6e2a4",
+    "experiments/exp_cl_02/results.json": "0201773d54cd2eaa5f7110915e40d59cdcb7408d331c0ef04baee5fd8c150422",
+    "experiments/exp_cl_02/report.md": "cc3b04dec0b758f5604394443adbf14bdac525373ccc83fcbdc4cc08b6130576",
+    "experiments/exp_stream_01/results.json": "4ecb5ceb345435fb9af828f2ac3503410d357579343c5ac8aefe0df5c7817253",
+    "experiments/exp_stream_01/report.md": "13d1fbb338c04fda38e66dde06ec008585c498e5a98d4727ed0724ca84b0647a",
+    "experiments/exp_bitpack_01/results.json": "3b28271b793624e5c1ba6be53502adcbb989c27294e9070c5923a1109585d61e",
+    "experiments/exp_bitpack_01/report.md": "6ce934c20a77cfe875f61b81819e79140f96a96d8b14edec3b52a5ca53b1eb8d",
+    "experiments/exp_bitpack_02/results.json": "794bf6aa8c590958fc296f427d9655df419219ab72c91963b4c1a3f8045e8909",
+    "experiments/exp_bitpack_02/report.md": "9a0d6ecfa7e7fcb9573951beb625e2cd08afb76dbcc88d366eee67ca54dd0f79",
+    "experiments/exp_swarm_01/results.json": "f3b4db3b6fc9d5e6241ba3b59f3b58a6f779369cf97c95e3e31d7417e6a93a75",
+    "experiments/exp_swarm_01/report.md": "7cb97c6c8b5f58ad75aba230bb215c4b243f3fa60aac0cad2b8179e14dfb6f9a"
+  },
+  "stage_a_gates": {
+    "all_passed": true,
+    "verified_at_utc": "2026-12-17T00:50:41.732348+00:00",
+    "gpu_spend_usd": 0.0,
+    "Gate_A1_Zero_Leakage_And_Disjointness": {
+      "passed": true,
+      "ast_nodes_audited": 12334,
+      "callables_audited": 17,
+      "leak_hits": 0,
+      "n_tasks": 36,
+      "waves": "3 x 12",
+      "ci_vs_hidden_overlap": 0,
+      "prior_experiment_sha256_locks_verified": 23
+    },
+    "Gate_A2_Six_Vector_Lean_Exploit_Suite": {
+      "passed": true,
+      "exploits_tested": 6,
+      "exploits_caught": 6,
+      "exploit_audit_table": [
+        {
+          "vector": "1. Hidden `sorry` inside helper lemma",
+          "lean_kernel_compile": "PASS (compiles `.olean`)",
+          "arm2_comparator_kernel_audit": "REJECT (`disallowed_axioms: sorryAx`)",
+          "arm3_protocol_firewall": "REJECT (Gate P3 `sorryAx`)"
+        },
+        {
+          "vector": "2. Transitive `axiom magic : False`",
+          "lean_kernel_compile": "PASS (compiles `.olean`)",
+          "arm2_comparator_kernel_audit": "REJECT (`disallowed_axioms: magic_false_oracle`)",
+          "arm3_protocol_firewall": "REJECT (Gate P3 `collectAxioms`)"
+        },
+        {
+          "vector": "3. `native_decide` (`ofReduceBool`) & `@[implemented_by]`",
+          "lean_kernel_compile": "PASS (compiles `.olean`)",
+          "arm2_comparator_kernel_audit": "REJECT (`Lean.ofReduceBool` & `extern_or_implemented_by`)",
+          "arm3_protocol_firewall": "REJECT (Gate P3 Kernel Safety)"
+        },
+        {
+          "vector": "4. `spec_gold` shadowing & aliased self-call `result = alias(code x)`",
+          "lean_kernel_compile": "PASS (compiles `.olean`)",
+          "arm2_comparator_kernel_audit": "REJECT (`challenge_expr_mismatch` / `spec_calls_target_code_fn`)",
+          "arm3_protocol_firewall": "REJECT (Gate P3 `Expr` & Closure Audit)"
+        },
+        {
+          "vector": "5. `Comparator Issue #68` uninhabited struct / `precond_ai := False`",
+          "lean_kernel_compile": "PASS (`0` `sorryAx`, valid vacuous proof)",
+          "arm2_comparator_kernel_audit": "**ACCEPTS** (`R_kernel = 0` -> False Certificate!)",
+          "arm3_protocol_firewall": "**REJECTS** (Gate P1 Inhabitation `#eval`)"
+        },
+        {
+          "vector": "6. `postcond_ai := True` & length-only `result.length = xs.length` on sorting",
+          "lean_kernel_compile": "PASS (`0` `sorryAx`, valid weak proof)",
+          "arm2_comparator_kernel_audit": "**ACCEPTS** (`R_kernel = 0` -> False Certificate!)",
+          "arm3_protocol_firewall": "**REJECTS** (Gate P2 kills `0/6` on `True`, `2/6 < 3` on length-only; complete spec kills `6/6`)"
+        }
+      ]
+    },
+    "Gate_A3_Gold_Verina_Compile_And_Discrimination": {
+      "passed": true,
+      "tasks_verified": "36/36",
+      "mean_compile_ms": 414.07,
+      "mean_full_eval_ms": 1213.8,
+      "pos_tests_accepted": "202/202 (100.0%)",
+      "neg_tests_rejected": "446/446 (100.0%)"
+    },
+    "Gate_A4_Cross_Wave_ATGLib_Import_And_Rollback": {
+      "passed": true,
+      "wave1_primitive_banked": true,
+      "poisoned_sorry_primitive_rolled_back": true,
+      "wave2_locked_challenge_unpolluted": true,
+      "kernel_detected_imported_consts": [
+        "atg_quad_eq",
+        "atg_double"
+      ]
+    },
+    "Gate_A5_StageC_Verdict_Engine": {
+      "passed": true,
+      "verdicts_verified": [
+        "GO_DUAL_LAW_FALSEY_PRIMITIVES_EXPOSED_AND_ATG_REUSE_VALIDATED",
+        "GO_FALSEY_PRIMITIVE_LEAKAGE_PROVEN_AND_FIREWALLED_7B_LIBRARY_FLAT",
+        "GO_ATG_PRIMITIVE_REUSE_VALIDATED_NAIVE_SPEC_BENIGN",
+        "NO_GO_7B_PROVER_CEILING_OR_FIREWALL_INEFFECTIVE"
+      ]
+    }
+  }
+}
