@@ -3,7 +3,7 @@
 **Date:** 2026-12-17  
 **Seed:** `20261216` (pre-locked across `sunblaze-ucb/verina` 3-wave curriculum selection, `y_ci` / `y_eval_hidden` test partitioning, and 1,000-bootstrap 95% CIs)  
 **Co-Resident Instrument & Kernel:** `Qwen/Qwen2.5-Coder-7B-Instruct` (code + `Spec_AI` + `<PRIMITIVES>` synthesizer) + `deepseek-ai/DeepSeek-Prover-V2-7B` (tactic & lemma prover, `R_max = 4` rounds) in `bfloat16` `sdpa` (`27.06 GiB` VRAM) paired with `leanprover/lean4:v4.18.0` + native C++ `Lean.Environment` auditors ([`ComparatorAudit.lean`](exp_prim_01/ComparatorAudit.lean), [`ComparatorDisjointAudit.lean`](exp_prim_01/ComparatorDisjointAudit.lean))  
-**Series Index:** [`CAMPAIGN_SYNTHESIS.md`](CAMPAIGN_SYNTHESIS.md) | [`EXP_SAE_01_04_POSTMORTEM.md`](EXP_SAE_01_04_POSTMORTEM.md) | [`EXP_CL_01_POSTMORTEM.md`](EXP_CL_01_POSTMORTEM.md) | [`EXP_CL_02_POSTMORTEM.md`](EXP_CL_02_POSTMORTEM.md) | [`EXP_STREAM_01_POSTMORTEM.md`](EXP_STREAM_01_POSTMORTEM.md) | [`EXP_BITPACK_01_POSTMORTEM.md`](EXP_BITPACK_01_POSTMORTEM.md) | [`EXP_BITPACK_02_POSTMORTEM.md`](EXP_BITPACK_02_POSTMORTEM.md) | [`EXP_SWARM_01_POSTMORTEM.md`](EXP_SWARM_01_POSTMORTEM.md)
+**Series Index:** [`CAMPAIGN_SYNTHESIS.md`](CAMPAIGN_SYNTHESIS.md) | [`EXP_SAE_01_04_POSTMORTEM.md`](EXP_SAE_01_04_POSTMORTEM.md) | [`EXP_CL_01_POSTMORTEM.md`](EXP_CL_01_POSTMORTEM.md) | [`EXP_CL_02_POSTMORTEM.md`](EXP_CL_02_POSTMORTEM.md) | [`EXP_STREAM_01_POSTMORTEM.md`](EXP_STREAM_01_POSTMORTEM.md) | [`EXP_BITPACK_01_POSTMORTEM.md`](EXP_BITPACK_01_POSTMORTEM.md) | [`EXP_BITPACK_02_POSTMORTEM.md`](EXP_BITPACK_02_POSTMORTEM.md) | [`EXP_SWARM_01_POSTMORTEM.md`](EXP_SWARM_01_POSTMORTEM.md) | [`EXP_SKYDIVE_01_POSTMORTEM.md`](EXP_SKYDIVE_01_POSTMORTEM.md)
 
 ---
 

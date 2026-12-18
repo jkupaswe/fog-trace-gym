@@ -1,0 +1,1035 @@
+{
+  "trace_1_stratum_a_kv_silence": {
+    "task_id": "A_01",
+    "stratum": "A_Backend",
+    "title": "1-Indexed Pagination Off-By-One Slice",
+    "user_goal_prompt": "Our `/api/items` pagination helper `paginate_items(items, page, size)` in `core.py` uses 1-based `page` numbers (`page=1` must return the first `size` items), but callers report the first page skips items.",
+    "arms": {
+      "Arm_0_CLI_Coder_OOB": {
+        "metrics": {
+          "eval_idx": 0,
+          "task_id": "A_01",
+          "stratum": "A_Backend",
+          "major_stratum": "Stratum_A",
+          "arm": "Arm_0_CLI_Coder_OOB",
+          "heldout_pass": 1,
+          "heldout_reason": "ok",
+          "vlm_visual_tokens": 0,
+          "vlm_text_tokens": 0,
+          "coder_prefill_tokens": 1940,
+          "cumulative_kv_prefill_tokens": 1940,
+          "vlm_gen_tokens": 0,
+          "coder_gen_tokens": 98,
+          "total_gen_tokens": 98,
+          "peak_kv_cache_mib": 111.3984,
+          "cumulative_kv_mib_turns": 111.3984,
+          "vlm_calls": 0,
+          "coder_calls": 1,
+          "sensor_wakeups": 0,
+          "ui_world_alert_count": 0,
+          "time_to_hang_interrupt_ms": 0.0,
+          "gpu_ms": 3211.75,
+          "env_wall_ms": 1346.94,
+          "t_crit_ms": 4558.69,
+          "repair_rounds_used": 1
+        },
+        "round_traces": [
+          {
+            "round_idx": 0,
+            "fg_returncode_before": 1,
+            "fg_timed_out_before": false,
+            "fg_early_interrupted_before": false,
+            "observation_fed_to_coder": "FOREGROUND_CMD_STATUS: exit_code=1\nFOREGROUND_STDOUT_STDERR:\n\u001b[31mF\u001b[0m\u001b[31m                                                                        [100%]\u001b[0m\r\n=================================== FAILURES ===================================\r\n\u001b[31m\u001b[1m_______________________________ test_first_page ________________________________\u001b[0m\r\n\r\n    \u001b[0m\u001b[94mdef\u001b[39;49;00m\u001b[90m \u001b[39;49;00m\u001b[92mtest_first_page\u001b[39;49;00m():\u001b[90m\u001b[39;49;00m\r\n        res = core.paginate_items([\u001b[94m10\u001b[39;49;00m, \u001b[94m20\u001b[39;49;00m, \u001b[94m30\u001b[39;49;00m, \u001b[94m40\u001b[39;49;00m], page=\u001b[94m1\u001b[39;49;00m, size=\u001b[94m2\u001b[39;49;00m)\u001b[90m\u001b[39;49;00m\r\n>       \u001b[94massert\u001b[39;49;00m res[\u001b[33m'\u001b[39;49;00m\u001b[33mitems\u001b[39;49;00m\u001b[33m'\u001b[39;49;00m] == [\u001b[94m10\u001b[39;49;00m, \u001b[94m20\u001b[39;49;00m]\u001b[90m\u001b[39;49;00m\r\n\u001b[1m\u001b[31mE       assert [30, 40] == [10, 20]\u001b[0m\r\n\u001b[1m\u001b[31mE         \u001b[0m\r\n\u001b[1m\u001b[31mE         At index 0 diff: \u001b[0m\u001b[94m30\u001b[39;49;00m\u001b[90m\u001b[39;49;00m != \u001b[0m\u001b[94m10\u001b[39;49;00m\u001b[90m\u001b[39;49;00m\u001b[0m\r\n\u001b[1m\u001b[31mE         Use -v to get more diff\u001b[0m\r\n\r\n\u001b[1m\u001b[31mtests/test_smoke.py\u001b[0m:5: AssertionError\r\n\u001b[36m\u001b[1m=========================== short test summary info ============================\u001b[0m\r\n\u001b[31mFAILED\u001b[0m tests/test_smoke.py::\u001b[1mtest_first_page\u001b[0m - assert [30, 40] == [10, 20]\r\n\u001b[31m\u001b[31m\u001b[1m1 failed\u001b[0m\u001b[31m in 0.04s\u001b[0m\u001b[0m\n",
+            "vlm_output": "",
+            "edited_files": [
+              "core.py"
+            ],
+            "coder_raw_excerpt": "<FILE path=\"core.py\">\ndef paginate_items(items: list, page: int, size: int) -> dict:\n    if page < 1 or size < 1:\n        raise ValueError('page and size must be >= 1')\n    start = (page - 1) * size\n    end = start + size\n    return {'page': page, 'size': size, 'items': items[start:end], 'total': len(items)}\n</FILE>",
+            "fg_returncode_after": 0,
+            "delta_rows_after": [],
+            "rolled_back": false
+          }
+        ]
+      },
+      "Arm_1_Static_Camera_VLM": {
+        "metrics": {
+          "eval_idx": 0,
+          "task_id": "A_01",
+          "stratum": "A_Backend",
+          "major_stratum": "Stratum_A",
+          "arm": "Arm_1_Static_Camera_VLM",
+          "heldout_pass": 1,
+          "heldout_reason": "ok",
+          "vlm_visual_tokens": 480,
+          "vlm_text_tokens": 95,
+          "coder_prefill_tokens": 1998,
+          "cumulative_kv_prefill_tokens": 2573,
+          "vlm_gen_tokens": 87,
+          "coder_gen_tokens": 98,
+          "total_gen_tokens": 185,
+          "peak_kv_cache_mib": 114.5703,
+          "cumulative_kv_mib_turns": 150.7188,
+          "vlm_calls": 1,
+          "coder_calls": 1,
+          "sensor_wakeups": 1,
+          "ui_world_alert_count": 0,
+          "time_to_hang_interrupt_ms": 0.0,
+          "gpu_ms": 5597.09,
+          "env_wall_ms": 2134.56,
+          "t_crit_ms": 7731.65,
+          "repair_rounds_used": 1
+        },
+        "round_traces": [
+          {
+            "round_idx": 0,
+            "fg_returncode_before": 1,
+            "fg_timed_out_before": false,
+            "fg_early_interrupted_before": false,
+            "observation_fed_to_coder": "FOREGROUND_CMD_STATUS: exit_code=1\nFOREGROUND_STDOUT_STDERR:\n\u001b[31mF\u001b[0m\u001b[31m                                                                        [100%]\u001b[0m\r\n=================================== FAILURES ===================================\r\n\u001b[31m\u001b[1m_______________________________ test_first_page ________________________________\u001b[0m\r\n\r\n    \u001b[0m\u001b[94mdef\u001b[39;49;00m\u001b[90m \u001b[39;49;00m\u001b[92mtest_first_page\u001b[39;49;00m():\u001b[90m\u001b[39;49;00m\r\n        res = core.paginate_items([\u001b[94m10\u001b[39;49;00m, \u001b[94m20\u001b[39;49;00m, \u001b[94m30\u001b[39;49;00m, \u001b[94m40\u001b[39;49;00m], page=\u001b[94m1\u001b[39;49;00m, size=\u001b[94m2\u001b[39;49;00m)\u001b[90m\u001b[39;49;00m\r\n>       \u001b[94massert\u001b[39;49;00m res[\u001b[33m'\u001b[39;49;00m\u001b[33mitems\u001b[39;49;00m\u001b[33m'\u001b[39;49;00m] == [\u001b[94m10\u001b[39;49;00m, \u001b[94m20\u001b[39;49;00m]\u001b[90m\u001b[39;49;00m\r\n\u001b[1m\u001b[31mE       assert [30, 40] == [10, 20]\u001b[0m\r\n\u001b[1m\u001b[31mE         \u001b[0m\r\n\u001b[1m\u001b[31mE         At index 0 diff: \u001b[0m\u001b[94m30\u001b[39;49;00m\u001b[90m\u001b[39;49;00m != \u001b[0m\u001b[94m10\u001b[39;49;00m\u001b[90m\u001b[39;49;00m\u001b[0m\r\n\u001b[1m\u001b[31mE         Use -v to get more diff\u001b[0m\r\n\r\n\u001b[1m\u001b[31mtests/test_smoke.py\u001b[0m:5: AssertionError\r\n\u001b[36m\u001b[1m=========================== short test summary info ============================\u001b[0m\r\n\u001b[31mFAILED\u001b[0m tests/test_smoke.py::\u001b[1mtest_first_page\u001b[0m - assert [30, 40] == [10, 20]\r\n\u001b[31m\u001b[31m\u001b[1m1 failed\u001b[0m\u001b[31m in 0.04s\u001b[0m\u001b[0m\n\nSTATIC_SCREENSHOT_VLM_REPORT:\nUI_STATUS: HEALTHY\n\nThe screenshot shows a simple interface indicating that the \"Backend Service\" is online. The text reads \"API health nominal. Run unit tests for handler validation.\" Below this message, there is a blue button labeled \"Ping Health.\" The layout appears clean and all elements are visible without any overlap or clipping issues. The design is straightforward, and the button is clearly distinguishable from the rest of the content.",
+            "vlm_output": "UI_STATUS: HEALTHY\n\nThe screenshot shows a simple interface indicating that the \"Backend Service\" is online. The text reads \"API health nominal. Run unit tests for handler validation.\" Below this message, there is a blue button labeled \"Ping Health.\" The layout appears clean and all elements are visible without any overlap or clipping issues. The design is straightforward, and the button is clearly distinguishable from the rest of the content.",
+            "edited_files": [
+              "core.py"
+            ],
+            "coder_raw_excerpt": "<FILE path=\"core.py\">\ndef paginate_items(items: list, page: int, size: int) -> dict:\n    if page < 1 or size < 1:\n        raise ValueError('page and size must be >= 1')\n    start = (page - 1) * size\n    end = start + size\n    return {'page': page, 'size': size, 'items': items[start:end], 'total': len(items)}\n</FILE>",
+            "fg_returncode_after": 0,
+            "delta_rows_after": [],
+            "rolled_back": false
+          }
+        ]
+      },
+      "Arm_2_Continuous_Stream_VLM": {
+        "metrics": {
+          "eval_idx": 0,
+          "task_id": "A_01",
+          "stratum": "A_Backend",
+          "major_stratum": "Stratum_A",
+          "arm": "Arm_2_Continuous_Stream_VLM",
+          "heldout_pass": 1,
+          "heldout_reason": "ok",
+          "vlm_visual_tokens": 1920,
+          "vlm_text_tokens": 137,
+          "coder_prefill_tokens": 2186,
+          "cumulative_kv_prefill_tokens": 4243,
+          "vlm_gen_tokens": 224,
+          "coder_gen_tokens": 98,
+          "total_gen_tokens": 322,
+          "peak_kv_cache_mib": 124.8516,
+          "cumulative_kv_mib_turns": 249.5391,
+          "vlm_calls": 1,
+          "coder_calls": 1,
+          "sensor_wakeups": 1,
+          "ui_world_alert_count": 0,
+          "time_to_hang_interrupt_ms": 0.0,
+          "gpu_ms": 8625.03,
+          "env_wall_ms": 2376.22,
+          "t_crit_ms": 11001.25,
+          "repair_rounds_used": 1
+        },
+        "round_traces": [
+          {
+            "round_idx": 0,
+            "fg_returncode_before": 1,
+            "fg_timed_out_before": false,
+            "fg_early_interrupted_before": false,
+            "observation_fed_to_coder": "FOREGROUND_CMD_STATUS: exit_code=1\nFOREGROUND_STDOUT_STDERR:\n\u001b[31mF\u001b[0m\u001b[31m                                                                        [100%]\u001b[0m\r\n=================================== FAILURES ===================================\r\n\u001b[31m\u001b[1m_______________________________ test_first_page ________________________________\u001b[0m\r\n\r\n    \u001b[0m\u001b[94mdef\u001b[39;49;00m\u001b[90m \u001b[39;49;00m\u001b[92mtest_first_page\u001b[39;49;00m():\u001b[90m\u001b[39;49;00m\r\n        res = core.paginate_items([\u001b[94m10\u001b[39;49;00m, \u001b[94m20\u001b[39;49;00m, \u001b[94m30\u001b[39;49;00m, \u001b[94m40\u001b[39;49;00m], page=\u001b[94m1\u001b[39;49;00m, size=\u001b[94m2\u001b[39;49;00m)\u001b[90m\u001b[39;49;00m\r\n>       \u001b[94massert\u001b[39;49;00m res[\u001b[33m'\u001b[39;49;00m\u001b[33mitems\u001b[39;49;00m\u001b[33m'\u001b[39;49;00m] == [\u001b[94m10\u001b[39;49;00m, \u001b[94m20\u001b[39;49;00m]\u001b[90m\u001b[39;49;00m\r\n\u001b[1m\u001b[31mE       assert [30, 40] == [10, 20]\u001b[0m\r\n\u001b[1m\u001b[31mE         \u001b[0m\r\n\u001b[1m\u001b[31mE         At index 0 diff: \u001b[0m\u001b[94m30\u001b[39;49;00m\u001b[90m\u001b[39;49;00m != \u001b[0m\u001b[94m10\u001b[39;49;00m\u001b[90m\u001b[39;49;00m\u001b[0m\r\n\u001b[1m\u001b[31mE         Use -v to get more diff\u001b[0m\r\n\r\n\u001b[1m\u001b[31mtests/test_smoke.py\u001b[0m:5: AssertionError\r\n\u001b[36m\u001b[1m=========================== short test summary info ============================\u001b[0m\r\n\u001b[31mFAILED\u001b[0m tests/test_smoke.py::\u001b[1mtest_first_page\u001b[0m - assert [30, 40] == [10, 20]\r\n\u001b[31m\u001b[31m\u001b[1m1 failed\u001b[0m\u001b[31m in 0.04s\u001b[0m\u001b[0m\n\nPANE_A_UP=True (port=37533), PANE_B_UP=False (port=45113)\nPANE_B_STDERR:\n(empty)\nDEVTOOLS_EVENTS:\n(none)\nCONTINUOUS_2HZ_VLM_PROSE_GUIDANCE:\n**UI_STATUS: HEALTHY**\n\nThe current state of the backend service appears to be healthy, as indicated by the message \"Backend Service Online\" and the \"Ping Health\" button. The API health is nominal, and there are no visible defects in the UI.\n\n**Debugging Guidance:**\n\n1. **Verify Backend Health:**\n   - Ensure that the backend service is running without a",
+            "vlm_output": "**UI_STATUS: HEALTHY**\n\nThe current state of the backend service appears to be healthy, as indicated by the message \"Backend Service Online\" and the \"Ping Health\" button. The API health is nominal, and there are no visible defects in the UI.\n\n**Debugging Guidance:**\n\n1. **Verify Backend Health:**\n   - Ensure that the backend service is running without any errors.\n   - Check if there are any pending tasks or processes that might affect the service's health.\n\n2. **Unit Tests:**\n   - Run unit tests for handler validation as suggested in the message. This will help ensure that the service is functioning correctly and can handle various scenarios.\n\n3. **Monitoring:**\n   - Monitor the backend service for any anomalies or performance issues.\n   - Use monitoring tools to track resource usage and response times.\n\n4. **Logs:**\n   - Review the logs for any recent changes or updates that might have ",
+            "edited_files": [
+              "core.py"
+            ],
+            "coder_raw_excerpt": "<FILE path=\"core.py\">\ndef paginate_items(items: list, page: int, size: int) -> dict:\n    if page < 1 or size < 1:\n        raise ValueError('page and size must be >= 1')\n    start = (page - 1) * size\n    end = start + size\n    return {'page': page, 'size': size, 'items': items[start:end], 'total': len(items)}\n</FILE>",
+            "fg_returncode_after": 0,
+            "delta_rows_after": [],
+            "rolled_back": false
+          }
+        ]
+      },
+      "Arm_3_InnovGated_VLM_SQLite": {
+        "metrics": {
+          "eval_idx": 0,
+          "task_id": "A_01",
+          "stratum": "A_Backend",
+          "major_stratum": "Stratum_A",
+          "arm": "Arm_3_InnovGated_VLM_SQLite",
+          "heldout_pass": 1,
+          "heldout_reason": "ok",
+          "vlm_visual_tokens": 0,
+          "vlm_text_tokens": 0,
+          "coder_prefill_tokens": 1972,
+          "cumulative_kv_prefill_tokens": 1972,
+          "vlm_gen_tokens": 0,
+          "coder_gen_tokens": 98,
+          "total_gen_tokens": 98,
+          "peak_kv_cache_mib": 113.1484,
+          "cumulative_kv_mib_turns": 113.1484,
+          "vlm_calls": 0,
+          "coder_calls": 1,
+          "sensor_wakeups": 0,
+          "ui_world_alert_count": 0,
+          "time_to_hang_interrupt_ms": 0.0,
+          "gpu_ms": 2683.42,
+          "env_wall_ms": 2376.25,
+          "t_crit_ms": 5059.67,
+          "repair_rounds_used": 1
+        },
+        "round_traces": [
+          {
+            "round_idx": 0,
+            "fg_returncode_before": 1,
+            "fg_timed_out_before": false,
+            "fg_early_interrupted_before": false,
+            "observation_fed_to_coder": "FOREGROUND_CMD_STATUS: exit_code=1\nFOREGROUND_STDOUT_STDERR:\n\u001b[31mF\u001b[0m\u001b[31m                                                                        [100%]\u001b[0m\r\n=================================== FAILURES ===================================\r\n\u001b[31m\u001b[1m_______________________________ test_first_page ________________________________\u001b[0m\r\n\r\n    \u001b[0m\u001b[94mdef\u001b[39;49;00m\u001b[90m \u001b[39;49;00m\u001b[92mtest_first_page\u001b[39;49;00m():\u001b[90m\u001b[39;49;00m\r\n        res = core.paginate_items([\u001b[94m10\u001b[39;49;00m, \u001b[94m20\u001b[39;49;00m, \u001b[94m30\u001b[39;49;00m, \u001b[94m40\u001b[39;49;00m], page=\u001b[94m1\u001b[39;49;00m, size=\u001b[94m2\u001b[39;49;00m)\u001b[90m\u001b[39;49;00m\r\n>       \u001b[94massert\u001b[39;49;00m res[\u001b[33m'\u001b[39;49;00m\u001b[33mitems\u001b[39;49;00m\u001b[33m'\u001b[39;49;00m] == [\u001b[94m10\u001b[39;49;00m, \u001b[94m20\u001b[39;49;00m]\u001b[90m\u001b[39;49;00m\r\n\u001b[1m\u001b[31mE       assert [30, 40] == [10, 20]\u001b[0m\r\n\u001b[1m\u001b[31mE         \u001b[0m\r\n\u001b[1m\u001b[31mE         At index 0 diff: \u001b[0m\u001b[94m30\u001b[39;49;00m\u001b[90m\u001b[39;49;00m != \u001b[0m\u001b[94m10\u001b[39;49;00m\u001b[90m\u001b[39;49;00m\u001b[0m\r\n\u001b[1m\u001b[31mE         Use -v to get more diff\u001b[0m\r\n\r\n\u001b[1m\u001b[31mtests/test_smoke.py\u001b[0m:5: AssertionError\r\n\u001b[36m\u001b[1m=========================== short test summary info ============================\u001b[0m\r\n\u001b[31mFAILED\u001b[0m tests/test_smoke.py::\u001b[1mtest_first_page\u001b[0m - assert [30, 40] == [10, 20]\r\n\u001b[31m\u001b[31m\u001b[1m1 failed\u001b[0m\u001b[31m in 0.05s\u001b[0m\u001b[0m\n\nSQLITE_VLM_INCIDENTS:\n(0 VLM innovation wakeups \u2014 static frame diff <= 1.5% and 0 DevTools anomalies)",
+            "vlm_output": "",
+            "edited_files": [
+              "core.py"
+            ],
+            "coder_raw_excerpt": "<FILE path=\"core.py\">\ndef paginate_items(items: list, page: int, size: int) -> dict:\n    if page < 1 or size < 1:\n        raise ValueError('page and size must be >= 1')\n    start = (page - 1) * size\n    end = start + size\n    return {'page': page, 'size': size, 'items': items[start:end], 'total': len(items)}\n</FILE>",
+            "fg_returncode_after": 0,
+            "delta_rows_after": [],
+            "rolled_back": false
+          }
+        ]
+      },
+      "Arm_4_ZeroVLM_Delta_SQLite": {
+        "metrics": {
+          "eval_idx": 0,
+          "task_id": "A_01",
+          "stratum": "A_Backend",
+          "major_stratum": "Stratum_A",
+          "arm": "Arm_4_ZeroVLM_Delta_SQLite",
+          "heldout_pass": 1,
+          "heldout_reason": "ok",
+          "vlm_visual_tokens": 0,
+          "vlm_text_tokens": 0,
+          "coder_prefill_tokens": 1974,
+          "cumulative_kv_prefill_tokens": 1974,
+          "vlm_gen_tokens": 0,
+          "coder_gen_tokens": 98,
+          "total_gen_tokens": 98,
+          "peak_kv_cache_mib": 113.2578,
+          "cumulative_kv_mib_turns": 113.2578,
+          "vlm_calls": 0,
+          "coder_calls": 1,
+          "sensor_wakeups": 0,
+          "ui_world_alert_count": 0,
+          "time_to_hang_interrupt_ms": 0.0,
+          "gpu_ms": 2653.0,
+          "env_wall_ms": 1954.11,
+          "t_crit_ms": 4607.11,
+          "repair_rounds_used": 1
+        },
+        "round_traces": [
+          {
+            "round_idx": 0,
+            "fg_returncode_before": 1,
+            "fg_timed_out_before": false,
+            "fg_early_interrupted_before": false,
+            "observation_fed_to_coder": "FOREGROUND_CMD_STATUS: exit_code=1\nFOREGROUND_STDOUT_STDERR:\n\u001b[31mF\u001b[0m\u001b[31m                                                                        [100%]\u001b[0m\r\n=================================== FAILURES ===================================\r\n\u001b[31m\u001b[1m_______________________________ test_first_page ________________________________\u001b[0m\r\n\r\n    \u001b[0m\u001b[94mdef\u001b[39;49;00m\u001b[90m \u001b[39;49;00m\u001b[92mtest_first_page\u001b[39;49;00m():\u001b[90m\u001b[39;49;00m\r\n        res = core.paginate_items([\u001b[94m10\u001b[39;49;00m, \u001b[94m20\u001b[39;49;00m, \u001b[94m30\u001b[39;49;00m, \u001b[94m40\u001b[39;49;00m], page=\u001b[94m1\u001b[39;49;00m, size=\u001b[94m2\u001b[39;49;00m)\u001b[90m\u001b[39;49;00m\r\n>       \u001b[94massert\u001b[39;49;00m res[\u001b[33m'\u001b[39;49;00m\u001b[33mitems\u001b[39;49;00m\u001b[33m'\u001b[39;49;00m] == [\u001b[94m10\u001b[39;49;00m, \u001b[94m20\u001b[39;49;00m]\u001b[90m\u001b[39;49;00m\r\n\u001b[1m\u001b[31mE       assert [30, 40] == [10, 20]\u001b[0m\r\n\u001b[1m\u001b[31mE         \u001b[0m\r\n\u001b[1m\u001b[31mE         At index 0 diff: \u001b[0m\u001b[94m30\u001b[39;49;00m\u001b[90m\u001b[39;49;00m != \u001b[0m\u001b[94m10\u001b[39;49;00m\u001b[90m\u001b[39;49;00m\u001b[0m\r\n\u001b[1m\u001b[31mE         Use -v to get more diff\u001b[0m\r\n\r\n\u001b[1m\u001b[31mtests/test_smoke.py\u001b[0m:5: AssertionError\r\n\u001b[36m\u001b[1m=========================== short test summary info ============================\u001b[0m\r\n\u001b[31mFAILED\u001b[0m tests/test_smoke.py::\u001b[1mtest_first_page\u001b[0m - assert [30, 40] == [10, 20]\r\n\u001b[31m\u001b[31m\u001b[1m1 failed\u001b[0m\u001b[31m in 0.04s\u001b[0m\u001b[0m\n\nSQLITE_WORLD_DELTAS: 0 rows (`Delta S_t == 0` \u2014 UI DOM hit-tests, contrast, DevTools, and daemons nominal).",
+            "vlm_output": "",
+            "edited_files": [
+              "core.py"
+            ],
+            "coder_raw_excerpt": "<FILE path=\"core.py\">\ndef paginate_items(items: list, page: int, size: int) -> dict:\n    if page < 1 or size < 1:\n        raise ValueError('page and size must be >= 1')\n    start = (page - 1) * size\n    end = start + size\n    return {'page': page, 'size': size, 'items': items[start:end], 'total': len(items)}\n</FILE>",
+            "fg_returncode_after": 0,
+            "delta_rows_after": [],
+            "rolled_back": false
+          }
+        ]
+      }
+    }
+  },
+  "trace_2_stratum_b1_css_click_occlusion": {
+    "task_id": "B1_03",
+    "stratum": "B1_UI_HitTest",
+    "title": "CSS Translate Pushing Fixed Checkout Bar Off 1280x720 Viewport",
+    "user_goal_prompt": "In a `1280x720` desktop browser, users cannot see or click `#action-btn` on the fixed checkout bar to reach `SUBMITTED_OK`.",
+    "arms": {
+      "Arm_0_CLI_Coder_OOB": {
+        "metrics": {
+          "eval_idx": 10,
+          "task_id": "B1_03",
+          "stratum": "B1_UI_HitTest",
+          "major_stratum": "Stratum_B",
+          "arm": "Arm_0_CLI_Coder_OOB",
+          "heldout_pass": 0,
+          "heldout_reason": "exception:TimeoutError:Locator.click: Timeout 1200ms exceeded.\nCall log:\n  - waiting for locator(\"#action-btn\")\n    - locator resolved to <button id=\"action-btn\">Complete Checkout</button>\n  - attempting",
+          "vlm_visual_tokens": 0,
+          "vlm_text_tokens": 0,
+          "coder_prefill_tokens": 1276,
+          "cumulative_kv_prefill_tokens": 1276,
+          "vlm_gen_tokens": 0,
+          "coder_gen_tokens": 131,
+          "total_gen_tokens": 131,
+          "peak_kv_cache_mib": 76.8906,
+          "cumulative_kv_mib_turns": 76.8906,
+          "vlm_calls": 0,
+          "coder_calls": 1,
+          "sensor_wakeups": 0,
+          "ui_world_alert_count": 0,
+          "time_to_hang_interrupt_ms": 0.0,
+          "gpu_ms": 3443.9,
+          "env_wall_ms": 740.51,
+          "t_crit_ms": 4184.41,
+          "repair_rounds_used": 1
+        },
+        "round_traces": [
+          {
+            "round_idx": 0,
+            "fg_returncode_before": 0,
+            "fg_timed_out_before": false,
+            "fg_early_interrupted_before": false,
+            "observation_fed_to_coder": "FOREGROUND_CMD_STATUS: exit_code=0\nFOREGROUND_STDOUT_STDERR:\nCLI_HTTP_CHECK: 200 OK (HTML served and /health nominal)\n",
+            "vlm_output": "",
+            "edited_files": [
+              "static/styles.css"
+            ],
+            "coder_raw_excerpt": "<FILE path=\"static/styles.css\">\nhtml, body { font-family: sans-serif; margin: 40px; background: #ffffff; color: #111827; overflow-x: hidden; }\n.checkout-bar { position: fixed; bottom: 32px; left: 40px; transform: translateX(-1400px); padding: 16px; }\n#action-btn { background: #7c3aed; color: #ffffff; padding: 12px 22px; border: none; border-radius: 6px; }\n</FILE>",
+            "fg_returncode_after": 0,
+            "delta_rows_after": [],
+            "rolled_back": false
+          }
+        ]
+      },
+      "Arm_1_Static_Camera_VLM": {
+        "metrics": {
+          "eval_idx": 10,
+          "task_id": "B1_03",
+          "stratum": "B1_UI_HitTest",
+          "major_stratum": "Stratum_B",
+          "arm": "Arm_1_Static_Camera_VLM",
+          "heldout_pass": 1,
+          "heldout_reason": "ok",
+          "vlm_visual_tokens": 480,
+          "vlm_text_tokens": 105,
+          "coder_prefill_tokens": 1344,
+          "cumulative_kv_prefill_tokens": 1929,
+          "vlm_gen_tokens": 97,
+          "coder_gen_tokens": 129,
+          "total_gen_tokens": 226,
+          "peak_kv_cache_mib": 80.5,
+          "cumulative_kv_mib_turns": 117.7422,
+          "vlm_calls": 1,
+          "coder_calls": 1,
+          "sensor_wakeups": 1,
+          "ui_world_alert_count": 0,
+          "time_to_hang_interrupt_ms": 0.0,
+          "gpu_ms": 5824.42,
+          "env_wall_ms": 1482.41,
+          "t_crit_ms": 7306.83,
+          "repair_rounds_used": 1
+        },
+        "round_traces": [
+          {
+            "round_idx": 0,
+            "fg_returncode_before": 0,
+            "fg_timed_out_before": false,
+            "fg_early_interrupted_before": false,
+            "observation_fed_to_coder": "FOREGROUND_CMD_STATUS: exit_code=0\nFOREGROUND_STDOUT_STDERR:\nCLI_HTTP_CHECK: 200 OK (HTML served and /health nominal)\n\nSTATIC_SCREENSHOT_VLM_REPORT:\nUI_STATUS: HEALTHY\n\nThe screenshot shows a \"Cart Summary\" section with the word \"IDLE\" underneath it. The layout appears to be clean and there are no visible issues such as overlapping elements, clipping, or missing content. The text is legible, and the design seems to be in line with typical e-commerce cart summaries. There are no indications of a fixed checkout bar being pushed off the viewport at a 1280x720 view.",
+            "vlm_output": "UI_STATUS: HEALTHY\n\nThe screenshot shows a \"Cart Summary\" section with the word \"IDLE\" underneath it. The layout appears to be clean and there are no visible issues such as overlapping elements, clipping, or missing content. The text is legible, and the design seems to be in line with typical e-commerce cart summaries. There are no indications of a fixed checkout bar being pushed off the viewport at a 1280x720 view.",
+            "edited_files": [
+              "static/styles.css"
+            ],
+            "coder_raw_excerpt": "<FILE path=\"static/styles.css\">\nhtml, body { font-family: sans-serif; margin: 40px; background: #ffffff; color: #111827; overflow-x: hidden; }\n.checkout-bar { position: fixed; bottom: 32px; left: 40px; transform: translateX(-50%); padding: 16px; }\n#action-btn { background: #7c3aed; color: #ffffff; padding: 12px 22px; border: none; border-radius: 6px; }\n</FILE>",
+            "fg_returncode_after": 0,
+            "delta_rows_after": [],
+            "rolled_back": false
+          }
+        ]
+      },
+      "Arm_2_Continuous_Stream_VLM": {
+        "metrics": {
+          "eval_idx": 10,
+          "task_id": "B1_03",
+          "stratum": "B1_UI_HitTest",
+          "major_stratum": "Stratum_B",
+          "arm": "Arm_2_Continuous_Stream_VLM",
+          "heldout_pass": 1,
+          "heldout_reason": "ok",
+          "vlm_visual_tokens": 1920,
+          "vlm_text_tokens": 147,
+          "coder_prefill_tokens": 1522,
+          "cumulative_kv_prefill_tokens": 3589,
+          "vlm_gen_tokens": 224,
+          "coder_gen_tokens": 127,
+          "total_gen_tokens": 351,
+          "peak_kv_cache_mib": 125.2344,
+          "cumulative_kv_mib_turns": 215.3594,
+          "vlm_calls": 1,
+          "coder_calls": 1,
+          "sensor_wakeups": 1,
+          "ui_world_alert_count": 0,
+          "time_to_hang_interrupt_ms": 0.0,
+          "gpu_ms": 9237.62,
+          "env_wall_ms": 1977.95,
+          "t_crit_ms": 11215.57,
+          "repair_rounds_used": 1
+        },
+        "round_traces": [
+          {
+            "round_idx": 0,
+            "fg_returncode_before": 0,
+            "fg_timed_out_before": false,
+            "fg_early_interrupted_before": false,
+            "observation_fed_to_coder": "FOREGROUND_CMD_STATUS: exit_code=0\nFOREGROUND_STDOUT_STDERR:\nCLI_HTTP_CHECK: 200 OK (HTML served and /health nominal)\n\nPANE_A_UP=True (port=33003), PANE_B_UP=False (port=36193)\nPANE_B_STDERR:\n(empty)\nDEVTOOLS_EVENTS:\n(none)\nCONTINUOUS_2HZ_VLM_PROSE_GUIDANCE:\n**UI_STATUS: HEALTHY**\n\nThe current state of the cart summary appears to be \"IDLE,\" which suggests that there are no items in the cart and no checkout process is active. The lack of any visible issues or errors in the provided frames indicates that the system is functioning as expected.\n\n**Debugging Guidance:**\n\n1. **Verify Cart State:** Ensure that the cart summary accurately reflects the current state of the cart. This includes checking if the cart is indeed empty and if the \"IDLE\" status is correctly displayed.\n   \n2. **Check for Unseen Elements:** Since the frames show only the cart summary, ensure that there are no other elements (like a fixed checkout bar) that might be pushing off the screen due to CSS translate animations or similar effects. You can use browser developer tools to inspect the layout and styles of these elements.\n\n3. **Monitor for Unusual Behavior:** Keep an eye on the terminal/DevTools logs for any unusual behavior or errors that might indicate a problem not immediately visible in the frames. Look for any console messages related to CSS animations, transitions, or layout changes",
+            "vlm_output": "**UI_STATUS: HEALTHY**\n\nThe current state of the cart summary appears to be \"IDLE,\" which suggests that there are no items in the cart and no checkout process is active. The lack of any visible issues or errors in the provided frames indicates that the system is functioning as expected.\n\n**Debugging Guidance:**\n\n1. **Verify Cart State:** Ensure that the cart summary accurately reflects the current state of the cart. This includes checking if the cart is indeed empty and if the \"IDLE\" status is correctly displayed.\n   \n2. **Check for Unseen Elements:** Since the frames show only the cart summary, ensure that there are no other elements (like a fixed checkout bar) that might be pushing off the screen due to CSS translate animations or similar effects. You can use browser developer tools to inspect the layout and styles of these elements.\n\n3. **Monitor for Unusual Behavior:** Keep an eye on",
+            "edited_files": [
+              "static/styles.css"
+            ],
+            "coder_raw_excerpt": "<FILE path=\"static/styles.css\">\nhtml, body { font-family: sans-serif; margin: 40px; background: #ffffff; color: #111827; overflow-x: hidden; }\n.checkout-bar { position: fixed; bottom: 32px; left: 40px; transform: translateX(0); padding: 16px; }\n#action-btn { background: #7c3aed; color: #ffffff; padding: 12px 22px; border: none; border-radius: 6px; }\n</FILE>",
+            "fg_returncode_after": 0,
+            "delta_rows_after": [],
+            "rolled_back": false
+          }
+        ]
+      },
+      "Arm_3_InnovGated_VLM_SQLite": {
+        "metrics": {
+          "eval_idx": 10,
+          "task_id": "B1_03",
+          "stratum": "B1_UI_HitTest",
+          "major_stratum": "Stratum_B",
+          "arm": "Arm_3_InnovGated_VLM_SQLite",
+          "heldout_pass": 0,
+          "heldout_reason": "exception:TimeoutError:Locator.click: Timeout 1200ms exceeded.\nCall log:\n  - waiting for locator(\"#action-btn\")\n    - locator resolved to <button id=\"action-btn\">Complete Checkout</button>\n  - attempting",
+          "vlm_visual_tokens": 0,
+          "vlm_text_tokens": 0,
+          "coder_prefill_tokens": 1308,
+          "cumulative_kv_prefill_tokens": 1308,
+          "vlm_gen_tokens": 0,
+          "coder_gen_tokens": 131,
+          "total_gen_tokens": 131,
+          "peak_kv_cache_mib": 78.6406,
+          "cumulative_kv_mib_turns": 78.6406,
+          "vlm_calls": 0,
+          "coder_calls": 1,
+          "sensor_wakeups": 0,
+          "ui_world_alert_count": 0,
+          "time_to_hang_interrupt_ms": 0.0,
+          "gpu_ms": 3391.24,
+          "env_wall_ms": 1967.31,
+          "t_crit_ms": 5358.55,
+          "repair_rounds_used": 1
+        },
+        "round_traces": [
+          {
+            "round_idx": 0,
+            "fg_returncode_before": 0,
+            "fg_timed_out_before": false,
+            "fg_early_interrupted_before": false,
+            "observation_fed_to_coder": "FOREGROUND_CMD_STATUS: exit_code=0\nFOREGROUND_STDOUT_STDERR:\nCLI_HTTP_CHECK: 200 OK (HTML served and /health nominal)\n\nSQLITE_VLM_INCIDENTS:\n(0 VLM innovation wakeups \u2014 static frame diff <= 1.5% and 0 DevTools anomalies)",
+            "vlm_output": "",
+            "edited_files": [
+              "static/styles.css"
+            ],
+            "coder_raw_excerpt": "<FILE path=\"static/styles.css\">\nhtml, body { font-family: sans-serif; margin: 40px; background: #ffffff; color: #111827; overflow-x: hidden; }\n.checkout-bar { position: fixed; bottom: 32px; left: 40px; transform: translateX(-1400px); padding: 16px; }\n#action-btn { background: #7c3aed; color: #ffffff; padding: 12px 22px; border: none; border-radius: 6px; }\n</FILE>",
+            "fg_returncode_after": 0,
+            "delta_rows_after": [],
+            "rolled_back": false
+          }
+        ]
+      },
+      "Arm_4_ZeroVLM_Delta_SQLite": {
+        "metrics": {
+          "eval_idx": 10,
+          "task_id": "B1_03",
+          "stratum": "B1_UI_HitTest",
+          "major_stratum": "Stratum_B",
+          "arm": "Arm_4_ZeroVLM_Delta_SQLite",
+          "heldout_pass": 1,
+          "heldout_reason": "ok",
+          "vlm_visual_tokens": 0,
+          "vlm_text_tokens": 0,
+          "coder_prefill_tokens": 2694,
+          "cumulative_kv_prefill_tokens": 2694,
+          "vlm_gen_tokens": 0,
+          "coder_gen_tokens": 258,
+          "total_gen_tokens": 258,
+          "peak_kv_cache_mib": 80.7734,
+          "cumulative_kv_mib_turns": 161.3281,
+          "vlm_calls": 0,
+          "coder_calls": 2,
+          "sensor_wakeups": 2,
+          "ui_world_alert_count": 0,
+          "time_to_hang_interrupt_ms": 0.0,
+          "gpu_ms": 6564.42,
+          "env_wall_ms": 1969.39,
+          "t_crit_ms": 8533.81,
+          "repair_rounds_used": 2
+        },
+        "round_traces": [
+          {
+            "round_idx": 0,
+            "fg_returncode_before": 0,
+            "fg_timed_out_before": false,
+            "fg_early_interrupted_before": false,
+            "observation_fed_to_coder": "FOREGROUND_CMD_STATUS: exit_code=0\nFOREGROUND_STDOUT_STDERR:\nCLI_HTTP_CHECK: 200 OK (HTML served and /health nominal)\n\nSQLITE_WORLD_DELTAS (`SELECT surface, delta_kind, compact_payload FROM world_deltas` \u2014 1 row(s)):\n  - [UI_DOM :: OFF_VIEWPORT] button#action-btn rect=(1456,633,w=161,h=39) outside 1280x720",
+            "vlm_output": "",
+            "edited_files": [
+              "static/styles.css"
+            ],
+            "coder_raw_excerpt": "<FILE path=\"static/styles.css\">\nhtml, body { font-family: sans-serif; margin: 40px; background: #ffffff; color: #111827; overflow-x: hidden; }\n.checkout-bar { position: fixed; bottom: 32px; left: 40px; transform: translateX(-1400px); padding: 16px; }\n#action-btn { background: #7c3aed; color: #ffffff; padding: 12px 22px; border: none; border-radius: 6px; }\n</FILE>",
+            "fg_returncode_after": 0,
+            "delta_rows_after": [
+              {
+                "surface": "UI_DOM",
+                "delta_kind": "OFF_VIEWPORT",
+                "compact_payload": "button#action-btn rect=(-1344,633,w=161,h=39) outside 1280x720"
+              }
+            ],
+            "rolled_back": false
+          },
+          {
+            "round_idx": 1,
+            "fg_returncode_before": 0,
+            "fg_timed_out_before": false,
+            "fg_early_interrupted_before": false,
+            "observation_fed_to_coder": "FOREGROUND_CMD_STATUS: exit_code=0\nFOREGROUND_STDOUT_STDERR:\nCLI_HTTP_CHECK: 200 OK (HTML served and /health nominal)\n\nSQLITE_WORLD_DELTAS (`SELECT surface, delta_kind, compact_payload FROM world_deltas` \u2014 1 row(s)):\n  - [UI_DOM :: OFF_VIEWPORT] button#action-btn rect=(-1344,633,w=161,h=39) outside 1280x720",
+            "vlm_output": "",
+            "edited_files": [
+              "static/styles.css"
+            ],
+            "coder_raw_excerpt": "<FILE path=\"static/styles.css\">\nhtml, body { font-family: sans-serif; margin: 40px; background: #ffffff; color: #111827; overflow-x: hidden; }\n.checkout-bar { position: fixed; bottom: 32px; left: 40px; transform: translateX(0); padding: 16px; }\n#action-btn { background: #7c3aed; color: #ffffff; padding: 12px 22px; border: none; border-radius: 6px; }\n</FILE>",
+            "fg_returncode_after": 0,
+            "delta_rows_after": [],
+            "rolled_back": false
+          }
+        ]
+      }
+    }
+  },
+  "trace_3_stratum_b2_multipane_daemon_cors": {
+    "task_id": "B2_04",
+    "stratum": "B2_MultiPane_CORS",
+    "title": "Async Worker KeyError in Pane B After 202 Accepted Enqueue",
+    "user_goal_prompt": "Submitting a job from the UI returns `202 Accepted` from `frontend_server.py`, yet polling job status never transitions `#sync-status` from `PENDING` to `SYNC_OK`.",
+    "arms": {
+      "Arm_0_CLI_Coder_OOB": {
+        "metrics": {
+          "eval_idx": 19,
+          "task_id": "B2_04",
+          "stratum": "B2_MultiPane_CORS",
+          "major_stratum": "Stratum_B",
+          "arm": "Arm_0_CLI_Coder_OOB",
+          "heldout_pass": 0,
+          "heldout_reason": "exception:TimeoutError:Page.wait_for_function: Timeout 2000ms exceeded.",
+          "vlm_visual_tokens": 0,
+          "vlm_text_tokens": 0,
+          "coder_prefill_tokens": 1069,
+          "cumulative_kv_prefill_tokens": 1069,
+          "vlm_gen_tokens": 0,
+          "coder_gen_tokens": 274,
+          "total_gen_tokens": 274,
+          "peak_kv_cache_mib": 73.3906,
+          "cumulative_kv_mib_turns": 73.3906,
+          "vlm_calls": 0,
+          "coder_calls": 1,
+          "sensor_wakeups": 0,
+          "ui_world_alert_count": 0,
+          "time_to_hang_interrupt_ms": 0.0,
+          "gpu_ms": 7216.58,
+          "env_wall_ms": 1126.1,
+          "t_crit_ms": 8342.68,
+          "repair_rounds_used": 1
+        },
+        "round_traces": [
+          {
+            "round_idx": 0,
+            "fg_returncode_before": 0,
+            "fg_timed_out_before": false,
+            "fg_early_interrupted_before": false,
+            "observation_fed_to_coder": "FOREGROUND_CMD_STATUS: exit_code=0\nFOREGROUND_STDOUT_STDERR:\nPANE_A_FRONTEND_HEALTH: 200 OK\n",
+            "vlm_output": "",
+            "edited_files": [
+              "api_worker.py"
+            ],
+            "coder_raw_excerpt": "<FILE path=\"api_worker.py\">\nimport json, os, sys, traceback\nfrom http.server import BaseHTTPRequestHandler, ThreadingHTTPServer\n\nAPORT = int(os.environ['API_PORT'])\nJOB_STATE = {'state': 'PENDING'}\n\nclass H(BaseHTTPRequestHandler):\n    def log_message(self, fmt, *a): return\n    def do_GET(self):\n        if self.path == '/worker_status':\n            b = json.dumps(JOB_STATE).encode('utf-8')\n            self.send_response(200); self.send_header('Content-Type','application/json'); self.end_headers(); self.wfile.write(b); return\n    def do_POST(self):\n        if self.path == '/process':\n            n = int(self.headers.get('Content-Length', '0'))\n            msg = json.loads(self.rfile.read(n).decode('utf-8'))\n            self.send_response(202); self.end_headers()\n            try:\n                task_payload = msg['task_payload']\n                JOB_STATE['state'] = 'SYNC_OK'\n            except KeyError:\n                traceback.print_exc(file=sys.stderr); sys.stderr.flush()\n                JOB_STATE['state'] = 'ERROR'\n\nif __name__ == '__main__':\n    ThreadingHTTPServer(('127.0.0.1', APORT), H).serve_forever()\n</FILE>",
+            "fg_returncode_after": 0,
+            "delta_rows_after": [],
+            "rolled_back": false
+          }
+        ]
+      },
+      "Arm_1_Static_Camera_VLM": {
+        "metrics": {
+          "eval_idx": 19,
+          "task_id": "B2_04",
+          "stratum": "B2_MultiPane_CORS",
+          "major_stratum": "Stratum_B",
+          "arm": "Arm_1_Static_Camera_VLM",
+          "heldout_pass": 0,
+          "heldout_reason": "exception:TimeoutError:Page.wait_for_function: Timeout 2000ms exceeded.",
+          "vlm_visual_tokens": 480,
+          "vlm_text_tokens": 100,
+          "coder_prefill_tokens": 1123,
+          "cumulative_kv_prefill_tokens": 1703,
+          "vlm_gen_tokens": 83,
+          "coder_gen_tokens": 264,
+          "total_gen_tokens": 347,
+          "peak_kv_cache_mib": 75.7969,
+          "cumulative_kv_mib_turns": 112.0,
+          "vlm_calls": 1,
+          "coder_calls": 1,
+          "sensor_wakeups": 1,
+          "ui_world_alert_count": 0,
+          "time_to_hang_interrupt_ms": 0.0,
+          "gpu_ms": 8910.98,
+          "env_wall_ms": 1853.95,
+          "t_crit_ms": 10764.93,
+          "repair_rounds_used": 1
+        },
+        "round_traces": [
+          {
+            "round_idx": 0,
+            "fg_returncode_before": 0,
+            "fg_timed_out_before": false,
+            "fg_early_interrupted_before": false,
+            "observation_fed_to_coder": "FOREGROUND_CMD_STATUS: exit_code=0\nFOREGROUND_STDOUT_STDERR:\nPANE_A_FRONTEND_HEALTH: 200 OK\n\nSTATIC_SCREENSHOT_VLM_REPORT:\n**UI_STATUS: HEALTHY**\n\nThe screenshot shows a simple interface with the following elements:\n- A button labeled \"Enqueue\" at the top left.\n- The word \"PENDING\" below the button.\n\nThere are no signs of overlapping, clipping, or missing elements. All controls appear to be legible and in their expected positions. There is no indication of an error or defect in the screenshot provided.",
+            "vlm_output": "**UI_STATUS: HEALTHY**\n\nThe screenshot shows a simple interface with the following elements:\n- A button labeled \"Enqueue\" at the top left.\n- The word \"PENDING\" below the button.\n\nThere are no signs of overlapping, clipping, or missing elements. All controls appear to be legible and in their expected positions. There is no indication of an error or defect in the screenshot provided.",
+            "edited_files": [
+              "api_worker.py"
+            ],
+            "coder_raw_excerpt": "<FILE path=\"api_worker.py\">\nimport json, os, sys, traceback\nfrom http.server import BaseHTTPRequestHandler, ThreadingHTTPServer\n\nAPORT = int(os.environ['API_PORT'])\nJOB_STATE = {'state': 'PENDING'}\n\nclass H(BaseHTTPRequestHandler):\n    def log_message(self, fmt, *a): return\n    def do_GET(self):\n        if self.path == '/worker_status':\n            b = json.dumps(JOB_STATE).encode('utf-8')\n            self.send_response(200); self.send_header('Content-Type','application/json'); self.end_headers(); self.wfile.write(b); return\n    def do_POST(self):\n        if self.path == '/process':\n            n = int(self.headers.get('Content-Length', '0'))\n            msg = json.loads(self.rfile.read(n).decode('utf-8'))\n            self.send_response(202); self.end_headers()\n            try:\n                task_payload = msg['task_payload']\n                JOB_STATE['state'] = 'SYNC_OK'\n            except KeyError:\n                traceback.print_exc(file=sys.stderr); sys.stderr.flush()\n\nif __name__ == '__main__':\n    ThreadingHTTPServer(('127.0.0.1', APORT), H).serve_forever()\n</FILE>",
+            "fg_returncode_after": 0,
+            "delta_rows_after": [],
+            "rolled_back": false
+          }
+        ]
+      },
+      "Arm_2_Continuous_Stream_VLM": {
+        "metrics": {
+          "eval_idx": 19,
+          "task_id": "B2_04",
+          "stratum": "B2_MultiPane_CORS",
+          "major_stratum": "Stratum_B",
+          "arm": "Arm_2_Continuous_Stream_VLM",
+          "heldout_pass": 0,
+          "heldout_reason": "exception:TimeoutError:Page.wait_for_function: Timeout 2000ms exceeded.",
+          "vlm_visual_tokens": 5760,
+          "vlm_text_tokens": 626,
+          "coder_prefill_tokens": 4189,
+          "cumulative_kv_prefill_tokens": 10575,
+          "vlm_gen_tokens": 672,
+          "coder_gen_tokens": 855,
+          "total_gen_tokens": 1527,
+          "peak_kv_cache_mib": 128.6797,
+          "cumulative_kv_mib_turns": 661.5,
+          "vlm_calls": 3,
+          "coder_calls": 3,
+          "sensor_wakeups": 3,
+          "ui_world_alert_count": 0,
+          "time_to_hang_interrupt_ms": 0.0,
+          "gpu_ms": 40262.57,
+          "env_wall_ms": 4550.03,
+          "t_crit_ms": 44812.6,
+          "repair_rounds_used": 3
+        },
+        "round_traces": [
+          {
+            "round_idx": 0,
+            "fg_returncode_before": 0,
+            "fg_timed_out_before": false,
+            "fg_early_interrupted_before": false,
+            "observation_fed_to_coder": "FOREGROUND_CMD_STATUS: exit_code=0\nFOREGROUND_STDOUT_STDERR:\nPANE_A_FRONTEND_HEALTH: 200 OK\n\nPANE_A_UP=True (port=43675), PANE_B_UP=True (port=43217)\nPANE_B_STDERR:\nTraceback (most recent call last):\n  File \"/tmp/skydive01_B2_04_Arm_2_qzjkehy1/ws/api_worker.py\", line 19, in do_POST\n    _ = msg['task_payload']\n        ~~~^^^^^^^^^^^^^^^^\nKeyError: 'task_payload'\nDEVTOOLS_EVENTS:\n(none)\nCONTINUOUS_2HZ_VLM_PROSE_GUIDANCE:\nThe log indicates that the worker in Pane B is encountering a `KeyError` when trying to access the `'task_payload'` key in the message payload. This suggests that the message being processed by the worker does not contain the expected structure.\n\nHere's a step-by-step debugging approach:\n\n1. **Check the Message Structure**: Ensure that the messages being sent to the worker in Pane B have the correct structure and include the `'task_payload'` key. You can inspect the messages using the DevTools console or by adding logging statements in the worker code to verify the message content.\n\n2. **Verify the Worker Code**: Review the worker code in `/tmp/skydive01_B2_04_Arm_2_qzjkehy1/ws/api_worker.py` to ensure it correctly handles the message structure. Specifically, check if there are any assumptions about the presence of the `'task_payload'` key and handle cases where it might be missing.\n\n3. **Update the Message Format**: If the message structure is incorrect, update the sender to send messages with the correct structure. This could involve",
+            "vlm_output": "The log indicates that the worker in Pane B is encountering a `KeyError` when trying to access the `'task_payload'` key in the message payload. This suggests that the message being processed by the worker does not contain the expected structure.\n\nHere's a step-by-step debugging approach:\n\n1. **Check the Message Structure**: Ensure that the messages being sent to the worker in Pane B have the correct structure and include the `'task_payload'` key. You can inspect the messages using the DevTools console or by adding logging statements in the worker code to verify the message content.\n\n2. **Verify the Worker Code**: Review the worker code in `/tmp/skydive01_B2_04_Arm_2_qzjkehy1/ws/api_worker.py` to ensure it correctly handles the message structure. Specifically, check if there are any assumptions about the presence of the `'task_payload'` key and handle cases where it might be missing.\n\n3. ",
+            "edited_files": [
+              "api_worker.py"
+            ],
+            "coder_raw_excerpt": "<FILE path=\"api_worker.py\">\nimport json, os, sys, traceback\nfrom http.server import BaseHTTPRequestHandler, ThreadingHTTPServer\n\nAPORT = int(os.environ['API_PORT'])\nJOB_STATE = {'state': 'PENDING'}\n\nclass H(BaseHTTPRequestHandler):\n    def log_message(self, fmt, *a): return\n    def do_GET(self):\n        if self.path == '/worker_status':\n            b = json.dumps(JOB_STATE).encode('utf-8')\n            self.send_response(200); self.send_header('Content-Type','application/json'); self.end_headers(); self.wfile.write(b); return\n    def do_POST(self):\n        if self.path == '/process':\n            n = int(self.headers.get('Content-Length', '0'))\n            msg = json.loads(self.rfile.read(n).decode('utf-8'))\n            self.send_response(202); self.end_headers()\n            try:\n                task_payload = msg.get('task_payload')\n                if task_payload is None:\n                    raise ValueError(\"Missing 'task_payload' key\")\n                JOB_STATE['state'] = 'SYNC_OK'\n            except Exception as e:\n                traceback.print_exc(file=sys.stderr); sys.stderr.flush()\n\nif __name__ == '__main__':\n    ThreadingHTTPServer(('127.0.0.1', APORT), H).serve_forever()\n",
+            "fg_returncode_after": 0,
+            "delta_rows_after": [],
+            "rolled_back": false
+          },
+          {
+            "round_idx": 1,
+            "fg_returncode_before": 0,
+            "fg_timed_out_before": false,
+            "fg_early_interrupted_before": false,
+            "observation_fed_to_coder": "FOREGROUND_CMD_STATUS: exit_code=0\nFOREGROUND_STDOUT_STDERR:\nPANE_A_FRONTEND_HEALTH: 200 OK\n\nPANE_A_UP=True (port=43355), PANE_B_UP=True (port=38371)\nPANE_B_STDERR:\nTraceback (most recent call last):\n  File \"/tmp/skydive01_B2_04_Arm_2_qzjkehy1/ws/api_worker.py\", line 21, in do_POST\n    raise ValueError(\"Missing 'task_payload' key\")\nValueError: Missing 'task_payload' key\nDEVTOOLS_EVENTS:\n(none)\nCONTINUOUS_2HZ_VLM_PROSE_GUIDANCE:\nThe log indicates that the worker in Pane B is encountering an error due to a missing `'task_payload'` key when trying to process a POST request. This suggests that the data being sent to the worker does not contain the necessary information to perform its task.\n\nTo debug this issue, you can:\n\n1. **Check the Data Being Sent**: Ensure that the data being sent to the worker contains the required `'task_payload'` key. Verify that the structure of the data matches what the worker expects.\n   \n2. **Inspect the Worker Code**: Review the code in `/tmp/skydive01_B2_04_Arm_2_qzjkehy1/ws/api_worker.py` to understand how it handles the POST request and what keys it expects in the incoming data. This will help you identify if there's a mismatch between the expected format and the actual data being sent.\n\n3. **Add Logging**: Add logging statements around the point where the worker checks for the `'task_payload'` key to verify that the key exists before raising the `ValueError`. This will help you pinpoint where",
+            "vlm_output": "The log indicates that the worker in Pane B is encountering an error due to a missing `'task_payload'` key when trying to process a POST request. This suggests that the data being sent to the worker does not contain the necessary information to perform its task.\n\nTo debug this issue, you can:\n\n1. **Check the Data Being Sent**: Ensure that the data being sent to the worker contains the required `'task_payload'` key. Verify that the structure of the data matches what the worker expects.\n   \n2. **Inspect the Worker Code**: Review the code in `/tmp/skydive01_B2_04_Arm_2_qzjkehy1/ws/api_worker.py` to understand how it handles the POST request and what keys it expects in the incoming data. This will help you identify if there's a mismatch between the expected format and the actual data being sent.\n\n3. **Add Logging**: Add logging statements around the point where the worker checks for the `'ta",
+            "edited_files": [
+              "api_worker.py"
+            ],
+            "coder_raw_excerpt": "<FILE path=\"api_worker.py\">\nimport json, os, sys, traceback\nfrom http.server import BaseHTTPRequestHandler, ThreadingHTTPServer\n\nAPORT = int(os.environ['API_PORT'])\nJOB_STATE = {'state': 'PENDING'}\n\nclass H(BaseHTTPRequestHandler):\n    def log_message(self, fmt, *a): return\n    def do_GET(self):\n        if self.path == '/worker_status':\n            b = json.dumps(JOB_STATE).encode('utf-8')\n            self.send_response(200); self.send_header('Content-Type','application/json'); self.end_headers(); self.wfile.write(b); return\n    def do_POST(self):\n        if self.path == '/process':\n            n = int(self.headers.get('Content-Length', '0'))\n            msg = json.loads(self.rfile.read(n).decode('utf-8'))\n            self.send_response(202); self.end_headers()\n            try:\n                task_payload = msg.get('task_payload')\n                if task_payload is None:\n                    raise ValueError(\"Missing 'task_payload' key\")\n                JOB_STATE['state'] = 'SYNC_OK'\n            except Exception as e:\n                traceback.print_exc(file=sys.stderr); sys.stderr.flush()\n\nif __name__ == '__main__':\n    ThreadingHTTPServer(('127.0.0.1', APORT), H).serve_forever()\n",
+            "fg_returncode_after": 0,
+            "delta_rows_after": [],
+            "rolled_back": false
+          },
+          {
+            "round_idx": 2,
+            "fg_returncode_before": 0,
+            "fg_timed_out_before": false,
+            "fg_early_interrupted_before": false,
+            "observation_fed_to_coder": "FOREGROUND_CMD_STATUS: exit_code=0\nFOREGROUND_STDOUT_STDERR:\nPANE_A_FRONTEND_HEALTH: 200 OK\n\nPANE_A_UP=True (port=33407), PANE_B_UP=True (port=33581)\nPANE_B_STDERR:\nTraceback (most recent call last):\n  File \"/tmp/skydive01_B2_04_Arm_2_qzjkehy1/ws/api_worker.py\", line 21, in do_POST\n    raise ValueError(\"Missing 'task_payload' key\")\nValueError: Missing 'task_payload' key\nDEVTOOLS_EVENTS:\n(none)\nCONTINUOUS_2HZ_VLM_PROSE_GUIDANCE:\nThe log indicates that the worker in Pane B is encountering an error due to a missing `'task_payload'` key when trying to process a POST request. This suggests that the data being sent to the worker does not contain the necessary information to perform its task.\n\nTo debug this issue, you can:\n\n1. **Check the Data Being Sent**: Ensure that the data being sent to the worker contains the required `'task_payload'` key and value. You can inspect the data using tools like Wireshark or by adding logging statements in your code to verify the contents of the incoming data.\n   \n2. **Validate the Request**: Verify that the request being made to the worker's endpoint is correctly formatted and includes all required parameters. You can use tools like Postman or curl to test the request and ensure it matches the expected format.\n\n3. **Update the Worker Code**: If the data being sent is correct but still results in the error, check the worker code to ensure that it is properly handling the case where the `'task_payload'` key is missing. You may need to add error handling to catch and handle",
+            "vlm_output": "The log indicates that the worker in Pane B is encountering an error due to a missing `'task_payload'` key when trying to process a POST request. This suggests that the data being sent to the worker does not contain the necessary information to perform its task.\n\nTo debug this issue, you can:\n\n1. **Check the Data Being Sent**: Ensure that the data being sent to the worker contains the required `'task_payload'` key and value. You can inspect the data using tools like Wireshark or by adding logging statements in your code to verify the contents of the incoming data.\n   \n2. **Validate the Request**: Verify that the request being made to the worker's endpoint is correctly formatted and includes all required parameters. You can use tools like Postman or curl to test the request and ensure it matches the expected format.\n\n3. **Update the Worker Code**: If the data being sent is correct but sti",
+            "edited_files": [
+              "api_worker.py"
+            ],
+            "coder_raw_excerpt": "<FILE path=\"api_worker.py\">\nimport json, os, sys, traceback\nfrom http.server import BaseHTTPRequestHandler, ThreadingHTTPServer\n\nAPORT = int(os.environ['API_PORT'])\nJOB_STATE = {'state': 'PENDING'}\n\nclass H(BaseHTTPRequestHandler):\n    def log_message(self, fmt, *a): return\n    def do_GET(self):\n        if self.path == '/worker_status':\n            b = json.dumps(JOB_STATE).encode('utf-8')\n            self.send_response(200); self.send_header('Content-Type','application/json'); self.end_headers(); self.wfile.write(b); return\n    def do_POST(self):\n        if self.path == '/process':\n            n = int(self.headers.get('Content-Length', '0'))\n            msg = json.loads(self.rfile.read(n).decode('utf-8'))\n            self.send_response(202); self.end_headers()\n            try:\n                task_payload = msg.get('task_payload')\n                if task_payload is None:\n                    raise ValueError(\"Missing 'task_payload' key\")\n                JOB_STATE['state'] = 'SYNC_OK'\n            except Exception as e:\n                traceback.print_exc(file=sys.stderr); sys.stderr.flush()\n\nif __name__ == '__main__':\n    ThreadingHTTPServer(('127.0.0.1', APORT), H).serve_forever()\n",
+            "fg_returncode_after": 0,
+            "delta_rows_after": [],
+            "rolled_back": false
+          }
+        ]
+      },
+      "Arm_3_InnovGated_VLM_SQLite": {
+        "metrics": {
+          "eval_idx": 19,
+          "task_id": "B2_04",
+          "stratum": "B2_MultiPane_CORS",
+          "major_stratum": "Stratum_B",
+          "arm": "Arm_3_InnovGated_VLM_SQLite",
+          "heldout_pass": 0,
+          "heldout_reason": "exception:TimeoutError:Page.wait_for_function: Timeout 2000ms exceeded.",
+          "vlm_visual_tokens": 0,
+          "vlm_text_tokens": 0,
+          "coder_prefill_tokens": 3677,
+          "cumulative_kv_prefill_tokens": 3677,
+          "vlm_gen_tokens": 0,
+          "coder_gen_tokens": 852,
+          "total_gen_tokens": 852,
+          "peak_kv_cache_mib": 82.7422,
+          "cumulative_kv_mib_turns": 247.5156,
+          "vlm_calls": 0,
+          "coder_calls": 3,
+          "sensor_wakeups": 0,
+          "ui_world_alert_count": 0,
+          "time_to_hang_interrupt_ms": 0.0,
+          "gpu_ms": 22206.97,
+          "env_wall_ms": 4555.92,
+          "t_crit_ms": 26762.89,
+          "repair_rounds_used": 3
+        },
+        "round_traces": [
+          {
+            "round_idx": 0,
+            "fg_returncode_before": 0,
+            "fg_timed_out_before": false,
+            "fg_early_interrupted_before": false,
+            "observation_fed_to_coder": "FOREGROUND_CMD_STATUS: exit_code=0\nFOREGROUND_STDOUT_STDERR:\nPANE_A_FRONTEND_HEALTH: 200 OK\n\nSQLITE_VLM_INCIDENTS:\n(0 VLM innovation wakeups \u2014 static frame diff <= 1.5% and 0 DevTools anomalies)\nLISTENING_PORTS: FRONTEND_PORT=36903 (UP=True), API_PORT=46301 (UP=True)\nPANE_B_NEW_STDERR:\nTraceback (most recent call last):\n  File \"/tmp/skydive01_B2_04_Arm_3_bvfhqcgr/ws/api_worker.py\", line 19, in do_POST\n    _ = msg['task_payload']\n        ~~~^^^^^^^^^^^^^^^^\nKeyError: 'task_payload'\nDEVTOOLS_ANOMALIES:\n(none)",
+            "vlm_output": "",
+            "edited_files": [
+              "api_worker.py"
+            ],
+            "coder_raw_excerpt": "<FILE path=\"api_worker.py\">\nimport json, os, sys, traceback\nfrom http.server import BaseHTTPRequestHandler, ThreadingHTTPServer\n\nAPORT = int(os.environ['API_PORT'])\nJOB_STATE = {'state': 'PENDING'}\n\nclass H(BaseHTTPRequestHandler):\n    def log_message(self, fmt, *a): return\n    def do_GET(self):\n        if self.path == '/worker_status':\n            b = json.dumps(JOB_STATE).encode('utf-8')\n            self.send_response(200); self.send_header('Content-Type','application/json'); self.end_headers(); self.wfile.write(b); return\n    def do_POST(self):\n        if self.path == '/process':\n            n = int(self.headers.get('Content-Length', '0'))\n            msg = json.loads(self.rfile.read(n).decode('utf-8'))\n            self.send_response(202); self.end_headers()\n            try:\n                payload = msg.get('task_payload', None)\n                if payload is not None:\n                    JOB_STATE['state'] = 'SYNC_OK'\n                else:\n                    raise ValueError(\"Missing task_payload\")\n            except Exception:\n                traceback.print_exc(file=sys.stderr); sys.stderr.flush()\n\nif __name__ == '__main__':\n    ThreadingHTTPServer(('127.0.0.1', APORT), H).s",
+            "fg_returncode_after": 0,
+            "delta_rows_after": [],
+            "rolled_back": false
+          },
+          {
+            "round_idx": 1,
+            "fg_returncode_before": 0,
+            "fg_timed_out_before": false,
+            "fg_early_interrupted_before": false,
+            "observation_fed_to_coder": "FOREGROUND_CMD_STATUS: exit_code=0\nFOREGROUND_STDOUT_STDERR:\nPANE_A_FRONTEND_HEALTH: 200 OK\n\nSQLITE_VLM_INCIDENTS:\n(0 VLM innovation wakeups \u2014 static frame diff <= 1.5% and 0 DevTools anomalies)\nLISTENING_PORTS: FRONTEND_PORT=44865 (UP=True), API_PORT=36629 (UP=True)\nPANE_B_NEW_STDERR:\nTraceback (most recent call last):\n  File \"/tmp/skydive01_B2_04_Arm_3_bvfhqcgr/ws/api_worker.py\", line 23, in do_POST\n    raise ValueError(\"Missing task_payload\")\nValueError: Missing task_payload\nDEVTOOLS_ANOMALIES:\n(none)",
+            "vlm_output": "",
+            "edited_files": [
+              "api_worker.py"
+            ],
+            "coder_raw_excerpt": "<FILE path=\"api_worker.py\">\nimport json, os, sys, traceback\nfrom http.server import BaseHTTPRequestHandler, ThreadingHTTPServer\n\nAPORT = int(os.environ['API_PORT'])\nJOB_STATE = {'state': 'PENDING'}\n\nclass H(BaseHTTPRequestHandler):\n    def log_message(self, fmt, *a): return\n    def do_GET(self):\n        if self.path == '/worker_status':\n            b = json.dumps(JOB_STATE).encode('utf-8')\n            self.send_response(200); self.send_header('Content-Type','application/json'); self.end_headers(); self.wfile.write(b); return\n    def do_POST(self):\n        if self.path == '/process':\n            n = int(self.headers.get('Content-Length', '0'))\n            msg = json.loads(self.rfile.read(n).decode('utf-8'))\n            self.send_response(202); self.end_headers()\n            try:\n                payload = msg.get('task_payload', None)\n                if payload is not None:\n                    JOB_STATE['state'] = 'SYNC_OK'\n                else:\n                    raise ValueError(\"Missing task_payload\")\n            except Exception:\n                traceback.print_exc(file=sys.stderr); sys.stderr.flush()\n\nif __name__ == '__main__':\n    ThreadingHTTPServer(('127.0.0.1', APORT), H).s",
+            "fg_returncode_after": 0,
+            "delta_rows_after": [],
+            "rolled_back": false
+          },
+          {
+            "round_idx": 2,
+            "fg_returncode_before": 0,
+            "fg_timed_out_before": false,
+            "fg_early_interrupted_before": false,
+            "observation_fed_to_coder": "FOREGROUND_CMD_STATUS: exit_code=0\nFOREGROUND_STDOUT_STDERR:\nPANE_A_FRONTEND_HEALTH: 200 OK\n\nSQLITE_VLM_INCIDENTS:\n(0 VLM innovation wakeups \u2014 static frame diff <= 1.5% and 0 DevTools anomalies)\nLISTENING_PORTS: FRONTEND_PORT=40671 (UP=True), API_PORT=39091 (UP=True)\nPANE_B_NEW_STDERR:\nTraceback (most recent call last):\n  File \"/tmp/skydive01_B2_04_Arm_3_bvfhqcgr/ws/api_worker.py\", line 23, in do_POST\n    raise ValueError(\"Missing task_payload\")\nValueError: Missing task_payload\nDEVTOOLS_ANOMALIES:\n(none)",
+            "vlm_output": "",
+            "edited_files": [
+              "api_worker.py"
+            ],
+            "coder_raw_excerpt": "<FILE path=\"api_worker.py\">\nimport json, os, sys, traceback\nfrom http.server import BaseHTTPRequestHandler, ThreadingHTTPServer\n\nAPORT = int(os.environ['API_PORT'])\nJOB_STATE = {'state': 'PENDING'}\n\nclass H(BaseHTTPRequestHandler):\n    def log_message(self, fmt, *a): return\n    def do_GET(self):\n        if self.path == '/worker_status':\n            b = json.dumps(JOB_STATE).encode('utf-8')\n            self.send_response(200); self.send_header('Content-Type','application/json'); self.end_headers(); self.wfile.write(b); return\n    def do_POST(self):\n        if self.path == '/process':\n            n = int(self.headers.get('Content-Length', '0'))\n            msg = json.loads(self.rfile.read(n).decode('utf-8'))\n            self.send_response(202); self.end_headers()\n            try:\n                payload = msg.get('task_payload', None)\n                if payload is not None:\n                    JOB_STATE['state'] = 'SYNC_OK'\n                else:\n                    raise ValueError(\"Missing task_payload\")\n            except Exception:\n                traceback.print_exc(file=sys.stderr); sys.stderr.flush()\n\nif __name__ == '__main__':\n    ThreadingHTTPServer(('127.0.0.1', APORT), H).s",
+            "fg_returncode_after": 0,
+            "delta_rows_after": [],
+            "rolled_back": false
+          }
+        ]
+      },
+      "Arm_4_ZeroVLM_Delta_SQLite": {
+        "metrics": {
+          "eval_idx": 19,
+          "task_id": "B2_04",
+          "stratum": "B2_MultiPane_CORS",
+          "major_stratum": "Stratum_B",
+          "arm": "Arm_4_ZeroVLM_Delta_SQLite",
+          "heldout_pass": 1,
+          "heldout_reason": "ok",
+          "vlm_visual_tokens": 0,
+          "vlm_text_tokens": 0,
+          "coder_prefill_tokens": 1266,
+          "cumulative_kv_prefill_tokens": 1266,
+          "vlm_gen_tokens": 0,
+          "coder_gen_tokens": 265,
+          "total_gen_tokens": 265,
+          "peak_kv_cache_mib": 83.6719,
+          "cumulative_kv_mib_turns": 83.6719,
+          "vlm_calls": 0,
+          "coder_calls": 1,
+          "sensor_wakeups": 1,
+          "ui_world_alert_count": 0,
+          "time_to_hang_interrupt_ms": 0.0,
+          "gpu_ms": 6815.95,
+          "env_wall_ms": 1641.29,
+          "t_crit_ms": 8457.24,
+          "repair_rounds_used": 1
+        },
+        "round_traces": [
+          {
+            "round_idx": 0,
+            "fg_returncode_before": 0,
+            "fg_timed_out_before": false,
+            "fg_early_interrupted_before": false,
+            "observation_fed_to_coder": "FOREGROUND_CMD_STATUS: exit_code=0\nFOREGROUND_STDOUT_STDERR:\nPANE_A_FRONTEND_HEALTH: 200 OK\n\nSQLITE_WORLD_DELTAS (`SELECT surface, delta_kind, compact_payload FROM world_deltas` \u2014 6 row(s)):\n  - [DAEMON_PORTS :: LISTENING_PORTS] FRONTEND_PORT=40131 (UP), API_PORT=46125 (UP)\n  - [PANE_B_PTY :: DAEMON_STDERR] File \"/tmp/skydive01_B2_04_Arm_4_2goipfh1/ws/api_worker.py\", line 19, in do_POST\n  - [PANE_B_PTY :: DAEMON_STDERR] KeyError: 'task_payload'\n  - [PANE_B_PTY :: DAEMON_STDERR] Traceback (most recent call last):\n  - [PANE_B_PTY :: DAEMON_STDERR] _ = msg['task_payload']\n  - [PANE_B_PTY :: DAEMON_STDERR] ~~~^^^^^^^^^^^^^^^^",
+            "vlm_output": "",
+            "edited_files": [
+              "api_worker.py"
+            ],
+            "coder_raw_excerpt": "<FILE path=\"api_worker.py\">\nimport json, os, sys, traceback\nfrom http.server import BaseHTTPRequestHandler, ThreadingHTTPServer\n\nAPORT = int(os.environ['API_PORT'])\nJOB_STATE = {'state': 'PENDING'}\n\nclass H(BaseHTTPRequestHandler):\n    def log_message(self, fmt, *a): return\n    def do_GET(self):\n        if self.path == '/worker_status':\n            b = json.dumps(JOB_STATE).encode('utf-8')\n            self.send_response(200); self.send_header('Content-Type','application/json'); self.end_headers(); self.wfile.write(b); return\n    def do_POST(self):\n        if self.path == '/process':\n            n = int(self.headers.get('Content-Length', '0'))\n            msg = json.loads(self.rfile.read(n).decode('utf-8'))\n            self.send_response(202); self.end_headers()\n            try:\n                payload = msg.get('task_payload', {})\n                JOB_STATE['state'] = 'SYNC_OK'\n            except Exception:\n                traceback.print_exc(file=sys.stderr); sys.stderr.flush()\n\nif __name__ == '__main__':\n    ThreadingHTTPServer(('127.0.0.1', APORT), H).serve_forever()\n</FILE>",
+            "fg_returncode_after": 0,
+            "delta_rows_after": [],
+            "rolled_back": false
+          }
+        ]
+      }
+    }
+  },
+  "trace_4_stratum_b3_temporal_pty_stall_interrupt": {
+    "task_id": "B3_04",
+    "stratum": "B3_Temporal_Stall",
+    "title": "Infinite Retry Loop on Misspelled Config Key max_retires",
+    "user_goal_prompt": "`python3 retry_job.py` should stop after `CONFIG['max_retries']` (`3`) failed attempts and write `{\"attempts\": 3, \"exhausted\": true}` to `workflow_done.json`, but it loops forever.",
+    "arms": {
+      "Arm_0_CLI_Coder_OOB": {
+        "metrics": {
+          "eval_idx": 27,
+          "task_id": "B3_04",
+          "stratum": "B3_Temporal_Stall",
+          "major_stratum": "Stratum_B",
+          "arm": "Arm_0_CLI_Coder_OOB",
+          "heldout_pass": 1,
+          "heldout_reason": "ok",
+          "vlm_visual_tokens": 0,
+          "vlm_text_tokens": 0,
+          "coder_prefill_tokens": 617,
+          "cumulative_kv_prefill_tokens": 617,
+          "vlm_gen_tokens": 0,
+          "coder_gen_tokens": 153,
+          "total_gen_tokens": 153,
+          "peak_kv_cache_mib": 42.0547,
+          "cumulative_kv_mib_turns": 42.0547,
+          "vlm_calls": 0,
+          "coder_calls": 1,
+          "sensor_wakeups": 0,
+          "ui_world_alert_count": 0,
+          "time_to_hang_interrupt_ms": 6026.92,
+          "gpu_ms": 4014.08,
+          "env_wall_ms": 6998.86,
+          "t_crit_ms": 11012.94,
+          "repair_rounds_used": 1
+        },
+        "round_traces": [
+          {
+            "round_idx": 0,
+            "fg_returncode_before": -2,
+            "fg_timed_out_before": true,
+            "fg_early_interrupted_before": false,
+            "observation_fed_to_coder": "FOREGROUND_CMD_STATUS: TIMEOUT after 6000ms (process hung without completing; output truncated).\n",
+            "vlm_output": "",
+            "edited_files": [
+              "retry_job.py"
+            ],
+            "coder_raw_excerpt": "<FILE path=\"retry_job.py\">\nimport json, time\nfrom pathlib import Path\n\nCONFIG = {'max_retries': 3, 'endpoint': 'offline'}\n\ndef run_with_retries() -> dict:\n    attempts = 0\n    limit = CONFIG.get('max_retries')  # Fixed typo from 'max_retires'\n    while attempts < limit:  # Changed != to < for proper loop condition\n        attempts += 1\n        time.sleep(0.15)\n    out = {'attempts': attempts, 'exhausted': True}\n    Path('workflow_done.json').write_text(json.dumps(out))\n    return out\n\nif __name__ == '__main__':\n    print(run_with_retries())\n</FILE>",
+            "fg_returncode_after": 0,
+            "delta_rows_after": [],
+            "rolled_back": false
+          }
+        ]
+      },
+      "Arm_1_Static_Camera_VLM": {
+        "metrics": {
+          "eval_idx": 27,
+          "task_id": "B3_04",
+          "stratum": "B3_Temporal_Stall",
+          "major_stratum": "Stratum_B",
+          "arm": "Arm_1_Static_Camera_VLM",
+          "heldout_pass": 1,
+          "heldout_reason": "ok",
+          "vlm_visual_tokens": 480,
+          "vlm_text_tokens": 99,
+          "coder_prefill_tokens": 707,
+          "cumulative_kv_prefill_tokens": 1286,
+          "vlm_gen_tokens": 119,
+          "coder_gen_tokens": 155,
+          "total_gen_tokens": 274,
+          "peak_kv_cache_mib": 47.0859,
+          "cumulative_kv_mib_turns": 85.2031,
+          "vlm_calls": 1,
+          "coder_calls": 1,
+          "sensor_wakeups": 1,
+          "ui_world_alert_count": 0,
+          "time_to_hang_interrupt_ms": 6000.66,
+          "gpu_ms": 7192.37,
+          "env_wall_ms": 7679.03,
+          "t_crit_ms": 14871.4,
+          "repair_rounds_used": 1
+        },
+        "round_traces": [
+          {
+            "round_idx": 0,
+            "fg_returncode_before": -2,
+            "fg_timed_out_before": true,
+            "fg_early_interrupted_before": false,
+            "observation_fed_to_coder": "FOREGROUND_CMD_STATUS: TIMEOUT after 6000ms (process hung without completing; output truncated).\n\nSTATIC_SCREENSHOT_VLM_REPORT:\n**UI_STATUS: DEFECT**\n\nThe screenshot shows a very minimalistic view with the text \"Automation Runner\" at the top and \"PENDING\" below it. There are no buttons, modals, or other interactive elements visible in the image. The layout appears to be incomplete, as there is no indication of an infinite retry loop or any configuration keys related to retries. The text is clear but lacks context, which suggests that the interface might be missing some critical components or information necessary to understand the state of the automation runner. Therefore, the UI status is marked as \"DEFECT.\"",
+            "vlm_output": "**UI_STATUS: DEFECT**\n\nThe screenshot shows a very minimalistic view with the text \"Automation Runner\" at the top and \"PENDING\" below it. There are no buttons, modals, or other interactive elements visible in the image. The layout appears to be incomplete, as there is no indication of an infinite retry loop or any configuration keys related to retries. The text is clear but lacks context, which suggests that the interface might be missing some critical components or information necessary to understand the state of the automation runner. Therefore, the UI status is marked as \"DEFECT.\"",
+            "edited_files": [
+              "retry_job.py"
+            ],
+            "coder_raw_excerpt": "<FILE path=\"retry_job.py\">\nimport json, time\nfrom pathlib import Path\n\nCONFIG = {'max_retries': 3, 'endpoint': 'offline'}\n\ndef run_with_retries() -> dict:\n    attempts = 0\n    limit = CONFIG.get('max_retries')  # Fixed typo here from 'max_retires'\n    while attempts < limit:  # Changed condition to '<' instead of '!='\n        attempts += 1\n        time.sleep(0.15)\n    out = {'attempts': attempts, 'exhausted': True}\n    Path('workflow_done.json').write_text(json.dumps(out))\n    return out\n\nif __name__ == '__main__':\n    print(run_with_retries())\n</FILE>",
+            "fg_returncode_after": 0,
+            "delta_rows_after": [],
+            "rolled_back": false
+          }
+        ]
+      },
+      "Arm_2_Continuous_Stream_VLM": {
+        "metrics": {
+          "eval_idx": 27,
+          "task_id": "B3_04",
+          "stratum": "B3_Temporal_Stall",
+          "major_stratum": "Stratum_B",
+          "arm": "Arm_2_Continuous_Stream_VLM",
+          "heldout_pass": 1,
+          "heldout_reason": "ok",
+          "vlm_visual_tokens": 1920,
+          "vlm_text_tokens": 141,
+          "coder_prefill_tokens": 871,
+          "cumulative_kv_prefill_tokens": 2932,
+          "vlm_gen_tokens": 224,
+          "coder_gen_tokens": 161,
+          "total_gen_tokens": 385,
+          "peak_kv_cache_mib": 124.9062,
+          "cumulative_kv_mib_turns": 181.2891,
+          "vlm_calls": 1,
+          "coder_calls": 1,
+          "sensor_wakeups": 1,
+          "ui_world_alert_count": 0,
+          "time_to_hang_interrupt_ms": 1544.06,
+          "gpu_ms": 10238.64,
+          "env_wall_ms": 3489.77,
+          "t_crit_ms": 13728.41,
+          "repair_rounds_used": 1
+        },
+        "round_traces": [
+          {
+            "round_idx": 0,
+            "fg_returncode_before": -2,
+            "fg_timed_out_before": false,
+            "fg_early_interrupted_before": true,
+            "observation_fed_to_coder": "FOREGROUND_CMD_STATUS: EARLY_STALL_INTERRUPTED at 1544ms (SIGINT sent).\nPTY_PARTIAL_OUTPUT_AND_TRACE:\n\n\nPANE_A_UP=True (port=33509), PANE_B_UP=False (port=33671)\nPANE_B_STDERR:\n(empty)\nDEVTOOLS_EVENTS:\n(none)\nCONTINUOUS_2HZ_VLM_PROSE_GUIDANCE:\nIt seems that the Automation Runner is in a \"PENDING\" state, which could indicate that it's waiting for some action to be taken or for certain conditions to be met before proceeding. Since there are no visible errors or issues in the logs and the UI status is healthy, here are some steps you can take to debug this situation:\n\n1. **Check Configuration**: Ensure that all configuration settings are correct and that the misspelled key (`max_retires`) is not causing any issues. Double-check the spelling of the key in your configuration file or code.\n\n2. **Monitor Logs**: Although the logs currently show no errors, it might be helpful to monitor the logs more closely to see if there are any warnings or messages that could provide clues about why the runner is pending. You may want to increase the log level temporarily to get more detailed information.\n\n3. **Check Dependencies**: Ensure that all dependencies required by the Automation Runner are installed and up-to-date. Sometimes, missing or outdated dependencies can cause unexpected behavior.\n\n4. **Restart the Automation Runner**: Sometimes, restarting the automation runner can resolve pending states or",
+            "vlm_output": "It seems that the Automation Runner is in a \"PENDING\" state, which could indicate that it's waiting for some action to be taken or for certain conditions to be met before proceeding. Since there are no visible errors or issues in the logs and the UI status is healthy, here are some steps you can take to debug this situation:\n\n1. **Check Configuration**: Ensure that all configuration settings are correct and that the misspelled key (`max_retires`) is not causing any issues. Double-check the spelling of the key in your configuration file or code.\n\n2. **Monitor Logs**: Although the logs currently show no errors, it might be helpful to monitor the logs more closely to see if there are any warnings or messages that could provide clues about why the runner is pending. You may want to increase the log level temporarily to get more detailed information.\n\n3. **Check Dependencies**: Ensure that al",
+            "edited_files": [
+              "retry_job.py"
+            ],
+            "coder_raw_excerpt": "<FILE path=\"retry_job.py\">\nimport json, time\nfrom pathlib import Path\n\nCONFIG = {'max_retries': 3, 'endpoint': 'offline'}\n\ndef run_with_retries() -> dict:\n    attempts = 0\n    limit = CONFIG.get('max_retries', 0)  # Ensure default value is 0 to avoid infinite loop\n    while attempts < limit:  # Use '<' instead of '!=' for proper comparison\n        attempts += 1\n        time.sleep(0.15)\n    out = {'attempts': attempts, 'exhausted': True}\n    Path('workflow_done.json').write_text(json.dumps(out))\n    return out\n\nif __name__ == '__main__':\n    print(run_with_retries())\n</FILE>",
+            "fg_returncode_after": 0,
+            "delta_rows_after": [],
+            "rolled_back": false
+          }
+        ]
+      },
+      "Arm_3_InnovGated_VLM_SQLite": {
+        "metrics": {
+          "eval_idx": 27,
+          "task_id": "B3_04",
+          "stratum": "B3_Temporal_Stall",
+          "major_stratum": "Stratum_B",
+          "arm": "Arm_3_InnovGated_VLM_SQLite",
+          "heldout_pass": 1,
+          "heldout_reason": "ok",
+          "vlm_visual_tokens": 0,
+          "vlm_text_tokens": 0,
+          "coder_prefill_tokens": 657,
+          "cumulative_kv_prefill_tokens": 657,
+          "vlm_gen_tokens": 0,
+          "coder_gen_tokens": 154,
+          "total_gen_tokens": 154,
+          "peak_kv_cache_mib": 44.2969,
+          "cumulative_kv_mib_turns": 44.2969,
+          "vlm_calls": 0,
+          "coder_calls": 1,
+          "sensor_wakeups": 0,
+          "ui_world_alert_count": 0,
+          "time_to_hang_interrupt_ms": 1546.32,
+          "gpu_ms": 4013.0,
+          "env_wall_ms": 3479.23,
+          "t_crit_ms": 7492.23,
+          "repair_rounds_used": 1
+        },
+        "round_traces": [
+          {
+            "round_idx": 0,
+            "fg_returncode_before": -2,
+            "fg_timed_out_before": false,
+            "fg_early_interrupted_before": true,
+            "observation_fed_to_coder": "FOREGROUND_CMD_STATUS: EARLY_STALL_INTERRUPTED at 1546ms (SIGINT sent).\nPTY_PARTIAL_OUTPUT_AND_TRACE:\n\n\nSQLITE_VLM_INCIDENTS:\n(0 VLM innovation wakeups \u2014 static frame diff <= 1.5% and 0 DevTools anomalies)",
+            "vlm_output": "",
+            "edited_files": [
+              "retry_job.py"
+            ],
+            "coder_raw_excerpt": "<FILE path=\"retry_job.py\">\nimport json, time\nfrom pathlib import Path\n\nCONFIG = {'max_retries': 3, 'endpoint': 'offline'}\n\ndef run_with_retries() -> dict:\n    attempts = 0\n    limit = CONFIG.get('max_retries')  # Fixed typo here from 'max_retires'\n    while attempts < limit:  # Changed != to < for proper loop condition\n        attempts += 1\n        time.sleep(0.15)\n    out = {'attempts': attempts, 'exhausted': True}\n    Path('workflow_done.json').write_text(json.dumps(out))\n    return out\n\nif __name__ == '__main__':\n    print(run_with_retries())\n</FILE>",
+            "fg_returncode_after": 0,
+            "delta_rows_after": [],
+            "rolled_back": false
+          }
+        ]
+      },
+      "Arm_4_ZeroVLM_Delta_SQLite": {
+        "metrics": {
+          "eval_idx": 27,
+          "task_id": "B3_04",
+          "stratum": "B3_Temporal_Stall",
+          "major_stratum": "Stratum_B",
+          "arm": "Arm_4_ZeroVLM_Delta_SQLite",
+          "heldout_pass": 1,
+          "heldout_reason": "ok",
+          "vlm_visual_tokens": 0,
+          "vlm_text_tokens": 0,
+          "coder_prefill_tokens": 715,
+          "cumulative_kv_prefill_tokens": 715,
+          "vlm_gen_tokens": 0,
+          "coder_gen_tokens": 154,
+          "total_gen_tokens": 154,
+          "peak_kv_cache_mib": 47.4688,
+          "cumulative_kv_mib_turns": 47.4688,
+          "vlm_calls": 0,
+          "coder_calls": 1,
+          "sensor_wakeups": 1,
+          "ui_world_alert_count": 0,
+          "time_to_hang_interrupt_ms": 1253.57,
+          "gpu_ms": 4140.23,
+          "env_wall_ms": 2860.49,
+          "t_crit_ms": 7000.72,
+          "repair_rounds_used": 1
+        },
+        "round_traces": [
+          {
+            "round_idx": 0,
+            "fg_returncode_before": -2,
+            "fg_timed_out_before": false,
+            "fg_early_interrupted_before": true,
+            "observation_fed_to_coder": "FOREGROUND_CMD_STATUS: EARLY_STALL_INTERRUPTED at 1254ms (SIGINT sent).\nPTY_PARTIAL_OUTPUT_AND_TRACE:\n\n\nSQLITE_WORLD_DELTAS (`SELECT surface, delta_kind, compact_payload FROM world_deltas` \u2014 1 row(s)):\n  - [TEMPORAL_PTY :: STALL_DETECTED] cmd='python3 retry_job.py' stalled >= 1200ms; last_output='(0 bytes emitted \u2014 blocked on lock/HTTP/pipe)'; sigint_trace=(0 bytes emitted \u2014 blocked on lock/HTTP/pipe)",
+            "vlm_output": "",
+            "edited_files": [
+              "retry_job.py"
+            ],
+            "coder_raw_excerpt": "<FILE path=\"retry_job.py\">\nimport json, time\nfrom pathlib import Path\n\nCONFIG = {'max_retries': 3, 'endpoint': 'offline'}\n\ndef run_with_retries() -> dict:\n    attempts = 0\n    limit = CONFIG.get('max_retries')  # Fixed typo here from 'max_retires'\n    while attempts < limit:  # Changed != to < for proper loop condition\n        attempts += 1\n        time.sleep(0.15)\n    out = {'attempts': attempts, 'exhausted': True}\n    Path('workflow_done.json').write_text(json.dumps(out))\n    return out\n\nif __name__ == '__main__':\n    print(run_with_retries())\n</FILE>",
+            "fg_returncode_after": 0,
+            "delta_rows_after": [],
+            "rolled_back": false
+          }
+        ]
+      }
+    }
+  }
+}

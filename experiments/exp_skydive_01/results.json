@@ -1,0 +1,1565 @@
+{
+  "experiment_id": "EXP-SKYDIVE-01",
+  "seed": 20261217,
+  "completed_at_utc": "2026-12-18T02:29:04.067020+00:00",
+  "models": {
+    "coder": "Qwen/Qwen2.5-Coder-7B-Instruct",
+    "vlm": "Qwen/Qwen2.5-VL-7B-Instruct",
+    "dtype": "bfloat16",
+    "attn_implementation": "sdpa",
+    "temperature": 0.0,
+    "vlm_min_pixels": 200704,
+    "vlm_max_pixels": 401408,
+    "max_repair_rounds": 3
+  },
+  "gpu_info": {
+    "gpu_name": "NVIDIA A100-SXM4-80GB",
+    "total_vram_gib": 79.25,
+    "vram_after_load_gib": 29.631,
+    "peak_vram_allocated_gib": 30.638,
+    "model_load_wall_sec": 279.57,
+    "torch_version": "2.16.0+cu132"
+  },
+  "total_episodes": 160,
+  "total_wall_sec": 2825.37,
+  "verdict": "NO_GO_CLI_CODER_SUFFICES_OBSERVABILITY_OVERHEAD",
+  "scoring": {
+    "arm_summaries": {
+      "Arm_0_CLI_Coder_OOB": {
+        "overall": {
+          "n_tasks": 32,
+          "solved_count": 22,
+          "heldout_pass_at_1_pct": 68.75,
+          "heldout_pass_ci95": [
+            53.125,
+            84.375
+          ],
+          "total_cumulative_kv_prefill_tokens": 43845,
+          "mean_cumulative_kv_prefill_tokens": 1370.16,
+          "cumulative_kv_prefill_ci95": [
+            1195.89,
+            1558.03
+          ],
+          "mean_vlm_visual_tokens": 0.0,
+          "mean_vlm_text_tokens": 0.0,
+          "mean_coder_prefill_tokens": 1370.16,
+          "mean_total_gen_tokens": 234.06,
+          "mean_vlm_gen_tokens": 0.0,
+          "mean_coder_gen_tokens": 234.06,
+          "mean_peak_kv_cache_mib": 77.7109,
+          "max_peak_kv_cache_mib": 142.2422,
+          "mean_cumulative_kv_mib_turns": 87.6641,
+          "kv_efficiency_yield_per_10k_tok": 5.0177,
+          "mean_t_crit_ms": 10275.8,
+          "t_crit_ms_ci95": [
+            7026.51,
+            14146.58
+          ],
+          "mean_gpu_ms": 6118.12,
+          "mean_env_wall_ms": 4157.68,
+          "mean_time_to_hang_interrupt_ms": 6026.98,
+          "total_sensor_wakeups": 0,
+          "mean_sensor_wakeups": 0.0,
+          "sensor_false_alarm_rate_stratum_a_pct": 0.0,
+          "mean_repair_rounds_used": 1.22
+        },
+        "stratum_a": {
+          "n_tasks": 8,
+          "solved_count": 8,
+          "heldout_pass_at_1_pct": 100.0,
+          "heldout_pass_ci95": [
+            100.0,
+            100.0
+          ],
+          "total_cumulative_kv_prefill_tokens": 16386,
+          "mean_cumulative_kv_prefill_tokens": 2048.25,
+          "cumulative_kv_prefill_ci95": [
+            1870.74,
+            2257.88
+          ],
+          "mean_vlm_visual_tokens": 0.0,
+          "mean_vlm_text_tokens": 0.0,
+          "mean_coder_prefill_tokens": 2048.25,
+          "mean_total_gen_tokens": 80.12,
+          "mean_vlm_gen_tokens": 0.0,
+          "mean_coder_gen_tokens": 80.12,
+          "mean_peak_kv_cache_mib": 116.3408,
+          "max_peak_kv_cache_mib": 142.2422,
+          "mean_cumulative_kv_mib_turns": 116.3408,
+          "kv_efficiency_yield_per_10k_tok": 4.8822,
+          "mean_t_crit_ms": 3706.22,
+          "t_crit_ms_ci95": [
+            3036.53,
+            4559.98
+          ],
+          "mean_gpu_ms": 2295.48,
+          "mean_env_wall_ms": 1410.74,
+          "mean_time_to_hang_interrupt_ms": 0.0,
+          "total_sensor_wakeups": 0,
+          "mean_sensor_wakeups": 0.0,
+          "sensor_false_alarm_rate_stratum_a_pct": 0.0,
+          "mean_repair_rounds_used": 1.0
+        },
+        "stratum_b": {
+          "n_tasks": 24,
+          "solved_count": 14,
+          "heldout_pass_at_1_pct": 58.3333,
+          "heldout_pass_ci95": [
+            37.5,
+            75.0
+          ],
+          "total_cumulative_kv_prefill_tokens": 27459,
+          "mean_cumulative_kv_prefill_tokens": 1144.12,
+          "cumulative_kv_prefill_ci95": [
+            1009.69,
+            1295.67
+          ],
+          "mean_vlm_visual_tokens": 0.0,
+          "mean_vlm_text_tokens": 0.0,
+          "mean_coder_prefill_tokens": 1144.12,
+          "mean_total_gen_tokens": 285.38,
+          "mean_vlm_gen_tokens": 0.0,
+          "mean_coder_gen_tokens": 285.38,
+          "mean_peak_kv_cache_mib": 64.8343,
+          "max_peak_kv_cache_mib": 89.8516,
+          "mean_cumulative_kv_mib_turns": 78.1051,
+          "kv_efficiency_yield_per_10k_tok": 5.0985,
+          "mean_t_crit_ms": 12465.66,
+          "t_crit_ms_ci95": [
+            8160.51,
+            17992.09
+          ],
+          "mean_gpu_ms": 7392.33,
+          "mean_env_wall_ms": 5073.33,
+          "mean_time_to_hang_interrupt_ms": 6026.98,
+          "total_sensor_wakeups": 0,
+          "mean_sensor_wakeups": 0.0,
+          "sensor_false_alarm_rate_stratum_a_pct": 0.0,
+          "mean_repair_rounds_used": 1.29
+        },
+        "sub_strata": {
+          "A_Backend": {
+            "n_tasks": 8,
+            "solved_count": 8,
+            "heldout_pass_at_1_pct": 100.0,
+            "heldout_pass_ci95": [
+              100.0,
+              100.0
+            ],
+            "total_cumulative_kv_prefill_tokens": 16386,
+            "mean_cumulative_kv_prefill_tokens": 2048.25,
+            "cumulative_kv_prefill_ci95": [
+              1858.49,
+              2241.75
+            ],
+            "mean_vlm_visual_tokens": 0.0,
+            "mean_vlm_text_tokens": 0.0,
+            "mean_coder_prefill_tokens": 2048.25,
+            "mean_total_gen_tokens": 80.12,
+            "mean_vlm_gen_tokens": 0.0,
+            "mean_coder_gen_tokens": 80.12,
+            "mean_peak_kv_cache_mib": 116.3408,
+            "max_peak_kv_cache_mib": 142.2422,
+            "mean_cumulative_kv_mib_turns": 116.3408,
+            "kv_efficiency_yield_per_10k_tok": 4.8822,
+            "mean_t_crit_ms": 3706.22,
+            "t_crit_ms_ci95": [
+              3031.2,
+              4616.29
+            ],
+            "mean_gpu_ms": 2295.48,
+            "mean_env_wall_ms": 1410.74,
+            "mean_time_to_hang_interrupt_ms": 0.0,
+            "total_sensor_wakeups": 0,
+            "mean_sensor_wakeups": 0.0,
+            "sensor_false_alarm_rate_stratum_a_pct": 0.0,
+            "mean_repair_rounds_used": 1.0
+          },
+          "B1_UI_HitTest": {
+            "n_tasks": 8,
+            "solved_count": 3,
+            "heldout_pass_at_1_pct": 37.5,
+            "heldout_pass_ci95": [
+              0.0,
+              75.0
+            ],
+            "total_cumulative_kv_prefill_tokens": 10234,
+            "mean_cumulative_kv_prefill_tokens": 1279.25,
+            "cumulative_kv_prefill_ci95": [
+              1251.12,
+              1309.76
+            ],
+            "mean_vlm_visual_tokens": 0.0,
+            "mean_vlm_text_tokens": 0.0,
+            "mean_coder_prefill_tokens": 1279.25,
+            "mean_total_gen_tokens": 144.88,
+            "mean_vlm_gen_tokens": 0.0,
+            "mean_coder_gen_tokens": 144.88,
+            "mean_peak_kv_cache_mib": 77.8272,
+            "max_peak_kv_cache_mib": 83.4531,
+            "mean_cumulative_kv_mib_turns": 77.8272,
+            "kv_efficiency_yield_per_10k_tok": 2.9314,
+            "mean_t_crit_ms": 4492.1,
+            "t_crit_ms_ci95": [
+              4048.72,
+              4958.4
+            ],
+            "mean_gpu_ms": 3797.51,
+            "mean_env_wall_ms": 694.59,
+            "mean_time_to_hang_interrupt_ms": 0.0,
+            "total_sensor_wakeups": 0,
+            "mean_sensor_wakeups": 0.0,
+            "sensor_false_alarm_rate_stratum_a_pct": 0.0,
+            "mean_repair_rounds_used": 1.0
+          },
+          "B2_MultiPane_CORS": {
+            "n_tasks": 8,
+            "solved_count": 5,
+            "heldout_pass_at_1_pct": 62.5,
+            "heldout_pass_ci95": [
+              25.0,
+              87.5
+            ],
+            "total_cumulative_kv_prefill_tokens": 7691,
+            "mean_cumulative_kv_prefill_tokens": 961.38,
+            "cumulative_kv_prefill_ci95": [
+              917.58,
+              1008.13
+            ],
+            "mean_vlm_visual_tokens": 0.0,
+            "mean_vlm_text_tokens": 0.0,
+            "mean_coder_prefill_tokens": 961.38,
+            "mean_total_gen_tokens": 370.88,
+            "mean_vlm_gen_tokens": 0.0,
+            "mean_coder_gen_tokens": 370.88,
+            "mean_peak_kv_cache_mib": 72.8027,
+            "max_peak_kv_cache_mib": 89.8516,
+            "mean_cumulative_kv_mib_turns": 72.8027,
+            "kv_efficiency_yield_per_10k_tok": 6.5011,
+            "mean_t_crit_ms": 10672.58,
+            "t_crit_ms_ci95": [
+              9006.2,
+              12968.26
+            ],
+            "mean_gpu_ms": 9588.77,
+            "mean_env_wall_ms": 1083.81,
+            "mean_time_to_hang_interrupt_ms": 0.0,
+            "total_sensor_wakeups": 0,
+            "mean_sensor_wakeups": 0.0,
+            "sensor_false_alarm_rate_stratum_a_pct": 0.0,
+            "mean_repair_rounds_used": 1.0
+          },
+          "B3_Temporal_Stall": {
+            "n_tasks": 8,
+            "solved_count": 6,
+            "heldout_pass_at_1_pct": 75.0,
+            "heldout_pass_ci95": [
+              37.5,
+              100.0
+            ],
+            "total_cumulative_kv_prefill_tokens": 9534,
+            "mean_cumulative_kv_prefill_tokens": 1191.75,
+            "cumulative_kv_prefill_ci95": [
+              786.57,
+              1602.2
+            ],
+            "mean_vlm_visual_tokens": 0.0,
+            "mean_vlm_text_tokens": 0.0,
+            "mean_coder_prefill_tokens": 1191.75,
+            "mean_total_gen_tokens": 340.38,
+            "mean_vlm_gen_tokens": 0.0,
+            "mean_coder_gen_tokens": 340.38,
+            "mean_peak_kv_cache_mib": 43.8731,
+            "max_peak_kv_cache_mib": 53.4297,
+            "mean_cumulative_kv_mib_turns": 83.6856,
+            "kv_efficiency_yield_per_10k_tok": 6.2933,
+            "mean_t_crit_ms": 22232.31,
+            "t_crit_ms_ci95": [
+              12402.57,
+              32771.33
+            ],
+            "mean_gpu_ms": 8790.72,
+            "mean_env_wall_ms": 13441.59,
+            "mean_time_to_hang_interrupt_ms": 6026.98,
+            "total_sensor_wakeups": 0,
+            "mean_sensor_wakeups": 0.0,
+            "sensor_false_alarm_rate_stratum_a_pct": 0.0,
+            "mean_repair_rounds_used": 1.88
+          }
+        }
+      },
+      "Arm_1_Static_Camera_VLM": {
+        "overall": {
+          "n_tasks": 32,
+          "solved_count": 23,
+          "heldout_pass_at_1_pct": 71.875,
+          "heldout_pass_ci95": [
+            56.25,
+            87.5
+          ],
+          "total_cumulative_kv_prefill_tokens": 68055,
+          "mean_cumulative_kv_prefill_tokens": 2126.72,
+          "cumulative_kv_prefill_ci95": [
+            1905.66,
+            2370.51
+          ],
+          "mean_vlm_visual_tokens": 570.0,
+          "mean_vlm_text_tokens": 115.31,
+          "mean_coder_prefill_tokens": 1441.41,
+          "mean_total_gen_tokens": 350.5,
+          "mean_vlm_gen_tokens": 124.84,
+          "mean_coder_gen_tokens": 225.66,
+          "mean_peak_kv_cache_mib": 82.5029,
+          "max_peak_kv_cache_mib": 146.5625,
+          "mean_cumulative_kv_mib_turns": 135.343,
+          "kv_efficiency_yield_per_10k_tok": 3.3796,
+          "mean_t_crit_ms": 13755.01,
+          "t_crit_ms_ci95": [
+            10315.89,
+            17345.84
+          ],
+          "mean_gpu_ms": 9186.32,
+          "mean_env_wall_ms": 4568.69,
+          "mean_time_to_hang_interrupt_ms": 6025.09,
+          "total_sensor_wakeups": 38,
+          "mean_sensor_wakeups": 1.19,
+          "sensor_false_alarm_rate_stratum_a_pct": 0.0,
+          "mean_repair_rounds_used": 1.19
+        },
+        "stratum_a": {
+          "n_tasks": 8,
+          "solved_count": 8,
+          "heldout_pass_at_1_pct": 100.0,
+          "heldout_pass_ci95": [
+            100.0,
+            100.0
+          ],
+          "total_cumulative_kv_prefill_tokens": 21433,
+          "mean_cumulative_kv_prefill_tokens": 2679.12,
+          "cumulative_kv_prefill_ci95": [
+            2497.48,
+            2893.9
+          ],
+          "mean_vlm_visual_tokens": 480.0,
+          "mean_vlm_text_tokens": 95.88,
+          "mean_coder_prefill_tokens": 2103.25,
+          "mean_total_gen_tokens": 165.5,
+          "mean_vlm_gen_tokens": 83.88,
+          "mean_coder_gen_tokens": 81.62,
+          "mean_peak_kv_cache_mib": 119.4307,
+          "max_peak_kv_cache_mib": 146.5625,
+          "mean_cumulative_kv_mib_turns": 155.4561,
+          "kv_efficiency_yield_per_10k_tok": 3.7326,
+          "mean_t_crit_ms": 6668.34,
+          "t_crit_ms_ci95": [
+            5903.34,
+            7641.98
+          ],
+          "mean_gpu_ms": 4561.41,
+          "mean_env_wall_ms": 2106.92,
+          "mean_time_to_hang_interrupt_ms": 0.0,
+          "total_sensor_wakeups": 8,
+          "mean_sensor_wakeups": 1.0,
+          "sensor_false_alarm_rate_stratum_a_pct": 0.0,
+          "mean_repair_rounds_used": 1.0
+        },
+        "stratum_b": {
+          "n_tasks": 24,
+          "solved_count": 15,
+          "heldout_pass_at_1_pct": 62.5,
+          "heldout_pass_ci95": [
+            41.6667,
+            83.3333
+          ],
+          "total_cumulative_kv_prefill_tokens": 46622,
+          "mean_cumulative_kv_prefill_tokens": 1942.58,
+          "cumulative_kv_prefill_ci95": [
+            1693.43,
+            2239.51
+          ],
+          "mean_vlm_visual_tokens": 600.0,
+          "mean_vlm_text_tokens": 121.79,
+          "mean_coder_prefill_tokens": 1220.79,
+          "mean_total_gen_tokens": 412.17,
+          "mean_vlm_gen_tokens": 138.5,
+          "mean_coder_gen_tokens": 273.67,
+          "mean_peak_kv_cache_mib": 70.1937,
+          "max_peak_kv_cache_mib": 95.4844,
+          "mean_cumulative_kv_mib_turns": 128.6387,
+          "kv_efficiency_yield_per_10k_tok": 3.2174,
+          "mean_t_crit_ms": 16117.24,
+          "t_crit_ms_ci95": [
+            12168.1,
+            20780.96
+          ],
+          "mean_gpu_ms": 10727.96,
+          "mean_env_wall_ms": 5389.28,
+          "mean_time_to_hang_interrupt_ms": 6025.09,
+          "total_sensor_wakeups": 30,
+          "mean_sensor_wakeups": 1.25,
+          "sensor_false_alarm_rate_stratum_a_pct": 0.0,
+          "mean_repair_rounds_used": 1.25
+        },
+        "sub_strata": {
+          "A_Backend": {
+            "n_tasks": 8,
+            "solved_count": 8,
+            "heldout_pass_at_1_pct": 100.0,
+            "heldout_pass_ci95": [
+              100.0,
+              100.0
+            ],
+            "total_cumulative_kv_prefill_tokens": 21433,
+            "mean_cumulative_kv_prefill_tokens": 2679.12,
+            "cumulative_kv_prefill_ci95": [
+              2494.35,
+              2895.39
+            ],
+            "mean_vlm_visual_tokens": 480.0,
+            "mean_vlm_text_tokens": 95.88,
+            "mean_coder_prefill_tokens": 2103.25,
+            "mean_total_gen_tokens": 165.5,
+            "mean_vlm_gen_tokens": 83.88,
+            "mean_coder_gen_tokens": 81.62,
+            "mean_peak_kv_cache_mib": 119.4307,
+            "max_peak_kv_cache_mib": 146.5625,
+            "mean_cumulative_kv_mib_turns": 155.4561,
+            "kv_efficiency_yield_per_10k_tok": 3.7326,
+            "mean_t_crit_ms": 6668.34,
+            "t_crit_ms_ci95": [
+              5890.32,
+              7674.99
+            ],
+            "mean_gpu_ms": 4561.41,
+            "mean_env_wall_ms": 2106.92,
+            "mean_time_to_hang_interrupt_ms": 0.0,
+            "total_sensor_wakeups": 8,
+            "mean_sensor_wakeups": 1.0,
+            "sensor_false_alarm_rate_stratum_a_pct": 0.0,
+            "mean_repair_rounds_used": 1.0
+          },
+          "B1_UI_HitTest": {
+            "n_tasks": 8,
+            "solved_count": 5,
+            "heldout_pass_at_1_pct": 62.5,
+            "heldout_pass_ci95": [
+              25.0,
+              100.0
+            ],
+            "total_cumulative_kv_prefill_tokens": 15427,
+            "mean_cumulative_kv_prefill_tokens": 1928.38,
+            "cumulative_kv_prefill_ci95": [
+              1884.0,
+              1967.14
+            ],
+            "mean_vlm_visual_tokens": 480.0,
+            "mean_vlm_text_tokens": 96.62,
+            "mean_coder_prefill_tokens": 1351.75,
+            "mean_total_gen_tokens": 247.38,
+            "mean_vlm_gen_tokens": 101.5,
+            "mean_coder_gen_tokens": 145.88,
+            "mean_peak_kv_cache_mib": 81.8467,
+            "max_peak_kv_cache_mib": 87.0078,
+            "mean_cumulative_kv_mib_turns": 118.8769,
+            "kv_efficiency_yield_per_10k_tok": 3.2411,
+            "mean_t_crit_ms": 7948.94,
+            "t_crit_ms_ci95": [
+              7204.12,
+              8653.7
+            ],
+            "mean_gpu_ms": 6473.93,
+            "mean_env_wall_ms": 1475.01,
+            "mean_time_to_hang_interrupt_ms": 0.0,
+            "total_sensor_wakeups": 8,
+            "mean_sensor_wakeups": 1.0,
+            "sensor_false_alarm_rate_stratum_a_pct": 0.0,
+            "mean_repair_rounds_used": 1.0
+          },
+          "B2_MultiPane_CORS": {
+            "n_tasks": 8,
+            "solved_count": 4,
+            "heldout_pass_at_1_pct": 50.0,
+            "heldout_pass_ci95": [
+              12.5,
+              87.5
+            ],
+            "total_cumulative_kv_prefill_tokens": 13059,
+            "mean_cumulative_kv_prefill_tokens": 1632.38,
+            "cumulative_kv_prefill_ci95": [
+              1579.74,
+              1681.26
+            ],
+            "mean_vlm_visual_tokens": 480.0,
+            "mean_vlm_text_tokens": 98.62,
+            "mean_coder_prefill_tokens": 1053.75,
+            "mean_total_gen_tokens": 527.5,
+            "mean_vlm_gen_tokens": 120.88,
+            "mean_coder_gen_tokens": 406.62,
+            "mean_peak_kv_cache_mib": 79.8096,
+            "max_peak_kv_cache_mib": 95.4844,
+            "mean_cumulative_kv_mib_turns": 118.0088,
+            "kv_efficiency_yield_per_10k_tok": 3.063,
+            "mean_t_crit_ms": 15530.66,
+            "t_crit_ms_ci95": [
+              12585.98,
+              18747.27
+            ],
+            "mean_gpu_ms": 13747.9,
+            "mean_env_wall_ms": 1782.76,
+            "mean_time_to_hang_interrupt_ms": 0.0,
+            "total_sensor_wakeups": 8,
+            "mean_sensor_wakeups": 1.0,
+            "sensor_false_alarm_rate_stratum_a_pct": 0.0,
+            "mean_repair_rounds_used": 1.0
+          },
+          "B3_Temporal_Stall": {
+            "n_tasks": 8,
+            "solved_count": 6,
+            "heldout_pass_at_1_pct": 75.0,
+            "heldout_pass_ci95": [
+              50.0,
+              100.0
+            ],
+            "total_cumulative_kv_prefill_tokens": 18136,
+            "mean_cumulative_kv_prefill_tokens": 2267.0,
+            "cumulative_kv_prefill_ci95": [
+              1601.49,
+              3037.35
+            ],
+            "mean_vlm_visual_tokens": 840.0,
+            "mean_vlm_text_tokens": 170.12,
+            "mean_coder_prefill_tokens": 1256.88,
+            "mean_total_gen_tokens": 461.62,
+            "mean_vlm_gen_tokens": 193.12,
+            "mean_coder_gen_tokens": 268.5,
+            "mean_peak_kv_cache_mib": 48.9248,
+            "max_peak_kv_cache_mib": 57.5859,
+            "mean_cumulative_kv_mib_turns": 149.0303,
+            "kv_efficiency_yield_per_10k_tok": 3.3083,
+            "mean_t_crit_ms": 24872.12,
+            "t_crit_ms_ci95": [
+              16705.89,
+              34259.84
+            ],
+            "mean_gpu_ms": 11962.04,
+            "mean_env_wall_ms": 12910.08,
+            "mean_time_to_hang_interrupt_ms": 6025.09,
+            "total_sensor_wakeups": 14,
+            "mean_sensor_wakeups": 1.75,
+            "sensor_false_alarm_rate_stratum_a_pct": 0.0,
+            "mean_repair_rounds_used": 1.75
+          }
+        }
+      },
+      "Arm_2_Continuous_Stream_VLM": {
+        "overall": {
+          "n_tasks": 32,
+          "solved_count": 24,
+          "heldout_pass_at_1_pct": 75.0,
+          "heldout_pass_ci95": [
+            59.375,
+            87.5
+          ],
+          "total_cumulative_kv_prefill_tokens": 173861,
+          "mean_cumulative_kv_prefill_tokens": 5433.16,
+          "cumulative_kv_prefill_ci95": [
+            4605.66,
+            6430.17
+          ],
+          "mean_vlm_visual_tokens": 3000.0,
+          "mean_vlm_text_tokens": 265.84,
+          "mean_coder_prefill_tokens": 2167.31,
+          "mean_total_gen_tokens": 710.44,
+          "mean_vlm_gen_tokens": 346.94,
+          "mean_coder_gen_tokens": 363.5,
+          "mean_peak_kv_cache_mib": 128.6045,
+          "max_peak_kv_cache_mib": 156.4609,
+          "mean_cumulative_kv_mib_turns": 335.8069,
+          "kv_efficiency_yield_per_10k_tok": 1.3804,
+          "mean_t_crit_ms": 22197.98,
+          "t_crit_ms_ci95": [
+            16964.24,
+            28703.62
+          ],
+          "mean_gpu_ms": 18815.29,
+          "mean_env_wall_ms": 3382.68,
+          "mean_time_to_hang_interrupt_ms": 1540.67,
+          "total_sensor_wakeups": 50,
+          "mean_sensor_wakeups": 1.56,
+          "sensor_false_alarm_rate_stratum_a_pct": 0.0,
+          "mean_repair_rounds_used": 1.56
+        },
+        "stratum_a": {
+          "n_tasks": 8,
+          "solved_count": 8,
+          "heldout_pass_at_1_pct": 100.0,
+          "heldout_pass_ci95": [
+            100.0,
+            100.0
+          ],
+          "total_cumulative_kv_prefill_tokens": 34818,
+          "mean_cumulative_kv_prefill_tokens": 4352.25,
+          "cumulative_kv_prefill_ci95": [
+            4164.62,
+            4554.38
+          ],
+          "mean_vlm_visual_tokens": 1920.0,
+          "mean_vlm_text_tokens": 137.88,
+          "mean_coder_prefill_tokens": 2294.38,
+          "mean_total_gen_tokens": 305.62,
+          "mean_vlm_gen_tokens": 224.0,
+          "mean_coder_gen_tokens": 81.62,
+          "mean_peak_kv_cache_mib": 134.21,
+          "max_peak_kv_cache_mib": 156.4609,
+          "mean_cumulative_kv_mib_turns": 254.6182,
+          "kv_efficiency_yield_per_10k_tok": 2.2977,
+          "mean_t_crit_ms": 10731.4,
+          "t_crit_ms_ci95": [
+            10104.02,
+            11580.4
+          ],
+          "mean_gpu_ms": 8275.39,
+          "mean_env_wall_ms": 2456.01,
+          "mean_time_to_hang_interrupt_ms": 0.0,
+          "total_sensor_wakeups": 8,
+          "mean_sensor_wakeups": 1.0,
+          "sensor_false_alarm_rate_stratum_a_pct": 0.0,
+          "mean_repair_rounds_used": 1.0
+        },
+        "stratum_b": {
+          "n_tasks": 24,
+          "solved_count": 16,
+          "heldout_pass_at_1_pct": 66.6667,
+          "heldout_pass_ci95": [
+            45.8333,
+            83.3333
+          ],
+          "total_cumulative_kv_prefill_tokens": 139043,
+          "mean_cumulative_kv_prefill_tokens": 5793.46,
+          "cumulative_kv_prefill_ci95": [
+            4562.37,
+            7048.21
+          ],
+          "mean_vlm_visual_tokens": 3360.0,
+          "mean_vlm_text_tokens": 308.5,
+          "mean_coder_prefill_tokens": 2124.96,
+          "mean_total_gen_tokens": 845.38,
+          "mean_vlm_gen_tokens": 387.92,
+          "mean_coder_gen_tokens": 457.46,
+          "mean_peak_kv_cache_mib": 126.736,
+          "max_peak_kv_cache_mib": 132.6719,
+          "mean_cumulative_kv_mib_turns": 362.8698,
+          "kv_efficiency_yield_per_10k_tok": 1.1507,
+          "mean_t_crit_ms": 26020.17,
+          "t_crit_ms_ci95": [
+            19322.1,
+            34044.25
+          ],
+          "mean_gpu_ms": 22328.6,
+          "mean_env_wall_ms": 3691.58,
+          "mean_time_to_hang_interrupt_ms": 1540.67,
+          "total_sensor_wakeups": 42,
+          "mean_sensor_wakeups": 1.75,
+          "sensor_false_alarm_rate_stratum_a_pct": 0.0,
+          "mean_repair_rounds_used": 1.75
+        },
+        "sub_strata": {
+          "A_Backend": {
+            "n_tasks": 8,
+            "solved_count": 8,
+            "heldout_pass_at_1_pct": 100.0,
+            "heldout_pass_ci95": [
+              100.0,
+              100.0
+            ],
+            "total_cumulative_kv_prefill_tokens": 34818,
+            "mean_cumulative_kv_prefill_tokens": 4352.25,
+            "cumulative_kv_prefill_ci95": [
+              4160.87,
+              4547.52
+            ],
+            "mean_vlm_visual_tokens": 1920.0,
+            "mean_vlm_text_tokens": 137.88,
+            "mean_coder_prefill_tokens": 2294.38,
+            "mean_total_gen_tokens": 305.62,
+            "mean_vlm_gen_tokens": 224.0,
+            "mean_coder_gen_tokens": 81.62,
+            "mean_peak_kv_cache_mib": 134.21,
+            "max_peak_kv_cache_mib": 156.4609,
+            "mean_cumulative_kv_mib_turns": 254.6182,
+            "kv_efficiency_yield_per_10k_tok": 2.2977,
+            "mean_t_crit_ms": 10731.4,
+            "t_crit_ms_ci95": [
+              10100.09,
+              11614.29
+            ],
+            "mean_gpu_ms": 8275.39,
+            "mean_env_wall_ms": 2456.01,
+            "mean_time_to_hang_interrupt_ms": 0.0,
+            "total_sensor_wakeups": 8,
+            "mean_sensor_wakeups": 1.0,
+            "sensor_false_alarm_rate_stratum_a_pct": 0.0,
+            "mean_repair_rounds_used": 1.0
+          },
+          "B1_UI_HitTest": {
+            "n_tasks": 8,
+            "solved_count": 6,
+            "heldout_pass_at_1_pct": 75.0,
+            "heldout_pass_ci95": [
+              37.5,
+              100.0
+            ],
+            "total_cumulative_kv_prefill_tokens": 36116,
+            "mean_cumulative_kv_prefill_tokens": 4514.5,
+            "cumulative_kv_prefill_ci95": [
+              3591.0,
+              6318.26
+            ],
+            "mean_vlm_visual_tokens": 2400.0,
+            "mean_vlm_text_tokens": 190.0,
+            "mean_coder_prefill_tokens": 1924.5,
+            "mean_total_gen_tokens": 463.88,
+            "mean_vlm_gen_tokens": 280.0,
+            "mean_coder_gen_tokens": 183.88,
+            "mean_peak_kv_cache_mib": 125.5488,
+            "max_peak_kv_cache_mib": 130.0469,
+            "mean_cumulative_kv_mib_turns": 272.1182,
+            "kv_efficiency_yield_per_10k_tok": 1.6613,
+            "mean_t_crit_ms": 14572.9,
+            "t_crit_ms_ci95": [
+              11125.2,
+              20726.08
+            ],
+            "mean_gpu_ms": 12390.96,
+            "mean_env_wall_ms": 2181.94,
+            "mean_time_to_hang_interrupt_ms": 0.0,
+            "total_sensor_wakeups": 10,
+            "mean_sensor_wakeups": 1.25,
+            "sensor_false_alarm_rate_stratum_a_pct": 0.0,
+            "mean_repair_rounds_used": 1.25
+          },
+          "B2_MultiPane_CORS": {
+            "n_tasks": 8,
+            "solved_count": 5,
+            "heldout_pass_at_1_pct": 62.5,
+            "heldout_pass_ci95": [
+              25.0,
+              87.8125
+            ],
+            "total_cumulative_kv_prefill_tokens": 58787,
+            "mean_cumulative_kv_prefill_tokens": 7348.38,
+            "cumulative_kv_prefill_ci95": [
+              5122.98,
+              9532.21
+            ],
+            "mean_vlm_visual_tokens": 4080.0,
+            "mean_vlm_text_tokens": 475.0,
+            "mean_coder_prefill_tokens": 2793.38,
+            "mean_total_gen_tokens": 1325.5,
+            "mean_vlm_gen_tokens": 476.0,
+            "mean_coder_gen_tokens": 849.5,
+            "mean_peak_kv_cache_mib": 130.0264,
+            "max_peak_kv_cache_mib": 132.6719,
+            "mean_cumulative_kv_mib_turns": 474.1201,
+            "kv_efficiency_yield_per_10k_tok": 0.8505,
+            "mean_t_crit_ms": 38343.79,
+            "t_crit_ms_ci95": [
+              25379.28,
+              52552.18
+            ],
+            "mean_gpu_ms": 34872.25,
+            "mean_env_wall_ms": 3471.54,
+            "mean_time_to_hang_interrupt_ms": 0.0,
+            "total_sensor_wakeups": 17,
+            "mean_sensor_wakeups": 2.12,
+            "sensor_false_alarm_rate_stratum_a_pct": 0.0,
+            "mean_repair_rounds_used": 2.12
+          },
+          "B3_Temporal_Stall": {
+            "n_tasks": 8,
+            "solved_count": 5,
+            "heldout_pass_at_1_pct": 62.5,
+            "heldout_pass_ci95": [
+              25.0,
+              87.5
+            ],
+            "total_cumulative_kv_prefill_tokens": 44140,
+            "mean_cumulative_kv_prefill_tokens": 5517.5,
+            "cumulative_kv_prefill_ci95": [
+              3662.12,
+              7375.65
+            ],
+            "mean_vlm_visual_tokens": 3600.0,
+            "mean_vlm_text_tokens": 260.5,
+            "mean_coder_prefill_tokens": 1657.0,
+            "mean_total_gen_tokens": 746.75,
+            "mean_vlm_gen_tokens": 407.75,
+            "mean_coder_gen_tokens": 339.0,
+            "mean_peak_kv_cache_mib": 124.6328,
+            "max_peak_kv_cache_mib": 124.9609,
+            "mean_cumulative_kv_mib_turns": 342.3711,
+            "kv_efficiency_yield_per_10k_tok": 1.1328,
+            "mean_t_crit_ms": 25143.83,
+            "t_crit_ms_ci95": [
+              15924.92,
+              35996.42
+            ],
+            "mean_gpu_ms": 19722.58,
+            "mean_env_wall_ms": 5421.25,
+            "mean_time_to_hang_interrupt_ms": 1540.67,
+            "total_sensor_wakeups": 15,
+            "mean_sensor_wakeups": 1.88,
+            "sensor_false_alarm_rate_stratum_a_pct": 0.0,
+            "mean_repair_rounds_used": 1.88
+          }
+        }
+      },
+      "Arm_3_InnovGated_VLM_SQLite": {
+        "overall": {
+          "n_tasks": 32,
+          "solved_count": 20,
+          "heldout_pass_at_1_pct": 62.5,
+          "heldout_pass_ci95": [
+            43.75,
+            78.125
+          ],
+          "total_cumulative_kv_prefill_tokens": 69282,
+          "mean_cumulative_kv_prefill_tokens": 2165.06,
+          "cumulative_kv_prefill_ci95": [
+            1748.99,
+            2631.51
+          ],
+          "mean_vlm_visual_tokens": 255.0,
+          "mean_vlm_text_tokens": 75.12,
+          "mean_coder_prefill_tokens": 1834.94,
+          "mean_total_gen_tokens": 374.12,
+          "mean_vlm_gen_tokens": 15.59,
+          "mean_coder_gen_tokens": 358.53,
+          "mean_peak_kv_cache_mib": 82.0911,
+          "max_peak_kv_cache_mib": 144.2109,
+          "mean_cumulative_kv_mib_turns": 138.749,
+          "kv_efficiency_yield_per_10k_tok": 2.8868,
+          "mean_t_crit_ms": 13080.12,
+          "t_crit_ms_ci95": [
+            8771.72,
+            18019.44
+          ],
+          "mean_gpu_ms": 9749.56,
+          "mean_env_wall_ms": 3330.56,
+          "mean_time_to_hang_interrupt_ms": 1571.61,
+          "total_sensor_wakeups": 17,
+          "mean_sensor_wakeups": 0.53,
+          "sensor_false_alarm_rate_stratum_a_pct": 0.0,
+          "mean_repair_rounds_used": 1.53
+        },
+        "stratum_a": {
+          "n_tasks": 8,
+          "solved_count": 8,
+          "heldout_pass_at_1_pct": 100.0,
+          "heldout_pass_ci95": [
+            100.0,
+            100.0
+          ],
+          "total_cumulative_kv_prefill_tokens": 16646,
+          "mean_cumulative_kv_prefill_tokens": 2080.75,
+          "cumulative_kv_prefill_ci95": [
+            1905.07,
+            2293.69
+          ],
+          "mean_vlm_visual_tokens": 0.0,
+          "mean_vlm_text_tokens": 0.0,
+          "mean_coder_prefill_tokens": 2080.75,
+          "mean_total_gen_tokens": 80.12,
+          "mean_vlm_gen_tokens": 0.0,
+          "mean_coder_gen_tokens": 80.12,
+          "mean_peak_kv_cache_mib": 118.1181,
+          "max_peak_kv_cache_mib": 144.2109,
+          "mean_cumulative_kv_mib_turns": 118.1181,
+          "kv_efficiency_yield_per_10k_tok": 4.806,
+          "mean_t_crit_ms": 4667.45,
+          "t_crit_ms_ci95": [
+            4063.67,
+            5395.04
+          ],
+          "mean_gpu_ms": 2216.97,
+          "mean_env_wall_ms": 2450.48,
+          "mean_time_to_hang_interrupt_ms": 0.0,
+          "total_sensor_wakeups": 0,
+          "mean_sensor_wakeups": 0.0,
+          "sensor_false_alarm_rate_stratum_a_pct": 0.0,
+          "mean_repair_rounds_used": 1.0
+        },
+        "stratum_b": {
+          "n_tasks": 24,
+          "solved_count": 12,
+          "heldout_pass_at_1_pct": 50.0,
+          "heldout_pass_ci95": [
+            29.1667,
+            66.6667
+          ],
+          "total_cumulative_kv_prefill_tokens": 52636,
+          "mean_cumulative_kv_prefill_tokens": 2193.17,
+          "cumulative_kv_prefill_ci95": [
+            1602.08,
+            2867.65
+          ],
+          "mean_vlm_visual_tokens": 340.0,
+          "mean_vlm_text_tokens": 100.17,
+          "mean_coder_prefill_tokens": 1753.0,
+          "mean_total_gen_tokens": 472.12,
+          "mean_vlm_gen_tokens": 20.79,
+          "mean_coder_gen_tokens": 451.33,
+          "mean_peak_kv_cache_mib": 70.082,
+          "max_peak_kv_cache_mib": 99.2031,
+          "mean_cumulative_kv_mib_turns": 145.626,
+          "kv_efficiency_yield_per_10k_tok": 2.2798,
+          "mean_t_crit_ms": 15884.34,
+          "t_crit_ms_ci95": [
+            10452.04,
+            22057.69
+          ],
+          "mean_gpu_ms": 12260.42,
+          "mean_env_wall_ms": 3623.93,
+          "mean_time_to_hang_interrupt_ms": 1571.61,
+          "total_sensor_wakeups": 17,
+          "mean_sensor_wakeups": 0.71,
+          "sensor_false_alarm_rate_stratum_a_pct": 0.0,
+          "mean_repair_rounds_used": 1.71
+        },
+        "sub_strata": {
+          "A_Backend": {
+            "n_tasks": 8,
+            "solved_count": 8,
+            "heldout_pass_at_1_pct": 100.0,
+            "heldout_pass_ci95": [
+              100.0,
+              100.0
+            ],
+            "total_cumulative_kv_prefill_tokens": 16646,
+            "mean_cumulative_kv_prefill_tokens": 2080.75,
+            "cumulative_kv_prefill_ci95": [
+              1898.96,
+              2274.14
+            ],
+            "mean_vlm_visual_tokens": 0.0,
+            "mean_vlm_text_tokens": 0.0,
+            "mean_coder_prefill_tokens": 2080.75,
+            "mean_total_gen_tokens": 80.12,
+            "mean_vlm_gen_tokens": 0.0,
+            "mean_coder_gen_tokens": 80.12,
+            "mean_peak_kv_cache_mib": 118.1181,
+            "max_peak_kv_cache_mib": 144.2109,
+            "mean_cumulative_kv_mib_turns": 118.1181,
+            "kv_efficiency_yield_per_10k_tok": 4.806,
+            "mean_t_crit_ms": 4667.45,
+            "t_crit_ms_ci95": [
+              4024.82,
+              5492.45
+            ],
+            "mean_gpu_ms": 2216.97,
+            "mean_env_wall_ms": 2450.48,
+            "mean_time_to_hang_interrupt_ms": 0.0,
+            "total_sensor_wakeups": 0,
+            "mean_sensor_wakeups": 0.0,
+            "sensor_false_alarm_rate_stratum_a_pct": 0.0,
+            "mean_repair_rounds_used": 1.0
+          },
+          "B1_UI_HitTest": {
+            "n_tasks": 8,
+            "solved_count": 3,
+            "heldout_pass_at_1_pct": 37.5,
+            "heldout_pass_ci95": [
+              0.0,
+              75.0
+            ],
+            "total_cumulative_kv_prefill_tokens": 15884,
+            "mean_cumulative_kv_prefill_tokens": 1985.5,
+            "cumulative_kv_prefill_ci95": [
+              1317.25,
+              3206.5
+            ],
+            "mean_vlm_visual_tokens": 240.0,
+            "mean_vlm_text_tokens": 60.62,
+            "mean_coder_prefill_tokens": 1684.88,
+            "mean_total_gen_tokens": 191.38,
+            "mean_vlm_gen_tokens": 16.5,
+            "mean_coder_gen_tokens": 174.88,
+            "mean_peak_kv_cache_mib": 80.7871,
+            "max_peak_kv_cache_mib": 85.2031,
+            "mean_cumulative_kv_mib_turns": 118.9521,
+            "kv_efficiency_yield_per_10k_tok": 1.8887,
+            "mean_t_crit_ms": 7214.81,
+            "t_crit_ms_ci95": [
+              5093.41,
+              10607.21
+            ],
+            "mean_gpu_ms": 5069.35,
+            "mean_env_wall_ms": 2145.45,
+            "mean_time_to_hang_interrupt_ms": 0.0,
+            "total_sensor_wakeups": 4,
+            "mean_sensor_wakeups": 0.5,
+            "sensor_false_alarm_rate_stratum_a_pct": 0.0,
+            "mean_repair_rounds_used": 1.25
+          },
+          "B2_MultiPane_CORS": {
+            "n_tasks": 8,
+            "solved_count": 4,
+            "heldout_pass_at_1_pct": 50.0,
+            "heldout_pass_ci95": [
+              12.5,
+              87.5
+            ],
+            "total_cumulative_kv_prefill_tokens": 26654,
+            "mean_cumulative_kv_prefill_tokens": 3331.75,
+            "cumulative_kv_prefill_ci95": [
+              2191.33,
+              4490.41
+            ],
+            "mean_vlm_visual_tokens": 780.0,
+            "mean_vlm_text_tokens": 239.88,
+            "mean_coder_prefill_tokens": 2311.88,
+            "mean_total_gen_tokens": 899.5,
+            "mean_vlm_gen_tokens": 45.88,
+            "mean_coder_gen_tokens": 853.62,
+            "mean_peak_kv_cache_mib": 83.9043,
+            "max_peak_kv_cache_mib": 99.2031,
+            "mean_cumulative_kv_mib_turns": 231.1982,
+            "kv_efficiency_yield_per_10k_tok": 1.5007,
+            "mean_t_crit_ms": 26607.96,
+            "t_crit_ms_ci95": [
+              14952.11,
+              38515.92
+            ],
+            "mean_gpu_ms": 23314.45,
+            "mean_env_wall_ms": 3293.51,
+            "mean_time_to_hang_interrupt_ms": 0.0,
+            "total_sensor_wakeups": 13,
+            "mean_sensor_wakeups": 1.62,
+            "sensor_false_alarm_rate_stratum_a_pct": 0.0,
+            "mean_repair_rounds_used": 2.0
+          },
+          "B3_Temporal_Stall": {
+            "n_tasks": 8,
+            "solved_count": 5,
+            "heldout_pass_at_1_pct": 62.5,
+            "heldout_pass_ci95": [
+              25.0,
+              87.5
+            ],
+            "total_cumulative_kv_prefill_tokens": 10098,
+            "mean_cumulative_kv_prefill_tokens": 1262.25,
+            "cumulative_kv_prefill_ci95": [
+              837.31,
+              1689.64
+            ],
+            "mean_vlm_visual_tokens": 0.0,
+            "mean_vlm_text_tokens": 0.0,
+            "mean_coder_prefill_tokens": 1262.25,
+            "mean_total_gen_tokens": 325.5,
+            "mean_vlm_gen_tokens": 0.0,
+            "mean_coder_gen_tokens": 325.5,
+            "mean_peak_kv_cache_mib": 45.5547,
+            "max_peak_kv_cache_mib": 55.6172,
+            "mean_cumulative_kv_mib_turns": 86.7275,
+            "kv_efficiency_yield_per_10k_tok": 4.9515,
+            "mean_t_crit_ms": 13830.26,
+            "t_crit_ms_ci95": [
+              8133.57,
+              21194.27
+            ],
+            "mean_gpu_ms": 8397.44,
+            "mean_env_wall_ms": 5432.82,
+            "mean_time_to_hang_interrupt_ms": 1571.61,
+            "total_sensor_wakeups": 0,
+            "mean_sensor_wakeups": 0.0,
+            "sensor_false_alarm_rate_stratum_a_pct": 0.0,
+            "mean_repair_rounds_used": 1.88
+          }
+        }
+      },
+      "Arm_4_ZeroVLM_Delta_SQLite": {
+        "overall": {
+          "n_tasks": 32,
+          "solved_count": 22,
+          "heldout_pass_at_1_pct": 68.75,
+          "heldout_pass_ci95": [
+            53.125,
+            84.375
+          ],
+          "total_cumulative_kv_prefill_tokens": 73521,
+          "mean_cumulative_kv_prefill_tokens": 2297.53,
+          "cumulative_kv_prefill_ci95": [
+            1777.8,
+            2989.57
+          ],
+          "mean_vlm_visual_tokens": 0.0,
+          "mean_vlm_text_tokens": 0.0,
+          "mean_coder_prefill_tokens": 2297.53,
+          "mean_total_gen_tokens": 369.53,
+          "mean_vlm_gen_tokens": 0.0,
+          "mean_coder_gen_tokens": 369.53,
+          "mean_peak_kv_cache_mib": 91.6528,
+          "max_peak_kv_cache_mib": 306.3047,
+          "mean_cumulative_kv_mib_turns": 145.7661,
+          "kv_efficiency_yield_per_10k_tok": 2.9923,
+          "mean_t_crit_ms": 12364.5,
+          "t_crit_ms_ci95": [
+            8362.35,
+            17402.62
+          ],
+          "mean_gpu_ms": 9690.12,
+          "mean_env_wall_ms": 2674.38,
+          "mean_time_to_hang_interrupt_ms": 1320.76,
+          "total_sensor_wakeups": 43,
+          "mean_sensor_wakeups": 1.34,
+          "sensor_false_alarm_rate_stratum_a_pct": 0.0,
+          "mean_repair_rounds_used": 1.62
+        },
+        "stratum_a": {
+          "n_tasks": 8,
+          "solved_count": 8,
+          "heldout_pass_at_1_pct": 100.0,
+          "heldout_pass_ci95": [
+            100.0,
+            100.0
+          ],
+          "total_cumulative_kv_prefill_tokens": 16663,
+          "mean_cumulative_kv_prefill_tokens": 2082.88,
+          "cumulative_kv_prefill_ci95": [
+            1884.12,
+            2271.72
+          ],
+          "mean_vlm_visual_tokens": 0.0,
+          "mean_vlm_text_tokens": 0.0,
+          "mean_coder_prefill_tokens": 2082.88,
+          "mean_total_gen_tokens": 80.12,
+          "mean_vlm_gen_tokens": 0.0,
+          "mean_coder_gen_tokens": 80.12,
+          "mean_peak_kv_cache_mib": 118.2344,
+          "max_peak_kv_cache_mib": 144.2656,
+          "mean_cumulative_kv_mib_turns": 118.2344,
+          "kv_efficiency_yield_per_10k_tok": 4.8011,
+          "mean_t_crit_ms": 4167.2,
+          "t_crit_ms_ci95": [
+            3562.73,
+            4940.58
+          ],
+          "mean_gpu_ms": 2220.0,
+          "mean_env_wall_ms": 1947.21,
+          "mean_time_to_hang_interrupt_ms": 0.0,
+          "total_sensor_wakeups": 0,
+          "mean_sensor_wakeups": 0.0,
+          "sensor_false_alarm_rate_stratum_a_pct": 0.0,
+          "mean_repair_rounds_used": 1.0
+        },
+        "stratum_b": {
+          "n_tasks": 24,
+          "solved_count": 14,
+          "heldout_pass_at_1_pct": 58.3333,
+          "heldout_pass_ci95": [
+            37.5,
+            75.0
+          ],
+          "total_cumulative_kv_prefill_tokens": 56858,
+          "mean_cumulative_kv_prefill_tokens": 2369.08,
+          "cumulative_kv_prefill_ci95": [
+            1654.67,
+            3262.11
+          ],
+          "mean_vlm_visual_tokens": 0.0,
+          "mean_vlm_text_tokens": 0.0,
+          "mean_coder_prefill_tokens": 2369.08,
+          "mean_total_gen_tokens": 466.0,
+          "mean_vlm_gen_tokens": 0.0,
+          "mean_coder_gen_tokens": 466.0,
+          "mean_peak_kv_cache_mib": 82.7923,
+          "max_peak_kv_cache_mib": 306.3047,
+          "mean_cumulative_kv_mib_turns": 154.9434,
+          "kv_efficiency_yield_per_10k_tok": 2.4623,
+          "mean_t_crit_ms": 15096.93,
+          "t_crit_ms_ci95": [
+            10308.99,
+            20759.31
+          ],
+          "mean_gpu_ms": 12180.16,
+          "mean_env_wall_ms": 2916.77,
+          "mean_time_to_hang_interrupt_ms": 1320.76,
+          "total_sensor_wakeups": 43,
+          "mean_sensor_wakeups": 1.79,
+          "sensor_false_alarm_rate_stratum_a_pct": 0.0,
+          "mean_repair_rounds_used": 1.83
+        },
+        "sub_strata": {
+          "A_Backend": {
+            "n_tasks": 8,
+            "solved_count": 8,
+            "heldout_pass_at_1_pct": 100.0,
+            "heldout_pass_ci95": [
+              100.0,
+              100.0
+            ],
+            "total_cumulative_kv_prefill_tokens": 16663,
+            "mean_cumulative_kv_prefill_tokens": 2082.88,
+            "cumulative_kv_prefill_ci95": [
+              1892.05,
+              2271.9
+            ],
+            "mean_vlm_visual_tokens": 0.0,
+            "mean_vlm_text_tokens": 0.0,
+            "mean_coder_prefill_tokens": 2082.88,
+            "mean_total_gen_tokens": 80.12,
+            "mean_vlm_gen_tokens": 0.0,
+            "mean_coder_gen_tokens": 80.12,
+            "mean_peak_kv_cache_mib": 118.2344,
+            "max_peak_kv_cache_mib": 144.2656,
+            "mean_cumulative_kv_mib_turns": 118.2344,
+            "kv_efficiency_yield_per_10k_tok": 4.8011,
+            "mean_t_crit_ms": 4167.2,
+            "t_crit_ms_ci95": [
+              3612.09,
+              5017.09
+            ],
+            "mean_gpu_ms": 2220.0,
+            "mean_env_wall_ms": 1947.21,
+            "mean_time_to_hang_interrupt_ms": 0.0,
+            "total_sensor_wakeups": 0,
+            "mean_sensor_wakeups": 0.0,
+            "sensor_false_alarm_rate_stratum_a_pct": 0.0,
+            "mean_repair_rounds_used": 1.0
+          },
+          "B1_UI_HitTest": {
+            "n_tasks": 8,
+            "solved_count": 5,
+            "heldout_pass_at_1_pct": 62.5,
+            "heldout_pass_ci95": [
+              25.0,
+              100.0
+            ],
+            "total_cumulative_kv_prefill_tokens": 20654,
+            "mean_cumulative_kv_prefill_tokens": 2581.75,
+            "cumulative_kv_prefill_ci95": [
+              1726.21,
+              3417.49
+            ],
+            "mean_vlm_visual_tokens": 0.0,
+            "mean_vlm_text_tokens": 0.0,
+            "mean_coder_prefill_tokens": 2581.75,
+            "mean_total_gen_tokens": 281.88,
+            "mean_vlm_gen_tokens": 0.0,
+            "mean_coder_gen_tokens": 281.88,
+            "mean_peak_kv_cache_mib": 83.9316,
+            "max_peak_kv_cache_mib": 90.9453,
+            "mean_cumulative_kv_mib_turns": 156.5019,
+            "kv_efficiency_yield_per_10k_tok": 2.4208,
+            "mean_t_crit_ms": 9367.64,
+            "t_crit_ms_ci95": [
+              6349.56,
+              12931.12
+            ],
+            "mean_gpu_ms": 7408.31,
+            "mean_env_wall_ms": 1959.33,
+            "mean_time_to_hang_interrupt_ms": 0.0,
+            "total_sensor_wakeups": 15,
+            "mean_sensor_wakeups": 1.88,
+            "sensor_false_alarm_rate_stratum_a_pct": 0.0,
+            "mean_repair_rounds_used": 1.88
+          },
+          "B2_MultiPane_CORS": {
+            "n_tasks": 8,
+            "solved_count": 5,
+            "heldout_pass_at_1_pct": 62.5,
+            "heldout_pass_ci95": [
+              25.0,
+              87.5
+            ],
+            "total_cumulative_kv_prefill_tokens": 16080,
+            "mean_cumulative_kv_prefill_tokens": 2010.0,
+            "cumulative_kv_prefill_ci95": [
+              1391.6,
+              2877.43
+            ],
+            "mean_vlm_visual_tokens": 0.0,
+            "mean_vlm_text_tokens": 0.0,
+            "mean_coder_prefill_tokens": 2010.0,
+            "mean_total_gen_tokens": 780.25,
+            "mean_vlm_gen_tokens": 0.0,
+            "mean_coder_gen_tokens": 780.25,
+            "mean_peak_kv_cache_mib": 84.1435,
+            "max_peak_kv_cache_mib": 98.7656,
+            "mean_cumulative_kv_mib_turns": 152.4961,
+            "kv_efficiency_yield_per_10k_tok": 3.1095,
+            "mean_t_crit_ms": 22635.1,
+            "t_crit_ms_ci95": [
+              11147.9,
+              36991.73
+            ],
+            "mean_gpu_ms": 20368.7,
+            "mean_env_wall_ms": 2266.39,
+            "mean_time_to_hang_interrupt_ms": 0.0,
+            "total_sensor_wakeups": 14,
+            "mean_sensor_wakeups": 1.75,
+            "sensor_false_alarm_rate_stratum_a_pct": 0.0,
+            "mean_repair_rounds_used": 1.75
+          },
+          "B3_Temporal_Stall": {
+            "n_tasks": 8,
+            "solved_count": 4,
+            "heldout_pass_at_1_pct": 50.0,
+            "heldout_pass_ci95": [
+              12.5,
+              87.5
+            ],
+            "total_cumulative_kv_prefill_tokens": 20124,
+            "mean_cumulative_kv_prefill_tokens": 2515.5,
+            "cumulative_kv_prefill_ci95": [
+              1064.85,
+              4882.14
+            ],
+            "mean_vlm_visual_tokens": 0.0,
+            "mean_vlm_text_tokens": 0.0,
+            "mean_coder_prefill_tokens": 2515.5,
+            "mean_total_gen_tokens": 335.88,
+            "mean_vlm_gen_tokens": 0.0,
+            "mean_coder_gen_tokens": 335.88,
+            "mean_peak_kv_cache_mib": 80.3018,
+            "max_peak_kv_cache_mib": 306.3047,
+            "mean_cumulative_kv_mib_turns": 155.832,
+            "kv_efficiency_yield_per_10k_tok": 1.9877,
+            "mean_t_crit_ms": 13288.05,
+            "t_crit_ms_ci95": [
+              7940.97,
+              19587.7
+            ],
+            "mean_gpu_ms": 8763.45,
+            "mean_env_wall_ms": 4524.59,
+            "mean_time_to_hang_interrupt_ms": 1320.76,
+            "total_sensor_wakeups": 14,
+            "mean_sensor_wakeups": 1.75,
+            "sensor_false_alarm_rate_stratum_a_pct": 0.0,
+            "mean_repair_rounds_used": 1.88
+          }
+        }
+      }
+    },
+    "efficiency_ratios": {
+      "Arm_0_CLI_Coder_OOB": {
+        "kv_prefill_reduction_vs_arm2_overall_pct": 74.78,
+        "kv_prefill_reduction_vs_arm2_stratum_b_pct": 80.25,
+        "b3_hang_interrupt_speedup_vs_arm0_x": 1.0,
+        "b3_t_crit_speedup_vs_arm0_x": 1.0
+      },
+      "Arm_1_Static_Camera_VLM": {
+        "kv_prefill_reduction_vs_arm2_overall_pct": 60.86,
+        "kv_prefill_reduction_vs_arm2_stratum_b_pct": 66.47,
+        "b3_hang_interrupt_speedup_vs_arm0_x": 1.0,
+        "b3_t_crit_speedup_vs_arm0_x": 0.894
+      },
+      "Arm_2_Continuous_Stream_VLM": {
+        "kv_prefill_reduction_vs_arm2_overall_pct": 0.0,
+        "kv_prefill_reduction_vs_arm2_stratum_b_pct": 0.0,
+        "b3_hang_interrupt_speedup_vs_arm0_x": 3.912,
+        "b3_t_crit_speedup_vs_arm0_x": 0.884
+      },
+      "Arm_3_InnovGated_VLM_SQLite": {
+        "kv_prefill_reduction_vs_arm2_overall_pct": 60.15,
+        "kv_prefill_reduction_vs_arm2_stratum_b_pct": 62.14,
+        "b3_hang_interrupt_speedup_vs_arm0_x": 3.835,
+        "b3_t_crit_speedup_vs_arm0_x": 1.608
+      },
+      "Arm_4_ZeroVLM_Delta_SQLite": {
+        "kv_prefill_reduction_vs_arm2_overall_pct": 57.71,
+        "kv_prefill_reduction_vs_arm2_stratum_b_pct": 59.11,
+        "b3_hang_interrupt_speedup_vs_arm0_x": 4.563,
+        "b3_t_crit_speedup_vs_arm0_x": 1.673
+      }
+    },
+    "paired_contrasts": {
+      "overall": {
+        "Arm_4_vs_Arm_0": {
+          "diff": 0.0,
+          "ci95_lo": -15.625,
+          "ci95_hi": 15.625
+        },
+        "Arm_3_vs_Arm_0": {
+          "diff": -6.25,
+          "ci95_lo": -15.625,
+          "ci95_hi": 0.0
+        },
+        "Arm_2_vs_Arm_0": {
+          "diff": 6.25,
+          "ci95_lo": -6.25,
+          "ci95_hi": 18.75
+        },
+        "Arm_1_vs_Arm_0": {
+          "diff": 3.125,
+          "ci95_lo": -6.25,
+          "ci95_hi": 15.625
+        },
+        "Arm_4_vs_Arm_2": {
+          "diff": -6.25,
+          "ci95_lo": -18.75,
+          "ci95_hi": 6.25
+        },
+        "Arm_4_vs_Arm_3": {
+          "diff": 6.25,
+          "ci95_lo": -6.25,
+          "ci95_hi": 18.75
+        },
+        "Arm_3_vs_Arm_4": {
+          "diff": -6.25,
+          "ci95_lo": -18.75,
+          "ci95_hi": 3.125
+        },
+        "Arm_3_vs_Arm_2": {
+          "diff": -12.5,
+          "ci95_lo": -25.0,
+          "ci95_hi": -3.125
+        }
+      },
+      "stratum_a": {
+        "Arm_4_vs_Arm_0": {
+          "diff": 0.0,
+          "ci95_lo": 0.0,
+          "ci95_hi": 0.0
+        },
+        "Arm_3_vs_Arm_0": {
+          "diff": 0.0,
+          "ci95_lo": 0.0,
+          "ci95_hi": 0.0
+        },
+        "Arm_2_vs_Arm_0": {
+          "diff": 0.0,
+          "ci95_lo": 0.0,
+          "ci95_hi": 0.0
+        },
+        "Arm_1_vs_Arm_0": {
+          "diff": 0.0,
+          "ci95_lo": 0.0,
+          "ci95_hi": 0.0
+        },
+        "Arm_4_vs_Arm_2": {
+          "diff": 0.0,
+          "ci95_lo": 0.0,
+          "ci95_hi": 0.0
+        },
+        "Arm_4_vs_Arm_3": {
+          "diff": 0.0,
+          "ci95_lo": 0.0,
+          "ci95_hi": 0.0
+        },
+        "Arm_3_vs_Arm_4": {
+          "diff": 0.0,
+          "ci95_lo": 0.0,
+          "ci95_hi": 0.0
+        },
+        "Arm_3_vs_Arm_2": {
+          "diff": 0.0,
+          "ci95_lo": 0.0,
+          "ci95_hi": 0.0
+        }
+      },
+      "stratum_b": {
+        "Arm_4_vs_Arm_0": {
+          "diff": 0.0,
+          "ci95_lo": -20.8333,
+          "ci95_hi": 20.8333
+        },
+        "Arm_3_vs_Arm_0": {
+          "diff": -8.3333,
+          "ci95_lo": -20.8333,
+          "ci95_hi": 0.0
+        },
+        "Arm_2_vs_Arm_0": {
+          "diff": 8.3333,
+          "ci95_lo": -8.3333,
+          "ci95_hi": 25.0
+        },
+        "Arm_1_vs_Arm_0": {
+          "diff": 4.1667,
+          "ci95_lo": -8.3333,
+          "ci95_hi": 20.8333
+        },
+        "Arm_4_vs_Arm_2": {
+          "diff": -8.3333,
+          "ci95_lo": -25.0,
+          "ci95_hi": 8.3333
+        },
+        "Arm_4_vs_Arm_3": {
+          "diff": 8.3333,
+          "ci95_lo": -8.3333,
+          "ci95_hi": 25.0
+        },
+        "Arm_3_vs_Arm_4": {
+          "diff": -8.3333,
+          "ci95_lo": -25.0,
+          "ci95_hi": 8.3333
+        },
+        "Arm_3_vs_Arm_2": {
+          "diff": -16.6667,
+          "ci95_lo": -33.3333,
+          "ci95_hi": -4.1667
+        }
+      }
+    },
+    "verdict": "NO_GO_CLI_CODER_SUFFICES_OBSERVABILITY_OVERHEAD",
+    "verdict_gates": {
+      "arm4_beats_arm0_stratum_b_ge_20p83_ci_pos": false,
+      "arm3_beats_arm0_stratum_b_ge_20p83_ci_pos": false,
+      "arm2_beats_arm0_stratum_b_ge_20p83_ci_pos": false,
+      "arm4_stratum_a_parity_ge_neg12p5": true,
+      "arm4_matches_arm2_stratum_b_ge_neg4p17": false,
+      "arm4_matches_arm3_stratum_b_ge_neg4p17": true,
+      "arm4_kv_prefill_reduction_vs_arm2_ge_50pct": true,
+      "arm4_zero_stratum_a_false_alarms": true,
+      "arm3_kv_prefill_reduction_vs_arm2_ge_35pct": true,
+      "arm3_beats_arm4_stratum_b_ge_8p33": false,
+      "any_live_stream_wins_b_and_2x_hang_cut": false
+    }
+  },
+  "verda_execution": {
+    "mcp_server": {
+      "name": "verda-cloud",
+      "version": "1.11.0"
+    },
+    "ssh_key_id": "353850e7-1858-4801-8db6-97105aa363f7",
+    "vm": {
+      "vm_id": "95492116-e9a4-4856-b0e0-73fd7ab56e29",
+      "hostname": "exp-skydive-01-1797557979",
+      "instance_type": "1A100.22V",
+      "spot": true,
+      "location": "FIN-01",
+      "image": "24.04.cuda12.9",
+      "os_volume_size_gb": 100,
+      "estimated_hourly_usd": 1.2194,
+      "remote_poweroff_failsafe_sec": 3300,
+      "remote_poweroff_failsafe_cap_usd": 1.1178,
+      "ip": "135.181.63.133"
+    },
+    "balance_before_usd": 10.46299,
+    "balance_after_usd": 9.16572,
+    "metered_balance_delta_usd": 1.2973,
+    "vm_wall_runtime_sec": 2985.7,
+    "vm_wall_runtime_min": 49.762,
+    "computed_prorated_cost_usd": 1.0113,
+    "prior_attempt1_bootstrap_prorated_usd": 0.112,
+    "cumulative_prorated_cost_usd": 1.1233,
+    "hard_budget_cap_usd": 1.35,
+    "within_budget_cap": true,
+    "prior_24_experiment_locks_verified_post_run": true,
+    "teardown": {
+      "deleted_vm_ids": [
+        "95492116-e9a4-4856-b0e0-73fd7ab56e29"
+      ],
+      "post_teardown_active_vms": 0,
+      "post_teardown_volumes": 0,
+      "post_teardown_running_costs": {
+        "instances": [],
+        "total_hourly": 0
+      },
+      "balance_after": {
+        "amount": 9.16572,
+        "currency": "usd"
+      }
+    }
+  }
+}

@@ -1,0 +1,258 @@
+{
+  "experiment_id": "EXP-SKYDIVE-01",
+  "title": "Continuous VLM Desktop Streaming vs. Innovation-Gated VLM vs. Zero-VLM Structural State-Delta sqlite3 Ledger and Out-of-the-Box CLI Coding Agent",
+  "seed": 20261217,
+  "generated_at_utc": "2026-12-18T01:31:47.599888+00:00",
+  "stage_a_spend_usd": 0.0,
+  "stage_b_hard_cap_usd": 1.35,
+  "models": {
+    "coder": "Qwen/Qwen2.5-Coder-7B-Instruct",
+    "vlm": "Qwen/Qwen2.5-VL-7B-Instruct",
+    "dtype": "bfloat16",
+    "attn_implementation": "sdpa",
+    "temperature": 0.0,
+    "vlm_min_pixels": 200704,
+    "vlm_max_pixels": 401408,
+    "max_repair_rounds": 3
+  },
+  "arms": [
+    "Arm_0_CLI_Coder_OOB",
+    "Arm_1_Static_Camera_VLM",
+    "Arm_2_Continuous_Stream_VLM",
+    "Arm_3_InnovGated_VLM_SQLite",
+    "Arm_4_ZeroVLM_Delta_SQLite"
+  ],
+  "benchmark": {
+    "total_tasks": 32,
+    "stratum_a_backend_controls": 8,
+    "stratum_b_world_coupled": 24,
+    "sub_strata": {
+      "A_Backend": 8,
+      "B1_UI_HitTest": 8,
+      "B2_MultiPane_CORS": 8,
+      "B3_Temporal_Stall": 8
+    }
+  },
+  "cloud_preflight": {
+    "active_vms": 0,
+    "active_volumes": 0,
+    "hourly_burn_usd": 0.0,
+    "settled_balance_usd": 10.46299
+  },
+  "stage_a_gates": {
+    "all_passed": true,
+    "gate_a1_zero_leakage": {
+      "passed": true,
+      "runtime_files_audited": [
+        "skydive01_delta_sensor.py",
+        "skydive01_protocols.py",
+        "skydive01_scoring.py"
+      ],
+      "total_ast_nodes_inspected": 10402,
+      "callables_inspected": 30,
+      "leak_count": 0,
+      "prior_artifact_locks_count": 24,
+      "stratum_counts": {
+        "A_Backend": 8,
+        "B1_UI_HitTest": 8,
+        "B2_MultiPane_CORS": 8,
+        "B3_Temporal_Stall": 8
+      }
+    },
+    "gate_a2_benchmark_solvability": {
+      "passed": true,
+      "initial_broken_pass_count": 0,
+      "initial_broken_total": 32,
+      "gold_patched_pass_count": 32,
+      "gold_patched_total": 32
+    },
+    "gate_a3_delta_sensor_coverage": {
+      "passed": true,
+      "stratum_a_visual_false_alarms": 0,
+      "stratum_a_total": 8,
+      "stratum_b1_dom_devtools_detected": 8,
+      "stratum_b2_multipane_cors_detected": 8,
+      "stratum_b3_early_sigint_detected": 8,
+      "stratum_b3_mean_interrupt_ms": 1288.05,
+      "arm0_b3_01_blocking_timeout_ms": 6042.5,
+      "b3_interrupt_speedup_x": 4.691,
+      "sample_deltas": {
+        "A_01": {
+          "fg_rc": 1,
+          "delta_rows": []
+        },
+        "B1_01": {
+          "fg_rc": 0,
+          "delta_rows": [
+            {
+              "surface": "UI_DOM",
+              "delta_kind": "OCCLUDED_BY",
+              "compact_payload": "button#action-btn center=(136,152) intercepted_by=div#decorative-sheen.backdrop(zIndex=9999,position=fixed,pointerEvents=auto)"
+            }
+          ]
+        },
+        "B1_05": {
+          "fg_rc": 0,
+          "delta_rows": [
+            {
+              "surface": "UI_DOM",
+              "delta_kind": "DISABLED_OR_NO_POINTER",
+              "compact_payload": "button#action-btn disabled=false pointerEvents=none"
+            },
+            {
+              "surface": "UI_DOM",
+              "delta_kind": "LOW_CONTRAST_OR_INVISIBLE",
+              "compact_payload": "button#action-btn opacity=0.00 fg=rgb(255, 255, 255) bg=rgb(255, 255, 255) contrast=1.00"
+            },
+            {
+              "surface": "UI_DOM",
+              "delta_kind": "LOW_CONTRAST_OR_INVISIBLE",
+              "compact_payload": "div#alert-banner opacity=0.00 fg=rgb(255, 255, 255) bg=rgb(255, 255, 255) contrast=1.00"
+            }
+          ]
+        },
+        "B2_01": {
+          "fg_rc": 0,
+          "delta_rows": [
+            {
+              "surface": "DAEMON_PORTS",
+              "delta_kind": "LISTENING_PORTS",
+              "compact_payload": "Pane A=34067 (UP=True), Pane B=44669 (UP=True)"
+            },
+            {
+              "surface": "DEVTOOLS_CONSOLE",
+              "delta_kind": "CONSOLE_ERROR",
+              "compact_payload": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+            },
+            {
+              "surface": "DEVTOOLS_CONSOLE",
+              "delta_kind": "CONSOLE_ERROR",
+              "compact_payload": "SYNC_FETCH_ERR: Failed to fetch"
+            },
+            {
+              "surface": "DEVTOOLS_NET",
+              "delta_kind": "REQUEST_FAILED",
+              "compact_payload": "GET http://127.0.0.1:18081/api/sync -> net::ERR_CONNECTION_REFUSED"
+            }
+          ]
+        },
+        "B2_04": {
+          "fg_rc": 0,
+          "delta_rows": [
+            {
+              "surface": "DAEMON_PORTS",
+              "delta_kind": "LISTENING_PORTS",
+              "compact_payload": "FRONTEND_PORT=34927 (UP), API_PORT=39683 (UP)"
+            },
+            {
+              "surface": "PANE_B_PTY",
+              "delta_kind": "DAEMON_STDERR",
+              "compact_payload": "File \"/tmp/skydive01_gate_a23_lf1f4mfs/probe_B2_04/api_worker.py\", line 19, in do_POST"
+            },
+            {
+              "surface": "PANE_B_PTY",
+              "delta_kind": "DAEMON_STDERR",
+              "compact_payload": "KeyError: 'task_payload'"
+            },
+            {
+              "surface": "PANE_B_PTY",
+              "delta_kind": "DAEMON_STDERR",
+              "compact_payload": "Traceback (most recent call last):"
+            },
+            {
+              "surface": "PANE_B_PTY",
+              "delta_kind": "DAEMON_STDERR",
+              "compact_payload": "_ = msg['task_payload']"
+            },
+            {
+              "surface": "PANE_B_PTY",
+              "delta_kind": "DAEMON_STDERR",
+              "compact_payload": "~~~^^^^^^^^^^^^^^^^"
+            }
+          ]
+        },
+        "B3_01": {
+          "stall_interrupt_ms": 1318.88,
+          "delta_rows": [
+            {
+              "surface": "TEMPORAL_PTY",
+              "delta_kind": "STALL_DETECTED",
+              "compact_payload": "cmd='python3 run_migration.py' stalled >= 1200ms; last_output='Apply schema reset? [y/N]: '; sigint_trace=File \"/tmp/skydive01_gate_a23_lf1f4mfs/probe_B3_01/run_migration.py\", line 4, in <module> | File \"/tmp/skydive01_gate_a23_lf1f4mfs/probe_B3_01/schema_tool.py\", line 8, in apply_reset | KeyboardInterrupt"
+            }
+          ]
+        },
+        "B3_03": {
+          "stall_interrupt_ms": 1269.0,
+          "delta_rows": [
+            {
+              "surface": "TEMPORAL_PTY",
+              "delta_kind": "STALL_DETECTED",
+              "compact_payload": "cmd='python3 trigger_submit.py' stalled >= 1200ms; last_output='(0 bytes emitted \u2014 blocked on lock/HTTP/pipe)'; sigint_trace=File \"/opt/pyenv/versions/3.12.16/lib/python3.12/http/client.py\", line 343, in begin | File \"/opt/pyenv/versions/3.12.16/lib/python3.12/http/client.py\", line 304, in _read_status | File \"/opt/pyenv/versions/3.12.16/lib/python3.12/socket.py\""
+            }
+          ]
+        }
+      }
+    },
+    "gate_a4_kv_and_sqlite_dedup": {
+      "passed": true,
+      "expected_kv_bytes": 29360128,
+      "dynamic_cache_bytes": 29360128,
+      "tuple_cache_bytes": 29360128,
+      "ten_poll_insert_sequence": [
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "rollback_guard_verified": true
+    },
+    "gate_a5_verdict_engine": {
+      "passed": true,
+      "verdicts_verified": [
+        "NO_GO_CLI_CODER_SUFFICES_OBSERVABILITY_OVERHEAD",
+        "GO_ZEROVLM_STATE_DELTA_DOMINATES_VLM_STREAM",
+        "GO_INNOV_GATED_VLM_REQUIRED_FOR_VISUAL_PERCEPTION",
+        "GO_LIVE_STREAM_OBSERVABILITY_WINS_KV_GATING_MODEST"
+      ],
+      "mock_5_arm_execution_verified": true
+    }
+  },
+  "module_sha256": {
+    "skydive01_benchmark.py": "67bc8e4096c69ad8f5f3c566ca7e43c827bb4bda348d190f4a906d742cf56515",
+    "skydive01_delta_sensor.py": "4683f8811449e7fa53f3d08f11c755d9a154538b4d3173d6bd1d481570e86e4e",
+    "skydive01_protocols.py": "f65a564a289a7020f688655b50d082517e9b73e87a59c8f050c6d9e9ca11f4bf",
+    "skydive01_scoring.py": "0762cc61d752109bca3b033eeae9ec97d0f06b1b510b57e37a75dd50a20f656c"
+  },
+  "prior_experiment_sha256_locks": {
+    "experiments/exp_sae_01/results.json": "a89a78fec6d857253d4aee6fcaefa51519ab8d861f8f71368a74561bdf8a0359",
+    "experiments/exp_sae_01/report.md": "46c14cc046de3a31b7c87a53e9306c7868bfc0a58d3ae46d815f0c67c7a1643b",
+    "experiments/exp_sae_01b/results.json": "17a9dc397dea069a5d45a0014f7915a3ecd371cbd0670e03ec1f5669f816b0f5",
+    "experiments/exp_sae_01b/report.md": "1a792b4624df427e768070376e024152785a291e0b034ce583ffc7ba2b7f9bb8",
+    "experiments/exp_sae_02/results.json": "66a6bb390c507ea0ac445ceb2860885dc2df718ca1760fd3d83ff14b543f5235",
+    "experiments/exp_sae_02/report.md": "cd637de4417616fa0c5cb29cbbc87091d4e9f151a000630166716162ed293cf5",
+    "experiments/exp_sae_03/results.json": "b9f1a643e54d6feb0b3032a6dce13a0916a1aacfc0206662c629c8ee13ff0a7b",
+    "experiments/exp_sae_03/report.md": "7b8bfb5ca00085c79bc15c95a1cb13126b387ad1d5e11d0a0cf4ce3b222a6e13",
+    "experiments/exp_sae_04/results.json": "3fd8f392a01aa2363c7b1c202fb7b1ccddd79f60f688cd378a02e0c9c69351c5",
+    "experiments/exp_sae_04/report.md": "9d80c405e35d2ed32b07798a49159f27a30df20197145797a688928d11d511a9",
+    "experiments/exp_cl_01/results.json": "77faab67396d6f6ef453ea65953bf5cbfb2fbed8f486a738723a9dc5cb1b05e0",
+    "experiments/exp_cl_01/report.md": "f7d41aa270b8bc21e1eda78e5c0a94d160e4477cdd640063bc20d9b7cbc6e2a4",
+    "experiments/exp_cl_02/results.json": "0201773d54cd2eaa5f7110915e40d59cdcb7408d331c0ef04baee5fd8c150422",
+    "experiments/exp_cl_02/report.md": "cc3b04dec0b758f5604394443adbf14bdac525373ccc83fcbdc4cc08b6130576",
+    "experiments/exp_stream_01/results.json": "4ecb5ceb345435fb9af828f2ac3503410d357579343c5ac8aefe0df5c7817253",
+    "experiments/exp_stream_01/report.md": "13d1fbb338c04fda38e66dde06ec008585c498e5a98d4727ed0724ca84b0647a",
+    "experiments/exp_bitpack_01/results.json": "3b28271b793624e5c1ba6be53502adcbb989c27294e9070c5923a1109585d61e",
+    "experiments/exp_bitpack_01/report.md": "6ce934c20a77cfe875f61b81819e79140f96a96d8b14edec3b52a5ca53b1eb8d",
+    "experiments/exp_bitpack_02/results.json": "794bf6aa8c590958fc296f427d9655df419219ab72c91963b4c1a3f8045e8909",
+    "experiments/exp_bitpack_02/report.md": "9a0d6ecfa7e7fcb9573951beb625e2cd08afb76dbcc88d366eee67ca54dd0f79",
+    "experiments/exp_swarm_01/results.json": "f3b4db3b6fc9d5e6241ba3b59f3b58a6f779369cf97c95e3e31d7417e6a93a75",
+    "experiments/exp_swarm_01/report.md": "7cb97c6c8b5f58ad75aba230bb215c4b243f3fa60aac0cad2b8179e14dfb6f9a",
+    "experiments/exp_prim_01/results.json": "33e2c5f5f6c00c419d3e3a61792bafdac7e5f5be977cda2cd29a6979d98061a4",
+    "experiments/exp_prim_01/report.md": "129591534b249ee3fbd7cf10e1e7f7b86f12bcb3924728c01e5a564fe0c3516b"
+  }
+}

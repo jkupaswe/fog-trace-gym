@@ -1,0 +1,46 @@
+{
+  "mcp_server": {
+    "name": "verda-cloud",
+    "version": "1.11.0"
+  },
+  "ssh_key_id": "353850e7-1858-4801-8db6-97105aa363f7",
+  "vm": {
+    "vm_id": "95492116-e9a4-4856-b0e0-73fd7ab56e29",
+    "hostname": "exp-skydive-01-1797557979",
+    "instance_type": "1A100.22V",
+    "spot": true,
+    "location": "FIN-01",
+    "image": "24.04.cuda12.9",
+    "os_volume_size_gb": 100,
+    "estimated_hourly_usd": 1.2194,
+    "remote_poweroff_failsafe_sec": 3300,
+    "remote_poweroff_failsafe_cap_usd": 1.1178,
+    "ip": "135.181.63.133"
+  },
+  "balance_before_usd": 10.46299,
+  "balance_after_usd": 9.16572,
+  "metered_balance_delta_usd": 1.2973,
+  "vm_wall_runtime_sec": 2985.7,
+  "vm_wall_runtime_min": 49.762,
+  "computed_prorated_cost_usd": 1.0113,
+  "prior_attempt1_bootstrap_prorated_usd": 0.112,
+  "cumulative_prorated_cost_usd": 1.1233,
+  "hard_budget_cap_usd": 1.35,
+  "within_budget_cap": true,
+  "prior_24_experiment_locks_verified_post_run": true,
+  "teardown": {
+    "deleted_vm_ids": [
+      "95492116-e9a4-4856-b0e0-73fd7ab56e29"
+    ],
+    "post_teardown_active_vms": 0,
+    "post_teardown_volumes": 0,
+    "post_teardown_running_costs": {
+      "instances": [],
+      "total_hourly": 0
+    },
+    "balance_after": {
+      "amount": 9.16572,
+      "currency": "usd"
+    }
+  }
+}
